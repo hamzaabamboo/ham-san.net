@@ -33,9 +33,14 @@ if (!validateLocale(locale)) {
 let project: (ProjectFragment & { id: string }) | undefined;
 let projectUnavailable = false;
 try {
+  const cmsLocale = locale === 'ja' ? 'ja' : 'en';
   const data = await withLastGood(
-    `project:${slug}`,
-    () => graphQLSdk.getProjectBySlug({ slug }),
+    `project:${cmsLocale}:${slug}`,
+    async () => {
+      const res = await graphQLSdk.getProjectBySlug({ slug, locale: cmsLocale });
+      if (res?.projects?.[0] || cmsLocale === 'en') return res;
+      return graphQLSdk.getProjectBySlug({ slug, locale: 'en' });
+    },
     (result) => !!result?.projects?.[0]
   );
   const rawProject = data?.projects?.[0] as (ProjectFragment & { id: string }) | undefined;
