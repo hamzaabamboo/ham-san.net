@@ -1,5 +1,6 @@
 import { GraphQLClient } from 'graphql-request';
 import { getSdk } from './generated/client';
+import { projectReader } from './project-reader';
 
 const privateBackendApiUrl =
   process.env.PRIVATE_BACKEND_API_URL ?? import.meta.env.PRIVATE_BACKEND_API_URL;
@@ -12,4 +13,7 @@ export const graphQLClient = new GraphQLClient(
   }
 );
 
-export const graphQLSdk = getSdk(graphQLClient);
+export const graphQLSdk = {
+  ...getSdk(graphQLClient),
+  fetchProjects: projectReader(graphQLClient)
+};
