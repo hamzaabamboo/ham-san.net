@@ -118,6 +118,17 @@ body:has(.home-experience) .shell-footer {
   );
 }
 
+@media (min-aspect-ratio: 21/20) {
+  .room-tour-content:has(.home-work[data-tour-active])::before {
+    background: linear-gradient(
+      90deg,
+      var(--home-shadow),
+      color-mix(in srgb, var(--home-shadow) 91%, transparent) 40%,
+      transparent 62%
+    );
+  }
+}
+
 .room-tour-content::after {
   background: linear-gradient(
     180deg,

@@ -143,6 +143,7 @@ const photoRatio = (entry: (typeof kamekoEntries)[number]) => {
   const { width, height } = entry.media[0];
   return width && height ? `${width} / ${height}` : '4 / 5';
 };
+const [photoTitle, photoTag] = t('home.photos-heading').split(/(?=[(（]#)/);
 const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 ---
 
@@ -339,7 +340,10 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
       aria-labelledby="home-photos"
     >
       <div class="home-panel home-panel-wide">
-        <SectionHeading id="home-photos" label={t('home.photos-heading')} />
+        <h2 id="home-photos" tabindex="-1">
+          {photoTitle}
+          {photoTag && <span lang="ja">{photoTag}</span>}
+        </h2>
         {catalog === null && <p class="home-chapter-note">{t('home.section-unavailable')}</p>}
         <ul class="home-photos">
           {recentPhotos.map((entry) => (

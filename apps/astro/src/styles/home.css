@@ -94,7 +94,16 @@
   text-wrap: balance;
 }
 
-.home-panel h2 + * {
+.home-gallery h2 span {
+  display: block;
+  margin-top: 0.25em;
+  font-size: min(0.68em, 7.5vw);
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.home-panel > div > h2 + * {
   display: none;
 }
 
