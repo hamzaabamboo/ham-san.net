@@ -1,0 +1,224 @@
+.home-timeline,
+.home-note-list,
+.home-word-list,
+.home-project-grid,
+.home-photos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-timeline {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.home-timeline li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--atelier-line);
+}
+
+.home-timeline-role {
+  font-weight: 700;
+}
+
+.home-timeline-place {
+  grid-column: 1;
+  color: var(--atelier-fg-muted);
+}
+
+.home-timeline-years {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--atelier-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.home-figures div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.home-figures div:first-child {
+  grid-column: 1 / -1;
+}
+
+.home-figures div:first-child dd {
+  font-size: clamp(5rem, 10vw, 9rem);
+  letter-spacing: -0.05em;
+  color: var(--atelier-accent);
+}
+
+.home-figures dd {
+  order: -1;
+}
+
+.home-figures dt {
+  font-size: 0.875rem;
+  color: var(--atelier-fg-muted);
+}
+
+.home-figures dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-word-list {
+  display: grid;
+  gap: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.15;
+}
+
+.home-word-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--atelier-line);
+}
+
+.home-note-list {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.home-note-list a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 0;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--atelier-line);
+}
+
+.home-note-list a:hover .home-note-title {
+  color: var(--atelier-accent);
+}
+
+.home-note-title {
+  font-weight: 700;
+}
+
+.home-note-date {
+  font-size: 0.875rem;
+  color: var(--atelier-fg-muted);
+}
+
+.home-project-grid .project-card {
+  display: grid;
+  grid-template-columns: minmax(5rem, 26%) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.3rem 0.9rem;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--atelier-line);
+}
+
+.home-project-grid .project-card-frame {
+  grid-row: 1 / 3;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--atelier-surface-lowest);
+}
+
+.home-project-grid .project-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.home-project-grid a:hover .project-card-img {
+  transform: scale(1.06);
+}
+
+.home-project-grid .project-card-title {
+  font-weight: 700;
+}
+
+.home-project-grid .project-card-monogram {
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.home-project-grid a:hover .project-card-title {
+  color: var(--atelier-accent);
+}
+
+.home-project-grid .project-card-description {
+  grid-column: 2 / 4;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--atelier-fg-muted);
+}
+
+.home-project-grid .project-card-year {
+  grid-area: 1 / 3;
+  font-size: 0.8rem;
+  color: var(--atelier-fg-muted);
+}
+
+.home-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.home-photos a {
+  position: relative;
+  display: grid;
+  color: var(--atelier-fg);
+  text-decoration: none;
+}
+
+.home-photos-frame {
+  display: block;
+  overflow: hidden;
+  background: var(--atelier-surface-lowest);
+}
+
+.home-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.home-photos-name {
+  padding-top: 0.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.home-photos a:hover .home-photos-name {
+  color: var(--atelier-accent);
+}
+
+.home-photos-event {
+  font-size: 0.875rem;
+  color: var(--atelier-fg-muted);
+}
+
+.home-gallery .home-panel {
+  width: min(42rem, 45vw);
+}

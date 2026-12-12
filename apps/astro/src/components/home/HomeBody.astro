@@ -39,12 +39,8 @@ const fresh = <T,>(key: string, fetcher: () => Promise<T>, ms: number) =>
 
 const photoCatalog = within(getPhotoCatalog(), 700).catch(() => null);
 const report = withinLastGood(
-  'events:report',
-  withLastGoodState(
-    'events:report',
-    () => getEventernoteReport(),
-    (value) => !value.attendanceIncomplete
-  ).then(({ value }) => value),
+  'home:events',
+  withLastGoodState('home:events', () => getEventernoteReport()).then(({ value }) => value),
   700
 ).catch(() => null);
 const career = fresh(
@@ -153,7 +149,6 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 <section
   class="home-chapter home-work"
   data-tour-stop="projects"
-  data-tour-pose={JSON.stringify({ position: [0.35, 1.6, -0.2], lookAt: [-1.55, 0.95, -0.9] })}
   data-home-degraded={careerRecords === null ? '' : undefined}
   aria-labelledby="home-work"
 >
@@ -304,7 +299,6 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 <section
   class="home-chapter home-notes"
   data-tour-stop="notes"
-  data-tour-pose={JSON.stringify({ position: [-0.15, 1.45, -1.45], lookAt: [-1.77, 1.25, -1.2] })}
   data-home-degraded={noteRecords === null ? '' : undefined}
   aria-labelledby="home-notes"
 >
