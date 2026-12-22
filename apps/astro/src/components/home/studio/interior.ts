@@ -93,7 +93,11 @@ const entrance = (room: Parts) => {
     plate.box('porcelain', [-0.257, y, 1.834], [0.024, 0.034, 0.01], 0.003);
   plate.box('standby', [-0.257, 1.14, 1.828], [0.01, 0.003, 0.002]);
 
-  hall.box('rubber', [2.31, 1.079, 1.845], [1.812, 2.158, 0.01]);
+  const recess = room.group('Closet recess');
+  recess.box('plaster', [2.31, 1.08, 2.44], [1.9, 2.2, 0.04]);
+  for (const x of [1.386, 3.234]) recess.box('plaster', [x, 1.08, 2.13], [0.04, 2.2, 0.66]);
+  recess.box('ceiling', [2.31, 2.18, 2.13], [1.9, 0.04, 0.66]);
+  recess.box('oak', [2.31, 0.012, 2.13], [1.84, 0.024, 0.66]);
   hall.box('trim', [2.31, 2.185, 1.755], [1.92, 0.06, 0.15], 0.004);
   hall.box('trim', [2.31, 0.012, 1.75], [1.86, 0.024, 0.14], 0.003);
   for (const x of [1.373, 3.245]) hall.box('trim', [x, 1.09, 1.76], [0.05, 2.18, 0.14], 0.004);
@@ -140,7 +144,9 @@ export const architecture = (room: Parts) => {
   structure.box('oak', [0.745, -0.02, -0.025], [5.1, 0.04, 3.8]).name = 'Floor';
   const ceiling = structure.box('ceiling', [0.745, 2.405, -0.025], [5.24, 0.11, 3.98]);
   ceiling.name = 'Ceiling';
-  structure.box('plaster', [0.745, 1.175, 1.89], [5.24, 2.35, 0.08]);
+  structure.box('plaster', [-0.2375, 1.175, 1.89], [3.275, 2.35, 0.08]);
+  structure.box('plaster', [3.2925, 1.175, 1.89], [0.145, 2.35, 0.08]);
+  structure.box('plaster', [2.31, 2.255, 1.89], [1.82, 0.19, 0.08]);
   for (const x of [-1.826, 3.316]) {
     const inward = x < 0 ? 1 : -1;
     structure.box('plaster', [x, 1.175, -0.025], [0.092, 2.35, 3.8]);
