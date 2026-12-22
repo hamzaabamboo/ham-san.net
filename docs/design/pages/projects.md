@@ -11,7 +11,7 @@ This is the catalogue of Ham's web projects and experiments: active work first, 
 ## Anatomy
 
 ```
-Work & Experiments.                          (h1, amber eyebrow chip above)
+Things I've built                            (h1, amber eyebrow chip above)
 Web projects, small tools, and experiments I have worked on.
 ┌ Active 18 ┬ Inactive 24 ┬ Latest 2025 ┐
 Active ─────────────────────────────────────────────

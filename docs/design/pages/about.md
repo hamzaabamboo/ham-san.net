@@ -11,7 +11,7 @@ This is the professional profile: what Ham does, where Ham has worked, education
 ## Anatomy
 
 ```
-A generalist who builds for the web.        (h1, amber eyebrow chip above)
+Frontend engineer in Tokyo                  (h1, amber eyebrow chip above)
 lede
 ┌ sidebar ─────────────┐  Experience ─────────────────────
 │ Current stack chips  │  ● Frontend Engineer   card
