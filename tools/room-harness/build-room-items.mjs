@@ -50,7 +50,7 @@ for (const file of readdirSync(source).filter((name) => name.endsWith('.glb')).s
   await document.transform(flatten(), join(), weld());
   const before = triangles(document);
   const ratio = Math.min(1, (detail[id] ?? 7000) / before);
-  await document.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.004 }));
+  await document.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: id.startsWith('plush') ? 0.02 : 0.004 }));
   const { min, max } = getBounds(document.getRoot().listScenes()[0]);
   const scale = 1 / (max[1] - min[1]);
   const nodes = document.getRoot().listScenes()[0].listChildren();
