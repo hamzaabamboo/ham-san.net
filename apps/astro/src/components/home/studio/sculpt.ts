@@ -1,7 +1,5 @@
 import * as THREE from 'three';
 
-type Profile = [forward: number, height: number, halfWidth: number][];
-
 const grid = (
   columns: number,
   rows: number,
@@ -65,36 +63,6 @@ export const pleats = (width: number, height: number, folds: number, depth: numb
     width * 9,
     height * 4
   );
-
-export const shell = (profile: Profile, thickness: number, cup: number) => {
-  const spine = new THREE.CatmullRomCurve3(
-    profile.map(([forward, height]) => new THREE.Vector3(-forward, height, 0))
-  );
-  const widths = new THREE.SplineCurve(
-    profile.map(([, , half], i) => new THREE.Vector2(i / (profile.length - 1), half))
-  );
-  const surface = (u: number, v: number, offset: number) => {
-    const across = u * 2 - 1;
-    const point = spine.getPoint(v);
-    const tangent = spine.getTangent(v);
-    const normal = new THREE.Vector3(tangent.y, -tangent.x, 0).multiplyScalar(-1).normalize();
-    const end = Math.min(1, Math.min(v, 1 - v) / 0.12);
-    const half = widths.getPoint(v).y * (0.72 + 0.28 * Math.sqrt(1 - (1 - end) ** 2));
-    const lift = cup * Math.abs(across) ** 2.4 * Math.sin(Math.PI * Math.min(1, v * 0.8 + 0.2));
-    return point.addScaledVector(normal, lift + offset).setZ(across * half);
-  };
-  return grid(
-    64,
-    44,
-    (u, v) => {
-      const side = u < 0.5 ? u * 2 : 2 - u * 2;
-      const round = Math.sqrt(Math.max(0, 1 - Math.abs(side * 2 - 1) ** 14));
-      const taper = Math.sqrt(Math.max(0, 1 - Math.abs(v * 2 - 1) ** 20));
-      return surface(side, v, (u < 0.5 ? 1 : -1) * thickness * 0.5 * round * taper);
-    },
-    true
-  );
-};
 
 const ripple = (x: number, y: number, seed: number) =>
   Math.sin(x * 1.7 + seed + 1.3 * Math.sin(y * 2.1 + seed * 2.3)) *

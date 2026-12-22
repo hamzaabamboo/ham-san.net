@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createBoard, createKeycap } from '../keycap';
 import { createKeyLight } from '../key-light';
 import type { Parts } from './parts';
-import { outline, shell, slab } from './sculpt';
+import { outline, slab } from './sculpt';
 
 export const keyCenter = new THREE.Vector3(-1.28, 0.736, -0.961);
 export const keyPitch = 0.019;
@@ -66,52 +66,6 @@ const keyboard = (desk: Parts) => {
       press(held, delta);
     }
   };
-};
-
-const seating = (room: Parts) => {
-  const chair = room.group('Chair');
-  chair.root.position.set(-0.62, 0, -0.78);
-  chair.root.rotation.y = -0.16;
-  chair.mesh(
-    shell(
-      [
-        [0.245, 0.418, 0.19],
-        [0.2, 0.438, 0.222],
-        [0.06, 0.428, 0.236],
-        [-0.09, 0.428, 0.238],
-        [-0.178, 0.472, 0.236],
-        [-0.218, 0.565, 0.232],
-        [-0.24, 0.69, 0.226],
-        [-0.262, 0.8, 0.2],
-        [-0.27, 0.846, 0.165]
-      ],
-      0.021,
-      0.062
-    ),
-    'cognac',
-    [0, 0, 0]
-  );
-  chair.mesh(
-    shell(
-      [
-        [-0.158, 0.5, 0.172],
-        [-0.186, 0.58, 0.19],
-        [-0.206, 0.69, 0.188],
-        [-0.226, 0.79, 0.16]
-      ],
-      0.044,
-      0.034
-    ),
-    'cream',
-    [0, 0, 0]
-  );
-  chair.drum('steel', [0, 0.402, 0], 0.115, 0.012);
-  for (const x of [-1, 1]) {
-    for (const z of [-1, 1]) {
-      chair.rod('steel', [x * 0.1, 0.405, z * 0.1], [x * 0.226, 0.012, z * 0.216], 0.0115, 16);
-      chair.drum('rubber', [x * 0.227, 0.007, z * 0.217], 0.014, 0.014, 'y', 16);
-    }
-  }
 };
 
 const mats = (room: Parts) => {
@@ -260,7 +214,6 @@ export const workbench = (room: Parts) => {
   monitor(desk);
   mats(room);
   airConditioner(room);
-  seating(room);
   piano(room);
   return keyboard(desk);
 };

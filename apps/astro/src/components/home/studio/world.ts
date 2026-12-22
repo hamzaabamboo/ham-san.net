@@ -6,6 +6,7 @@ import { gallery } from './gallery';
 import { hangPrints } from './prints';
 import { lightBlades } from './blades';
 import { toys } from './toys';
+import { furnish } from './items';
 import { workbench } from './workbench';
 import { illuminate } from './lighting';
 import { floorplan } from './floorplan';
@@ -82,7 +83,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   };
 
   const load = async () => {
-    await textured;
+    await Promise.all([textured, furnish(room)]);
     if (disposed) return;
     room.updateMatrixWorld(true);
     renderer.shadowMap.needsUpdate = true;
