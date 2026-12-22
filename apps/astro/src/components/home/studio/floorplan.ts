@@ -17,7 +17,7 @@ export const floorplan: Navigation = {
     projects: { position: [-1.66, 1.15, -0.84], camera: [-0.456, 1.377, -0.4549] },
     nesoberi: { position: [0.64, 0.5798, -1.75], camera: [0.682, 0.95, -1.0825] },
     penlight: { position: [3.209, 1.651, 1.1561], camera: [2.2634, 2.001, 0.7115] },
-    notes: { position: [-1.771, 1.36, -1.4], camera: [-0.72, 1.56, -0.95] },
+    notes: { position: [1.95, 0.395, -0.752], camera: [1.46, 0.98, -0.2] },
     rubik: { position: [2.0594, 0.3885, -0.5356], camera: [1.5205, 0.95, -0.3152] },
     cardistry: { position: [1.79, 0.3695, -0.522], camera: [1.1188, 0.95, -0.1851] },
     penspinning: { position: [1.951, 0.3785, -0.44], camera: [1.3304, 0.95, -0.2126] },

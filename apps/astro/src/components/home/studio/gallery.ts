@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import { pause, type Parts } from './parts';
 import { buildCamera } from './camera';
 import { library } from './library';
+import { notebook } from './notebook';
 
 const lowTable = (room: Parts) => {
   const table = room.group('Low table');
@@ -83,9 +84,10 @@ const cameraShelf = (room: Parts) => {
 };
 
 export const gallery = async (room: Parts, print: (name: string) => THREE.Texture) => {
-  library(room, print);
+  await library(room, print);
   await pause();
   lowTable(room);
+  notebook(room);
   await pause();
   darts(room);
   await pause();

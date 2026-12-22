@@ -25,7 +25,7 @@ export const hangPrints = (room: Parts, print: (name: string) => THREE.Texture) 
   sheet(walls, print('poster-group'), [-1.777, 1.64, -1.18], [0.45, 0.6], left, 0.28);
   sheet(walls, print('poster-yellow'), [0.76, 1.87, 1.847], [0.6, 0.6], Math.PI, 0.28);
   sheet(walls, print('print-portrait'), [0.8, 1.3, 1.847], [0.39, 0.52], Math.PI, 0.28);
-  const notes = room.group('Handwritten notes', 'notes');
+  const notes = room.group('Handwritten notes');
   sheet(notes, print('poster-notes'), [-1.777, 1.55, -1.585], [0.31, 0.55], left, 0.85);
 
   const tapestry = room.group('Tapestry');
