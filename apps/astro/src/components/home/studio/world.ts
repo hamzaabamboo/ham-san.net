@@ -53,7 +53,11 @@ const discard = (object: THREE.Object3D) => {
 
 export type Compile = (object: THREE.Object3D, scene: THREE.Scene) => Promise<void>;
 
-export const createWorld = async (renderer: THREE.WebGLRenderer, mobile: boolean) => {
+export const createWorld = async (
+  renderer: THREE.WebGLRenderer,
+  mobile: boolean,
+  wanted: () => boolean
+) => {
   const scene = new THREE.Scene();
   let texturesReady = () => {};
   const textured = new Promise<void>((resolve) => {
@@ -61,24 +65,30 @@ export const createWorld = async (renderer: THREE.WebGLRenderer, mobile: boolean
   });
   const { palette, print, complete } = finishes(() => texturesReady(), mobile);
   const build = new Parts(palette, 'Atelier');
-  await pause();
+  const left = async () => {
+    await pause();
+    if (wanted()) return false;
+    discard(build.root);
+    return true;
+  };
+  if (await left()) return;
   const { doors, lights, ceiling } = architecture(build);
-  await pause();
+  if (await left()) return;
   const keyboard = workbench(build);
-  await pause();
+  if (await left()) return;
   await gallery(build, print);
-  await pause();
+  if (await left()) return;
   const backdrops = hangPrints(build, print);
   await toys(build);
-  await pause();
+  if (await left()) return;
   freshMattes();
   deskware(build);
-  await pause();
+  if (await left()) return;
   await keepsakes(build, print);
-  await pause();
+  if (await left()) return;
   batchParts(build.root);
   complete();
-  await pause();
+  if (await left()) return;
   const rotor = build.root.getObjectByName('Desk fan rotor');
   const pulseBlades = lightBlades(build.root);
   const room = build.root;
@@ -94,16 +104,16 @@ export const createWorld = async (renderer: THREE.WebGLRenderer, mobile: boolean
   let fanSpeed = 0;
   let loaded = false;
   let baked = '';
-  let wanted = '';
+  let request = '';
   const setLighting = (evening: boolean, left: boolean, right: boolean, curtainsOpen: boolean) => {
     night = evening;
     open = curtainsOpen;
     for (const object of backdrops)
       object.visible = (object.userData.roomBackdrop === 'night') === night;
     scene.background = new THREE.Color(night ? 0x122644 : 0xabcde7);
-    wanted = `${night} ${left} ${right} ${open}`;
-    if (wanted === baked) return;
-    if (loaded) baked = wanted;
+    request = `${night} ${left} ${right} ${open}`;
+    if (request === baked) return;
+    if (loaded) baked = request;
     light.set(night, left, right, open, loaded);
   };
 
@@ -116,7 +126,7 @@ export const createWorld = async (renderer: THREE.WebGLRenderer, mobile: boolean
     await Promise.all([textured, furnish(room, 'items', furniture)]);
     if (disposed) return;
     settle();
-    const applied = wanted;
+    const applied = request;
     await light.rehearse(() => compile(scene, scene));
     if (disposed) return;
     loaded = true;
@@ -178,4 +188,4 @@ export const createWorld = async (renderer: THREE.WebGLRenderer, mobile: boolean
     }
   };
 };
-export type World = Awaited<ReturnType<typeof createWorld>>;
+export type World = NonNullable<Awaited<ReturnType<typeof createWorld>>>;

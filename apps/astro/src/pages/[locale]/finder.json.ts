@@ -85,9 +85,7 @@ export const GET: APIRoute = async ({ params }) => {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'public, max-age=60',
-      'CDN-Cache-Control': complete
-        ? 'public, max-age=3600, must-revalidate'
-        : 'public, max-age=60, must-revalidate'
+      'CDN-Cache-Control': complete ? 'public, max-age=60, must-revalidate' : 'no-store'
     }
   });
 };

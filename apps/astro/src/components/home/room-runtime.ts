@@ -57,10 +57,10 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const world = await createWorld(renderer, mobile);
-  if (signal.aborted || !root.isConnected) {
+  const world = await createWorld(renderer, mobile, () => root.isConnected);
+  if (!world || !root.isConnected) {
     ui.controller.abort();
-    world.dispose();
+    world?.dispose();
     renderer.dispose();
     return;
   }

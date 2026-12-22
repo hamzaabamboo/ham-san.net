@@ -23,11 +23,11 @@ const pageTitle = `${t('common.home')} | ${t('common.name')}`;
 const [data, status] = await Promise.all([
   loadHome(locale),
   Promise.race([
-    getHomepageStatus(locale),
+    getHomepageStatus(locale).then((value) => ({ value })),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 500))
   ]).catch(() => null)
 ]);
-const complete = Object.values(data).every((part) => part !== null);
+const complete = !!status && Object.values(data).every((part) => part !== null);
 Astro.response.headers.set(
   'CDN-Cache-Control',
   complete ? 'public, max-age=60, must-revalidate' : 'no-store'
@@ -59,7 +59,7 @@ Astro.response.headers.set(
               {t('home.view-my-work')}
             </a>
           </div>
-          <StatusRow locale={locale} status={status} />
+          <StatusRow locale={locale} status={status ? status.value : null} />
         </div>
       </section>
       <HomeBody locale={locale} data={data} />

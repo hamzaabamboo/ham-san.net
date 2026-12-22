@@ -12,6 +12,7 @@ import { createEventFormat } from '~/utils/eventernote-format';
 import {
   EVENTERNOTE_PROFILE_URL,
   EVENTERNOTE_USERNAME,
+  EVENTERNOTE_CACHE_TTL_MS,
   getEventernoteReport,
   type EventernoteReport
 } from '~/utils/eventernote-report';
@@ -41,7 +42,7 @@ try {
     () => getEventernoteReport(),
     (report) => !report.attendanceIncomplete
   );
-  stale = fromCache;
+  stale = fromCache || Date.now() - Date.parse(String(value.fetchedAt)) >= EVENTERNOTE_CACHE_TTL_MS;
   history = { ...value, cached: value.cached || fromCache };
 } catch {
   history = undefined;

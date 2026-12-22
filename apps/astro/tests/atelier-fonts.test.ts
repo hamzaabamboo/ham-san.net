@@ -127,7 +127,10 @@ describe('locale font loading', () => {
   test('locale fonts never block the page and survive a page swap', async () => {
     const layout = await read('apps/astro/src/layouts/BaseLayout.astro');
     expect(layout).not.toContain('onload=');
-    expect(layout).toContain('media="print" data-late-fonts');
+    const late = layout.match(/<link\b[^>]*data-late-fonts[^>]*>/)?.[0] ?? '';
+    expect(late).toContain('rel="preload"');
+    expect(late).toContain('data-astro-transition-persist');
+    expect(layout).not.toMatch(/<link\b[^>]*rel="stylesheet"/);
     expect(layout).toContain("document.addEventListener('astro:after-swap', useLateFonts)");
   });
 });

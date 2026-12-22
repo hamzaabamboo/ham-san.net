@@ -37,7 +37,6 @@ type Pagination = {
 
 const pageSize = 100;
 const cacheTtl = 60_000;
-const staleTtl = 300_000;
 const cacheLimit = 4;
 const cache = new Map<string, { value: CatalogResult; storedAt: number }>();
 const inFlight = new Map<string, Promise<CatalogResult>>();
@@ -334,7 +333,7 @@ export const getPhotoCatalog = async (): Promise<CatalogResult> => {
 
   const pending = inFlight.get(key);
   if (pending) {
-    if (cached && age >= 0 && age < staleTtl) return cached.value;
+    if (cached) return cached.value;
     return pending;
   }
 
@@ -350,7 +349,7 @@ export const getPhotoCatalog = async (): Promise<CatalogResult> => {
     .finally(() => inFlight.delete(key));
 
   inFlight.set(key, request);
-  if (cached && age >= 0 && age < staleTtl) {
+  if (cached) {
     void request.catch(() => undefined);
     return cached.value;
   }

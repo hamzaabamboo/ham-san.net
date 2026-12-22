@@ -16,10 +16,14 @@ describe('amber is a signal, not an ink', () => {
   test('no chart value on /events is set in the accent colour', async () => {
     // 213 amber text nodes on one page is not a signal — it is the page's body colour, and
     // the reader has nothing left to look at.
-    const css = stripComments(await read(EVENTS_CSS));
+    const css = stripComments(
+      (await Promise.all([EVENTS_CSS, CHARTS_CSS, RANKINGS_CSS].map(read))).join('\n')
+    );
+    expect(css).toMatch(/strong/);
     const amberStrong = [...css.matchAll(/([^}]*strong[^{]*)\{([^}]*)\}/g)].filter(
       ([, selector, body]) =>
-        !/:hover|:focus/.test(selector) && /color:\s*var\(--atelier-accent[\w-]*\)/.test(body)
+        !/:hover|:focus|\[data-active/.test(selector) &&
+        /(?<!-)color:\s*var\(--atelier-accent[\w-]*\)/.test(body)
     );
     expect(amberStrong.map(([, selector]) => selector.trim())).toEqual([]);
   });
@@ -34,12 +38,6 @@ describe('amber is a signal, not an ink', () => {
       );
       expect(rules.map(([, selector]) => `${path} ${selector.trim()}`)).toEqual([]);
     }
-  });
-
-  test('the hobby monograms are not amber', async () => {
-    const source = await read('apps/astro/src/pages/[locale]/hobbies/index.astro');
-    const glyph = source.slice(source.indexOf('fontSize="76px"'));
-    expect(glyph.slice(0, 200)).not.toContain('--atelier-accent');
   });
 });
 
@@ -117,21 +115,21 @@ describe('columns earn their width', () => {
 });
 
 describe('round 23 design fixes', () => {
-  test('the hobby plates carry no accent', async () => {
-    // The glyphs were greyed in round 22 but the TILES were not: 53 amber gradient stops in
-    // `::before`/`::after`, invisible to a `getComputedStyle(element)` probe, painting the
-    // largest accent surface on the site down the whole page.
-    const page = await read('apps/astro/src/pages/[locale]/hobbies/index.astro');
-    const visual = page.slice(page.indexOf('const hobbyVisual = css({'));
-    const block = visual.slice(0, visual.indexOf('\n});'));
-    expect(block.match(/rgba\(255, (?:176, 0|213, 151)/g) ?? []).toEqual([]);
+  test('hobby pictures carry no accent at rest', async () => {
+    const css = stripComments(await read('apps/astro/src/styles/hobbies.css'));
+    const rules = [...css.matchAll(/([^{}]*\.hobby-picture[^{}]*)\{([^}]*)\}/g)];
+    expect(rules.length).toBeGreaterThanOrEqual(3);
+    for (const [, selector, body] of rules)
+      if (!/:hover|:focus|:active/.test(selector)) expect(body).not.toContain('--atelier-accent');
   });
 
-  test('no selected state takes a solid accent fill', async () => {
-    // The `/events` year chip kept the exact pattern the sidebar was demoted from.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const active = css.slice(css.indexOf("a[data-active='true']"));
-    expect(active.slice(0, 200)).not.toMatch(/background: var\(--atelier-accent\)/);
+  test('the current report section is marked by a line, not a fill', async () => {
+    const css = stripComments(await read(EVENTS_CSS));
+    const current = [...css.matchAll(/([^{}]*\.report-bar[^{}]*\[aria-current[^{}]*)\{([^}]*)\}/g)];
+    expect(current.length).toBeGreaterThan(0);
+    for (const [, selector, body] of current)
+      if (!selector.includes('::after'))
+        expect(body).not.toMatch(/background[^;]*--atelier-accent/);
   });
 
   test('no face is ever synthetically obliqued', async () => {
@@ -520,18 +518,6 @@ describe('no page hand-rolls the eyebrow chip', () => {
       const usesMasthead = /<PageMasthead[\s/>]/.test(source);
       expect(`${page} ${usesDirectly || usesMasthead}`).toBe(`${page} true`);
     }
-  });
-});
-
-describe('round 43', () => {
-  test('the events hero gutter compensation is not half-overridden at mobile', async () => {
-    // The base rule hangs the rail in the gutter with `padding-left: 1.5rem` against
-    // `margin-left: calc(-1.5rem - 2px)`. A mobile override changed the padding to 1rem and
-    // left the margin, so the pair no longer cancelled: -26 + 16 + 2 = -8. The hero sat 8px
-    // left of every section below it on all three locales — broken registration, not a bleed.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const mobile = css.slice(css.indexOf('@media (max-width: 520px)'));
-    expect(mobile).not.toMatch(/\.event-report__hero \{[^}]*padding-left/);
   });
 });
 

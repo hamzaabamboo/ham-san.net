@@ -53,10 +53,13 @@ const localeFonts = localeFontHref(lang);
         <>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-          <link rel="stylesheet" href={localeFonts} media="print" data-late-fonts />
-          <noscript>
-            <link rel="stylesheet" href={localeFonts} />
-          </noscript>
+          <link
+            rel="preload"
+            as="style"
+            href={localeFonts}
+            data-late-fonts
+            data-astro-transition-persist={`fonts-${lang}`}
+          />
         </>
       )
     }
@@ -71,13 +74,9 @@ const localeFonts = localeFontHref(lang);
 <script>
   const useLateFonts = () =>
     document
-      .querySelectorAll<HTMLLinkElement>('link[data-late-fonts][media="print"]')
+      .querySelectorAll<HTMLLinkElement>('link[data-late-fonts][rel="preload"]')
       .forEach((link) => {
-        const show = () => {
-          link.media = 'all';
-        };
-        if (link.sheet) show();
-        else link.addEventListener('load', show, { once: true });
+        link.rel = 'stylesheet';
       });
   document.addEventListener('astro:after-swap', useLateFonts);
   useLateFonts();
