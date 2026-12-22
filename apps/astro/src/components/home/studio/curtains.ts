@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Finishes } from './surfaces';
 import { pleats } from './sculpt';
 
-const gathered = 0.42;
+const gathered = 0.405;
 const panels = [
   {
     cloth: 'olive',
@@ -14,8 +14,8 @@ const panels = [
     z: -1.735
   },
   { cloth: 'olive', open: 0.05, closed: -0.11, width: 0.46, top: 2.205, bottom: 0.03, z: -1.735 },
-  { cloth: 'powder', open: 1.36, closed: 1.665, width: 0.42, top: 2.205, bottom: 0.32, z: -1.785 },
-  { cloth: 'powder', open: 2.94, closed: 2.64, width: 0.42, top: 2.205, bottom: 0.32, z: -1.785 }
+  { cloth: 'powder', open: 1.36, closed: 1.665, width: 0.42, top: 2.205, bottom: 0.32, z: -1.752 },
+  { cloth: 'powder', open: 2.94, closed: 2.64, width: 0.42, top: 2.205, bottom: 0.32, z: -1.752 }
 ] as const;
 
 export const hangCurtains = (room: THREE.Object3D, palette: Finishes) => {

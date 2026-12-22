@@ -1,5 +1,4 @@
 import type { Parts } from './parts';
-import { beanbag } from './sculpt';
 import { shelveBooks } from './books';
 import { buildCamera } from './camera';
 
@@ -88,7 +87,6 @@ const library = (room: Parts) => {
         0.003
       );
   }
-  room.mesh(beanbag(0.43, 0.47), 'beige', [1.99, 0.002, 0.557]);
 };
 
 const darts = (room: Parts) => {

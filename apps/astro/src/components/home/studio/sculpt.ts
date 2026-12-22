@@ -64,43 +64,6 @@ export const pleats = (width: number, height: number, folds: number, depth: numb
     height * 4
   );
 
-const ripple = (x: number, y: number, seed: number) =>
-  Math.sin(x * 1.7 + seed + 1.3 * Math.sin(y * 2.1 + seed * 2.3)) *
-  Math.sin(y * 1.9 - seed + 1.1 * Math.sin(x * 1.3 - seed * 1.7));
-
-const crease = (x: number, y: number, seed: number) => 1 - Math.abs(ripple(x, y, seed)) ** 0.55;
-
-export const beanbag = (radius: number, height: number) => {
-  const place = (u: number, v: number) => {
-    const polar = v * Math.PI;
-    const angle = u * Math.PI * 2;
-    const facing = Math.cos(angle - 2.7);
-    const direction = new THREE.Vector3(
-      Math.sin(polar) * Math.cos(angle),
-      -Math.cos(polar),
-      Math.sin(polar) * Math.sin(angle)
-    );
-    const { x, y, z } = direction;
-    const belly = 1 + 0.07 * Math.sin(angle * 2 + 0.6) + 0.05 * Math.sin(angle * 3 - 1.1);
-    const upper = Math.max(0, y);
-    const wrinkle =
-      0.022 * crease(x * 2.4 + z, y * 3.4 + z * 1.6, 0.4) +
-      0.013 * crease(z * 4.2 - x * 2, y * 5.2 + x, 2.1) +
-      0.007 * crease(x * 8 + y * 3, z * 8 - y * 5, 4.2);
-    const tension = 0.35 + 0.65 * Math.exp(-(((y + 0.25) / 0.5) ** 2)) + 0.4 * upper ** 3;
-    const reach = belly * (1 - wrinkle * tension * 2.2);
-    const crown = height * (0.5 + 0.5 * Math.sign(y) * Math.abs(y) ** 0.86);
-    const lean = 0.14 * upper * (1 - facing * 0.4);
-    const seat = 0.24 * height * Math.max(0, facing + 0.25) * Math.exp(-(((y - 0.72) / 0.3) ** 2));
-    return new THREE.Vector3(
-      x * radius * reach + lean * 0.5,
-      Math.max(0, crown - seat - wrinkle * tension * 0.5),
-      z * radius * reach - lean * 0.3
-    );
-  };
-  return scaleUv(grid(220, 120, place, true), 34, 13);
-};
-
 export const slab = (outline: THREE.Shape, depth: number, bevel: number, segments = 4) => {
   const geometry = new THREE.ExtrudeGeometry(outline, {
     depth: Math.max(0.0001, depth - bevel * 2),

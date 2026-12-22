@@ -15,7 +15,8 @@ type Placement = {
 const left = -Math.PI / 2;
 
 const placements: Placement[] = [
-  { id: 'chair', at: [-0.62, 0.018, -0.78], height: 0.84, turn: left - 0.16 }
+  { id: 'chair', at: [-0.62, 0.018, -0.78], height: 0.84, turn: left - 0.16 },
+  { id: 'beanbag', at: [1.99, 0, 0.557], height: 0.6, turn: left + 0.35 }
 ];
 
 export const furnish = async (room: THREE.Object3D) => {

@@ -66,9 +66,10 @@ for (const file of readdirSync(source).filter((name) => name.endsWith('.glb')).s
       (z - (min[2] + max[2]) / 2) * scale
     ]);
   for (const material of document.getRoot().listMaterials()) {
+    const painted = material.getName() === 'srgb';
     material.setName(id).setDoubleSided(false).setMetallicRoughnessTexture(null);
     material.setMetallicFactor(0).setRoughnessFactor(0.62);
-    await encodeColour(material.getBaseColorTexture());
+    if (!painted) await encodeColour(material.getBaseColorTexture());
   }
   console.log(id, Math.round(before), '->', Math.round(triangles(document)), 'triangles');
   const map = mergeDocuments(collection, document);
