@@ -55,19 +55,4 @@ export const hangPrints = (room: Parts, print: (name: string) => THREE.Texture) 
     for (const side of [-0.045, 0.045])
       towels.box('enamel', [3.214, 1.395 - drop, z + side], [0.018, 0.034, 0.012], 0.003);
   }
-
-  return (['day', 'night'] as const).map((phase) => {
-    const view = new THREE.Mesh(
-      new THREE.PlaneGeometry(15, 5),
-      new THREE.MeshBasicMaterial({
-        map: print(`backdrop-${phase}`),
-        color: new THREE.Color().setScalar(phase === 'day' ? 1.45 : 1.1),
-        fog: false
-      })
-    );
-    view.position.set(0.3, 1.75, -6.6);
-    view.userData.roomBackdrop = phase;
-    view.raycast = () => {};
-    return view;
-  });
 };

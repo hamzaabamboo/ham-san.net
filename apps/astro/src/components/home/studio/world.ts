@@ -14,6 +14,8 @@ import { workbench } from './workbench';
 import { illuminate } from './lighting';
 import { floorplan } from './floorplan';
 import { hangCurtains } from './curtains';
+import { closet } from './closet';
+import { outside } from './outside';
 
 export type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 export type Navigation = {
@@ -78,7 +80,9 @@ export const createWorld = async (
   if (await left()) return;
   await gallery(build, print);
   if (await left()) return;
-  const backdrops = hangPrints(build, print);
+  hangPrints(build, print);
+  closet(build);
+  const outdoors = outside(build, print);
   await toys(build);
   if (await left()) return;
   freshMattes();
@@ -95,12 +99,12 @@ export const createWorld = async (
   scene.add(room);
   const light = illuminate(scene, renderer, lights, ceiling, mobile);
   const drapes = hangCurtains(room, palette);
-  room.add(...backdrops);
+  room.add(...outdoors.objects);
   let disposed = false;
   let night = false;
   let curtain = 0;
   let open = true;
-  let closet = 0;
+  let opening = 0;
   let fanSpeed = 0;
   let loaded = false;
   let baked = '';
@@ -108,8 +112,7 @@ export const createWorld = async (
   const setLighting = (evening: boolean, left: boolean, right: boolean, curtainsOpen: boolean) => {
     night = evening;
     open = curtainsOpen;
-    for (const object of backdrops)
-      object.visible = (object.userData.roomBackdrop === 'night') === night;
+    outdoors.set(night);
     scene.background = new THREE.Color(night ? 0x122644 : 0xabcde7);
     request = `${night} ${left} ${right} ${open}`;
     if (request === baked) return;
@@ -166,12 +169,12 @@ export const createWorld = async (
       pressed: boolean
     ) {
       drapes.time.value = seconds;
-      const prev = closet;
-      closet = reduced
+      const prev = opening;
+      opening = reduced
         ? Number(closetOpen)
-        : THREE.MathUtils.damp(closet, Number(closetOpen), 6, delta);
-      for (const [i, door] of doors.entries()) door.position.x = (i ? -0.43 : 0.43) * closet;
-      if (Math.abs(closet - prev) > 0.0001) renderer.shadowMap.needsUpdate = true;
+        : THREE.MathUtils.damp(opening, Number(closetOpen), 6, delta);
+      for (const [i, door] of doors.entries()) door.position.x = (i ? -0.43 : 0.43) * opening;
+      if (Math.abs(opening - prev) > 0.0001) renderer.shadowMap.needsUpdate = true;
       curtain = reduced ? Number(!open) : THREE.MathUtils.damp(curtain, Number(!open), 5, delta);
       drapes.draw(curtain);
       fanSpeed = THREE.MathUtils.damp(fanSpeed, Number(fan), 2, delta);
@@ -179,6 +182,7 @@ export const createWorld = async (
       if (!reduced) pulseBlades(seconds);
       keyboard.update(seconds, delta, night, pressed);
       light.tick(seconds);
+      outdoors.tick(seconds);
     },
     dispose() {
       disposed = true;

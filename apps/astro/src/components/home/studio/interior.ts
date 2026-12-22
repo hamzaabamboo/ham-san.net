@@ -54,16 +54,6 @@ const windowWall = (room: Parts) => {
   ])
     wall.box('frosted', [x, 1.5, z], [0.86, 1.06, 0.005]);
   wall.box('trim', [2.159, 0.888, -1.86], [1.86, 0.026, 0.11], 0.004);
-
-  const balcony = room.group('Balcony');
-  balcony.box('concrete', [-0.75, -0.058, -2.58], [2.56, 0.12, 1.32]);
-  balcony.box('concrete', [-0.75, 2.635, -2.57], [2.56, 0.13, 1.34]);
-  balcony.box('concrete', [-0.75, 0.13, -3.21], [2.56, 0.3, 0.085]);
-  for (const x of [-1.998, 0.485]) balcony.box('concrete', [x, 1.28, -2.58], [0.1, 2.58, 1.3]);
-  for (const y of [0.36, 1.086])
-    balcony.box('enamel', [-0.75, y, -3.19], [2.56, 0.04, 0.05], 0.008);
-  for (let i = 0; i < 20; i++)
-    balcony.box('enamel', [-1.9 + i * 0.12, 0.72, -3.19], [0.018, 0.72, 0.018]);
 };
 
 const entrance = (room: Parts) => {
@@ -92,12 +82,6 @@ const entrance = (room: Parts) => {
   for (const y of [1.145, 1.195])
     plate.box('porcelain', [-0.257, y, 1.834], [0.024, 0.034, 0.01], 0.003);
   plate.box('standby', [-0.257, 1.14, 1.828], [0.01, 0.003, 0.002]);
-
-  const recess = room.group('Closet recess');
-  recess.box('plaster', [2.31, 1.08, 2.44], [1.9, 2.2, 0.04]);
-  for (const x of [1.386, 3.234]) recess.box('plaster', [x, 1.08, 2.13], [0.04, 2.2, 0.66]);
-  recess.box('ceiling', [2.31, 2.18, 2.13], [1.9, 0.04, 0.66]);
-  recess.box('oak', [2.31, 0.012, 2.13], [1.84, 0.024, 0.66]);
   hall.box('trim', [2.31, 2.185, 1.755], [1.92, 0.06, 0.15], 0.004);
   hall.box('trim', [2.31, 0.012, 1.75], [1.86, 0.024, 0.14], 0.003);
   for (const x of [1.373, 3.245]) hall.box('trim', [x, 1.09, 1.76], [0.05, 2.18, 0.14], 0.004);
