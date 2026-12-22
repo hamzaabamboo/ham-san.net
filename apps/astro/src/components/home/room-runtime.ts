@@ -3,7 +3,8 @@ import { bind } from './studio/bindings';
 import { createWorld } from './studio/world';
 import { createLens } from './studio/lens';
 import { explore } from './studio/explore';
-import { entrance, frameShot, track } from './studio/shots';
+import type { Point } from './studio/parts';
+import { entrance, frameShot, shot, track } from './studio/shots';
 import { switches } from './studio/switches';
 
 export type RoomTour = {
@@ -11,6 +12,13 @@ export type RoomTour = {
   progress: () => number;
   reducedMotion: () => boolean;
   entrySource: () => HTMLElement | null;
+};
+
+type FreeView = { eye: Point; aim: Point; fov?: number };
+
+const freeView = () => {
+  const view = (window as Window & { roomView?: FreeView }).roomView;
+  return view && shot(view.eye, view.aim, view.fov ?? 45, 0, 0, 0);
 };
 
 export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomTour) => {
@@ -131,7 +139,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     const base = tour
       ? track(tour.stops, current, aspect, reduced ? 0 : clock, parallax)
       : entrance();
-    const pose = room.pose(now, dt, base, reduced);
+    const pose = (import.meta.env.DEV && freeView()) || room.pose(now, dt, base, reduced);
     if (reduced && !dirty && !room.moving) return;
     dirty = false;
     const macro = pose.macro === 1;

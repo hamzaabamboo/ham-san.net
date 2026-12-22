@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import type { Parts } from './parts';
 import { matte } from './mattes';
 import { lathe, slab } from './sculpt';
+import { trinkets } from './trinkets';
 
 const shrine = (room: Parts) => {
   const gate = room.group('Yellow torii', 'hobbies');
-  gate.root.position.set(3.0, 0.899, -1.495);
+  gate.root.position.set(3.185, 1.805, -0.235);
   gate.root.rotation.y = -Math.PI / 2;
   const yellow = matte(0xf4d12c);
   const beam = (width: number, y: number, thick: number, lift: number) => {
@@ -36,7 +37,7 @@ const shrine = (room: Parts) => {
   gate.box(matte(0xe2b91f), [0, 0.182, 0.013], [0.03, 0.036, 0.008], 0.002);
 
   const blue = room.group('Blue torii', 'hobbies');
-  blue.root.position.set(3.0, 1.0995, -0.685);
+  blue.root.position.set(3.075, 1.451, -0.672);
   blue.root.rotation.y = -Math.PI / 2;
   const sky = matte(0x8b9fd6);
   const cream = matte(0xf1dc9c);
@@ -122,7 +123,8 @@ const shrine = (room: Parts) => {
 
 const noodleCup = (room: Parts) => {
   const cup = room.group('Noodle cup', 'hobbies');
-  cup.root.position.set(2.985, 0.749, -0.612);
+  cup.root.position.set(3.0, 0.716, 0.212);
+  cup.root.scale.set(1.5, 1.15, 1.5);
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 512;
@@ -183,6 +185,20 @@ const noodleCup = (room: Parts) => {
     matte(0xe9e4da, 0.8, true),
     [0, 0, 0]
   );
+  for (const [x, z, tall, lean, turn, tint] of [
+    [0.018, -0.006, 0.2, 0.1, 0.2, 0xaadcf0],
+    [0.004, 0.008, 0.185, -0.08, -0.3, 0xf4f1ea],
+    [-0.008, -0.012, 0.16, 0.12, 0.3, 0xf39a3e],
+    [-0.02, 0.01, 0.165, -0.1, -0.1, 0xc9b8ea]
+  ]) {
+    const sleeve = cup.box(
+      matte(tint, 0.5),
+      [x, 0.105 + tall / 2, z],
+      [0.004, tall, 0.048],
+      0.0015
+    );
+    sleeve.rotation.set(lean, turn, 0);
+  }
 };
 
 const cheerFan = (room: Parts) => {
@@ -282,4 +298,5 @@ export const shelfware = (room: Parts) => {
   noodleCup(room);
   cheerFan(room);
   pyramid(room);
+  trinkets(room);
 };

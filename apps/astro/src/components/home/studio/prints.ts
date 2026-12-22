@@ -1,73 +1,6 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Parts, Point } from './parts';
 import { pleats } from './sculpt';
-
-const columns = 12;
-const rows = 9;
-
-type Row = { x: number; y: number; from: number; to: number; count: number; height: number };
-
-const lineups: Row[] = [
-  { x: 3.16, y: 1.752, from: -1.62, to: -1.12, count: 7, height: 0.2 },
-  { x: 3.06, y: 1.752, from: -1.6, to: -1.14, count: 7, height: 0.165 },
-  { x: 2.97, y: 1.752, from: -1.62, to: -1.12, count: 7, height: 0.13 },
-  { x: 3.14, y: 1.452, from: -1.02, to: -0.6, count: 6, height: 0.19 },
-  { x: 3.0, y: 1.452, from: -1.0, to: -0.6, count: 6, height: 0.15 },
-  ...[0, 1].flatMap((level) =>
-    [0, 1, 2].flatMap((column) => {
-      const z = 0.4733 - 0.3933 * column;
-      const y = 1.092 + level * 0.3;
-      return [
-        { x: 3.17, y, from: z - 0.15, to: z + 0.15, count: 5, height: 0.2 },
-        { x: 3.05, y, from: z - 0.13, to: z + 0.13, count: 4, height: 0.155 }
-      ];
-    })
-  ),
-  { x: 3.12, y: 1.692, from: -0.62, to: -0.08, count: 7, height: 0.17 }
-];
-
-const stands = (room: Parts, map: THREE.Texture) => {
-  const figures: THREE.BufferGeometry[] = [];
-  const bases: THREE.BufferGeometry[] = [];
-  let design = 0;
-  for (const { x, y, from, to, count, height } of lineups) {
-    for (let i = 0; i < count; i++) {
-      const cell = (design++ * 41) % (columns * rows);
-      const tall = height * (0.92 + 0.08 * Math.sin(design * 2.1));
-      const width = (tall * 2) / 3;
-      const figure = new THREE.PlaneGeometry(width, tall);
-      const { uv } = figure.attributes;
-      for (let v = 0; v < uv.count; v++)
-        uv.setXY(
-          v,
-          ((cell % columns) + uv.getX(v)) / columns,
-          (rows - 1 - Math.floor(cell / columns) + uv.getY(v)) / rows
-        );
-      const z = THREE.MathUtils.lerp(from, to, count > 1 ? i / (count - 1) : 0.5);
-      const turn = -Math.PI / 2 + 0.16 * Math.sin(design * 1.7);
-      const at = new THREE.Vector3(x + 0.008 * Math.sin(design * 3.1), y, z);
-      figures.push(figure.rotateY(turn).translate(at.x, at.y + tall / 2 + 0.003, at.z));
-      bases.push(
-        new THREE.CylinderGeometry(width * 0.3, width * 0.3, 0.003, 20).translate(
-          at.x,
-          at.y + 0.0015,
-          at.z
-        )
-      );
-    }
-  }
-  const acrylic = new THREE.MeshStandardMaterial({
-    map,
-    alphaTest: 0.5,
-    roughness: 0.22,
-    side: THREE.DoubleSide
-  });
-  const printed = room.mesh(mergeGeometries(figures), acrylic, [0, 0, 0]);
-  printed.name = 'Acrylic stands';
-  room.mesh(mergeGeometries(bases), 'glass', [0, 0, 0]);
-  [...figures, ...bases].forEach((geometry) => geometry.dispose());
-};
 
 export const hangPrints = (room: Parts, print: (name: string) => THREE.Texture) => {
   const sheet = (
@@ -102,13 +35,6 @@ export const hangPrints = (room: Parts, print: (name: string) => THREE.Texture) 
   const darts = room.group('Dart banner', 'darts');
   sheet(darts, print('dart-banner'), [0.795, 1.155, -1.758], [0.56, 0.224], 0, 0.92);
 
-  const frames = room.group('Framed pictures', 'hobbies');
-  for (const [index, name] of ['frame-1', 'frame-2', 'tapestry-portrait-dark'].entries()) {
-    const z = 0.52 - index * 0.21;
-    frames.box('veneer', [3.232, 1.8, z], [0.012, 0.21, 0.162], 0.002);
-    sheet(frames, print(name), [3.2255, 1.8, z], [0.142, 0.19], -left, 0.3);
-  }
-
   const towels = room.group('Live towels', 'events');
   const cloth = new THREE.MeshStandardMaterial({
     map: print('towels'),
@@ -129,7 +55,6 @@ export const hangPrints = (room: Parts, print: (name: string) => THREE.Texture) 
     for (const side of [-0.045, 0.045])
       towels.box('enamel', [3.214, 1.395 - drop, z + side], [0.018, 0.034, 0.012], 0.003);
   }
-  stands(room.group('Acrylic line-up', 'hobbies'), print('stands'));
 
   return (['day', 'night'] as const).map((phase) => {
     const view = new THREE.Mesh(

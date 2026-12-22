@@ -61,12 +61,12 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   const build = new Parts(palette, 'Atelier');
   const { doors, lights, ceiling } = architecture(build);
   const keyboard = workbench(build);
-  gallery(build);
+  gallery(build, print);
   const backdrops = hangPrints(build, print);
   toys(build);
   freshMattes();
   deskware(build);
-  keepsakes(build);
+  keepsakes(build, print);
   batchParts(build.root);
   const rotor = build.root.getObjectByName('Desk fan rotor');
   const pulseBlades = lightBlades(build.root);

@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 import type { Parts, Point } from './parts';
+import { belongings } from './belongings';
 import { clear, matte } from './mattes';
 import { lathe, outline, slab } from './sculpt';
 import { duffel } from './duffel';
+import { dyeworks } from './dye';
 import { pointedHat } from './hat';
+import { itabag } from './itabag';
+import { photobag } from './photobag';
 import { shelfware } from './shelfware';
+import { wallgoods } from './wallgoods';
 import { whiteCat } from './whitecat';
 
 const floorThings = (room: Parts) => {
@@ -40,7 +45,7 @@ const floorThings = (room: Parts) => {
       block.rotation.y = -a;
     }
 
-  const [cx, cz] = [2.42, -1.42];
+  const [cx, cz] = [2.3, -1.45];
   const cushion = room.group('Floor cushion');
   cushion.mesh(
     lathe(
@@ -226,7 +231,7 @@ const rackThings = (room: Parts) => {
 const cameraShelfThings = (room: Parts) => {
   const top = 0.981;
   const diffuser = room.group('Reed diffuser');
-  const [x, z] = [0.6, 1.73];
+  const [x, y, z] = [2.975, 1.451, -0.872];
   diffuser.mesh(
     lathe([
       [0.001, 0.001],
@@ -237,15 +242,15 @@ const cameraShelfThings = (room: Parts) => {
       [0.015, 0.064]
     ]),
     clear(0x8b6cc4, 0.72),
-    [x, top, z]
+    [x, y, z]
   );
-  diffuser.drum(matte(0xc9c5d6, 0.3), [x, top + 0.071, z], 0.0145, 0.016, 'y', 32);
+  diffuser.drum(matte(0xc9c5d6, 0.3), [x, y + 0.071, z], 0.0145, 0.016, 'y', 32);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
     diffuser.rod(
       matte(0xe4cfa2),
-      [x - Math.cos(a) * 0.006, top + 0.02, z - Math.sin(a) * 0.006],
-      [x + Math.cos(a) * 0.036, top + 0.165, z + Math.sin(a) * 0.036],
+      [x - Math.cos(a) * 0.006, y + 0.02, z - Math.sin(a) * 0.006],
+      [x + Math.cos(a) * 0.036, y + 0.165, z + Math.sin(a) * 0.036],
       0.0017,
       8
     );
@@ -368,7 +373,7 @@ const stripedBag = (room: Parts) => {
   bag.mesh(new THREE.TubeGeometry(loop, 30, 0.005, 8), matte(0xf2c52c, 0.9), [0, 0, 0]);
 };
 
-export const keepsakes = (room: Parts) => {
+export const keepsakes = (room: Parts, print: (name: string) => THREE.Texture) => {
   shelfware(room);
   floorThings(room);
   rackThings(room);
@@ -377,4 +382,15 @@ export const keepsakes = (room: Parts) => {
   duffel(room, [-1.2, 0, -0.17], 1.25);
   whiteCat(room, [1.45, 0, -1.38], 0.05, 0.15);
   pointedHat(room, [0.8, 0.96, -1.7], 0.25, 0.42);
+  const dyes = dyeworks();
+  const badges = new THREE.MeshStandardMaterial({
+    map: print('itabag'),
+    alphaTest: 0.5,
+    roughness: 0.24,
+    side: THREE.DoubleSide
+  });
+  itabag(room, dyes, badges, [2.995, 0.076, -1.43], -1.45);
+  photobag(room, dyes, badges, [-0.06, 0, 1.66], Math.PI - 0.12);
+  wallgoods(room, dyes, print('belongings'));
+  belongings(room, dyes, print('belongings'));
 };
