@@ -12,19 +12,26 @@ const lensShader = `
     return clipping.x * clipping.y / (clipping.y - z * (clipping.y - clipping.x));
   }
 
-  float contact(vec2 uv, float z) {
-    vec2 stepSize = vec2(size.y / size.x, 1.) * clamp(.052 / z, .003, .035);
-    vec2 axis = vec2(.333, .9428);
+  float crease(vec2 uv, float z, float reach, float spin) {
+    vec2 stepSize = vec2(size.y / size.x, 1.) * clamp(reach / z, .002, .16);
+    vec2 axis = vec2(cos(spin), sin(spin));
     float occlusion = 0.;
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
       axis = mat2(-.73737, .67549, -.67549, -.73737) * axis;
-      vec2 offset = axis * stepSize * (.15 + .21 * float(i));
+      vec2 offset = axis * stepSize * (.12 + .176 * float(i));
       float a = z - viewDepth(uv + offset);
       float b = z - viewDepth(uv - offset);
-      float angle = clamp((a + b - .002) / (.012 + abs(a) + abs(b)), 0., 1.);
-      occlusion += angle * (1. - smoothstep(.055, .18, max(abs(a), abs(b))));
+      float angle = clamp((a + b - .09 * reach) / (.22 * reach + abs(a) + abs(b)), 0., 1.);
+      occlusion += angle * (1. - smoothstep(reach, 3.2 * reach, max(abs(a), abs(b))));
     }
-    return 1. - min(.53, occlusion * .159);
+    return occlusion / 6.;
+  }
+
+  float contact(vec2 uv, float z) {
+    float spin = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283;
+    float close = crease(uv, z, .045, spin);
+    float broad = crease(uv, z, .24, spin + 1.7);
+    return (1. - .72 * close) * (1. - .62 * broad);
   }
 
   vec3 lens(vec2 uv, float z) {
@@ -56,12 +63,16 @@ const lensShader = `
   void main() {
     float z = viewDepth(coord);
     vec3 c = lens(coord, z);
-    if (macro < .98 && z < 6.) c *= mix(contact(coord, z), 1., macro);
+    if (macro < .98 && z < 6.) {
+      float shade = mix(contact(coord, z), 1., macro);
+      float lit = smoothstep(1.1, 2.4, max(c.r, max(c.g, c.b)));
+      c *= mix(mix(vec3(shade), vec3(1.), .1 * vec3(1., .55, .3)), vec3(1.), lit);
+    }
     float baseLevel = log2(size.y / 900.);
     vec3 bloom = halo(coord, 3. + baseLevel) * .11 + halo(coord, 5. + baseLevel) * .155 +
       halo(coord, 6.6 + baseLevel) * .17;
     c = max(vec3(0.), c + bloom * (1. - .63 * macro));
-    c *= mix(vec3(.994, 1.015, 1.083) * exposure, vec3(1.), macro);
+    c *= mix(vec3(.985, 1., 1.03) * exposure, vec3(1.), macro);
     c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);
     c = pow(c, vec3(mix(.514, .45455, macro)));
     vec2 p = coord - .5;
@@ -71,10 +82,15 @@ const lensShader = `
   }
 `;
 
-export const createLens = (renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => {
+export const createLens = (
+  renderer: THREE.WebGLRenderer,
+  camera: THREE.PerspectiveCamera,
+  samples: number
+) => {
   const hdr = renderer.extensions.has('EXT_color_buffer_float');
   const target = new THREE.WebGLRenderTarget(1, 1, {
     type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    samples,
     depthTexture: new THREE.DepthTexture(1, 1),
     generateMipmaps: true,
     minFilter: THREE.LinearMipmapLinearFilter
@@ -122,7 +138,7 @@ export const createLens = (renderer: THREE.WebGLRenderer, camera: THREE.Perspect
       uniforms.focus.value = focus;
       uniforms.aperture.value = aperture;
       uniforms.macro.value = macro;
-      uniforms.exposure.value = night ? 0.84 : 0.72;
+      uniforms.exposure.value = night ? 0.86 : 0.78;
       uniforms.moving.value = speed;
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);

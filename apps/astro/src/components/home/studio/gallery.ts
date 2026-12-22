@@ -1,4 +1,7 @@
 import type { Parts } from './parts';
+import { beanbag } from './sculpt';
+import { shelveBooks } from './books';
+import { buildCamera } from './camera';
 
 const library = (room: Parts) => {
   const shelves = room.group('Library', 'hobbies');
@@ -9,117 +12,152 @@ const library = (room: Parts) => {
     { z: 0.38, shelves: [0.048, 0.388, 0.738, 1.08], cube: true }
   ];
   bays.forEach((bay, index) => {
-    const h = bay.shelves[bay.shelves.length - 1];
+    const height = bay.shelves[bay.shelves.length - 1];
     const width = index === 1 ? 0.55 : 0.6;
-    shelves.box('midnight', [3.249, h / 2, bay.z], [0.012, h, width]);
-    shelves.box('satin', [3.088, 0.022, bay.z], [0.318, 0.044, width - 0.03], 0.004);
-    for (const side of [-1, 1]) {
-      const z = bay.z + side * (width / 2 - 0.009);
-      shelves.box('satin', [3.077, h / 2, z], [0.346, h, 0.017], 0.004);
-      shelves.box('brass', [2.902, h / 2, z], [0.005, h, 0.006]);
-    }
-    if (bay.cube) shelves.box('gunmetal', [3.077, h * 0.5, bay.z], [0.344, h - 0.03, 0.013], 0.003);
+    shelves.box(bay.cube ? 'aqua' : 'laminate', [3.25, height / 2, bay.z], [0.008, height, width]);
+    shelves.box('laminate', [3.088, 0.022, bay.z], [0.318, 0.044, width - 0.03]);
+    for (const side of [-1, 1])
+      shelves.box(
+        'laminate',
+        [3.077, height / 2, bay.z + side * (width / 2 - 0.009)],
+        [0.346, height, 0.018],
+        0.0012
+      );
+    if (bay.cube)
+      shelves.box('laminate', [3.077, height / 2, bay.z], [0.344, height - 0.03, 0.016], 0.0012);
     for (const y of bay.shelves) {
-      shelves.box('satin', [3.078, y - 0.009, bay.z], [0.348, 0.018, width - 0.028], 0.005);
-      shelves.box('aluminium', [2.902, y - 0.008, bay.z], [0.004, 0.004, width - 0.036]);
-      shelves.box('honey', [2.936, y - 0.019, bay.z], [0.009, 0.003, width - 0.034]);
-      shelves.glow('honey', [3.234, y - 0.097, bay.z], [0, 0.42, width], 'x');
+      shelves.box('laminate', [3.078, y - 0.009, bay.z], [0.346, 0.018, width - 0.034], 0.0012);
+      if (bay.cube) shelves.box('aqua', [3.08, y + 0.0004, bay.z], [0.338, 0.001, width - 0.036]);
     }
   });
+  const magazine = { height: 0.297, depth: 0.215, kind: 'magazine' } as const;
+  const photobook = { height: 0.285, depth: 0.215, kind: 'photobook' } as const;
+  const manga = { height: 0.176, depth: 0.113, kind: 'manga' } as const;
+  const binder = { height: 0.3, depth: 0.25, kind: 'binder' } as const;
+  const disc = { height: 0.142, depth: 0.126, kind: 'case' } as const;
+  shelves.root.add(
+    shelveBooks(2.936, [
+      { y: 0.048, from: -1.645, to: -1.3, ...photobook },
+      { y: 0.048, from: -1.295, to: -1.1, ...binder },
+      { y: 0.4735, from: -1.645, to: -1.1, ...magazine },
+      { y: 0.899, from: -1.35, to: -1.1, ...magazine },
+      { y: 1.3245, from: -1.645, to: -1.14, ...photobook },
+      { y: 0.048, from: -1.045, to: -0.55, ...photobook },
+      { y: 0.3985, from: -1.045, to: -0.76, ...magazine },
+      { y: 0.3985, from: -0.755, to: -0.55, ...binder },
+      { y: 0.749, from: -1.045, to: -0.68, ...photobook },
+      { y: 1.0995, from: -1.045, to: -0.82, ...magazine },
+      { y: 0.048, from: -0.49, to: -0.24, ...binder },
+      { y: 0.048, from: -0.2, to: 0.05, ...photobook },
+      { y: 0.048, from: 0.105, to: 0.36, ...magazine },
+      { y: 0.048, from: 0.4, to: 0.64, ...binder },
+      { y: 0.388, from: -0.49, to: -0.24, ...manga },
+      { y: 0.388, from: -0.2, to: 0.05, ...disc },
+      { y: 0.388, from: 0.105, to: 0.33, ...binder },
+      { y: 0.388, from: 0.4, to: 0.64, ...manga },
+      { y: 0.738, from: -0.49, to: -0.26, ...photobook },
+      { y: 0.738, from: -0.2, to: 0.03, ...manga },
+      { y: 0.738, from: 0.105, to: 0.36, ...disc },
+      { y: 0.738, from: 0.4, to: 0.64, ...binder }
+    ])
+  );
   const cabinet = room.group('Acrylic collection', 'hobbies');
   for (let row = 0; row < 2; row++) {
     const y = 1.235 + row * 0.3;
     for (let column = 0; column < 3; column++) {
       const z = 0.4733 - 0.3933 * column;
-      cabinet.box('glass', [2.923, y, z], [0.002, 0.294, 0.386]);
-      cabinet.box('gunmetal', [3.08, y - 0.15, z], [0.325, 0.006, 0.394]);
+      cabinet.box('glass', [2.923, y, z], [0.003, 0.288, 0.384]);
+      cabinet.box('glass', [3.08, y + 0.146, z], [0.316, 0.004, 0.386]);
       for (const side of [-1, 1]) {
-        cabinet.box('aluminium', [2.925, y, z + side * 0.194], [0.006, 0.298, 0.004], 0.001);
+        cabinet.box('glass', [3.08, y, z + side * 0.193], [0.316, 0.29, 0.004]);
+        cabinet.box('enamel', [2.924, y, z + side * 0.194], [0.004, 0.292, 0.0028], 0.001);
       }
-      cabinet.box('brass', [2.923, y + 0.147, z], [0.007, 0.006, 0.392]);
-      cabinet.box('midnight', [3.25, y, z], [0.01, 0.3, 0.396]);
-      cabinet.box('pearl', [2.937, y + 0.144, z], [0.006, 0.004, 0.383]);
-      cabinet.glow('ice', [3.24, y + 0.11, z], [0, 0.38, 0.395], 'x');
+      for (const edge of [-1, 1])
+        cabinet.box('enamel', [2.924, y + edge * 0.146, z], [0.004, 0.003, 0.386], 0.001);
     }
   }
-  cabinet.box('satin', [3.081, 1.687, 0.08], [0.321, 0.009, 1.182], 0.004);
   const table = room.group('Low table');
-  table.box('walnut', [1.985, 0.324, -0.61], [0.62, 0.06, 0.62], 0.028, 4);
-  table.box('brass', [1.985, 0.35, -0.61], [0.608, 0.009, 0.608], 0.004);
-  table.box('satin', [1.985, 0.356, -0.61], [0.609, 0.008, 0.609], 0.004);
-  for (const x of [1.749, 2.221]) {
-    for (const z of [-0.849, -0.371]) {
-      table.drum('walnut', [x, 0.152, z], 0.035, 0.295);
-      table.drum('brass', [x, 0.036, z], 0.036, 0.049);
-    }
+  const top = table.box('laminate', [1.985, 0.332, -0.61], [0.62, 0.056, 0.62], 0.004, 3);
+  top.name = 'Low table top';
+  for (const x of [-1, 1]) {
+    for (const z of [-1, 1])
+      table.box(
+        'laminate',
+        [1.985 + x * 0.282, 0.152, -0.61 + z * 0.282],
+        [0.055, 0.304, 0.055],
+        0.003
+      );
   }
+  room.mesh(beanbag(0.43, 0.47), 'beige', [1.99, 0.002, 0.557]);
 };
 
-const games = (room: Parts) => {
+const darts = (room: Parts) => {
   const rack = room.group('Darts');
-  const board = rack.group('Dart cabinet', 'darts');
-  board.box('obsidian', [0.795, 1.525, -1.811], [0.612, 0.651, 0.098], 0.04, 4);
-  board.drum('satin', [0.795, 1.54, -1.764], 0.266, 0.029, 'z', 96);
-  board.ring('brass', [0.795, 1.54, -1.746], 0.263, 0.006, 'z');
-  board.ring('amber', [0.795, 1.54, -1.745], 0.247, 0.004, 'z');
-  board.ring('gunmetal', [0.795, 1.54, -1.746], 0.236, 0.008, 'z');
+  const cabinet = rack.group('Dart cabinet', 'darts');
+  cabinet.box('foam', [0.795, 1.54, -1.79], [0.64, 0.66, 0.05], 0.006, 3);
+  cabinet.drum('rubber', [0.795, 1.54, -1.762], 0.268, 0.02, 'z', 96);
   for (const x of [0.506, 1.084]) {
     for (const z of [-1.813, -1.49]) {
-      rack.rod('gunmetal', [x, 0.008, z], [x, z < -1.8 ? 1.937 : 1.111, z], 0.015);
-      rack.drum('brass', [x, 0.037, z], 0.018, 0.061);
+      rack.rod('steel', [x, 0.01, z], [x, z < -1.8 ? 1.937 : 1.111, z], 0.0115, 20);
+      rack.drum('rubber', [x, 0.01, z], 0.016, 0.02, 'y', 20);
     }
   }
   for (const y of [0.08, 0.42, 0.76, 1.1]) {
-    rack.box('satin', [0.795, y, -1.65], [0.61, 0.012, 0.36], 0.005);
-    rack.box('brass', [0.795, y, -1.469], [0.604, 0.004, 0.004]);
-    rack.box('honey', [0.795, y - 0.007, -1.495], [0.575, 0.004, 0.014]);
-  }
-  rack.box('gunmetal', [0.795, 1.929, -1.757], [0.615, 0.022, 0.23], 0.01);
-  rack.box('pearl', [0.795, 1.916, -1.664], [0.52, 0.005, 0.018]);
-  rack.box('felt', [0.795, 0.004, -0.493], [0.555, 0.008, 2.11], 0.004);
-  rack.box('brass', [0.795, 0.009, 0.465], [0.522, 0.001, 0.019]);
-  for (const x of [0.539, 1.051]) rack.box('wood', [x, 0.009, -0.495], [0.017, 0.001, 2.092]);
-};
-
-const events = (room: Parts) => {
-  const display = room.group('Live wall', 'events');
-  display.box('midnight', [3.257, 0.973, 1.166], [0.018, 1.909, 0.949], 0.008);
-  for (let i = 0; i < 20; i++) {
-    display.box('gunmetal', [3.244, 0.987, 0.709 + 0.047 * i], [0.008, 1.84, 0.012], 0.002);
-  }
-  display.box('satin', [3.214, 1.918, 1.159], [0.11, 0.04, 0.973], 0.009);
-  display.box('polar', [3.176, 1.896, 1.159], [0.014, 0.005, 0.953]);
-  display.box('brass', [3.207, 1.462, 1.159], [0.06, 0.022, 0.954], 0.007);
-  display.box('gunmetal', [3.234, 0.42, 1.159], [0.047, 0.025, 0.957], 0.004);
-  display.box('amber', [3.219, 0.436, 1.159], [0.014, 0.004, 0.936]);
-  display.glow('ice', [3.225, 1.78, 1.163], [0, 0.67, 0.986], 'x');
-};
-
-const camera = (room: Parts) => {
-  const rack = room.group('Camera shelf', 'photos');
-  for (const x of [0.212, 0.648]) {
-    for (const z of [1.445, 1.815]) {
-      rack.drum('gunmetal', [x, 0.499, z], 0.013, 0.986);
-      rack.drum('brass', [x, 0.959, z], 0.014, 0.045);
+    for (const z of [-1.813, -1.49]) {
+      for (const drop of [0, 0.03])
+        rack.rod('steel', [0.506, y - drop, z], [1.084, y - drop, z], 0.0034, 8);
+    }
+    for (const x of [0.506, 1.084]) rack.rod('steel', [x, y, -1.813], [x, y, -1.49], 0.0034, 8);
+    for (let i = 0; i < 22; i++) {
+      const x = 0.53 + i * 0.0252;
+      rack.rod('steel', [x, y + 0.002, -1.813], [x, y + 0.002, -1.49], 0.0017, 6);
     }
   }
-  for (const y of [0.12, 0.4, 0.72, 0.98]) {
-    rack.box('satin', [0.43, y - 0.006, 1.63], [0.46, 0.012, 0.394], 0.005);
-    rack.box('brass', [0.43, y - 0.006, 1.431], [0.45, 0.006, 0.004]);
-    rack.box('honey', [0.43, y - 0.013, 1.469], [0.42, 0.002, 0.006]);
+  const runner = rack.box('kilim', [0.795, 0.004, -0.493], [0.555, 0.008, 2.11]);
+  runner.name = 'Throw mat';
+};
+
+const liveWall = (room: Parts) => {
+  const display = room.group('Live wall', 'events');
+  for (const z of [0.665, 1.638]) {
+    display.rod('enamel', [3.247, 0.01, z], [3.247, 2.34, z], 0.0125, 24);
+    display.drum('rubber', [3.247, 0.012, z], 0.024, 0.02, 'y', 24);
+    display.drum('rubber', [3.247, 2.335, z], 0.024, 0.02, 'y', 24);
   }
-  rack.ring('brass', [0.384, 0.775, 1.625], 0.0435, 0.0014, 'z');
-  rack.ring('obsidian', [0.384, 0.775, 1.623], 0.039, 0.0035, 'z');
-  rack.drum('lacquer', [0.384, 0.775, 1.624], 0.036, 0.002, 'z');
-  for (const r of [0.032, 0.026, 0.019])
-    rack.ring('gunmetal', [0.384, 0.775, 1.622], r, 0.0006, 'z');
-  const lens = rack.drum('glass', [0.384, 0.775, 1.621], 0.036, 0.001, 'z');
-  lens.renderOrder = 1;
+  for (let i = 0; i <= 18; i++)
+    display.rod(
+      'enamel',
+      [3.245, 0.34, 0.69 + i * 0.0512],
+      [3.245, 2.13, 0.69 + i * 0.0512],
+      0.0016,
+      6
+    );
+  for (let i = 0; i <= 35; i++)
+    display.rod(
+      'enamel',
+      [3.242, 0.34 + i * 0.0511, 0.67],
+      [3.242, 0.34 + i * 0.0511, 1.63],
+      0.0016,
+      6
+    );
+};
+
+const cameraShelf = (room: Parts) => {
+  const rack = room.group('Camera shelf', 'photos');
+  for (const x of [0.212, 0.648]) {
+    for (const z of [1.445, 1.815]) rack.rod('steel', [x, 0.01, z], [x, 1.0, z], 0.009, 20);
+  }
+  for (const y of [0.12, 0.4, 0.72, 0.98]) {
+    rack.box('laminate', [0.43, y - 0.006, 1.63], [0.46, 0.014, 0.394], 0.004, 3);
+    for (const z of [1.445, 1.815])
+      rack.rod('steel', [0.212, y - 0.02, z], [0.648, y - 0.02, z], 0.004, 10);
+  }
+  buildCamera(rack);
 };
 
 export const gallery = (room: Parts) => {
   library(room);
-  games(room);
-  events(room);
-  camera(room);
+  darts(room);
+  liveWall(room);
+  cameraShelf(room);
 };

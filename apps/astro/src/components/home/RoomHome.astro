@@ -17,7 +17,6 @@ const hour = Number(
   }).format(new Date())
 );
 const phase = roomPhaseForTokyoHour(hour);
-const poster = `/models/atelier-${tour ? '' : 'room-'}${phase}.webp`;
 const destinations = [
   { id: 'projects', label: t('common.projects'), path: 'projects' },
   { id: 'notes', label: t('common.note'), path: 'notes' },
@@ -42,17 +41,23 @@ const destinations = [
   data-room-phase={phase}
 >
   <div class="room-static-preview" data-room-preview aria-hidden="true">
-    <picture>
-      {
-        tour && (
+    {
+      tour && (
+        <picture>
           <source
             media="(max-aspect-ratio: 21/20)"
             srcset={`/models/atelier-portrait-${phase}.webp`}
           />
-        )
-      }
-      <img src={poster} alt="" width="1600" height="1000" fetchpriority="high" />
-    </picture>
+          <img
+            src={`/models/atelier-${phase}.webp`}
+            alt=""
+            width="1600"
+            height="1000"
+            fetchpriority="high"
+          />
+        </picture>
+      )
+    }
   </div>
   <div class="room-stage" data-room-stage></div>
   <header class="room-header">

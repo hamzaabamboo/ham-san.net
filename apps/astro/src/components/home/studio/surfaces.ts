@@ -1,77 +1,126 @@
 import * as THREE from 'three';
 
-const grain = (stretch: number, strength: number) => {
-  const size = 256;
-  const pixels = new Uint8Array(size * size * 4);
-  let state = 1941;
-  const random = () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-  for (let y = 0; y < size; y++) {
-    const line = random() * strength;
-    for (let x = 0; x < size; x++) {
-      const index = (y * size + x) * 4;
-      const fiber = Math.sin(y * 0.78 + Math.sin((x / size) * 6.283) * 0.45) * strength * 0.22;
-      const shade = 225 + (random() - 0.5) * 27 - line + fiber;
-      pixels[index] = pixels[index + 1] = pixels[index + 2] = shade;
-      pixels[index + 3] = 255;
-    }
-  }
-  const map = new THREE.DataTexture(pixels, size, size);
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(1, stretch);
-  map.anisotropy = 4;
-  map.minFilter = THREE.LinearMipmapLinearFilter;
-  map.magFilter = THREE.LinearFilter;
-  map.generateMipmaps = true;
-  map.needsUpdate = true;
-  return map;
+type Look = {
+  map?: string;
+  normal?: string;
+  relief?: number;
+  tile?: [number, number];
+  double?: boolean;
 };
 
-export const finishes = () => {
-  const brushed = grain(2, 10);
-  const veneer = grain(1.8, 53);
-  const fabric = grain(3, 28);
-  const finish = (color: number, metalness: number, roughness: number, map?: THREE.Texture) =>
-    new THREE.MeshStandardMaterial({ color, metalness, roughness, ...(map && { map }) });
+export const finishes = (loaded: () => void) => {
+  const manager = new THREE.LoadingManager(loaded);
+  const loader = new THREE.TextureLoader(manager);
+  const cache = new Map<string, THREE.Texture>();
+  const texture = (name: string, colour: boolean) => {
+    const existing = cache.get(name);
+    if (existing) return existing;
+    const map = loader.load(`/models/studio/${name}.webp`);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.anisotropy = 8;
+    if (colour) map.colorSpace = THREE.SRGBColorSpace;
+    cache.set(name, map);
+    return map;
+  };
+  const finish = (color: number, metalness: number, roughness: number, look: Look = {}) => {
+    const material = new THREE.MeshStandardMaterial({ color, metalness, roughness });
+    if (look.map) material.map = texture(look.map, true);
+    if (look.normal) {
+      material.normalMap = texture(look.normal, false);
+      material.normalScale.setScalar(look.relief ?? 1);
+    }
+    if (look.tile) material.userData.tile = look.tile;
+    if (look.double) material.side = THREE.DoubleSide;
+    return material;
+  };
   const glow = (r: number, g: number, b: number) =>
     new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: 0x88bed6,
-    metalness: 0.4,
-    roughness: 0.09,
-    transparent: true,
-    opacity: 0.16,
-    clearcoat: 1,
-    depthWrite: false,
-    reflectivity: 1,
-    envMapIntensity: 2.5
-  });
-  return {
-    glass,
-    aluminium: finish(0xb9c1ca, 0.85, 0.26, brushed),
-    brass: finish(0xdca15c, 0.84, 0.26, brushed),
-    gunmetal: finish(0x455165, 0.8, 0.29, brushed),
-    obsidian: finish(0x151a23, 0.36, 0.22, brushed),
-    satin: finish(0x313b49, 0.43, 0.42, brushed),
-    porcelain: finish(0xe2ddd1, 0.16, 0.3),
-    lacquer: finish(0x100e13, 0.28, 0.14),
-    paper: finish(0xe8debd, 0.02, 0.71, fabric),
-    chalk: finish(0xc1c0bc, 0.02, 0.73, fabric),
-    walnut: finish(0x57372d, 0.12, 0.41, veneer),
-    wood: finish(0x76503a, 0.08, 0.51, veneer),
-    midnight: finish(0x152036, 0.08, 0.56, fabric),
-    felt: finish(0x252635, 0.02, 0.8, fabric),
-    wall: finish(0x414858, 0.11, 0.68, fabric),
-    ceiling: finish(0x88868c, 0.13, 0.59, fabric),
-    amber: glow(5.8, 2.17, 0.42),
-    honey: glow(1.85, 0.65, 0.12),
-    polar: glow(1.11, 2.57, 4.6),
-    pearl: glow(2.18, 2.28, 2.48),
-    ice: glow(0.26, 0.61, 0.97),
-    void: glow(0.002, 0.003, 0.007)
+  const linen = { normal: 'linen-normal', double: true };
+  const print = (name: string) => {
+    const map = texture(name, true);
+    map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+    return map;
   };
+  const palette = {
+    plaster: finish(0xe9e7e1, 0, 0.93, {
+      normal: 'wallpaper-normal',
+      relief: 0.55,
+      tile: [0.42, 0.42]
+    }),
+    ceiling: finish(0xe6e3dc, 0, 0.95, {
+      normal: 'wallpaper-normal',
+      relief: 0.35,
+      tile: [0.42, 0.42]
+    }),
+    oak: finish(0xffffff, 0, 0.36, {
+      map: 'oak',
+      normal: 'oak-normal',
+      relief: 0.6,
+      tile: [1.8, 1.2]
+    }),
+    veneer: finish(0xf4ece2, 0, 0.46, { map: 'veneer', tile: [0.62, 2.2] }),
+    trim: finish(0xb79a86, 0, 0.5, { map: 'veneer', tile: [0.62, 2.2] }),
+    laminate: finish(0xeeeeea, 0, 0.34),
+    aqua: finish(0x7ccfce, 0, 0.5),
+    enamel: finish(0xe4e5e3, 0.12, 0.36),
+    sash: finish(0xb9bcbd, 0.62, 0.4),
+    concrete: finish(0xc3bdb2, 0, 0.9),
+    door: finish(0x8b7f80, 0.18, 0.5),
+    chrome: finish(0xdfe1e3, 1, 0.17),
+    steel: finish(0x222427, 0.35, 0.4),
+    rubber: finish(0x1c1d1f, 0, 0.78),
+    foam: finish(0x4b4a4c, 0, 0.94),
+    cognac: finish(0x9c5a2c, 0, 0.4, { normal: 'linen-normal', relief: 0.12, double: true }),
+    cream: finish(0xe9e1d2, 0, 0.88, { ...linen, relief: 0.5 }),
+    beige: finish(0xe2d5bf, 0, 0.93, { ...linen, relief: 0.6 }),
+    olive: finish(0x9c9374, 0, 0.9, { ...linen, relief: 0.4 }),
+    powder: finish(0x8ba3b6, 0, 0.9, { ...linen, relief: 0.4 }),
+    sheer: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 1,
+      transparent: true,
+      opacity: 0.5,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    }),
+    shag: finish(0xffffff, 0, 1, { map: 'shag', normal: 'shag-normal', tile: [0.5, 0.5] }),
+    kilim: finish(0xffffff, 0, 0.96, { map: 'kilim' }),
+    paper: finish(0xf0eadb, 0, 0.8),
+    porcelain: finish(0xf1efe8, 0, 0.26),
+    lacquer: finish(0x111113, 0.1, 0.3),
+    aluminium: finish(0xb9c1ca, 0.85, 0.26),
+    brass: finish(0xdca15c, 0.84, 0.26),
+    gunmetal: finish(0x3d4450, 0.7, 0.32),
+    obsidian: finish(0x151a23, 0.36, 0.24),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: 0xe4eef2,
+      metalness: 0,
+      roughness: 0.05,
+      transparent: true,
+      opacity: 0.035,
+      depthWrite: false
+    }),
+    frosted: new THREE.MeshStandardMaterial({
+      color: 0xe6eef0,
+      roughness: 0.75,
+      transparent: true,
+      opacity: 0.86,
+      emissive: 0xdfeaf0,
+      emissiveIntensity: 0.4
+    }),
+    optic: new THREE.MeshPhysicalMaterial({
+      color: 0x0a0d18,
+      roughness: 0.04,
+      clearcoat: 1,
+      clearcoatRoughness: 0.02,
+      iridescence: 1,
+      iridescenceIOR: 1.8,
+      iridescenceThicknessRange: [180, 420]
+    }),
+    amber: glow(5.8, 2.17, 0.42),
+    standby: glow(0.2, 1.4, 0.7)
+  };
+  return { palette, print };
 };
 
-export type Finishes = ReturnType<typeof finishes>;
+export type Finishes = ReturnType<typeof finishes>['palette'];

@@ -6,6 +6,20 @@ import type { Finishes } from './surfaces';
 export type Point = [number, number, number];
 type Surface = keyof Finishes | THREE.Material;
 
+const projectUv = (geometry: THREE.BufferGeometry, center: Point, tile: [number, number]) => {
+  const { position, normal, uv } = geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i) + center[0];
+    const y = position.getY(i) + center[1];
+    const z = position.getZ(i) + center[2];
+    const nx = Math.abs(normal.getX(i));
+    const ny = Math.abs(normal.getY(i));
+    const nz = Math.abs(normal.getZ(i));
+    const flat = ny > nx && ny > nz;
+    uv.setXY(i, (flat || nz >= nx ? x : z) / tile[0], (flat ? z : y) / tile[1]);
+  }
+};
+
 export class Parts {
   root = new THREE.Group();
 
@@ -26,6 +40,7 @@ export class Parts {
 
   mesh(geometry: THREE.BufferGeometry, surface: Surface, center: Point) {
     const material = typeof surface === 'string' ? this.palette[surface] : surface;
+    if (material.userData.tile) projectUv(geometry, center, material.userData.tile);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(...center);
     mesh.castShadow = mesh.receiveShadow =
@@ -85,45 +100,6 @@ export class Parts {
     const mesh = this.mesh(new THREE.TorusGeometry(radius, thickness, 8, 80), surface, center);
     if (axis === 'x') mesh.rotation.y = Math.PI / 2;
     if (axis === 'y') mesh.rotation.x = Math.PI / 2;
-    return mesh;
-  }
-
-  glow(surface: Surface, center: Point, size: Point, axis: 'x' | 'y' | 'z' = 'y') {
-    const color =
-      typeof surface === 'string'
-        ? this.palette[surface].color
-        : (surface as THREE.MeshBasicMaterial).color;
-    const material = new THREE.ShaderMaterial({
-      depthWrite: false,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-      uniforms: { radiance: { value: color } },
-      vertexShader: `
-        varying vec2 uv0;
-        void main(){
-          uv0 = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-        }`,
-      fragmentShader: `
-        varying vec2 uv0;
-        uniform vec3 radiance;
-        void main(){
-          float u = smoothstep(.0, .15, uv0.x) * smoothstep(0., .15, 1. - uv0.x);
-          float glow = pow(1. - abs(uv0.y * 2. - 1.), 4.);
-          gl_FragColor = vec4(radiance, .16 * glow * u);
-        }`
-    });
-    const mesh = this.mesh(
-      new THREE.PlaneGeometry(
-        ...(axis === 'x' ? [size[2], size[1]] : [size[0], axis === 'z' ? size[1] : size[2]])
-      ),
-      material,
-      center
-    );
-    if (axis === 'y') mesh.rotation.x = -Math.PI / 2;
-    if (axis === 'x') mesh.rotation.y = Math.PI / 2;
-    mesh.raycast = () => {};
     return mesh;
   }
 }

@@ -234,7 +234,7 @@ export const penlight = (context: PlayContext): PlaySession => {
           return;
         }
         material.emissive.copy(colors[colorIndex] ?? wand.handleColor);
-        material.emissiveIntensity = Math.max(1.8, intensity);
+        material.emissiveIntensity = intensity * 2;
       });
     });
   };

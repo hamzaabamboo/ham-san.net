@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { createBoard, createKeycap } from '../keycap';
 import { createKeyLight } from '../key-light';
-import type { Parts, Point } from './parts';
+import type { Parts } from './parts';
+import { outline, shell, slab } from './sculpt';
 
 export const keyCenter = new THREE.Vector3(-1.28, 0.736, -0.961);
 export const keyPitch = 0.019;
@@ -71,122 +72,194 @@ const seating = (room: Parts) => {
   const chair = room.group('Chair');
   chair.root.position.set(-0.62, 0, -0.78);
   chair.root.rotation.y = -0.16;
-  chair.drum('gunmetal', [0, 0.247, 0], 0.031, 0.402);
-  chair.drum('brass', [0, 0.34, 0], 0.034, 0.018);
-  for (let i = 0; i < 5; i++) {
-    const x = Math.cos((i * 2 * Math.PI) / 5) * 0.232;
-    const z = Math.sin((i * 2 * Math.PI) / 5) * 0.232;
-    chair.rod('gunmetal', [0, 0.112, 0], [x, 0.066, z], 0.014);
-    chair.drum('obsidian', [x, 0.039, z], 0.029, 0.032, 'z', 24);
+  chair.mesh(
+    shell(
+      [
+        [0.245, 0.418, 0.19],
+        [0.2, 0.438, 0.222],
+        [0.06, 0.428, 0.236],
+        [-0.09, 0.428, 0.238],
+        [-0.178, 0.472, 0.236],
+        [-0.218, 0.565, 0.232],
+        [-0.24, 0.69, 0.226],
+        [-0.262, 0.8, 0.2],
+        [-0.27, 0.846, 0.165]
+      ],
+      0.021,
+      0.062
+    ),
+    'cognac',
+    [0, 0, 0]
+  );
+  chair.mesh(
+    shell(
+      [
+        [-0.158, 0.5, 0.172],
+        [-0.186, 0.58, 0.19],
+        [-0.206, 0.69, 0.188],
+        [-0.226, 0.79, 0.16]
+      ],
+      0.044,
+      0.034
+    ),
+    'cream',
+    [0, 0, 0]
+  );
+  chair.drum('steel', [0, 0.402, 0], 0.115, 0.012);
+  for (const x of [-1, 1]) {
+    for (const z of [-1, 1]) {
+      chair.rod('steel', [x * 0.1, 0.405, z * 0.1], [x * 0.226, 0.012, z * 0.216], 0.0115, 16);
+      chair.drum('rubber', [x * 0.227, 0.007, z * 0.217], 0.014, 0.014, 'y', 16);
+    }
   }
-  chair.box('walnut', [0, 0.438, 0], [0.456, 0.05, 0.473], 0.024, 3);
-  chair.box('wood', [-0.012, 0.478, 0], [0.433, 0.078, 0.454], 0.038, 6);
-  chair.box('walnut', [0.206, 0.655, 0], [0.065, 0.47, 0.453], 0.032, 4).rotation.z = -0.136;
-  chair.box('wood', [0.17, 0.698, 0], [0.076, 0.356, 0.429], 0.037, 5).rotation.z = -0.136;
+};
+
+const mats = (room: Parts) => {
+  const mat = room.group('Desk mat');
+  mat.box('shag', [-0.36, 0.009, -0.78], [1.4, 0.018, 1.14], 0.008);
+  const tooth = (x: number, z: number, along: boolean) =>
+    mat.box('foam', [x, 0.006, z], along ? [0.034, 0.012, 0.03] : [0.03, 0.012, 0.034], 0.003);
   for (const side of [-1, 1]) {
-    chair.rod('brass', [0.173, 0.459, 0.208 * side], [0.225, 0.801, 0.208 * side], 0.008);
-    chair.box('walnut', [0, 0.622, 0.228 * side], [0.366, 0.027, 0.055], 0.013, 3);
-    chair.rod('gunmetal', [-0.143, 0.449, 0.225 * side], [-0.158, 0.621, 0.225 * side], 0.01);
+    mat.box('foam', [-0.36, 0.006, -0.78 + side * 0.583], [1.46, 0.012, 0.032]);
+    mat.box('foam', [-0.36 + side * 0.713, 0.006, -0.78], [0.032, 0.012, 1.19]);
+    for (let i = 0; i < 24; i++) tooth(-1.05 + i * 0.06, -0.78 + side * 0.61, true);
+    for (let i = 0; i < 20; i++) tooth(-0.36 + side * 0.74, -1.35 + i * 0.06, false);
   }
 };
 
 const piano = (room: Parts) => {
   const instrument = room.group('Piano', 'piano');
-  instrument.box('lacquer', [-1.48, 0.769, 0.58], [0.326, 0.073, 1.03], 0.016, 4);
-  instrument.box('gunmetal', [-1.551, 0.816, 0.58], [0.17, 0.028, 1.025], 0.008);
-  instrument.box('brass', [-1.464, 0.827, 0.58], [0.003, 0.005, 0.971]);
-  instrument.box('honey', [-1.315, 0.763, 0.58], [0.002, 0.002, 0.95]);
-  instrument.box('walnut', [-1.48, 0.79, 0.083], [0.325, 0.089, 0.031], 0.009, 2);
-  instrument.box('walnut', [-1.48, 0.79, 1.077], [0.325, 0.089, 0.031], 0.009, 2);
+  const profile = outline(
+    [
+      [-0.163, -0.03],
+      [-0.16, 0.05],
+      [-0.12, 0.062],
+      [-0.02, 0.052],
+      [0.0, 0.024],
+      [0.158, 0.016],
+      [0.164, -0.03]
+    ],
+    0.12
+  );
+  instrument.mesh(slab(profile, 1.03, 0.004), 'lacquer', [-1.48, 0.765, 0.58]);
+  for (const z of [0.083, 1.077])
+    instrument.box('lacquer', [-1.4, 0.8, z], [0.17, 0.05, 0.03], 0.01, 3);
   const unit = 0.951 / 36;
   let black = 0;
   for (let i = 0; i < 36; i++) {
     const z = 1.055 - (i + 0.5) * unit;
     const ivory = instrument.box(
       'porcelain',
-      [-1.393, 0.808, z],
-      [0.144, 0.028, unit - 0.0009],
-      0.0017,
-      2
+      [-1.393, 0.803, z],
+      [0.144, 0.024, unit - 0.0011],
+      0.0022,
+      3
     );
     ivory.name = `Keyboard white key ${String(i + 1).padStart(2, '0')}`;
     if (i === 35 || [2, 6].includes(i % 7)) continue;
     const ebony = instrument.box(
-      'obsidian',
-      [-1.424, 0.826, z - unit * 0.5],
-      [0.087, 0.024, unit * 0.59],
-      0.002,
-      2
+      'lacquer',
+      [-1.424, 0.819, z - unit * 0.5],
+      [0.087, 0.022, unit * 0.55],
+      0.003,
+      3
     );
     ebony.name = `Keyboard black key ${String(++black).padStart(2, '0')}`;
   }
+  instrument.box('optic', [-1.565, 0.829, 0.58], [0.05, 0.004, 0.16], 0.002);
+  for (let i = 0; i < 14; i++) {
+    const z = i < 7 ? 0.98 - i * 0.045 : 0.45 - (i - 7) * 0.045;
+    instrument.box('rubber', [-1.565, 0.829, z], [0.02, 0.008, 0.03], 0.003);
+  }
+  for (const z of [0.24, 0.28])
+    instrument.drum('rubber', [-1.565, 0.831, z - 0.13], 0.012, 0.016, 'y', 24);
   for (const side of [-1, 1]) {
-    const x = -1.48 + 0.092 * side;
-    instrument.rod('satin', [x, 0.026, 0.18], [x, 0.73, 0.986], 0.014);
-    instrument.rod('satin', [x, 0.026, 0.986], [x, 0.73, 0.18], 0.014);
-    instrument.drum('brass', [x, 0.38, 0.58], 0.038, 0.044, 'x');
-    for (const y of [0.024, 0.72])
+    const x = -1.48 + 0.03 * side;
+    instrument.rod('steel', [x, 0.03, 0.2], [x, 0.715, 0.96], 0.014, 20);
+    instrument.rod('steel', [x, 0.03, 0.96], [x, 0.715, 0.2], 0.014, 20);
+    for (const y of [0.024, 0.722])
       instrument.rod(
-        'gunmetal',
-        [-1.65, y, 0.58 + side * 0.398],
-        [-1.306, y, 0.58 + side * 0.398],
-        0.019
+        'steel',
+        [-1.65, y, 0.58 + side * 0.39],
+        [-1.306, y, 0.58 + side * 0.39],
+        0.015,
+        20
       );
   }
-  for (let i = 0; i < 8; i++) {
-    instrument.drum('aluminium', [-1.54, 0.837, 0.981 - 0.036 * i], 0.01, 0.015, 'y', 20);
-    instrument.drum(
-      i ? 'ice' : 'amber',
-      [-1.506, 0.831, 0.981 - 0.036 * i],
-      0.0023,
-      0.003,
-      'y',
-      12
-    );
-  }
+  instrument.drum('steel', [-1.48, 0.372, 0.58], 0.03, 0.09, 'x', 32);
+};
+
+const monitor = (desk: Parts) => {
+  const display = desk.group('Display', 'projects');
+  display.box('laminate', [-1.65, 0.846, -0.835], [0.22, 0.016, 1.1], 0.004, 3);
+  for (const z of [-0.3, -1.37])
+    display.box('laminate', [-1.65, 0.779, z], [0.21, 0.12, 0.018], 0.004);
+  display.box('foam', [-1.575, 0.826, -0.835], [0.075, 0.066, 1.06], 0.014, 5);
+  display.box('rubber', [-1.655, 0.861, -0.84], [0.15, 0.012, 0.24], 0.005, 3);
+  display.box('rubber', [-1.705, 0.95, -0.84], [0.024, 0.19, 0.05], 0.008, 3);
+  display.box('rubber', [-1.684, 1.1555, -0.84], [0.03, 0.375, 0.648], 0.007, 4);
+  display.box('rubber', [-1.707, 1.12, -0.84], [0.03, 0.22, 0.36], 0.014, 4);
+  display.box('lacquer', [-1.6665, 1.1555, -0.84], [0.004, 0.368, 0.641], 0.0015);
+  display.box('standby', [-1.6636, 0.975, -0.545], [0.001, 0.0016, 0.008]);
+};
+
+const airConditioner = (room: Parts) => {
+  const unit = room.group('Air conditioner');
+  const profile = outline(
+    [
+      [-0.115, 0.13],
+      [0.045, 0.13],
+      [0.098, 0.105],
+      [0.115, 0.03],
+      [0.108, -0.055],
+      [0.062, -0.115],
+      [-0.04, -0.13],
+      [-0.115, -0.125]
+    ],
+    0.28
+  );
+  unit.mesh(slab(profile, 0.81, 0.008), 'enamel', [-1.662, 2.115, -1.014]);
+  unit.box('chrome', [-1.553, 2.083, -1.014], [0.008, 0.007, 0.77], 0.002);
+  const vane = unit.box('enamel', [-1.573, 2.012, -1.014], [0.07, 0.007, 0.72], 0.003);
+  vane.rotation.z = 0.62;
+  unit.box('rubber', [-1.597, 2.001, -1.014], [0.05, 0.004, 0.7]).rotation.z = 0.62;
+  unit.box('standby', [-1.5475, 2.1, -1.3], [0.001, 0.003, 0.012]);
 };
 
 export const workbench = (room: Parts) => {
   const desk = room.group('Desk');
-  desk.box('porcelain', [-1.425, 0.702, -0.785], [0.71, 0.036, 1.53], 0.009, 3);
-  desk.box('brass', [-1.425, 0.68, -0.785], [0.699, 0.01, 1.52], 0.004);
-  desk.box('gunmetal', [-1.425, 0.658, -0.785], [0.65, 0.035, 1.474], 0.01);
-  desk.box('honey', [-1.094, 0.653, -0.785], [0.005, 0.006, 1.4]);
-  desk.box('felt', [-0.36, 0.005, -0.78], [1.48, 0.01, 1.22], 0.005);
-  for (const z of [-0.165, -1.405]) {
-    desk.box('gunmetal', [-1.45, 0.028, z], [0.616, 0.034, 0.078], 0.016, 2);
-    desk.box('satin', [-1.45, 0.227, z], [0.128, 0.39, 0.084], 0.008);
-    desk.box('aluminium', [-1.45, 0.519, z], [0.114, 0.244, 0.068], 0.006);
-    desk.box('brass', [-1.45, 0.414, z], [0.133, 0.014, 0.09], 0.006);
+  const corner = 0.035;
+  const top = new THREE.Shape();
+  const [w, d] = [0.355, 0.765];
+  top.moveTo(-w + corner, -d);
+  top.lineTo(w - corner, -d);
+  top.quadraticCurveTo(w, -d, w, -d + corner);
+  top.lineTo(w, d - corner);
+  top.quadraticCurveTo(w, d, w - corner, d);
+  top.lineTo(-w + corner, d);
+  top.quadraticCurveTo(-w, d, -w, d - corner);
+  top.lineTo(-w, -d + corner);
+  top.quadraticCurveTo(-w, -d, -w + corner, -d);
+  const board = slab(top, 0.026, 0.003);
+  board.rotateX(-Math.PI / 2);
+  desk.mesh(board, 'laminate', [-1.425, 0.707, -0.785]);
+  desk.box('enamel', [-1.45, 0.676, -0.785], [0.09, 0.034, 1.24], 0.004);
+  for (const z of [-0.23, -1.34]) {
+    desk.box('enamel', [-1.45, 0.022, z], [0.62, 0.032, 0.07], 0.013, 3);
+    desk.box('enamel', [-1.45, 0.24, z], [0.1, 0.42, 0.066], 0.008, 3);
+    desk.box('enamel', [-1.45, 0.52, z], [0.082, 0.3, 0.05], 0.006, 3);
+    desk.box('enamel', [-1.45, 0.684, z], [0.5, 0.018, 0.06], 0.004);
+    for (const x of [-1.72, -1.18]) desk.drum('rubber', [x, 0.004, z], 0.022, 0.008, 'y', 24);
   }
-  const display = desk.group('Display', 'projects');
-  display.box('obsidian', [-1.65, 0.84, -0.835], [0.22, 0.018, 1.1], 0.006, 3);
-  display.box('amber', [-1.55, 0.828, -0.835], [0.006, 0.005, 1.02]);
-  for (const z of [-0.305, -1.365])
-    display.box('satin', [-1.65, 0.775, z], [0.219, 0.111, 0.019], 0.008);
-  display.box('gunmetal', [-1.654, 0.856, -0.84], [0.168, 0.014, 0.245], 0.007);
-  display.box('satin', [-1.7, 0.962, -0.84], [0.036, 0.227, 0.057], 0.006);
-  display.box('gunmetal', [-1.693, 1.151, -0.84], [0.052, 0.377, 0.648], 0.012, 3);
-  display.box('obsidian', [-1.666, 1.151, -0.84], [0.004, 0.37, 0.641], 0.001);
-  display.box('ice', [-1.664, 0.976, -0.84], [0.002, 0.001, 0.022]);
-  display.box('polar', [-1.719, 1.172, -0.84], [0.002, 0.167, 0.43]);
-  display.glow('ice', [-1.772, 1.16, -0.849], [0, 1.58, 1.3], 'x');
-  const notes = desk.group('Name card', 'namecard');
-  const card: Point = [-1.17, 0.724, -0.234];
-  notes.box('paper', card, [0.066, 0.006, 0.106], 0.001);
-  notes.box('brass', [card[0] - 0.027, 0.728, card[2]], [0.005, 0.001, 0.1]);
-  for (let i = 0; i < 4; i++) {
-    notes.box(
-      'gunmetal',
-      [card[0] - 0.009 + i * 0.006, 0.7274, card[2] + 0.015],
-      [0.0015, 0.001, 0.04 - i * 0.004]
-    );
-  }
-  const ac = room.group('Air conditioner');
-  ac.box('chalk', [-1.666, 2.115, -1.014], [0.218, 0.25, 0.81], 0.026, 4);
-  ac.box('satin', [-1.562, 2.036, -1.014], [0.017, 0.049, 0.747], 0.004);
-  ac.box('chalk', [-1.551, 2.041, -1.014], [0.03, 0.012, 0.73], 0.003).rotation.z = 0.27;
-  ac.box('ice', [-1.555, 2.111, -1.325], [0.006, 0.005, 0.036]);
+  desk.box('enamel', [-1.45, 0.12, -0.785], [0.03, 0.06, 1.1], 0.006);
+  const card = desk.group('Name card', 'namecard');
+  card.box('paper', [-1.17, 0.7235, -0.234], [0.055, 0.004, 0.091], 0.0008);
+  card.box('amber', [-1.187, 0.7258, -0.256], [0.008, 0.0004, 0.02]);
+  for (let i = 0; i < 4; i++)
+    card.box('rubber', [-1.176 + i * 0.008, 0.7258, -0.225], [0.0018, 0.0004, 0.042 - i * 0.006]);
+  monitor(desk);
+  mats(room);
+  airConditioner(room);
   seating(room);
   piano(room);
   return keyboard(desk);

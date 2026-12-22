@@ -119,7 +119,7 @@ body:has(.home-experience) .shell-footer {
 }
 
 @media (min-aspect-ratio: 21/20) {
-  .room-tour-content:has(.home-work[data-tour-active])::before {
+  .room-tour-content:has(:is(.home-work, .home-builds, .home-notes)[data-tour-active])::before {
     background: linear-gradient(
       90deg,
       var(--home-shadow),

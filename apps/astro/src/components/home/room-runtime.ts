@@ -52,7 +52,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   renderer.shadowMap.autoUpdate = false;
   const world = createWorld(renderer, mobile);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.015, 25);
-  const lens = createLens(renderer, camera);
+  const lens = createLens(renderer, camera, mobile ? 2 : 4);
   let dirty = true;
   const redraw = () => {
     dirty = true;
@@ -142,6 +142,10 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     }
     const focus = frameShot(camera, pose, aspect, aspect < 1.05);
     const press = !reduced && (room.entered || enterButton.matches(':hover, :focus-visible'));
+    const hall = tour ? tour.stops.indexOf('home-crowd') : -1;
+    const hush =
+      hall < 0 ? 0 : 1 - THREE.MathUtils.smoothstep(Math.abs(current - hall), 0.12, 0.62);
+    world.dim(1 - 0.8 * hush * (room.entered ? 0 : 1));
     world.tick(dt, reduced ? 0 : clock, reduced, controls.closet, controls.fan, press);
     if (macro) renderer.shadowMap.needsUpdate = false;
     if (!reduced && !dirty && ready) {
