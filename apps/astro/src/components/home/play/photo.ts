@@ -51,7 +51,7 @@ const createFinder = (stats: HTMLElement) => {
     if (size.width > 700) area.right -= printColumn / size.width;
     const wide = (area.right - area.left) * size.width - 32;
     const tall = (area.bottom - area.top) * size.height - 32;
-    const ratio = wide > tall ? 3 / 2 : 4 / 5;
+    const ratio = size.width > size.height ? 3 / 2 : 4 / 5;
     const width = Math.min(wide, tall * ratio);
     const height = width / ratio;
     box.width = width / size.width;
