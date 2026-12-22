@@ -135,7 +135,7 @@ const neighbours = (
       title: near.title as string,
       href: `/${locale}/projects/${near.slug}`,
       lang: near.locale && near.locale !== locale ? near.locale : undefined,
-      picture: resolveMedia(near.media?.[0], 320, import.meta.env.PUBLIC_API_URL)
+      picture: resolveMedia(near.banner ?? near.media?.[0], 320, import.meta.env.PUBLIC_API_URL)
     }
   ];
 });

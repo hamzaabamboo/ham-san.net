@@ -17,7 +17,7 @@ const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
 const { title, description, slug, date, category } = project;
 const row = layout === 'row';
-const file = project.media?.[0] ?? project.banner;
+const file = project.banner ?? project.media?.[0];
 const picture = row
   ? resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL)
   : resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL);

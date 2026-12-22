@@ -24,7 +24,7 @@ Ad-hoc 13 / One-shots 29 ──────────────────�
 rows with a small picture
 ```
 
-Each project shows its picture or letter plate, title, work days, Inactive when it applies, year and description.
+Each project shows its cover picture, else its first picture, else a letter plate, with its title, work days, Inactive when it applies, year and description.
 
 ## Effort
 

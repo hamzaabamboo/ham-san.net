@@ -190,7 +190,7 @@ if (projectsUnavailable) {
               <div class={wide ? 'project-grid' : 'project-rows'}>
                 {items.map((project) => {
                   const index = shown++;
-                  const file = project.media?.[0]?.url ? project.media[0] : null;
+                  const file = project.banner ?? project.media?.[0];
                   const picture = wide
                     ? resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL)
                     : resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL);
