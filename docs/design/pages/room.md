@@ -13,7 +13,7 @@ This is an explorable 3D model of Ham's real room. Objects in the room open the 
 ```
 [mark] Ham                               [Leave room]  00:58 Tokyo  EN JA TH
 ┌ entry panel ────────────────┐
-│ A room of my own.           │        3D room (static preview until loaded)
+│ My room                     │        3D room (static preview until loaded)
 │ Work on the monitor …       │
 │ [Enter room]                │
 │ Browse the website ↗        │

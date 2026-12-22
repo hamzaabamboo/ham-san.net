@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 const handleName = 'Penlight handle ';
 const bladeName = 'Penlight core ';
-const intensity = 2.5;
+const intensity = 7;
 const boardX = 3.236;
 
 type Blade = THREE.MeshStandardMaterial;
@@ -36,7 +36,7 @@ const createHalos = (blades: Map<Blade, THREE.Box3>) => {
       varying vec3 tint;
       void main() {
         float falloff = max(0., 1. - length(vec2(at.x, sign(at.y) * max(0., abs(at.y) * 1.5 - .5))));
-        gl_FragColor = vec4(tint * falloff * falloff * .62, 1.);
+        gl_FragColor = vec4(tint * falloff * falloff * 1.1, 1.);
       }`
   });
   const halos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, blades.size);
