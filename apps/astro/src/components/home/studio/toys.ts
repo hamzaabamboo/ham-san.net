@@ -101,8 +101,9 @@ const dartGeometry = () => {
     paint(turned([0, 0, 4, 16, 11, 75, 11, 300, 23, 318], 16), 0xb4b8bd, 'metal'),
     paint(barrel, 0x7d8088, 'metal'),
     paint(turned(shaft, 20), 0x17181b, 'satin'),
-    paint(flight.clone().rotateY(Math.PI / 2), 0x1b1c20, 'satin'),
-    paint(flight, 0x1b1c20, 'satin')
+    paint(flight.clone().rotateY(Math.PI / 2), 0x24262c, 'satin'),
+    paint(flight, 0x3a3d45, 'satin'),
+    paint(turned([13, 1062, 13, 1474, 0, 1478], 12), 0x5a5e67, 'satin')
   ]);
 };
 

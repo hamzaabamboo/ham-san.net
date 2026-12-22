@@ -6,7 +6,7 @@ export const floorplan: Navigation = {
   bounds: { minX: -1.78, maxX: 3.27, minZ: -1.9, maxZ: 1.85 },
   targets: {
     hobbies: { position: [3.0775, 1.0675, -0.495], camera: [1.4636, 1.4175, -0.1518] },
-    photos: { position: [0.4365, 0.9184, 1.7034], camera: [0.5764, 1.2684, 0.9431] },
+    photos: { position: [0.4, 0.82, 1.7034], camera: [0.52, 0.93, 1.0] },
     events: { position: [3.0588, 1.3375, 1.2309], camera: [1.6878, 1.6875, 0.5] },
     closet: { position: [2.31, 1.075, 1.8059] },
     darts: { position: [0.795, 1.54, -1.72], camera: [0.7688, 1.8299, -0.6974] },
@@ -17,7 +17,7 @@ export const floorplan: Navigation = {
     projects: { position: [-1.66, 1.15, -0.84], camera: [-0.456, 1.377, -0.4549] },
     nesoberi: { position: [0.64, 0.5798, -1.75], camera: [0.682, 0.95, -1.0825] },
     penlight: { position: [3.209, 1.651, 1.1561], camera: [2.2634, 2.001, 0.7115] },
-    notes: { position: [-1.771, 1.39, -1.582], camera: [-1.0163, 1.74, -1.1084] },
+    notes: { position: [-1.771, 1.36, -1.4], camera: [-0.72, 1.56, -0.95] },
     rubik: { position: [2.0594, 0.3885, -0.5356], camera: [1.5205, 0.95, -0.3152] },
     cardistry: { position: [1.79, 0.3695, -0.522], camera: [1.1188, 0.95, -0.1851] },
     penspinning: { position: [1.951, 0.3785, -0.44], camera: [1.3304, 0.95, -0.2126] },

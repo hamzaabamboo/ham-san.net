@@ -16,6 +16,7 @@ const left = -Math.PI / 2;
 
 const placements: Placement[] = [
   { id: 'chair', at: [-0.62, 0.018, -0.78], height: 0.84, turn: left - 0.16 },
+  { id: 'plush-raven', at: [0.93, 0.426, -1.62], height: 0.25, turn: -0.12, target: 'nesoberi' },
   { id: 'beanbag', at: [1.99, 0, 0.557], height: 0.6, turn: left + 0.35 },
   { id: 'plush-peach', at: [0.66, 0.766, -1.62], height: 0.3, turn: 0.15, target: 'nesoberi' }
 ];

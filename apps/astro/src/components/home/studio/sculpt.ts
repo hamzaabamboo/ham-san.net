@@ -85,3 +85,23 @@ export const outline = (points: [number, number][], smooth = 0.5) => {
     curve.getPoints(points.length * 8).map(({ x, y }) => new THREE.Vector2(x, y))
   );
 };
+
+export const lathe = (points: [number, number][], segments = 64) =>
+  new THREE.LatheGeometry(
+    points.map(([r, y]) => new THREE.Vector2(r, y)),
+    segments
+  );
+
+export const tile = (width: number, height: number, radius: number) => {
+  const [x, y] = [width / 2, height / 2];
+  const shape = new THREE.Shape();
+  shape.moveTo(-x + radius, -y);
+  for (const [cx, cy, from] of [
+    [x - radius, -y + radius, -0.5],
+    [x - radius, y - radius, 0],
+    [-x + radius, y - radius, 0.5],
+    [-x + radius, -y + radius, 1]
+  ])
+    shape.absarc(cx, cy, radius, from * Math.PI, (from + 0.5) * Math.PI, false);
+  return shape;
+};

@@ -6,6 +6,9 @@ import { gallery } from './gallery';
 import { hangPrints } from './prints';
 import { lightBlades } from './blades';
 import { toys } from './toys';
+import { deskware } from './deskware';
+import { keepsakes } from './keepsakes';
+import { freshMattes } from './mattes';
 import { furnish } from './items';
 import { workbench } from './workbench';
 import { illuminate } from './lighting';
@@ -61,7 +64,11 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   gallery(build);
   const backdrops = hangPrints(build, print);
   toys(build);
+  freshMattes();
+  deskware(build);
+  keepsakes(build);
   batchParts(build.root);
+  const rotor = build.root.getObjectByName('Desk fan rotor');
   const pulseBlades = lightBlades(build.root);
   const room = build.root;
   scene.add(room);
@@ -73,6 +80,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   let curtain = 0;
   let open = true;
   let closet = 0;
+  let fanSpeed = 0;
   const setLighting = (evening: boolean, left: boolean, right: boolean, curtainsOpen: boolean) => {
     night = evening;
     open = curtainsOpen;
@@ -105,7 +113,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
       seconds: number,
       reduced: boolean,
       closetOpen: boolean,
-      _fan: boolean,
+      fan: boolean,
       pressed: boolean
     ) {
       drapes.time.value = seconds;
@@ -117,6 +125,8 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
       if (Math.abs(closet - prev) > 0.0001) renderer.shadowMap.needsUpdate = true;
       curtain = reduced ? Number(!open) : THREE.MathUtils.damp(curtain, Number(!open), 5, delta);
       drapes.draw(curtain);
+      fanSpeed = THREE.MathUtils.damp(fanSpeed, Number(fan), 2, delta);
+      if (!reduced) rotor?.rotateX(fanSpeed * 14 * delta);
       if (!reduced) pulseBlades(seconds);
       keyboard.update(seconds, delta, night, pressed);
       light.tick(seconds);
