@@ -6,7 +6,7 @@ import { pickLocale } from '~/utils/fallbackLocale';
 import { fetchHobbyList } from '~/utils/hobby-list';
 import { outlineClient } from '~/utils/outline-api';
 import { requireOutlineOk } from '~/utils/outline-response';
-import { requireProjects } from '~/utils/project-groups';
+import { PROJECT_LIMIT, requireProjects } from '~/utils/project-groups';
 import { siteLinks } from '~/utils/site-links';
 
 export const prerender = false;
@@ -33,7 +33,7 @@ export const GET: APIRoute = async ({ params }) => {
   });
 
   const projects = withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
   ).then((data): Hit[] =>
     (data.projects ?? [])
       .map((project) => pickLocale(project, locale))

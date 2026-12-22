@@ -12,7 +12,8 @@ import { withinLastGood, withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
 import { projectMonogram } from '~/utils/monogram';
-import { groupProjectsByActivity, requireProjects } from '~/utils/project-groups';
+import { effortCopy, effortOf, groupProjectsByEffort, workDaysLabel } from '~/utils/project-effort';
+import { PROJECT_LIMIT, requireProjects } from '~/utils/project-groups';
 import { projectLinks } from '~/utils/project-links';
 import { tagSlug } from '~/utils/tags';
 import '~/styles/project-detail.css';
@@ -28,7 +29,7 @@ if (!validateLocale(locale)) {
 const listRequest = withinLastGood(
   'projects',
   withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
   ),
   2500
 ).catch(() => null);
@@ -36,12 +37,11 @@ const listRequest = withinLastGood(
 let project: (ProjectFragment & { id: string }) | undefined;
 let projectUnavailable = false;
 try {
-  const cmsLocale = locale === 'ja' ? 'ja' : 'en';
   const data = await withQuickLastGood(
-    `project:${cmsLocale}:${slug}`,
+    `project:${locale}:${slug}`,
     async () => {
-      const res = await graphQLSdk.getProjectBySlug({ slug, locale: cmsLocale });
-      if (res?.projects?.[0] || cmsLocale === 'en') return res;
+      const res = await graphQLSdk.getProjectBySlug({ slug, locale });
+      if (res?.projects?.[0] || locale === 'en') return res;
       return graphQLSdk.getProjectBySlug({ slug, locale: 'en' });
     },
     (result) => !!result?.projects?.[0]
@@ -110,11 +110,13 @@ const dateRange =
     ? startMonth
     : `${startMonth} – ${endMonth ?? t('common.present')}`);
 
+const effort = effortOf(project ?? {});
+const workDays = workDaysLabel(t, project?.workDays);
+
 const list = await listRequest;
-const { active, inactive } = groupProjectsByActivity(
+const ordered = groupProjectsByEffort(
   (list?.projects ?? []).filter((entry) => !!entry) as any[]
-);
-const ordered = [...active, ...inactive];
+).flatMap((group) => group.projects);
 const position = ordered.findIndex((entry) => entry.slug === slug);
 const neighbours = (
   position < 0
@@ -176,6 +178,8 @@ if (projectUnavailable) {
               <p class="project-when">
                 {dateRange && <span>{dateRange}</span>}
                 {category?.name && <span lang={contentLang}>{category.name}</span>}
+                {effort && <span>{effortCopy(t)[effort].label}</span>}
+                {workDays && <span>{workDays}</span>}
               </p>
               {description && (
                 <p class="project-lede" lang={contentLang}>

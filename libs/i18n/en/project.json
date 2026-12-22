@@ -37,5 +37,18 @@
   "clear": "Clear filters",
   "view-full": "View full size",
   "previous": "Previous project",
-  "next": "Next project"
+  "next": "Next project",
+  "filter-effort": "Effort",
+  "filter-effort-all": "Any effort",
+  "effort-long-running": "Long-running",
+  "effort-sprint": "Sprints",
+  "effort-ad-hoc": "Ad-hoc",
+  "effort-one-shot": "One-shots",
+  "effort-unsorted": "More projects",
+  "effort-long-running-note": "Services and apps I keep coming back to, some for years. Most days of work first.",
+  "effort-sprint-note": "A few focused days or weeks, then shipped.",
+  "effort-ad-hoc-note": "Made for one event, one joke or one person who asked.",
+  "effort-one-shot-note": "Done in a sitting or two.",
+  "work-days": "{n} days of work",
+  "work-days-one": "1 day of work"
 }

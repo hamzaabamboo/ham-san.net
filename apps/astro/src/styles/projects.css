@@ -33,6 +33,13 @@
   font-size: clamp(1.5rem, 3vw, 2.25rem);
 }
 
+.project-group-note {
+  max-width: 62ch;
+  margin-top: 0.6rem;
+  line-height: 1.6;
+  color: var(--atelier-fg-muted);
+}
+
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
@@ -102,6 +109,17 @@
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
   transition: color var(--quick) ease-out;
+}
+
+.project-tile h3 small,
+.project-row h3 small {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--atelier-accent-soft);
 }
 
 .project-tile-head > span,
@@ -189,5 +207,8 @@
   }
   .project-row-text {
     grid-column: 2 / -1;
+  }
+  .project-row-year {
+    grid-area: 1 / 3;
   }
 }

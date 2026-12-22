@@ -5,8 +5,26 @@ import { FILENAME_ALT, URL_TEXT } from './markdown-text';
 
 type MarkdownImageProps = { src?: string; alt: string; linkLabels: KnownLinkLabels };
 
+const VIDEO_FILE = /\.(?:mp4|webm)(?:[?#]|$)/i;
+
 export const MarkdownImage = ({ src, alt, linkLabels }: MarkdownImageProps) => {
   const caption = FILENAME_ALT.test(alt) ? '' : alt;
+  if (src && VIDEO_FILE.test(src)) {
+    return (
+      <styled.video
+        src={src}
+        aria-label={caption || undefined}
+        controls
+        playsInline
+        preload="metadata"
+        display="block"
+        aspectRatio="16 / 10"
+        w="full"
+        maxH="70vh"
+        bg="var(--atelier-surface-lowest)"
+      />
+    );
+  }
   const plate = (
     <styled.div
       display="flex"
