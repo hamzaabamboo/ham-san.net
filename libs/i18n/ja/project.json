@@ -30,5 +30,12 @@
   "linked-count-one": "関連するプロジェクトと職歴 {count}件",
   "duration-span": "（{duration}）",
   "tag-type-others": "その他",
-  "tag-type-programming-language": "プログラミング言語"
+  "tag-type-programming-language": "プログラミング言語",
+  "search": "プロジェクトを検索",
+  "search-placeholder": "名前、技術、年",
+  "filter-tech": "技術",
+  "filter-all": "すべて",
+  "found": "{n}件のプロジェクト",
+  "none": "一致するプロジェクトはありません。",
+  "clear": "条件をクリア"
 }

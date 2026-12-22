@@ -158,5 +158,15 @@
   "link-google-photos-album": "อัลบั้ม Google Photos",
   "link-youtube-video": "วิดีโอ YouTube",
   "link-youtube-playlist": "เพลย์ลิสต์ YouTube",
-  "link-numbered": "{label} {n}"
+  "link-numbered": "{label} {n}",
+  "see-in-room": "ดูในห้อง",
+  "find": "ค้นหา",
+  "find-placeholder": "โปรเจกต์ โน้ต งานอดิเรก",
+  "find-pages": "หน้า",
+  "find-loading": "กำลังโหลด",
+  "find-none": "ไม่พบอะไรที่ตรงกับ “{q}”",
+  "find-failed": "โหลดการค้นหาไม่สำเร็จ ปิดแล้วลองใหม่อีกครั้ง",
+  "close": "ปิด",
+  "light-on": "เปิดไฟ",
+  "light-off": "ปิดไฟ"
 }

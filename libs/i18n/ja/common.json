@@ -158,5 +158,15 @@
   "link-google-photos-album": "Google フォトのアルバム",
   "link-youtube-video": "YouTube 動画",
   "link-youtube-playlist": "YouTube 再生リスト",
-  "link-numbered": "{label} {n}"
+  "link-numbered": "{label} {n}",
+  "see-in-room": "部屋で見る",
+  "find": "検索",
+  "find-placeholder": "プロジェクト、ノート、趣味",
+  "find-pages": "ページ",
+  "find-loading": "読み込み中",
+  "find-none": "「{q}」に一致するものはありません。",
+  "find-failed": "検索を読み込めませんでした。閉じてもう一度お試しください。",
+  "close": "閉じる",
+  "light-on": "電気をつける",
+  "light-off": "電気を消す"
 }

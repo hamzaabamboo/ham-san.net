@@ -7,10 +7,9 @@ import { Heading } from '~/components/ui/heading';
 import { Link } from '~/components/ui/link';
 import { Text } from '~/components/ui/text';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import { withLastGood } from '~/utils/cms-cache';
-import { outlineClient, outlineServerUrl } from '~/utils/outline-api';
+import { fetchHobbyList } from '~/utils/hobby-list';
+import { outlineServerUrl } from '~/utils/outline-api';
 import { orderHobbyCards } from '~/utils/hobby-cards';
-import { getOutlineSettings } from '~/utils/outline-settings';
 import { hasExplicitHobbyStatus, parseHobbyContent } from '~/utils/hobby-content';
 import { getHobbyRenderedLinks } from '~/utils/hobby-links';
 import {
@@ -213,45 +212,7 @@ let hobbiesList: any[] | undefined = undefined;
 let hobbiesUnavailable = false;
 
 try {
-  hobbiesList = await withLastGood(`hobbies:list:${locale}`, async () => {
-    const settings = await getOutlineSettings();
-    if (!settings?.['hobbies-collection']) {
-      throw new Error('hobbies collection not configured');
-    }
-
-    const allDocuments: any[] = [];
-    const pageLimit = 100;
-    let offset = 0;
-
-    while (true) {
-      const res = await outlineClient.POST('/documents.list', {
-        body: { collectionId: settings['hobbies-collection'], offset, limit: pageLimit }
-      });
-      if (!res.response.ok) throw new Error(`documents.list ${res.response.status}`);
-      const rows = res.data?.data ?? [];
-      allDocuments.push(...rows);
-      if (rows.length < (res.data?.pagination?.limit ?? pageLimit)) break;
-      offset += rows.length;
-    }
-
-    const childrenByParent = new Map<string, { id: string; title: string }[]>();
-
-    allDocuments.forEach((document: any) => {
-      if (!document.parentDocumentId) return;
-      const children = childrenByParent.get(document.parentDocumentId) ?? [];
-      children.push({
-        id: document.id,
-        title: document.title ?? t('hobbies.untitled')
-      });
-      childrenByParent.set(document.parentDocumentId, children);
-    });
-
-    const rootDocuments = allDocuments.filter((d: any) => !d.parentDocumentId);
-    return rootDocuments.map((document: any) => ({
-      ...document,
-      childPages: childrenByParent.get(document.id) ?? []
-    }));
-  });
+  hobbiesList = await fetchHobbyList(locale, String(t('hobbies.untitled')));
 } catch {
   hobbiesUnavailable = true;
 }

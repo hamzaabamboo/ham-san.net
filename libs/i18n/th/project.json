@@ -30,5 +30,12 @@
   "linked-count-one": "โปรเจกต์และบทบาทที่เกี่ยวข้อง {count} รายการ",
   "duration-span": " ({duration})",
   "tag-type-others": "อื่น ๆ",
-  "tag-type-programming-language": "ภาษาโปรแกรม"
+  "tag-type-programming-language": "ภาษาโปรแกรม",
+  "search": "ค้นหาโปรเจกต์",
+  "search-placeholder": "ชื่อ เทคโนโลยี หรือปี",
+  "filter-tech": "เทคโนโลยี",
+  "filter-all": "ทั้งหมด",
+  "found": "{n} โปรเจกต์",
+  "none": "ไม่มีโปรเจกต์ที่ตรงกัน",
+  "clear": "ล้างตัวกรอง"
 }

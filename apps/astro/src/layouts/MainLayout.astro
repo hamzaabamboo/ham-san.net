@@ -1,10 +1,12 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import DesktopSidebar from '~/components/layout/DesktopSidebar.astro';
+import Finder from '~/components/layout/Finder.astro';
 import Footer from '~/components/layout/Footer.astro';
 import Navigation from '~/components/layout/Navigation.astro';
+import SiteMenu from '~/components/layout/SiteMenu.astro';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import BaseLayout from './BaseLayout.astro';
+import '~/styles/interface.css';
 
 const { title, description, image } = Astro.props;
 const locale = getLangFromUrl(Astro.url);
@@ -65,7 +67,8 @@ const t = useTranslations(locale);
   <a href="#main" class="skip-link">{t('common.skip-to-content')}</a>
   <div id="nav-progress" aria-hidden="true"></div>
   <Navigation />
-  <DesktopSidebar />
+  <SiteMenu />
+  <Finder />
   <div class="shell-content">
     <main id="main" tabindex="-1" class="shell-main">
       <slot />
@@ -104,6 +107,9 @@ const t = useTranslations(locale);
 </style>
 
 <script>
+  import '~/scripts/interface';
+  import '~/scripts/finder';
+
   document.addEventListener('astro:before-preparation', () => {
     document.getElementById('nav-progress')?.classList.add('loading');
   });

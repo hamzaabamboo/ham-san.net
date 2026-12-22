@@ -3,12 +3,11 @@ body:has(.home-experience) {
   --home-shadow: var(--atelier-surface-lowest);
 }
 
-body:has(.home-experience) :is(.shell-sidebar, .shell-nav-links) {
+body:has(.home-experience) :is(.shell-nav-links, .shell-nav-find kbd) {
   display: none;
 }
 
 body:has(.home-experience) .shell-content {
-  margin-left: 0;
   padding-top: 0;
   background: transparent;
 }
@@ -45,12 +44,9 @@ body:has(.home-experience) .shell-nav-lang:is(:hover, [aria-current]) {
   color: var(--atelier-accent);
 }
 
-body:has(.home-experience) .shell-drawer-trigger {
-  display: flex;
-  border: none;
-  padding-inline: 1.5rem 0;
-  background: none;
-  gap: 0.6rem;
+body:has(.home-experience) .shell-nav-menu {
+  display: inline-flex;
+  padding-inline-end: 0;
 }
 
 body:has(.room-tour[data-room-entered]) .shell-nav {
@@ -338,7 +334,7 @@ html:has(.room-tour[data-room-entered]) {
     display: none;
   }
 
-  body:has(.home-experience) .shell-drawer-trigger {
+  body:has(.home-experience) .shell-nav-menu {
     padding-left: 0.5rem;
   }
 }

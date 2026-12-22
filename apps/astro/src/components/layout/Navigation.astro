@@ -3,106 +3,67 @@ import { languages } from '~/i18n/ui';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { localizePath } from '~/i18n/path';
 import { BrandMark } from '~/components/brand/BrandMark';
-import { Sidebar } from './Sidebar';
+import { Glyph } from '~/components/ui/glyph';
+import { isCurrentPath, siteLinks } from '~/utils/site-links';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const embeddedRoomPage = Astro.url.searchParams.get('roomEmbed') === '1';
-
-const getURLWithLanguage = (value: string) => {
-  return `/${lang}${value}`;
-};
-
-const getCurrentURLWithLanguage = (language: string) => {
-  return localizePath(Astro.url.pathname, language, Astro.url.search);
-};
-
-const NAVIGATION_LINKS = [
-  { label: t('common.projects'), value: '/projects' },
-  { label: t('common.note'), value: '/notes' },
-  { label: t('common.hobbies'), value: '/hobbies' },
-  { label: t('common.event'), value: '/events' },
-  { label: t('common.photos'), value: '/photos' },
-  { label: t('common.room'), value: '/room' },
-  { label: t('common.about-me'), value: '/about' },
-  { label: t('common.contact'), value: '/contact' }
-];
+const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
 ---
 
-<script>
-  let ticking = false;
-  const updateNav = () => {
-    ticking = false;
-    const nav = document.getElementById('main-nav');
-    if (!nav) return;
-    nav.classList.toggle('scrolled', window.scrollY > 50);
-  };
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(updateNav);
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  document.addEventListener('astro:page-load', updateNav);
-  updateNav();
-</script>
-
 <nav id="main-nav" class="shell-nav" aria-label={t('common.primary-nav')}>
-  <a href={getURLWithLanguage('/')} class="shell-nav-brand" aria-label={t('common.name')}>
+  <a href={`/${lang}/`} class="shell-nav-brand" aria-label={t('common.name')}>
     <BrandMark />
   </a>
 
   <div class="shell-nav-links">
     {
-      NAVIGATION_LINKS.map(({ label, value }) => {
-        const fullPath = getURLWithLanguage(value);
-        const isCurrent =
-          value === '/' ? Astro.url.pathname === fullPath : Astro.url.pathname.startsWith(fullPath);
-
-        return (
-          <a href={fullPath} class="shell-nav-link" aria-current={isCurrent ? 'page' : undefined}>
-            {label}
-          </a>
-        );
-      })
+      siteLinks.map(({ key, path }) => (
+        <a
+          href={`/${lang}${path}`}
+          class="shell-nav-link"
+          aria-current={isCurrentPath(Astro.url.pathname, lang, path) ? 'page' : undefined}
+        >
+          {t(key)}
+        </a>
+      ))
     }
   </div>
 
   <div class="shell-nav-actions">
+    {
+      !embedded && (
+        <button type="button" class="shell-nav-find" data-open-finder aria-haspopup="dialog">
+          <Glyph name="search" />
+          <span>{t('common.find')}</span>
+          <kbd aria-hidden="true" data-finder-key>
+            ⌘K
+          </kbd>
+        </button>
+      )
+    }
     <div class="shell-nav-lang-group">
       {
         Object.entries(languages).map(([code, name]) => (
           <a
-            href={getCurrentURLWithLanguage(code)}
+            href={localizePath(Astro.url.pathname, code, Astro.url.search)}
             class="shell-nav-lang"
             lang={code}
             hreflang={code}
             title={name}
             aria-current={code === lang ? 'true' : undefined}
           >
-            {code}
+            {code.toUpperCase()}
           </a>
         ))
       }
     </div>
     {
-      !embeddedRoomPage && (
-        <Sidebar
-          links={NAVIGATION_LINKS}
-          locale={lang}
-          locales={Object.keys(languages)}
-          localeNames={languages}
-          labels={{
-            menu: t('common.menu'),
-            menuOpen: t('common.menu-open'),
-            menuClose: t('common.menu-close'),
-            language: t('common.language'),
-            home: t('common.name')
-          }}
-          pathname={Astro.url.pathname}
-          search={Astro.url.search}
-          client:visible
-        />
+      !embedded && (
+        <button type="button" class="shell-nav-menu" data-open-menu aria-haspopup="dialog">
+          <Glyph name="menu" />
+          <span>{t('common.menu')}</span>
+        </button>
       )
     }
   </div>

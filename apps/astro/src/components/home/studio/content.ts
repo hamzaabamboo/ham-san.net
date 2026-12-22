@@ -263,7 +263,7 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
       frameShellStyle.dataset.roomEmbeddedShell = 'true';
       frameShellStyle.textContent = `
         html, body { background: transparent !important; }
-        .skip-link, .shell-nav, .shell-sidebar, .shell-footer, astro-dev-toolbar { display: none !important; }
+        .skip-link, .shell-nav, .shell-footer, astro-dev-toolbar { display: none !important; }
         .shell-content, .shell-main { min-height: 100% !important; margin: 0 !important; padding: 0 !important; }
         .page-shell { max-width: none !important; padding: 1.15rem 1.35rem 2rem !important; }
       `;

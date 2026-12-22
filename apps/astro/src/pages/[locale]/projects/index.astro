@@ -1,9 +1,6 @@
 ---
-import { Box, Container, Flex, Grid, Stack, Wrap } from 'styled-system/jsx';
 import { resolveMedia } from 'utils/media';
-import { Heading } from '~/components/ui/heading';
-import { Link } from '~/components/ui/link';
-import { Text } from '~/components/ui/text';
+import { Glyph } from '~/components/ui/glyph';
 import { graphQLSdk } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { withLastGood } from '~/utils/cms-cache';
@@ -12,7 +9,7 @@ import { projectMonogram } from '~/utils/monogram';
 import { groupProjectsByActivity, requireProjects } from '~/utils/project-groups';
 import MainLayout from '~/layouts/MainLayout.astro';
 import PageMasthead from '~/components/common/PageMasthead.astro';
-import SectionHeading from '~/components/common/SectionHeading.astro';
+import '~/styles/projects.css';
 
 export const prerender = false;
 
@@ -38,29 +35,8 @@ const t = useTranslations(locale);
 const pageTitle = `${t('common.projects')} | ${t('common.name')}`;
 
 const { active: activeProjects, inactive: inactiveProjects } = groupProjectsByActivity(projects);
-const inactiveGridProjects = inactiveProjects.slice(0, 9);
 const langOf = (project: { locale?: string | null }) =>
   project.locale && project.locale !== locale ? project.locale : undefined;
-type LinkLike = { url?: string | null; type?: string | null } | null;
-const linkKinds = (project: { links?: LinkLike[] | null }): string[] =>
-  Array.from(
-    new Set(
-      (project.links ?? [])
-        .filter((link: LinkLike) => link?.url)
-        .map((link: LinkLike) =>
-          link?.type === 'github'
-            ? t('project.source-code')
-            : link?.type === 'web'
-              ? t('project.visit-site')
-              : null
-        )
-        .filter((label: string | null): label is string => !!label)
-    )
-  );
-const latestProjectYear = projects.reduce((latest, project) => {
-  const year = project.date?.slice(0, 4);
-  return year && year > latest ? year : latest;
-}, '----');
 const yearPartFormatter = new Intl.DateTimeFormat(locale, {
   year: 'numeric',
   timeZone: 'Asia/Tokyo',
@@ -73,6 +49,31 @@ const yearLabel = (year?: string) =>
         .find((part) => part.type === 'year')?.value ?? year)
     : year;
 
+const techOf = (project: any): string[] =>
+  (project.tags ?? []).map((tag: any) => tag?.title).filter(Boolean);
+const techCounts = new Map<string, number>();
+projects.forEach((project) =>
+  techOf(project).forEach((tech) => techCounts.set(tech, (techCounts.get(tech) ?? 0) + 1))
+);
+const technologies = Array.from(techCounts)
+  .filter(([, count]) => count > 1)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 14);
+const wordsOf = (project: any) =>
+  [
+    project.title,
+    project.description,
+    project.category?.name,
+    project.date?.slice(0, 4),
+    ...techOf(project)
+  ]
+    .filter(Boolean)
+    .join(' ');
+const pictureOf = (project: any, width: number) =>
+  project.media?.[0]?.url
+    ? resolveMedia(project.media[0], width, import.meta.env.PUBLIC_API_URL)
+    : undefined;
+
 if (projectsUnavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
@@ -82,491 +83,161 @@ if (projectsUnavailable) {
 ---
 
 <MainLayout title={pageTitle} description={t('project.intro')}>
-  <Container maxW="breakpoint-xl" className="page-shell">
-    <Stack py="10" gap="16">
-      <PageMasthead
-        eyebrow={t('common.projects')}
-        heading={t('project.page-heading')}
-        lede={t('project.intro')}
-      />
+  <PageMasthead corner="projects" heading={t('project.page-heading')} lede={t('project.intro')} />
 
-      {
-        projects.length > 0 && (
-          <Grid
-            gridTemplateColumns={{ base: 'repeat(3, minmax(0, 1fr))' }}
-            gap="1px"
-            bg="var(--atelier-line)"
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-          >
-            <a
-              href={activeProjects.length > 0 ? '#active-projects' : undefined}
-              class="project-group-jump"
-            >
-              <Text
-                className="mono-label"
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                color="var(--atelier-outline)"
+  {
+    projects.length === 0 ? (
+      <div class="page notice">
+        <h2>{t('project.empty-title')}</h2>
+        <p>{t('project.empty-description')}</p>
+        <div class="notice-actions">
+          <a class="action" href={Astro.url.pathname}>
+            {t('project.reload')}
+          </a>
+          <a class="action action-quiet" href={`/${locale}/about`}>
+            {t('common.about-me')}
+          </a>
+        </div>
+      </div>
+    ) : (
+      <div class="page projects" data-instant-list>
+        <div class="projects-tools">
+          <form class="projects-search" role="search">
+            <label class="field">
+              <Glyph name="search" />
+              <span class="shell-footer-sr">{t('project.search')}</span>
+              <input
+                type="search"
+                name="q"
+                autocomplete="off"
+                placeholder={t('project.search-placeholder')}
+                data-instant-search
+              />
+            </label>
+          </form>
+          <div class="chip-row" role="group" aria-label={t('project.filter-tech')}>
+            <button type="button" class="chip" data-facet="tech" data-value="" aria-pressed="true">
+              {t('project.filter-all')} <span data-facet-count>{projects.length}</span>
+            </button>
+            {technologies.map(([tech, count]) => (
+              <button
+                type="button"
+                class="chip"
+                data-facet="tech"
+                data-value={tech}
+                aria-pressed="false"
               >
-                {t('project.active')}
-              </Text>
-              <Text fontFamily="var(--font-code)" fontSize="3xl" color="var(--atelier-accent)">
-                {activeProjects.length}
-              </Text>
-            </a>
-            <a
-              href={inactiveProjects.length > 0 ? '#inactive-projects' : undefined}
-              class="project-group-jump"
-            >
-              <Text
-                className="mono-label"
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                color="var(--atelier-outline)"
-              >
-                {t('project.inactive')}
-              </Text>
-              <Text fontFamily="var(--font-code)" fontSize="3xl" color="var(--atelier-accent)">
-                {inactiveProjects.length}
-              </Text>
-            </a>
-            <Stack bg="var(--atelier-bg)" p="5" gap="2">
-              <Text
-                className="mono-label"
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                color="var(--atelier-outline)"
-              >
-                {t('project.latest')}
-              </Text>
-              <Text fontFamily="var(--font-code)" fontSize="3xl" color="var(--atelier-accent)">
-                {yearLabel(latestProjectYear)}
-              </Text>
-            </Stack>
-          </Grid>
-        )
-      }
+                {tech} <span data-facet-count>{count}</span>
+              </button>
+            ))}
+          </div>
+          <p class="projects-result">
+            <span role="status" data-instant-status data-template={t('project.found')}>
+              {t('project.found').replace('{n}', String(projects.length))}
+            </span>
+            <button type="button" class="text-link" data-instant-clear hidden>
+              {t('project.clear')}
+            </button>
+          </p>
+        </div>
 
-      {
-        projects.length === 0 ? (
-          <Box
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            bg="var(--atelier-surface-low)"
-            p={{ base: '8', md: '12' }}
-          >
-            <Stack gap="4" alignItems="center" textAlign="center" py="12">
-              <Text
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                letterSpacing="0.12em"
-                color="var(--atelier-outline)"
-              >
-                {t('project.status-unavailable')}
-              </Text>
-              <Heading as="h2" fontSize={{ base: '3xl', md: '4xl' }}>
-                {t('project.empty-title')}
-              </Heading>
-              <Text color="var(--atelier-fg-muted)" maxW="md" lineHeight="1.7">
-                {t('project.empty-description')}
-              </Text>
-              <Wrap gap="6" justifyContent="center">
-                <Link
-                  href={Astro.url.pathname}
-                  display="inline-flex"
-                  alignItems="center"
-                  minH="44px"
-                  className="amber-link"
-                >
-                  {t('project.reload')}
-                </Link>
-                <Link
-                  href={`/${locale}/about`}
-                  display="inline-flex"
-                  alignItems="center"
-                  minH="44px"
-                  className="amber-link"
-                >
-                  {t('common.about-me')}
-                </Link>
-              </Wrap>
-            </Stack>
-          </Box>
-        ) : (
-          <>
-            {activeProjects.length > 0 && (
-              <Stack gap="10">
-                <SectionHeading label={t('project.active')} id="active-projects" />
-                <Grid
-                  gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }}
-                  gap="1px"
-                  bg="var(--atelier-line)"
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                >
-                  {activeProjects.map((project, index) => {
-                    const resolved = resolveMedia(
-                      project.media?.[0],
-                      500,
-                      import.meta.env.PUBLIC_API_URL
-                    );
-                    const imageUrl = resolved?.src ?? '/images/placeholder-project.jpg';
-                    const hasImage = !!project.media?.[0]?.url;
-                    // The first card is the measured LCP element on this route (1836ms on
-                    // /en, 2648ms on /th) and was deferred behind `loading="lazy"`.
-                    const isLcp = index === 0;
-                    return (
-                      <Link
-                        href={`/${locale}/projects/${project.slug}`}
-                        aria-labelledby={`active-project-${index}`}
-                        display="block"
-                        w="full"
-                        bg="var(--atelier-bg)"
-                        textDecorationLine="none"
-                        className="group"
-                        _hover={{ bg: 'var(--atelier-surface-lowest)' }}
-                        transition="background-color 0.2s ease"
-                      >
-                        <Stack p="6" h="full" position="relative" overflow="hidden">
-                          {hasImage ? (
-                            <Box
-                              position="relative"
-                              aspectRatio="16 / 9"
-                              border="1px solid"
-                              borderColor="var(--atelier-line)"
-                              overflow="hidden"
-                              className="image-archival"
-                              mb="6"
-                            >
-                              <img
-                                src={imageUrl}
-                                alt=""
-                                onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"
-                                width={resolved?.width ?? 960}
-                                height={resolved?.height ?? 540}
-                                loading={isLcp ? 'eager' : 'lazy'}
-                                fetchpriority={isLcp ? 'high' : undefined}
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                              />
-                              <Box
-                                position="absolute"
-                                inset="0"
-                                className="fallback-grid-lines"
-                                display="none"
-                                placeItems="center"
-                                aria-hidden="true"
-                              >
-                                <Box
-                                  fontFamily="var(--font-display)"
-                                  fontStyle="italic"
-                                  fontSize="96px"
-                                  lineHeight="1"
-                                  color="var(--atelier-outline)"
-                                  opacity="0.3"
-                                  userSelect="none"
-                                >
-                                  {projectMonogram(project.title)}
-                                </Box>
-                              </Box>
-                            </Box>
-                          ) : (
-                            <Box
-                              position="relative"
-                              aspectRatio="16 / 9"
-                              border="1px solid"
-                              borderColor="var(--atelier-line)"
-                              overflow="hidden"
-                              className="fallback-grid-lines"
-                              display="grid"
-                              placeItems="center"
-                              mb="6"
-                              aria-hidden="true"
-                            >
-                              <Box
-                                fontFamily="var(--font-display)"
-                                fontStyle="italic"
-                                fontSize="96px"
-                                lineHeight="1"
-                                color="var(--atelier-outline)"
-                                opacity="0.3"
-                                userSelect="none"
-                              >
-                                {projectMonogram(project.title)}
-                              </Box>
-                            </Box>
-                          )}
-                          <Flex justifyContent="space-between" alignItems="start" mb="2" gap="3">
-                            <Heading
-                              as="h3"
-                              id={`active-project-${index}`}
-                              minW="0"
-                              fontSize="xl"
-                              fontWeight="extrabold"
-                              fontStyle="normal"
-                              fontFamily="var(--font-body)"
-                              transition="color 0.2s ease"
-                              className="group-hover-amber group-hover-underline"
-                            >
-                              {project.title}
-                            </Heading>
-                            <Text
-                              fontFamily="var(--font-code)"
-                              fontSize="sm"
-                              flexShrink="0"
-                              color="var(--atelier-outline)"
-                            >
-                              {yearLabel(project.date?.slice(0, 4))}
-                            </Text>
-                          </Flex>
-                          {project.category?.name && (
-                            <Flex gap="2" mb="4">
-                              <Text
-                                fontFamily="var(--font-code)"
-                                fontSize="10px"
-                                textTransform="uppercase"
-                                color="var(--atelier-fg-muted)"
-                              >
-                                {project.category.name}
-                              </Text>
-                            </Flex>
-                          )}
-                          {project.tags?.length > 0 && (
-                            <Wrap gap="2" columnGap="4" mb="4">
-                              {project.tags
-                                .filter(Boolean)
-                                .slice(0, 3)
-                                .map((tag: any) => (
-                                  <Text
-                                    fontFamily="var(--font-code)"
-                                    fontSize="10px"
-                                    textTransform="uppercase"
-                                    color="var(--atelier-outline)"
-                                  >
-                                    {tag.title}
-                                  </Text>
-                                ))}
-                            </Wrap>
-                          )}
-                          <Text
-                            color="var(--atelier-fg-muted)"
-                            fontSize="sm"
-                            lineHeight="1.7"
-                            mb="6"
-                            lang={langOf(project)}
-                          >
-                            {project.description}
-                          </Text>
-                          <Flex
-                            gap="2"
-                            alignItems="center"
-                            mt="auto"
-                            className="view-execution-link"
-                          >
-                            <Text color="var(--atelier-accent)" fontSize="sm" fontWeight="bold">
-                              {t('project.open-project')}
-                            </Text>
-                            <Text
-                              color="var(--atelier-accent)"
-                              fontSize="sm"
-                              transition="margin-left 0.2s ease"
-                              className="arrow-icon"
-                              aria-hidden="true"
-                            >
-                              →
-                            </Text>
-                          </Flex>
-                        </Stack>
-                      </Link>
-                    );
-                  })}
-                </Grid>
-              </Stack>
-            )}
+        <p class="projects-empty" data-instant-empty hidden>
+          {t('project.none')}
+        </p>
 
-            {inactiveProjects.length > 0 && (
-              <Stack gap="10">
-                <SectionHeading label={t('project.inactive')} id="inactive-projects" />
-                <Grid
-                  gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' }}
-                  gap="1px"
-                  bg="var(--atelier-line)"
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                >
-                  {inactiveGridProjects.map((project, index) => {
-                    // `alignItems="stretch"` is load-bearing: Park-UI's Link sets
-                    // `align-items: center`, so making this card a flex column to pin its
-                    // chip row centred every line inside it.
-                    return (
-                      <Link
-                        href={`/${locale}/projects/${project.slug}`}
-                        aria-labelledby={`inactive-project-${index}`}
-                        display="flex"
-                        flexDirection="column"
-                        alignItems="stretch"
-                        h="full"
-                        w="full"
-                        position="relative"
-                        overflow="hidden"
-                        bg="var(--atelier-bg)"
-                        _hover={{ bg: 'var(--atelier-surface-lowest)' }}
-                        p="6"
-                        textDecorationLine="none"
-                        className="group"
-                      >
-                        <Flex justifyContent="space-between" alignItems="center" mb="2" gap="3">
-                          <Heading
-                            as="h3"
-                            id={`inactive-project-${index}`}
-                            minW="0"
-                            fontSize="lg"
-                            fontWeight="bold"
-                            fontStyle="normal"
-                            fontFamily="var(--font-body)"
-                            className="group-hover-amber group-hover-underline"
-                          >
-                            {project.title}
-                          </Heading>
-                          <Text
-                            fontFamily="var(--font-code)"
-                            fontSize="10px"
-                            flexShrink="0"
-                            color="var(--atelier-outline)"
-                          >
-                            {yearLabel(project.date?.slice(0, 4))}
-                          </Text>
-                        </Flex>
-                        {project.category?.name && (
-                          <Text
-                            fontFamily="var(--font-code)"
-                            fontSize="10px"
-                            textTransform="uppercase"
-                            color="var(--atelier-outline)"
-                            mb="2"
-                          >
-                            {project.category.name}
-                          </Text>
-                        )}
-                        {project.description && (
-                          <Text
-                            color="var(--atelier-fg-muted)"
-                            fontSize="xs"
-                            lineHeight="1.7"
-                            mb="4"
-                            lang={langOf(project)}
-                          >
-                            {project.description}
-                          </Text>
-                        )}
-                        {linkKinds(project).length > 0 && (
-                          <Wrap gap="2" mb="4" mt="auto">
-                            <Text
-                              fontFamily="var(--font-code)"
-                              fontSize="10px"
-                              textTransform="uppercase"
-                              color="var(--atelier-outline)"
-                            >
-                              {linkKinds(project).join(' · ')}
-                            </Text>
-                          </Wrap>
-                        )}
-                        <Flex
-                          gap="2"
-                          alignItems="center"
-                          mt={linkKinds(project).length > 0 ? undefined : 'auto'}
-                        >
-                          <Text color="var(--atelier-accent)" fontSize="sm" fontWeight="bold">
-                            {t('project.open-project')}
-                          </Text>
-                          <Text
-                            color="var(--atelier-accent)"
-                            fontSize="sm"
-                            transition="margin-left 0.2s ease"
-                            className="arrow-icon"
-                            aria-hidden="true"
-                          >
-                            →
-                          </Text>
-                        </Flex>
-                      </Link>
-                    );
-                  })}
-                </Grid>
-              </Stack>
-            )}
-            {inactiveProjects.length > 9 && (
-              <Stack gap="10">
-                <SectionHeading label={t('project.earlier-work')} />
-                <Stack
-                  gap="1px"
-                  bg="var(--atelier-line)"
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                >
-                  {inactiveProjects.slice(9).map((project, index) => (
-                    <Link
-                      href={`/${locale}/projects/${project.slug}`}
-                      aria-labelledby={`earlier-project-${index}`}
-                      display="block"
-                      w="full"
-                      bg="var(--atelier-surface-low)"
-                      p="4"
-                      textDecorationLine="none"
-                      className="group"
-                      _hover={{ bg: 'var(--atelier-bg)' }}
-                      transition="background-color 0.2s ease"
-                    >
-                      <Flex justifyContent="space-between" alignItems="center" gap="4">
-                        <Stack gap="1" minW="0" flex="1">
-                          <Heading
-                            as="h3"
-                            id={`earlier-project-${index}`}
-                            fontSize="md"
-                            fontWeight="bold"
-                            fontStyle="normal"
-                            fontFamily="var(--font-body)"
-                            className="group-hover-amber group-hover-underline"
-                            transition="color 0.2s ease"
-                          >
-                            {project.title}
-                          </Heading>
-                          {project.category?.name && (
-                            <Text
-                              fontFamily="var(--font-code)"
-                              fontSize="10px"
-                              textTransform="uppercase"
-                              color="var(--atelier-outline)"
-                            >
-                              {project.category.name}
-                            </Text>
-                          )}
-                        </Stack>
-                        <Flex gap="4" alignItems="center" flexShrink="0">
-                          <Text
-                            fontFamily="var(--font-code)"
-                            fontSize="10px"
-                            color="var(--atelier-outline)"
-                          >
-                            {yearLabel(project.date?.slice(0, 4))}
-                          </Text>
-                          <Text color="var(--atelier-accent)" fontSize="sm" aria-hidden="true">
-                            →
-                          </Text>
-                        </Flex>
-                      </Flex>
-                    </Link>
-                  ))}
-                </Stack>
-              </Stack>
-            )}
-          </>
-        )
-      }
-    </Stack>
-  </Container>
+        {activeProjects.length > 0 && (
+          <section aria-labelledby="active-projects" data-instant-group>
+            <h2 class="section-title" id="active-projects" tabindex="-1">
+              {t('project.active')} <small data-group-count>{activeProjects.length}</small>
+            </h2>
+            <div class="project-grid">
+              {activeProjects.map((project, index) => {
+                const picture = pictureOf(project, 1000);
+                return (
+                  <a
+                    class="project-tile"
+                    href={`/${locale}/projects/${project.slug}`}
+                    data-item
+                    data-words={wordsOf(project)}
+                    data-tech={techOf(project).join('|')}
+                  >
+                    <span class="project-tile-picture">
+                      <span aria-hidden="true">{projectMonogram(project.title)}</span>
+                      {picture && (
+                        <img
+                          src={picture.src}
+                          alt=""
+                          width={picture.width ?? 960}
+                          height={picture.height ?? 540}
+                          loading={index < 2 ? 'eager' : 'lazy'}
+                          onerror="this.remove()"
+                        />
+                      )}
+                    </span>
+                    <span class="project-tile-head">
+                      <h3>{project.title}</h3>
+                      <span>{yearLabel(project.date?.slice(0, 4))}</span>
+                    </span>
+                    <span class="project-tile-text" lang={langOf(project)}>
+                      {project.description}
+                    </span>
+                    {techOf(project).length > 0 && (
+                      <span class="project-tile-tech">
+                        {techOf(project).slice(0, 4).join(', ')}
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {inactiveProjects.length > 0 && (
+          <section aria-labelledby="inactive-projects" data-instant-group>
+            <h2 class="section-title" id="inactive-projects" tabindex="-1">
+              {t('project.inactive')} <small data-group-count>{inactiveProjects.length}</small>
+            </h2>
+            <div class="project-rows">
+              {inactiveProjects.map((project) => {
+                const picture = pictureOf(project, 320);
+                return (
+                  <a
+                    class="project-row"
+                    href={`/${locale}/projects/${project.slug}`}
+                    data-item
+                    data-words={wordsOf(project)}
+                    data-tech={techOf(project).join('|')}
+                  >
+                    <span class="project-row-picture">
+                      <span aria-hidden="true">{projectMonogram(project.title)}</span>
+                      {picture && (
+                        <img
+                          src={picture.src}
+                          alt=""
+                          width={picture.width ?? 320}
+                          height={picture.height ?? 180}
+                          loading="lazy"
+                          onerror="this.remove()"
+                        />
+                      )}
+                    </span>
+                    <h3>{project.title}</h3>
+                    <span class="project-row-text" lang={langOf(project)}>
+                      {project.description}
+                    </span>
+                    <span class="project-row-year">{yearLabel(project.date?.slice(0, 4))}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+    )
+  }
 </MainLayout>
+
+<script>
+  import '~/scripts/instant-list';
+</script>

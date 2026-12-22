@@ -1,28 +1,40 @@
 ---
-import { Stack } from 'styled-system/jsx';
-import Eyebrow from '~/components/common/Eyebrow.astro';
-import { Heading } from '~/components/ui/heading';
-import { Text } from '~/components/ui/text';
+import CornerImage from './CornerImage.astro';
+import { Glyph } from '~/components/ui/glyph';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import type { Corner } from '~/utils/corners';
 
 interface Props {
-  eyebrow: string;
+  corner: Corner;
   heading: string;
   lede?: string;
 }
 
-const { eyebrow, heading, lede } = Astro.props;
+const { corner, heading, lede } = Astro.props;
+const locale = getLangFromUrl(Astro.url);
+const t = useTranslations(locale);
+const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
 ---
 
-<Stack gap="4" className="page-header-rule" py="2">
-  <Eyebrow label={eyebrow} />
-  <Heading as="h1" fontSize={{ base: '5xl', md: '7xl' }} lineHeight="0.92">
-    {heading}
-  </Heading>
+<header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead>
   {
-    lede && (
-      <Text color="var(--atelier-fg-muted)" fontSize="lg" maxW="2xl" lineHeight="1.7">
-        {lede}
-      </Text>
+    !embedded && (
+      <div class="masthead-view" aria-hidden="true">
+        <CornerImage corner={corner} priority />
+      </div>
     )
   }
-</Stack>
+  <div class="masthead-inner">
+    <h1 class="masthead-title">{heading}</h1>
+    {lede && <p class="masthead-lede">{lede}</p>}
+    <slot />
+    {
+      !embedded && (
+        <a class="masthead-room" href={`/${locale}/room`}>
+          <Glyph name="weekend" />
+          {t('common.see-in-room')}
+        </a>
+      )
+    }
+  </div>
+</header>

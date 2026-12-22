@@ -30,5 +30,12 @@
   "linked-count-one": "{count} linked project or role",
   "duration-span": " ({duration})",
   "tag-type-others": "Other",
-  "tag-type-programming-language": "Programming language"
+  "tag-type-programming-language": "Programming language",
+  "search": "Search projects",
+  "search-placeholder": "Name, technology or year",
+  "filter-tech": "Technology",
+  "filter-all": "All",
+  "found": "{n} projects",
+  "none": "No projects match.",
+  "clear": "Clear filters"
 }

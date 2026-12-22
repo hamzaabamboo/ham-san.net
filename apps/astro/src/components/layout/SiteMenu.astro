@@ -1,0 +1,63 @@
+---
+import { languages } from '~/i18n/ui';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import { localizePath } from '~/i18n/path';
+import { BrandMark } from '~/components/brand/BrandMark';
+import CornerImage from '~/components/common/CornerImage.astro';
+import { Glyph } from '~/components/ui/glyph';
+import { isCurrentPath, siteLinks } from '~/utils/site-links';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const current = siteLinks.find(({ path }) => isCurrentPath(Astro.url.pathname, lang, path));
+const shown = current?.corner ?? 'room';
+---
+
+<dialog class="site-menu" data-site-menu data-lenis-prevent aria-label={t('common.menu')}>
+  <div class="site-menu-views" aria-hidden="true">
+    {
+      siteLinks.map(({ corner }) => (
+        <div data-menu-view={corner} data-shown={corner === shown ? '' : undefined}>
+          <CornerImage corner={corner} sizes="(min-width: 900px) 100vw, 960px" />
+        </div>
+      ))
+    }
+  </div>
+  <div class="site-menu-top">
+    <a href={`/${lang}/`} class="shell-nav-brand" aria-label={t('common.name')}>
+      <BrandMark />
+    </a>
+    <button type="button" class="site-menu-close" data-close-dialog>
+      <Glyph name="close" />
+      <span>{t('common.close')}</span>
+    </button>
+  </div>
+  <nav class="site-menu-links" aria-label={t('common.menu')}>
+    {
+      siteLinks.map(({ key, path, corner }) => (
+        <a
+          href={`/${lang}${path}`}
+          data-menu-corner={corner}
+          autofocus={current ? current.path === path : path === '/projects'}
+          aria-current={current?.path === path ? 'page' : undefined}
+        >
+          {t(key)}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="site-menu-langs">
+    {
+      Object.entries(languages).map(([code, name]) => (
+        <a
+          href={localizePath(Astro.url.pathname, code, Astro.url.search)}
+          lang={code}
+          hreflang={code}
+          aria-current={code === lang ? 'true' : undefined}
+        >
+          {name}
+        </a>
+      ))
+    }
+  </div>
+</dialog>
