@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { keyboard } from './keyboard';
 import type { Parts } from './parts';
 import { piano } from './piano';
 import { outline, slab } from './sculpt';
@@ -91,5 +90,4 @@ export const workbench = (room: Parts) => {
   mats(room);
   airConditioner(room);
   piano(room);
-  return keyboard(desk);
 };

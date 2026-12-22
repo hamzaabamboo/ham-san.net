@@ -4,7 +4,11 @@ import type { World } from './world';
 import type { bindTargets } from './targets';
 import type { TargetId } from './bindings';
 import type { PlaySession } from '../room-play';
+import { balconyDoor } from './door';
 import { entrance } from './shots';
+
+const threshold = -1.98;
+const doorwayX = -0.25;
 
 type Actions = {
   enabled: () => boolean;
@@ -27,10 +31,11 @@ export const bindWalk = (
   const axis = new THREE.Vector3();
   let yaw = 0;
   let pitch = 0;
-  let goal: THREE.Vector3 | null = null;
+  let route: THREE.Vector3[] = [];
   let pressed: { id: number; x: number; y: number; dragging: boolean } | undefined;
   let hover: PointerEvent | undefined;
   let lastCheck = 0;
+  const door = balconyDoor(world.room);
   const coarse = window.matchMedia('(pointer: coarse)');
   const locked = () => document.pointerLockElement === canvas;
   const release = () => {
@@ -38,7 +43,7 @@ export const bindWalk = (
     pressed = undefined;
     keys.clear();
     world.keyboard.held.clear();
-    goal = null;
+    route = [];
   };
   const reset = () => {
     const { entry, lookAt } = world.navigation;
@@ -77,6 +82,7 @@ export const bindWalk = (
     const blocked = (a: number, b: number) =>
       colliders.some(
         (rect) =>
+          !(rect.id === 'balcony-door' && door.passable) &&
           a > rect.minX - radius &&
           a < rect.maxX + radius &&
           b > rect.minZ - radius &&
@@ -87,8 +93,18 @@ export const bindWalk = (
     const before = view.eye.clone();
     if (!blocked(nextX, view.eye.z)) view.eye.x = nextX;
     if (!blocked(view.eye.x, nextZ)) view.eye.z = nextZ;
-    if (before.distanceToSquared(view.eye) < 0.000001) goal = null;
+    if (before.distanceToSquared(view.eye) < 0.000001) route = [];
     orient(0, 0);
+  };
+  const head = (point: THREE.Vector3 | null) => {
+    if (!point) return;
+    route = [point];
+    const inside = view.eye.z > threshold;
+    if (inside === point.z > threshold || !door.passable) return;
+    const doorway = [threshold + 0.42, threshold - 0.42].map(
+      (z) => new THREE.Vector3(doorwayX, 0, z)
+    );
+    route.unshift(...(inside ? doorway : doorway.reverse()));
   };
   const ndc = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
@@ -121,7 +137,7 @@ export const bindWalk = (
     event.preventDefault();
     if (down) {
       keys.add(key);
-      goal = null;
+      route = [];
     } else keys.delete(key);
   };
   canvas.addEventListener(
@@ -138,11 +154,13 @@ export const bindWalk = (
       if (locked()) {
         const id = targets.targetAt(0, 0);
         if (id) actions.select(id);
+        else targets.poke();
         return;
       }
       pressed = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
       canvas.setPointerCapture(event.pointerId);
-      if (event.pointerType === 'mouse' && !targets.targetFromPointer(event)) lock();
+      if (event.pointerType === 'mouse' && !targets.targetFromPointer(event) && !targets.pokable)
+        lock();
       canvas.style.cursor = 'grabbing';
     },
     { signal }
@@ -179,8 +197,9 @@ export const bindWalk = (
     if (!tap || !actions.enabled()) return;
     const id = targets.targetFromPointer(event);
     if (id) actions.select(id);
+    else if (targets.poke()) return;
     else if (event.pointerType === 'touch' || coarse.matches)
-      goal = targets.floorPointFromPointer(event);
+      head(targets.floorPointFromPointer(event));
   };
   canvas.addEventListener('pointerup', end, { signal });
   canvas.addEventListener('pointercancel', end, { signal });
@@ -203,6 +222,7 @@ export const bindWalk = (
   return {
     reset,
     view,
+    inDoorway: () => Math.abs(view.eye.z - threshold) < 0.27,
     lock,
     release,
     tick(now: number, dt: number) {
@@ -218,11 +238,11 @@ export const bindWalk = (
           (Math.cos(yaw) * across - Math.sin(yaw) * ahead) * distance,
           (-Math.sin(yaw) * across - Math.cos(yaw) * ahead) * distance
         );
-      } else if (goal) {
-        const x = goal.x - view.eye.x;
-        const z = goal.z - view.eye.z;
+      } else if (route.length) {
+        const x = route[0].x - view.eye.x;
+        const z = route[0].z - view.eye.z;
         const length = Math.hypot(x, z);
-        if (length < 0.055) goal = null;
+        if (length < 0.055) route.shift();
         else {
           const scale = Math.min(1, (dt * 2.4) / length);
           move(x * scale, z * scale);
@@ -234,7 +254,7 @@ export const bindWalk = (
       } else if (!locked() && hover) {
         const id = targets.targetFromPointer(hover);
         targets.setHint(id);
-        canvas.style.cursor = id ? 'pointer' : 'grab';
+        canvas.style.cursor = id || targets.pokable ? 'pointer' : 'grab';
         hover = undefined;
       }
     }

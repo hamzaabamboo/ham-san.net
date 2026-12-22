@@ -1,76 +1,49 @@
 # Home
 
 - **URL:** `/{locale}`. The root `/` redirects here using the preferred locale, falling back to `en`.
-- **Source:** `apps/astro/src/pages/[locale]/index.astro`, styles in `src/styles/home.css`
-- **Layout:** `MainLayout` (bar, rail, footer)
+- **Source:** `apps/astro/src/pages/[locale]/index.astro`, chapters in `src/components/home/HomeBody.astro`, tour controls in `mount-room.ts`, scene in `room-runtime.ts` and `studio/`, styles in `src/styles/home.css` and `home-tour.css`
+- **Layout:** `MainLayout`
 
 ## Purpose
 
-This is the first page a visitor sees. It says who Ham is in one sentence, shows one of Ham's own portraits straight away, and routes the visitor to work (projects), hobbies and photos.
+The home page is a scroll tour of Ham's room (ADR 0008). It opens on one lit H key, pulls back to the desk and walks around the room. Each chapter shows one part of Ham's life with real content beside the matching object.
 
-## Anatomy
+## Chapters
 
-Reference comps: `stitch_exports/4878703984446574546/02_the-personal-workshop-homepage.png` and `07_the-builders-workshop-homepage.png`.
+| # | Chapter | What the camera shows |
+| --- | --- | --- |
+| 1 | Introduction | the H key, close up, with drifting dust |
+| 2 | Work | the desk |
+| 3 | Projects | the monitor |
+| 4 | Hobbies | the dartboard and plush rack |
+| 5 | Notes | the open notebook on the low table |
+| 6 | Events | penlights and towels; the room lights dim |
+| 7 | Photos | the camera on its shelf |
+| 8 | Closing | the whole room, with the button to enter it |
 
-```
-┌──────────────────────────────────────────┬───────────────┐
-│ [PERSONAL SITE]                          │┌[LATEST CAPTURE]┐
-│ Building for the web,                    ││ latest named  │
-│ driven by curiosity.   (italic amber)    ││ portrait      │
-│ I spend as much time in a darkroom …     │├───────────────┤
-│ [VIEW MY WORK]  [EXPLORE MY HOBBIES]     ││ Name (italic) │
-│                                          ││ EVENT  ALL PHOTOS
-├──────────────────────────┬───────────────┴───────────────┤
-│ CURRENT FOCUS            │ AVAILABILITY                  │
-│ Homepage refresh         │ ■ Open to freelance work.     │
-├──────────────────────────┴───────────────────────────────┤
-│ How I work ───────────────────────────────────────────── │
-│ ┌ Good design is practical. ─────┐ ┌ tools ───────────┐  │
-│ └ CLEAR  USEFUL  MAINTAINABLE ───┘ └──────────────────┘  │
-│ Featured projects ────────────────────────────────────── │
-│ [card] [card] [card]                                     │
-│ Life ─────────────────────────────────────────────────── │
-│ [Darkroom printing]  [Skill toys]                        │
-│ Recent photos ────────────────────────────────────────── │
-│ [photo] [photo] [photo] [photo]                          │
-│ ALL PHOTOS ↗                                             │
-└──────────────────────────────────────────────────────────┘
-```
+## Camera rules
 
-1. **Hero.** `Eyebrow home.operational-status`, then the h1: `home.hero-heading-prefix` plus `home.hero-heading-emphasis` on its own line in italic amber. Subtitle `home.hero-subtitle`, primary CTA `home.view-my-work` → `/projects`, secondary CTA `home.explore-hobbies` → `/hobbies` (uppercase). The right column is a bordered figure: the newest named gallery portrait at its own aspect ratio with a `home.photos-latest` chip, then the name in italic display and a mono meta row (event, "All photos").
-2. **Status row** (`StatusRow`). Current focus and availability, mono labels, pinging amber square.
-3. **How I work** (`SectionHeading home.bench-heading` with `home.bench-subtitle`). A manifesto card (one amber italic phrase) with three uppercase mono principle chips beside a tools card.
-4. **Featured projects** (`home.featured-projects`). Up to 3 projects, preferring ones with a screenshot; a project without one gets the grid-line monogram plate.
-5. **Life** (`home.life-heading`). Two grid-line plate cards with a glyph, a display-face title and an amber mono "Open" link.
-6. **Recent photos** (`home.photos-heading`). The newest photo of each of up to four other people, excluding the hero's person, as bordered cards with the name and a mono event line; "All photos" link below.
+These rules exist because earlier versions made people dizzy.
+
+- The horizon stays level. No roll, no motion blur, no idle sway.
+- The camera goes round the room in one direction. Between two chapters it steps back, turns, then walks in.
+- Every chapter has a rest: the camera stands still while its text is read, and moves only in the gap before the next one.
+- A jump of more than one chapter fades through dark for a moment instead of flying across the room.
+- With motion off, the page shows one still view per chapter.
+
+## Start-up
+
+- The H key needs nothing from the room, so it is drawn as soon as its own script arrives. The rest of the room is a second script (`studio/indoors.ts`), built behind it in short steps that never hold a frame.
+- The room is added in two parts, the desk side and the shelf side. If a visitor scrolls faster than it builds, the camera waits at the last finished chapter.
+- The soft reflected light is baked for day and night in `public/models/studio/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
+- Phones on slow connections, with little memory or with data saving on, get the still pictures and load the room only when asked.
 
 ## Data and caching
 
-- Projects come from `graphQLSdk.fetchHomePage({ locale })` (Strapi), wrapped in `withLastGood('home:{cmsLocale}')`.
-- 写真は `src/utils/photo-catalog.ts` 経由で Strapi から取得する。画像本体は X に保持し、Git のカタログには依存しない。
-- `CDN-Cache-Control` is `public, max-age=3600, must-revalidate`, or `max-age=60` when the CMS is unavailable.
-
-## States
-
-- **CMS down:** the featured projects area shows `project.status-unavailable` with `home.projects-empty-title` and `-description`, then a `project.reload` link. The rest of the page still renders.
-- **No projects published (CMS answered):** the Featured projects heading and area are omitted.
-- **No gallery entries:** the hero figure and the Recent photos section are omitted, not replaced with a placeholder.
-- **Photo removed on X:** the image errors and the script hides its figure or list item.
-
-## Interactions
-
-- Photos link to the X post (`target="_blank" rel="noopener noreferrer"`).
-- The context menu and dragging are blocked on gallery images.
-- CTAs and the photo links have amber `:focus-visible` outlines.
-
-## Responsive
-
-- Below `lg` the hero stacks: text, then photo.
-- CTAs go full width at ≤640 px.
-- Recent photos is 4 columns (aligned to the top, each at its own ratio), then 2 at ≤700 px.
+- Projects, experience and profile come from Strapi, notes from Outline, events from Eventernote, photos from the photo catalog. Every source is answered from memory and refreshed behind the page.
+- A chapter without data keeps its place and links to its page. It never shows a placeholder as content.
 
 ## Rules
 
-- Follow the comps: eyebrow chip, italic amber emphasis line, 1 px `--atelier-line` borders between hero, status row and sections.
-- The hero never shows CMS clip art (`introductionImage`). Any hero `<img>` must be a gallery image (`data-kameko-image`); `tests/round22-contracts` checks this.
-- Photos are never cropped: the hero frame and every Recent photos frame take `aspect-ratio` from the photo's real width and height.
+- Photos are never cropped, and link to their post on X.
+- Text stays in HTML, readable without the 3D scene.

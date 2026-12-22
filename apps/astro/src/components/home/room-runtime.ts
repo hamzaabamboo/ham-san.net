@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { bind } from './studio/bindings';
 import { createWorld } from './studio/world';
 import { createLens } from './studio/lens';
-import { explore } from './studio/explore';
 import type { Point } from './studio/parts';
+import type { Explore } from './studio/explore';
+import type { Switches } from './studio/switches';
 import { entrance, frameShot, shot, track } from './studio/shots';
-import { switches } from './studio/switches';
+import { roomPhaseForTokyoHour, tokyoTime } from './room-logic';
 
 export type RoomTour = {
   stops: string[];
@@ -14,6 +15,9 @@ export type RoomTour = {
   entrySource: () => HTMLElement | null;
 };
 
+const indoors = import('./studio/indoors');
+indoors.catch(() => {});
+
 type FreeView = { eye: Point; aim: Point; fov?: number };
 
 const freeView = () => {
@@ -21,7 +25,7 @@ const freeView = () => {
   return view && shot(view.eye, view.aim, view.fov ?? 45, 0, 0, 0);
 };
 
-export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?: RoomTour) => {
+export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomTour) => {
   const ui = bind(root);
   if (!ui) return;
   const { signal, stage, preview, copy, status, enterButton } = ui;
@@ -57,22 +61,17 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const world = await createWorld(renderer, mobile, () => root.isConnected);
-  if (!world || !root.isConnected) {
-    ui.controller.abort();
-    world?.dispose();
-    renderer.dispose();
-    return;
-  }
-  stage.replaceChildren(canvas);
+  const world = createWorld(renderer, mobile);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.015, 25);
-  const lens = createLens(renderer, camera, mobile ? 2 : 4);
+  const lens = createLens(renderer, camera, mobile ? 2 : 4, world.dust);
   let dirty = true;
   const redraw = () => {
     dirty = true;
   };
-  const controls = switches(ui, world, redraw);
-  const room = explore(ui, world, camera, renderer, controls, Boolean(tour), redraw);
+  const evening = roomPhaseForTokyoHour(Number(tokyoTime().slice(0, 2))) === 'night';
+  world.setLighting(evening, evening, evening, !evening);
+  let controls: Switches | undefined;
+  let room: Explore | undefined;
   let aspect = 1;
   let maxRatio = 1;
   let viewportWidth = 1;
@@ -97,19 +96,21 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
   const pointer = new THREE.Vector2();
   const parallax = new THREE.Vector2();
   const onPointer = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || room.entered) return;
+    if (event.pointerType !== 'mouse' || room?.entered) return;
     pointer.set(
       (2 * event.clientX) / window.innerWidth - 1,
       (2 * event.clientY) / window.innerHeight - 1
     );
   };
   if (tour && !mobile) window.addEventListener('pointermove', onPointer, { signal });
+  let opened = false;
   let ready = false;
+  let travelled = 0;
   let startWhenReady = enterWhenReady;
   let source: HTMLElement | null = null;
   const enter = (event: Event) => {
     source = event.currentTarget as HTMLElement;
-    if (ready) room.enter(source);
+    if (ready) room?.enter(source);
     else startWhenReady = true;
   };
   buttons.forEach((button) => button.addEventListener('click', enter, { signal }));
@@ -135,9 +136,11 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
       redraw();
     }
     if (!reduced) clock += dt;
-    const progress = tour ? tour.progress() : 0;
+    const asked = tour ? Math.min(tour.progress(), world.reach) : 0;
+    travelled =
+      asked - travelled > 0.25 ? THREE.MathUtils.damp(travelled, asked, 2.4, dt || 0.016) : asked;
+    const progress = travelled;
     const current = reduced ? Math.round(progress) : progress;
-    const speed = reduced || previous < 0 ? 0 : Math.min(1, Math.abs(current - previous) * 8);
     if (current !== previous) redraw();
     previous = current;
     if (reduced) parallax.set(0, 0);
@@ -145,8 +148,9 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
     const base = tour
       ? track(tour.stops, current, aspect, reduced ? 0 : clock, parallax)
       : entrance();
-    const pose = (import.meta.env.DEV && freeView()) || room.pose(now, dt, base, reduced);
-    if (reduced && !dirty && !room.moving) return;
+    const pose =
+      (import.meta.env.DEV && freeView()) || (room?.pose(now, dt, base, reduced) ?? base);
+    if (reduced && !dirty && !room?.moving && !world.arriving && travelled === asked) return;
     dirty = false;
     const macro = pose.macro === 1;
     if (macro !== previousMacro) {
@@ -155,12 +159,19 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
       previousMacro = macro;
     }
     const focus = frameShot(camera, pose, aspect, aspect < 1.05);
-    const press = !reduced && (room.entered || enterButton.matches(':hover, :focus-visible'));
+    const press = !reduced && (room?.entered || enterButton.matches(':hover, :focus-visible'));
     const hall = tour ? tour.stops.indexOf('home-crowd') : -1;
     const hush =
       hall < 0 ? 0 : 1 - THREE.MathUtils.smoothstep(Math.abs(current - hall), 0.12, 0.62);
-    world.dim(1 - 0.8 * hush * (room.entered ? 0 : 1));
-    world.tick(dt, reduced ? 0 : clock, reduced, controls.closet, controls.fan, press);
+    world.dim(1 - 0.8 * hush * (room?.entered ? 0 : 1));
+    world.tick(
+      dt,
+      reduced ? 0 : clock,
+      reduced,
+      controls?.closet ?? false,
+      controls?.fan ?? true,
+      press
+    );
     if (macro) renderer.shadowMap.needsUpdate = false;
     if (!reduced && !dirty && ready) {
       average = THREE.MathUtils.lerp(average, dt * 1000, 0.07);
@@ -178,17 +189,24 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
         lastScaleChange = now;
       }
     }
-    lens.render(scene, focus, pose.aperture, pose.macro, speed, world.night);
-    if (room.entered || !ui.targetLabelsRoot.hidden) room.updateLabels(now);
+    lens.render(scene, {
+      focus,
+      aperture: pose.aperture,
+      macro: pose.macro,
+      night: world.night,
+      seconds: clock
+    });
+    room?.drawn();
+    if (room?.entered || !ui.targetLabelsRoot.hidden) room?.updateLabels(now);
     if (macro && !root.hasAttribute('data-keyboard-ready')) root.dataset.keyboardReady = '';
-    if (ready && !root.hasAttribute('data-room-revealed')) {
+    if ((tour || ready) && !root.hasAttribute('data-room-revealed')) {
       root.dataset.roomRevealed = '';
       preview.hidden = true;
     }
   };
   const resume = () => {
     cancelAnimationFrame(frame);
-    if (document.hidden || !ready) return;
+    if (document.hidden || !opened) return;
     redraw();
     last = 0;
     frame = requestAnimationFrame(draw);
@@ -214,21 +232,38 @@ export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?:
       });
       if (ready && tour) root.dataset.roomTourReady = '';
       world.rebake();
-      controls.update();
+      controls?.update();
       renderer.shadowMap.needsUpdate = true;
       resume();
     },
     { signal }
   );
 
-  world
-    .load(lens.compile, redraw)
+  const show = () => {
+    stage.replaceChildren(canvas);
+    opened = true;
+    resume();
+  };
+  const opening = tour
+    ? lens.compile(world.opener, world.scene).then(() => {
+        if (!signal.aborted) show();
+      })
+    : Promise.resolve();
+  const assemble = async () => {
+    await opening;
+    const { fitOut, switches, explore } = await indoors;
+    if (signal.aborted) return;
+    controls = switches(ui, world, redraw);
+    room = explore(ui, world, camera, renderer, controls, Boolean(tour), redraw);
+    await world.assemble(fitOut, lens.compile, redraw);
+  };
+  assemble()
     .then(() => {
-      if (signal.aborted) return;
-      controls.update();
+      if (signal.aborted || !room) return;
+      controls?.update();
       room.prepare();
       ready = true;
-      resume();
+      if (!opened) show();
       status.textContent = '';
       buttons.forEach((button) => {
         button.disabled = false;

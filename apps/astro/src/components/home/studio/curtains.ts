@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { balconyDoor } from './door';
 import type { Finishes } from './surfaces';
 import { pleats } from './sculpt';
 
@@ -51,13 +52,16 @@ export const hangCurtains = (room: THREE.Object3D, palette: Finishes) => {
     room.add(panel);
     return panel;
   };
-  hang(palette.sheer, -0.2, -1.83, 0.3, 2.19, 0.03, 9, 0.014);
+  const veil = hang(palette.sheer, -0.2, -1.83, 0.3, 2.19, 0.03, 9, 0.014);
   hang(palette.sheer, -1.42, -1.83, 0.3, 2.19, 0.03, 9, 0.014);
   const drapes = panels.map(({ cloth, open, closed, width, top, bottom, z }) => ({
     mesh: hang(palette[cloth], open, z, width, top, bottom, 8, 0.034),
     open,
     closed
   }));
+  for (const { mesh } of drapes.slice(0, 2)) mesh.userData.roomTarget = 'balcony';
+  const doorside = drapes[1].mesh;
+  const door = balconyDoor(room);
   return {
     time,
     draw(amount: number) {
@@ -65,6 +69,10 @@ export const hangCurtains = (room: THREE.Object3D, palette: Finishes) => {
         mesh.position.x = THREE.MathUtils.lerp(open, closed, amount);
         mesh.scale.x = THREE.MathUtils.lerp(1, 1 / gathered, amount);
       }
+      doorside.position.x = THREE.MathUtils.lerp(doorside.position.x, 0.175, door.amount);
+      doorside.scale.x = THREE.MathUtils.lerp(doorside.scale.x, 0.66, door.amount);
+      veil.position.x = THREE.MathUtils.lerp(-0.2, 0.09, door.amount);
+      veil.scale.x = THREE.MathUtils.lerp(1, 0.5, door.amount);
     }
   };
 };

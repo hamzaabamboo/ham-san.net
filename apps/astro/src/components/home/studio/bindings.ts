@@ -24,6 +24,7 @@ export type TargetId =
   | 'nesoberi'
   | 'light'
   | 'closet'
+  | 'balcony'
   | 'fan';
 export type ContentId = TargetId | MusicChildId | 'about' | 'contact';
 type TargetDefinition = {
@@ -51,6 +52,7 @@ export const targetDefinitions: TargetDefinition[] = [
     id: 'closet',
     path: ''
   },
+  { id: 'balcony', path: '' },
   { id: 'darts', path: 'hobbies' },
   { id: 'piano', path: 'hobbies' },
   {

@@ -47,7 +47,13 @@ All upstream calls have short timeouts: 7 s for GraphQL and Outline, 12 s for Ev
 2. `src/utils/kameko.ts` parses each post's text into a photo entry: shoot date, event, the named people, caption and tags. It drops any post that names nobody (ADR 0004).
 3. `/photos` とホームは `src/utils/photo-catalog.ts` から CMS の投稿・カタログを取得する。同時リクエストを共有し、60 秒後から 5 分以内は最終正常データを即座に返しながら再取得する。5 分以降は再取得を待つ。取得失敗時は過去の CMS データのみを使用し、初回取得も失敗したギャラリーは 503 を返す。有料の取得元や Git データにはフォールバックしない。
 
-## The 3D room pipeline (Blender → browser)
+## The room on the site
+
+The room is built in code from photos of the real one: `apps/astro/src/components/home/studio/`. `world.ts` holds the opening key and the scene, `fit-out.ts` builds the rest in two parts, `lens.ts` draws the picture and `play/` holds the games. Soft items, prints and the baked light are files in `public/models/studio/`. How it starts and how the camera moves: `docs/design/pages/home.md`.
+
+## The older Blender pipeline
+
+The site no longer loads `room.glb`. These steps apply only when that model is edited.
 
 Order matters; each step reads the previous step's output.
 

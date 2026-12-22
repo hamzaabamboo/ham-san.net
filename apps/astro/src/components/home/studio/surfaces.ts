@@ -16,27 +16,36 @@ const flipsBitmaps = () => {
   return !agent.includes('Firefox') || version(/Firefox\/(\d+)/) >= 98;
 };
 
-export const finishes = (loaded: () => void, mobile: boolean) => {
-  const manager = new THREE.LoadingManager(loaded);
-  manager.itemStart('build');
+export const finishes = (mobile: boolean) => {
   const flips = flipsBitmaps();
   const loader = flips
-    ? new THREE.ImageBitmapLoader(manager).setOptions({
+    ? new THREE.ImageBitmapLoader().setOptions({
         imageOrientation: 'flipY',
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none'
       })
-    : new THREE.ImageLoader(manager);
+    : new THREE.ImageLoader();
   const cache = new Map<string, THREE.Texture>();
+  const loads: Promise<void>[] = [];
   const texture = (name: string, colour: boolean) => {
     const existing = cache.get(name);
     if (existing) return existing;
     const map = new THREE.Texture();
     map.flipY = !flips;
-    loader.load(`/models/studio/${name}.webp`, (image: ImageBitmap | HTMLImageElement) => {
-      map.image = image;
-      map.needsUpdate = true;
-    });
+    loads.push(
+      new Promise((resolve) => {
+        loader.load(
+          `/models/studio/${name}.webp`,
+          (image: ImageBitmap | HTMLImageElement) => {
+            map.image = image;
+            map.needsUpdate = true;
+            resolve();
+          },
+          undefined,
+          () => resolve()
+        );
+      })
+    );
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
     map.anisotropy = 8;
     if (colour) map.colorSpace = THREE.SRGBColorSpace;
@@ -141,7 +150,7 @@ export const finishes = (loaded: () => void, mobile: boolean) => {
     amber: glow(5.8, 2.17, 0.42),
     standby: glow(0.2, 1.4, 0.7)
   };
-  return { palette, print, complete: () => manager.itemEnd('build') };
+  return { palette, print, settled: async () => void (await Promise.all(loads)) };
 };
 
 export type Finishes = ReturnType<typeof finishes>['palette'];

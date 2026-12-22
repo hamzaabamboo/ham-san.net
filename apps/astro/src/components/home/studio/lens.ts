@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { pause } from './parts';
+import type { Motes } from './motes';
 
 const lensShader = `
   varying vec2 coord;
   uniform sampler2D colour, depth;
   uniform vec2 size, clipping;
-  uniform float focus, aperture, macro, exposure, moving;
+  uniform float focus, aperture, macro, exposure;
 
   float viewDepth(vec2 p) {
     float z = texture2D(depth, p).r;
@@ -38,7 +39,7 @@ const lensShader = `
   vec3 lens(vec2 uv, float z) {
     float defocus = abs(z - focus) / max(z, .002);
     float radius = mix(min(.018, defocus * .015), smoothstep(.0035, .032, abs(z - focus)) * .009, macro);
-    float coc = radius * aperture + .004 * moving;
+    float coc = radius * aperture;
     vec3 base = textureLod(colour, uv, 0.).rgb;
     if (coc * size.y < .65) return base;
     vec2 spread = vec2(size.y / size.x, 1.) * coc;
@@ -86,7 +87,8 @@ const lensShader = `
 export const createLens = (
   renderer: THREE.WebGLRenderer,
   camera: THREE.PerspectiveCamera,
-  samples: number
+  samples: number,
+  dust: Motes
 ) => {
   const hdr = renderer.extensions.has('EXT_color_buffer_float');
   const target = new THREE.WebGLRenderTarget(1, 1, {
@@ -104,8 +106,7 @@ export const createLens = (
     focus: { value: 1 },
     aperture: { value: 1 },
     exposure: { value: 1 },
-    macro: { value: 0 },
-    moving: { value: 0 }
+    macro: { value: 0 }
   };
   const post = new THREE.ShaderMaterial({
     uniforms,
@@ -143,6 +144,7 @@ export const createLens = (
         await pause();
       }
       renderer.compile(plate, plateCamera);
+      renderer.compile(dust.air, camera);
       await pause();
       const parts = object.children
         .flatMap((child) => (child.children.length ? child.children : [child]))
@@ -166,26 +168,22 @@ export const createLens = (
     },
     render(
       scene: THREE.Scene,
-      focus: number,
-      aperture: number,
-      macro: number,
-      speed: number,
-      night: boolean
+      view: { focus: number; aperture: number; macro: number; night: boolean; seconds: number }
     ) {
       const { width, height } = renderer.domElement;
       if (!width || !height) return;
       if (width !== target.width || height !== target.height) target.setSize(width, height);
       uniforms.size.value.set(width, height);
       uniforms.clipping.value.set(camera.near, camera.far);
-      uniforms.focus.value = focus;
-      uniforms.aperture.value = aperture;
-      uniforms.macro.value = macro;
-      uniforms.exposure.value = night ? 0.86 : 0.78;
-      uniforms.moving.value = speed;
+      uniforms.focus.value = view.focus;
+      uniforms.aperture.value = view.aperture;
+      uniforms.macro.value = view.macro;
+      uniforms.exposure.value = view.night ? 0.86 : 0.78;
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
       quad.render(renderer);
+      if (target.depthTexture) dust.draw(renderer, camera, target.depthTexture, view);
     },
     async stop() {
       disposed = true;

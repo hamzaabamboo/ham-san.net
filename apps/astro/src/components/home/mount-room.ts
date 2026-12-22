@@ -28,8 +28,7 @@ const mount = () => {
     try {
       const { initRoom } = await import('./room-runtime');
       if (disposed || !root.isConnected) return;
-      runtimeDispose = await initRoom(root, true);
-      if (disposed) runtimeDispose?.();
+      runtimeDispose = initRoom(root, true);
     } catch {
       status.textContent = root.dataset.roomError ?? '';
       status.dataset.roomStatusError = '';
@@ -88,7 +87,21 @@ const mount = () => {
       jump.setAttribute('aria-label', label);
       jump.title = label;
       jump.addEventListener('click', () => {
-        section.scrollIntoView({ behavior: motionEnabled ? 'smooth' : 'instant', block: 'start' });
+        const far = Math.abs(sections.indexOf(section) - exact) > 1.2;
+        if (!motionEnabled || !far) {
+          section.scrollIntoView({
+            behavior: motionEnabled ? 'smooth' : 'instant',
+            block: 'start'
+          });
+          return;
+        }
+        root.dataset.tourCut = '';
+        window.setTimeout(() => {
+          section.scrollIntoView({ behavior: 'instant', block: 'start' });
+          read();
+          smooth = exact;
+          delete root.dataset.tourCut;
+        }, 240);
       });
       track?.append(jump);
       return jump;
@@ -101,6 +114,7 @@ const mount = () => {
       const remaining = (anchors[index + 1] ?? 0) - y;
       const portion = span > 0 ? Math.min(1, Math.max(0, 1 - remaining / span)) : 0;
       exact = index + portion;
+      root.toggleAttribute('data-tour-moving', portion > 0.12 && portion < 0.8);
       const current = Math.round(exact);
       if (current !== active) {
         active = current;
@@ -121,7 +135,7 @@ const mount = () => {
       const now = performance.now();
       const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
       last = now;
-      smooth = !motionEnabled ? exact : smooth + (exact - smooth) * (1 - Math.exp(-9.2 * dt));
+      smooth = !motionEnabled ? exact : smooth + (exact - smooth) * (1 - Math.exp(-6 * dt));
       if (Math.abs(smooth - exact) < 0.0005) smooth = exact;
       return smooth;
     };
@@ -159,13 +173,12 @@ const mount = () => {
       try {
         const { initRoom } = await import('./room-runtime');
         if (disposed || !root.isConnected) return;
-        runtimeDispose = await initRoom(root, enterWhenReady, {
+        runtimeDispose = initRoom(root, enterWhenReady, {
           stops,
           progress,
           reducedMotion: () => !motionEnabled,
           entrySource: () => entrySource
         });
-        if (disposed) runtimeDispose?.();
       } catch {
         status.dataset.roomStatusError = '';
         status.textContent = root.dataset.roomError ?? '';
@@ -182,11 +195,11 @@ const mount = () => {
       button.disabled = false;
       button.addEventListener('click', onDemand);
     });
-    const idle =
-      automatic && 'requestIdleCallback' in window
-        ? window.requestIdleCallback(() => void start(false), { timeout: 600 })
-        : null;
-    if (automatic && idle === null) void start(false);
+    let idle = automatic
+      ? requestAnimationFrame(() => {
+          idle = requestAnimationFrame(() => void start(false));
+        })
+      : 0;
     lifecycle.dispose = () => {
       if (disposed) return;
       disposed = true;
@@ -195,7 +208,7 @@ const mount = () => {
       observer.disconnect();
       motionButton?.removeEventListener('click', onMotion);
       reducedMedia.removeEventListener('change', onMotionPreference);
-      if (idle !== null) window.cancelIdleCallback(idle);
+      cancelAnimationFrame(idle);
       track?.replaceChildren();
       window.removeEventListener('scroll', read);
       runtimeDispose?.();

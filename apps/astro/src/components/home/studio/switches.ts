@@ -1,5 +1,6 @@
 import { roomPhaseForTokyoHour, tokyoTime, type RoomPhase } from '../room-logic';
 import type { Bindings } from './bindings';
+import { balconyDoor } from './door';
 import type { World } from './world';
 
 export const switches = (ui: Bindings, world: World, redraw: () => void) => {
@@ -59,6 +60,14 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
     hint.textContent = `${copy.closet} · ${closet ? copy.closetClose : copy.closetOpen}`;
     redraw();
   };
+  const door = balconyDoor(world.room);
+  const toggleBalcony = () => {
+    door.toggle();
+    root.dataset.roomBalcony = door.open ? 'open' : 'closed';
+    hint.hidden = false;
+    hint.textContent = `${copy.balcony} · ${door.open ? copy.balconyClose : copy.balconyOpen}`;
+    redraw();
+  };
   const toggleCurtains = (reset: boolean) => {
     curtains = reset ? undefined : !(curtains ?? !world.night);
     update();
@@ -104,6 +113,10 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
     update,
     light,
     toggleCloset,
+    toggleBalcony,
+    get balcony() {
+      return door.open;
+    },
     get closet() {
       return closet;
     },

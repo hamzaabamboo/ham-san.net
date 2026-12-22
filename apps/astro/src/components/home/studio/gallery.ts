@@ -70,7 +70,7 @@ const liveWall = (room: Parts) => {
     );
 };
 
-const cameraShelf = (room: Parts) => {
+const cameraShelf = async (room: Parts) => {
   const rack = room.group('Camera shelf', 'photos');
   for (const x of [0.212, 0.648]) {
     for (const z of [1.445, 1.815]) rack.rod('steel', [x, 0.01, z], [x, 1.0, z], 0.009, 20);
@@ -80,7 +80,7 @@ const cameraShelf = (room: Parts) => {
     for (const z of [1.445, 1.815])
       rack.rod('steel', [0.212, y - 0.02, z], [0.648, y - 0.02, z], 0.004, 10);
   }
-  buildCamera(rack);
+  await buildCamera(rack);
 };
 
 export const gallery = async (room: Parts, print: (name: string) => THREE.Texture) => {
@@ -93,5 +93,5 @@ export const gallery = async (room: Parts, print: (name: string) => THREE.Textur
   await pause();
   liveWall(room);
   await pause();
-  cameraShelf(room);
+  await cameraShelf(room);
 };

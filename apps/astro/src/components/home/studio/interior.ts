@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { closetDoors } from './closet-doors';
+import { doorName } from './door';
 import type { Parts } from './parts';
 
 const windowWall = (room: Parts) => {
@@ -11,19 +13,31 @@ const windowWall = (room: Parts) => {
   wall.box('plaster', [0.413, 1.175, -1.755], [0.136, 2.35, 0.45], 0.004);
   wall.box('trim', [0.413, 0.035, -1.755], [0.15, 0.07, 0.464], 0.003);
 
-  const leaf = (center: number, width: number, bottom: number, top: number, z: number) => {
+  const leaf = (
+    center: number,
+    width: number,
+    bottom: number,
+    top: number,
+    z: number,
+    parts = wall
+  ) => {
     const height = top - bottom;
     const middle = (top + bottom) / 2;
     for (const side of [-1, 1])
-      wall.box(
+      parts.box(
         'sash',
         [center + (side * (width - 0.045)) / 2, middle, z],
         [0.045, height, 0.032],
         0.004
       );
     for (const y of [bottom + 0.03, top - 0.025])
-      wall.box('sash', [center, y, z], [width, 0.055, 0.03], 0.004);
-    wall.box('rubber', [center + width / 2 - 0.022, middle, z + 0.02], [0.014, 0.12, 0.012], 0.004);
+      parts.box('sash', [center, y, z], [width, 0.055, 0.03], 0.004);
+    parts.box(
+      'rubber',
+      [center + width / 2 - 0.022, middle, z + 0.02],
+      [0.014, 0.12, 0.012],
+      0.004
+    );
   };
   const casing = (left: number, right: number, sill: number) => {
     const center = (left + right) / 2;
@@ -35,15 +49,17 @@ const windowWall = (room: Parts) => {
     wall.rod('enamel', [left - 0.07, 2.215, -1.79], [right + 0.07, 2.215, -1.79], 0.011);
   };
   casing(-1.682, 0.34, 0.016);
-  leaf(-1.185, 1.02, 0.03, 1.8, -1.908);
-  leaf(-0.17, 1.02, 0.03, 1.8, -1.945);
+  const slider = wall.group(doorName, 'balcony');
+  for (const [x, z, parts] of [
+    [-1.185, -1.908, wall],
+    [-0.17, -1.945, slider]
+  ] as const) {
+    leaf(x, 1.02, 0.03, 1.8, z, parts);
+    parts.box('sash', [x, 0.86, z], [0.94, 0.04, 0.026], 0.004);
+    parts.box('glass', [x, 0.91, z], [0.94, 1.68, 0.004]).userData.roomTarget = 'balcony';
+  }
   wall.box('sash', [-0.671, 1.82, -1.925], [2.02, 0.045, 0.1], 0.004);
   wall.box('frosted', [-0.671, 1.96, -1.935], [1.98, 0.235, 0.006]);
-  for (const [x, z] of [
-    [-1.185, -1.908],
-    [-0.17, -1.945]
-  ])
-    wall.box('glass', [x, 0.91, z], [0.94, 1.68, 0.004]);
 
   casing(1.25, 3.068, 0.9);
   leaf(1.725, 0.94, 0.92, 2.08, -1.908);
@@ -85,23 +101,7 @@ const entrance = (room: Parts) => {
   hall.box('trim', [2.31, 2.185, 1.755], [1.92, 0.06, 0.15], 0.004);
   hall.box('trim', [2.31, 0.012, 1.75], [1.86, 0.024, 0.14], 0.003);
   for (const x of [1.373, 3.245]) hall.box('trim', [x, 1.09, 1.76], [0.05, 2.18, 0.14], 0.004);
-  return [0, 1].map((side) => {
-    const door = hall.group(`Closet door ${side + 1}`, 'closet');
-    const x = side === 0 ? 1.868 : 2.748;
-    const z = side === 0 ? 1.76 : 1.716;
-    for (const half of [-1, 1])
-      door.box('veneer', [x + half * 0.2265, 1.087, z], [0.449, 2.12, 0.032], 0.004);
-    door.box('rubber', [x, 1.087, z + 0.004], [0.008, 2.1, 0.026]);
-    const bow = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, -0.085, 0),
-      new THREE.Vector3(0, -0.06, -0.022),
-      new THREE.Vector3(0, 0, -0.032),
-      new THREE.Vector3(0, 0.06, -0.022),
-      new THREE.Vector3(0, 0.085, 0)
-    ]);
-    door.mesh(new THREE.TubeGeometry(bow, 24, 0.006, 10), 'chrome', [x + 0.05, 1.02, z - 0.016]);
-    return door.root;
-  });
+  return closetDoors(hall);
 };
 
 const ceilingLights = (room: Parts) =>

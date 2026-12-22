@@ -4,6 +4,7 @@ import { targetDefinitions, type TargetId, type Bindings } from './bindings';
 import type { World } from './world';
 import type { Switches } from './switches';
 import type { bindContent } from './content';
+import { createPokes } from './pokes';
 
 const getTargetDefinition = (id: TargetId) => targetDefinitions.find((target) => target.id === id);
 const getRoomTarget = (object: THREE.Object3D): TargetId | undefined => {
@@ -36,6 +37,7 @@ export const bindTargets = (
   const { root, targetLabelsRoot, reticle, copy, hint, signal } = ui;
   const { room, scene } = world;
   const { labelFor, isHobbyTarget } = content;
+  const nameOf = (id: TargetId) => (id === 'photos' ? copy.play.photos.title : labelFor(id));
   const raycaster = new THREE.Raycaster();
   raycaster.firstHitOnly = true;
   const pointer = new THREE.Vector2();
@@ -48,11 +50,11 @@ export const bindTargets = (
     if (target.label === false) return;
     const label = document.createElement('button');
     label.type = 'button';
-    label.setAttribute('aria-label', labelFor(target.id));
+    label.setAttribute('aria-label', nameOf(target.id));
     label.className = 'room-target-label';
     label.dataset.roomTargetLabel = target.id;
     if (isHobbyTarget(target.id)) label.dataset.roomTargetMarker = '';
-    label.textContent = labelFor(target.id);
+    label.textContent = nameOf(target.id);
     label.addEventListener('pointerenter', () => setHint(target.id));
     label.addEventListener('pointerleave', () => setHint());
     label.addEventListener('focus', () => setHint(target.id));
@@ -63,11 +65,13 @@ export const bindTargets = (
     targetLabelsRoot.append(label);
     targetLabels.set(target.id, label);
   });
+  const accent = getComputedStyle(root).getPropertyValue('--atelier-accent').trim();
+  const pokes = createPokes(scene, accent);
   let highlightedTarget: TargetId | undefined;
   const targetMeshes = new Map<TargetId, THREE.Mesh[]>();
   const highlightOverlays: THREE.Mesh[] = [];
   const highlightMaterial = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(getComputedStyle(root).getPropertyValue('--atelier-accent').trim()),
+    color: new THREE.Color(accent),
     transparent: true,
     opacity: 0.095,
     depthWrite: false,
@@ -92,7 +96,6 @@ export const bindTargets = (
     if (highlightedTarget === target) return;
     highlightedTarget = target;
     applyModelHighlight(target);
-    reticle.toggleAttribute('data-target', Boolean(target));
     targetLabels.forEach((label, id) => {
       if (id === target) label.dataset.roomTargetHover = '';
       else delete label.dataset.roomTargetHover;
@@ -201,6 +204,10 @@ export const bindTargets = (
   };
 
   const setHint = (target?: TargetId) => {
+    reticle.toggleAttribute(
+      'data-target',
+      enabled() && Boolean(target || pokes.find(lastHitObject))
+    );
     if (!enabled()) {
       setHighlightedTarget();
       hint.hidden = true;
@@ -216,98 +223,20 @@ export const bindTargets = (
             ? controls.closet
               ? copy.closetClose
               : copy.closetOpen
-            : copy.look;
-    hint.textContent = target ? `${labelFor(target)} · ${action}` : '';
+            : target === 'balcony'
+              ? controls.balcony
+                ? copy.balconyClose
+                : copy.balconyOpen
+              : copy.look;
+    hint.textContent = target ? `${nameOf(target)} · ${action}` : '';
     hint.hidden = !target;
   };
 
-  const pats: { object: THREE.Object3D; base: THREE.Vector3; t: number }[] = [];
-  const hearts: { sprite: THREE.Sprite; t: number; velocity: THREE.Vector3 }[] = [];
-  const heartTexture = (() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 64;
-    canvas.height = 64;
-    const context = canvas.getContext('2d');
-    if (context) {
-      context.fillStyle = getComputedStyle(root).getPropertyValue('--atelier-accent').trim();
-      context.beginPath();
-      context.moveTo(32, 54);
-      context.bezierCurveTo(4, 34, 8, 8, 32, 20);
-      context.bezierCurveTo(56, 8, 60, 34, 32, 54);
-      context.fill();
-    }
-    return new THREE.CanvasTexture(canvas);
-  })();
-  const patPlush = () => {
-    let object: THREE.Object3D | null = lastHitObject;
-    while (object && object.userData?.roomTarget !== 'nesoberi') object = object.parent;
-    if (!object || pats.some((pat) => pat.object === object)) return;
-    pats.push({ object, base: object.scale.clone(), t: 0 });
-    const bounds = new THREE.Box3().setFromObject(object);
-    for (let index = 0; index < 3; index += 1) {
-      const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: heartTexture, transparent: true, depthWrite: false })
-      );
-      sprite.scale.setScalar(0.06);
-      sprite.position.set(
-        (bounds.min.x + bounds.max.x) / 2 + (index - 1) * 0.05,
-        bounds.max.y + 0.02,
-        (bounds.min.z + bounds.max.z) / 2
-      );
-      scene.add(sprite);
-      hearts.push({
-        sprite,
-        t: -index * 0.12,
-        velocity: new THREE.Vector3((index - 1) * 0.04, 0.22, 0)
-      });
-    }
-    const context = new AudioContext();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.frequency.setValueAtTime(520, context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(340, context.currentTime + 0.18);
-    gain.gain.setValueAtTime(0.08, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.25);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.26);
-    oscillator.onended = () => void context.close();
-  };
-
-  const updatePats = (delta: number) => {
-    for (let index = pats.length - 1; index >= 0; index -= 1) {
-      const pat = pats[index];
-      pat.t += delta;
-      const phase = Math.min(1, pat.t / 0.55);
-      const squash = Math.sin(phase * Math.PI * 2) * (1 - phase) * 0.22;
-      pat.object.scale.set(
-        pat.base.x * (1 + squash * 0.5),
-        pat.base.y * (1 - squash),
-        pat.base.z * (1 + squash * 0.5)
-      );
-      if (phase >= 1) {
-        pat.object.scale.copy(pat.base);
-        pats.splice(index, 1);
-      }
-    }
-    for (let index = hearts.length - 1; index >= 0; index -= 1) {
-      const heart = hearts[index];
-      heart.t += delta;
-      if (heart.t < 0) continue;
-      heart.sprite.position.addScaledVector(heart.velocity, delta);
-      (heart.sprite.material as THREE.SpriteMaterial).opacity = Math.max(0, 1 - heart.t / 1.1);
-      if (heart.t >= 1.1) {
-        heart.sprite.removeFromParent();
-        heart.sprite.material.dispose();
-        hearts.splice(index, 1);
-      }
-    }
-  };
   const prepare = () => {
     const pending: THREE.BufferGeometry[] = [];
     const seen = new Set<THREE.BufferGeometry>();
     room.traverse((mesh) => {
-      if (!(mesh instanceof THREE.Mesh)) return;
+      if (!(mesh instanceof THREE.Mesh) || mesh.userData.scenery) return;
       const target = getRoomTarget(mesh);
       if (target) {
         const group = targetMeshes.get(target) ?? [];
@@ -338,21 +267,25 @@ export const bindTargets = (
 
   signal.addEventListener('abort', () => {
     targetLabelsRoot.replaceChildren();
-    heartTexture.dispose();
+    pokes.dispose();
     highlightMaterial.dispose();
   });
 
   return {
+    nameOf,
     prepare,
     targetAt,
     targetFromPointer,
     floorPointFromPointer,
     setHint,
-    patPlush,
+    poke: () => pokes.poke(lastHitObject),
+    get pokable() {
+      return Boolean(pokes.find(lastHitObject));
+    },
     updateTargetLabels,
     tick(delta: number) {
-      if (!pats.length && !hearts.length) return;
-      updatePats(delta);
+      if (!pokes.busy) return;
+      pokes.tick(delta);
       renderer.shadowMap.needsUpdate = true;
       redraw();
     }

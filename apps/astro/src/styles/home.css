@@ -10,6 +10,10 @@
   color: var(--atelier-fg);
 }
 
+.home-chapter:not(:last-child) {
+  margin-bottom: 85svh;
+}
+
 .home-panel {
   width: min(37rem, 40vw);
   display: grid;

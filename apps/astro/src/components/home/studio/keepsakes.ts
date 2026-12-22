@@ -45,7 +45,7 @@ const floorThings = (room: Parts) => {
       block.rotation.y = -a;
     }
 
-  const [cx, cz] = [2.3, -1.45];
+  const [cx, cz] = [2.42, -1.5];
   const cushion = room.group('Floor cushion');
   cushion.mesh(
     lathe(
@@ -88,6 +88,7 @@ const floorThings = (room: Parts) => {
     cz
   ]);
   const towels = room.group('Towel stack', 'events');
+  towels.root.position.set(0.335 - cx, 0.292, 1.64 - cz);
   [0x8fc4e8, 0x5b2f8f, 0xeaa92c, 0xe4532d, 0xf6f3ec].forEach((tint, i) => {
     const y = 0.128 + i * 0.026;
     const turn = [0.05, -0.09, 0.12, -0.04, 0.07][i];
@@ -114,8 +115,7 @@ const floorThings = (room: Parts) => {
   });
 
   const bolster = room.group('Aqua bolster', 'nesoberi');
-  bolster.root.position.set(2.7, 0.1, 1.02);
-  bolster.root.rotation.y = 0.12;
+  bolster.root.position.set(3.1, 0.1, 1.2);
   const aqua = bolster.mesh(
     new THREE.CapsuleGeometry(0.092, 0.36, 18, 48),
     matte(0x53d3d6, 0.9),
@@ -139,8 +139,7 @@ const floorThings = (room: Parts) => {
       ]);
 
   const board = room.group('Shogi board', 'hobbies');
-  board.root.position.set(1.32, 0, 0.98);
-  board.root.rotation.y = 0.22;
+  board.root.position.set(1.985, 0, -0.61);
   const wood = matte(0xe3b36b);
   board.box(wood, [0, 0.014, 0], [0.33, 0.028, 0.36], 0.003, 3);
   for (let i = 0; i <= 9; i++) {
@@ -155,7 +154,7 @@ const floorThings = (room: Parts) => {
 
   const ball = room.group('Massage ball');
   const ice = matte(0x8fc3ea, 0.35);
-  const at: Point = [1.36, 0.036, 0.1];
+  const at: Point = [1.365, 0.036, -1.76];
   ball.mesh(new THREE.SphereGeometry(0.03, 36, 24), ice, at);
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < 90; i++) {
@@ -382,8 +381,8 @@ export const keepsakes = async (room: Parts, print: (name: string) => THREE.Text
   cameraShelfThings(room);
   stripedBag(room);
   await pause();
-  duffel(room, [-1.2, 0, -0.17], 1.25);
-  whiteCat(room, [1.45, 0, -1.38], 0.05, 0.15);
+  duffel(room, [-1.22, 0, -0.8], 0);
+  whiteCat(room, [2.43, 0.114, -1.32], 0.05, 0.13);
   pointedHat(room, [0.8, 0.96, -1.7], 0.25, 0.42);
   await pause();
   const dyes = dyeworks();

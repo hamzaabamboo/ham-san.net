@@ -170,51 +170,6 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
   </div>
 </section>
 
-<section
-  class="home-chapter home-crowd"
-  data-tour-stop="penlight"
-  data-home-degraded={eventReport ? undefined : ''}
-  aria-labelledby="home-crowd"
->
-  <div class="home-panel">
-    <SectionHeading id="home-crowd" label={t('home.crowd-heading')} />
-    {
-      eventReport && eventReport.totalEvents > 0 && (
-        <dl class="home-figures">
-          <div>
-            <dt>{t('home.crowd-total').replace('{year}', firstEventYear ?? '')}</dt>
-            <dd>{numberFormatter.format(eventReport.totalEvents)}</dd>
-          </div>
-          <div>
-            <dt>{t('home.crowd-venues')}</dt>
-            <dd>{numberFormatter.format(eventReport.uniqueVenues)}</dd>
-          </div>
-          <div>
-            <dt>{t('home.crowd-upcoming')}</dt>
-            <dd>{numberFormatter.format(eventReport.nextEvents.length)}</dd>
-          </div>
-        </dl>
-      )
-    }
-    {
-      eventReport?.topArtists[0] &&
-        // prettier-ignore
-        <p class="home-chapter-note">{t('home.crowd-most-seen')} <span lang="ja">{eventReport.topArtists[0].name}</span>{mostSeenSuffix}</p>
-    }
-    {
-      eventReport?.nextEvents[0] && (
-        <p class="home-chapter-note">
-          {t('home.crowd-next')} <span lang="ja">{eventReport.nextEvents[0].title}</span>
-        </p>
-      )
-    }
-    {!eventReport && <HomeWaiting locale={locale} />}
-    <a class="home-chapter-link" href={`/${locale}/events`}>
-      {t('home.crowd-link')}
-    </a>
-  </div>
-</section>
-
 <section class="home-chapter home-practice" data-tour-stop="darts" aria-labelledby="home-practice">
   <div class="home-panel">
     <SectionHeading id="home-practice" label={t('home.practice-heading')} />
@@ -256,6 +211,51 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
     {noteRecords === null && <HomeWaiting locale={locale} />}
     <a class="home-chapter-link" href={`/${locale}/notes`}>
       {t('home.notes-all')}
+    </a>
+  </div>
+</section>
+
+<section
+  class="home-chapter home-crowd"
+  data-tour-stop="penlight"
+  data-home-degraded={eventReport ? undefined : ''}
+  aria-labelledby="home-crowd"
+>
+  <div class="home-panel">
+    <SectionHeading id="home-crowd" label={t('home.crowd-heading')} />
+    {
+      eventReport && eventReport.totalEvents > 0 && (
+        <dl class="home-figures">
+          <div>
+            <dt>{t('home.crowd-total').replace('{year}', firstEventYear ?? '')}</dt>
+            <dd>{numberFormatter.format(eventReport.totalEvents)}</dd>
+          </div>
+          <div>
+            <dt>{t('home.crowd-venues')}</dt>
+            <dd>{numberFormatter.format(eventReport.uniqueVenues)}</dd>
+          </div>
+          <div>
+            <dt>{t('home.crowd-upcoming')}</dt>
+            <dd>{numberFormatter.format(eventReport.nextEvents.length)}</dd>
+          </div>
+        </dl>
+      )
+    }
+    {
+      eventReport?.topArtists[0] &&
+        // prettier-ignore
+        <p class="home-chapter-note">{t('home.crowd-most-seen')} <span lang="ja">{eventReport.topArtists[0].name}</span>{mostSeenSuffix}</p>
+    }
+    {
+      eventReport?.nextEvents[0] && (
+        <p class="home-chapter-note">
+          {t('home.crowd-next')} <span lang="ja">{eventReport.nextEvents[0].title}</span>
+        </p>
+      )
+    }
+    {!eventReport && <HomeWaiting locale={locale} />}
+    <a class="home-chapter-link" href={`/${locale}/events`}>
+      {t('home.crowd-link')}
     </a>
   </div>
 </section>

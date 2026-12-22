@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Point } from './parts';
-import { keyCenter, keyPitch } from './workbench';
+import { keyCenter, keyPitch } from './keyboard';
 
 export type Shot = {
   eye: THREE.Vector3;
@@ -17,7 +17,7 @@ export const shot = (
   aim: Point,
   fov: number,
   roll = 0,
-  aperture = 0.77,
+  aperture = 0.6,
   offset = 0.178
 ): Shot => ({
   eye: new THREE.Vector3(...eye),
@@ -37,7 +37,7 @@ export const opening = (aspect: number, time: number, pointer: THREE.Vector2) =>
     [1.04, 1.04 - pointer.y * 0.09, 0.44 - 0.09 * pointer.x - 0.045 * Math.sin(time * 0.49)],
     keyCenter.toArray(),
     31,
-    -0.075 + 0.017 * Math.cos(time * 0.42),
+    0,
     1,
     0.19
   );
@@ -49,42 +49,84 @@ export const opening = (aspect: number, time: number, pointer: THREE.Vector2) =>
 
 export const entrance = () => shot([-1.06, 1.47, 1.38], [0.55, 1, -0.91], 65, 0, 0, 0);
 
-const takes: Record<string, Shot> = {
-  'home-work': shot([-0.22, 1.356, -0.29], [-1.49, 0.987, -0.872], 46, -0.041, 0.73),
-  'home-builds': shot([-0.955, 0.872, -1.03], [-1.6, 1.0, -0.865], 50, 0.045, 0.8),
-  'home-crowd': shot([2.839, 1.598, 0.837], [3.214, 1.604, 1.115], 40, -0.106, 1.32),
-  'home-practice': shot([0.35, 1.42, -0.805], [0.795, 1.526, -1.718], 45, -0.059, 0.89),
-  'home-notes': shot([1.69, 0.67, -0.4], [1.95, 0.37, -0.745], 42, 0.05, 0.9),
-  'home-photos': shot([0.555, 0.865, 1.29], [0.413, 0.789, 1.7], 37, -0.073, 1.4),
-  'home-outro': shot([-0.914, 1.45, 1.392], [1.35, 1.08, -0.61], 64, -0.004, 0.27, 0.078)
+type Stop = Shot & { retreat: number };
+const lens = 45;
+const stop = (eye: Point, aim: Point, retreat: number, aperture?: number, fov = lens): Stop => ({
+  ...shot(eye, aim, fov, 0, aperture),
+  retreat
+});
+
+const stops: Record<string, Stop> = {
+  'home-work': stop([-0.3, 1.32, -0.5], [-1.5, 0.98, -0.82], 0.35),
+  'home-builds': stop([-0.79, 1.17, -0.84], [-1.66, 1.155, -0.84], 0.75),
+  'home-practice': stop([0.8, 1.47, -0.42], [0.795, 1.44, -1.72], 0.7),
+  'home-notes': stop([1.68, 0.7, -0.38], [1.95, 0.37, -0.745], 0.6, 0.8),
+  'home-crowd': stop([2.02, 1.42, 1.1], [3.21, 1.34, 1.14], 0.7),
+  'home-photos': stop([0.6, 0.905, 1.24], [0.41, 0.775, 1.67], 0.6, 1, 36),
+  'home-outro': stop([-1.02, 1.5, 1.36], [1.35, 1.05, -0.61], 0, 0.2, 60)
 };
 
-const beats: Record<string, [number, Shot][]> = {
-  'home-work': [
-    [0.22, shot([-1.121, 0.893, -0.872], [-1.28, 0.739, -0.961], 38, -0.08, 1.08)],
-    [0.55, shot([-0.802, 1.079, -0.482], [-1.391, 0.846, -0.907], 48, -0.055)]
-  ],
-  'home-crowd': [
-    [0.47, shot([0.519, 1.416, 0.007], [2.168, 1.106, -0.54], 59, -0.045, 0.34, 0.065)],
-    [0.76, shot([2.019, 1.33, 0.474], [3.11, 1.255, 0.736], 55, -0.076, 0.61)]
-  ],
-  'home-practice': [
-    [0.34, shot([2.19, 1.375, 1.18], [3.033, 1.548, -0.21], 55, 0.021, 0.6)],
-    [0.66, shot([1.205, 1.482, 0.404], [0.812, 1.411, -1.721], 60, 0.031, 0.48)]
-  ],
-  'home-notes': [[0.5, shot([0.93, 1.24, -0.17], [1.68, 0.72, -0.93], 54, 0.02, 0.5)]],
-  'home-photos': [
-    [0.42, shot([1.02, 1.2, 0.28], [1.05, 0.86, 1.6], 58, -0.03, 0.4)],
-    [0.74, shot([0.78, 1.0, 0.86], [0.46, 0.83, 1.72], 48, -0.05, 0.9)]
-  ],
-  'home-outro': [[0.47, shot([-0.348, 1.225, 1.135], [1.808, 1.22, 0.51], 57, 0.057, 0.55)]]
+const heading = ({ eye, aim }: Shot) => {
+  const way = aim.clone().sub(eye);
+  const reach = way.length();
+  return { way: way.divideScalar(reach), reach };
+};
+
+type Heading = ReturnType<typeof heading>;
+
+const sweepBetween = (a: Heading, b: Heading) => {
+  const sweep = Math.atan2(b.way.x, -b.way.z) - Math.atan2(a.way.x, -a.way.z);
+  return THREE.MathUtils.euclideanModulo(sweep + Math.PI, Math.PI * 2) - Math.PI;
+};
+
+const turned = (a: Heading, b: Heading, turn: number) => {
+  const { lerp } = THREE.MathUtils;
+  const pitch = lerp(Math.asin(a.way.y), Math.asin(b.way.y), turn);
+  const yaw = Math.atan2(a.way.x, -a.way.z) + sweepBetween(a, b) * turn;
+  return new THREE.Vector3(
+    Math.sin(yaw) * Math.cos(pitch),
+    Math.sin(pitch),
+    -Math.cos(yaw) * Math.cos(pitch)
+  ).multiplyScalar(lerp(a.reach, b.reach, turn));
+};
+
+export const effort = (from: Shot, to: Shot) =>
+  from.eye.distanceTo(to.eye) + Math.abs(sweepBetween(heading(from), heading(to))) * 0.7;
+
+const curve = new THREE.CubicBezierCurve3();
+
+const walk = (from: Shot, to: Stop, t: number): Shot => {
+  const { smootherstep, lerp } = THREE.MathUtils;
+  const a = heading(from);
+  const b = heading(to);
+  const leave = 'retreat' in from ? (from as Stop).retreat : 0.3;
+  curve.v0.copy(from.eye);
+  curve.v1.copy(from.eye).addScaledVector(a.way, -leave);
+  curve.v2.copy(to.eye).addScaledVector(b.way, -to.retreat);
+  curve.v3.copy(to.eye);
+  const cruise = Math.max(1.3, from.eye.y, to.eye.y);
+  for (const point of [curve.v1, curve.v2]) point.y = lerp(point.y, cruise, 0.7);
+  const eye = curve.getPoint(smootherstep(t, 0, 1), new THREE.Vector3());
+
+  const aim = turned(a, b, smootherstep(t, 0.14, 0.86)).add(eye);
+  const calm = 1 - Math.sin(Math.PI * t);
+  return {
+    eye,
+    aim,
+    roll: 0,
+    fov: lerp(from.fov, to.fov, smootherstep(t, 0, 1)),
+    aperture: lerp(from.aperture, to.aperture, t) * (0.12 + 0.88 * calm),
+    macro: lerp(from.macro, to.macro, smootherstep(t, 0, 0.5)),
+    offset: lerp(from.offset, to.offset, smootherstep(t, 0, 1))
+  };
 };
 
 export const mixShot = (a: Shot, b: Shot, t: number): Shot => {
   const blend = (from: number, to: number) => THREE.MathUtils.lerp(from, to, t);
+  const eye = a.eye.clone().lerp(b.eye, t);
   return {
-    eye: a.eye.clone().lerp(b.eye, t),
-    aim: a.aim.clone().lerp(b.aim, t),
+    eye,
+    aim: turned(heading(a), heading(b), t).add(eye),
     roll: blend(a.roll, b.roll),
     fov: blend(a.fov, b.fov),
     aperture: blend(a.aperture, b.aperture),
@@ -101,29 +143,17 @@ export const track = (
   pointer: THREE.Vector2
 ) => {
   const index = Math.min(chapters.length - 2, Math.floor(progress));
-  const next = chapters[index + 1];
-  let from = index <= 0 ? opening(aspect, time, pointer) : takes[chapters[index]];
-  if (!from || !takes[next]) return entrance();
-  let start = 0;
-  const fraction = progress - index;
-  let to = takes[next];
-  let end = 1;
-  for (const [at, frame] of beats[next] ?? []) {
-    if (fraction < at) {
-      to = frame;
-      end = at;
-      break;
-    }
-    start = at;
-    from = frame;
-  }
-  const t = THREE.MathUtils.smoothstep(fraction, start, end);
-  const view = mixShot(from, to, t);
+  const to = stops[chapters[index + 1]];
+  const from = index <= 0 ? opening(aspect, time, pointer) : stops[chapters[index]];
+  if (!from || !to) return entrance();
+  const t = progress - index;
+  const view = t <= 0 ? mixShot(from, from, 0) : walk(from, to, t);
   const depth = view.eye.distanceTo(view.aim);
-  const movement = Math.min(0.04, depth * 0.026) * (1 - view.macro);
-  view.eye.x += (pointer.x + 0.42 * Math.sin(time * 0.32)) * movement;
-  view.eye.y += (pointer.y + 0.41 * Math.sin(time * 0.52)) * movement;
-  view.eye.z += (0.6 * pointer.x + 0.39 * Math.sin(time * 0.45)) * movement;
+  const lean = Math.min(0.022, depth * 0.016) * (1 - view.macro);
+  const { way } = heading(view);
+  view.eye.x += -way.z * pointer.x * lean;
+  view.eye.z += way.x * pointer.x * lean;
+  view.eye.y += pointer.y * lean * 0.6;
   return view;
 };
 

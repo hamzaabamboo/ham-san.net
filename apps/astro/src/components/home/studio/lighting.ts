@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { createDust, createWindowBeam } from '../room-atmosphere';
-import { pause } from './parts';
 
-const probe = new THREE.Vector3(0.75, 1.25, 0.1);
+export const probe = new THREE.Vector3(0.75, 1.25, 0.1);
+const glow = { width: 128, height: 64 };
 
 export const illuminate = (
   scene: THREE.Scene,
@@ -56,6 +56,7 @@ export const illuminate = (
   const levels = { environment: 0, ambient: 0, key: 0, sky: 0, lamps: [0, 0], beam: 0, dust: 0 };
   let house = 1;
   let disposed = false;
+  let restored = false;
   const apply = () => {
     scene.environmentIntensity = levels.environment * house;
     ambient.intensity = levels.ambient * house;
@@ -87,19 +88,37 @@ export const illuminate = (
   };
 
   return {
-    async rehearse(compile: () => Promise<void>) {
-      const blank = filter.fromScene(new THREE.Scene(), 0, 0.05, 12, { size: 128 });
-      await compile();
-      scene.environment = blank.texture;
-      await compile();
-      scene.environment = null;
-      blank.dispose();
-      for (let i = 0; i < 3; i++) {
-        await pause();
-        if (disposed) return;
-        renderer.shadowMap.needsUpdate = true;
-        capture(1);
+    get restored() {
+      return restored;
+    },
+    async restore(night: boolean) {
+      const response = await fetch(`/models/studio/light-${night ? 'night' : 'day'}.bin`).catch(
+        () => undefined
+      );
+      const bytes = response?.ok ? new Uint8Array(await response.arrayBuffer()) : undefined;
+      if (disposed || bytes?.length !== glow.width * glow.height * 4) return;
+      const texels = new Uint16Array(bytes.length);
+      for (let i = 0; i < bytes.length; i += 4) {
+        const scale = 2 ** (bytes[i + 3] - 136);
+        for (let k = 0; k < 3; k++)
+          texels[i + k] = THREE.DataUtils.toHalfFloat(bytes[i + k] * scale);
+        texels[i + 3] = THREE.DataUtils.toHalfFloat(1);
       }
+      const map = new THREE.DataTexture(
+        texels,
+        glow.width,
+        glow.height,
+        THREE.RGBAFormat,
+        THREE.HalfFloatType
+      );
+      map.mapping = THREE.EquirectangularReflectionMapping;
+      map.minFilter = map.magFilter = THREE.LinearFilter;
+      map.needsUpdate = true;
+      bounce?.dispose();
+      bounce = filter.fromEquirectangular(map);
+      map.dispose();
+      scene.environment = bounce.texture;
+      restored = true;
     },
     set(night: boolean, left: boolean, right: boolean, open: boolean, bake: boolean) {
       const lit = Number(left) + Number(right);

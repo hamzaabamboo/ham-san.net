@@ -4,7 +4,7 @@ import { targetDefinitions, type Bindings, type TargetId } from './bindings';
 import { bindContent } from './content';
 import { bindTargets } from './targets';
 import { bindWalk } from './walk';
-import { entrance, shot, mixShot, type Shot } from './shots';
+import { effort, entrance, shot, mixShot, type Shot } from './shots';
 import type { World } from './world';
 import type { Switches } from './switches';
 
@@ -45,14 +45,21 @@ export const explore = (
   let fixed: Shot | undefined;
   let source: HTMLElement | null = null;
   let play: { id: PlayId; session: PlaySession; active: boolean } | null = null;
-  let transition: { from: Shot; started: number; duration: number; complete?: () => void } | null =
-    null;
+  const playShot = ({ pose }: PlaySession) =>
+    shot(pose.position.toArray(), pose.lookAt.toArray(), pose.fov ?? 62, 0, pose.aperture ?? 0, 0);
+  let transition: {
+    from: Shot;
+    started: number;
+    duration: number;
+    dip: boolean;
+    complete?: () => void;
+  } | null = null;
   const enabled = () => entered && !reading && !resting && !play && !transition;
   const content = bindContent(ui, () => {
     reading = false;
     fixed = undefined;
     delete root.dataset.roomExamine;
-    if (entered) move(420);
+    if (entered) move();
   });
   const targets = bindTargets(
     ui,
@@ -102,8 +109,12 @@ export const explore = (
     inertElements.forEach((element) => element.setAttribute('inert', ''));
   };
 
-  const move = (duration: number, complete?: () => void) => {
-    transition = { from: active, started: performance.now(), duration, complete };
+  const move = (complete?: () => void) => {
+    const to = entered ? (fixed ?? walk.view) : undefined;
+    const work = to ? effort(active, to) : Infinity;
+    const dip = work > 3.2;
+    const duration = dip ? 520 : THREE.MathUtils.clamp(320 + work * 330, 420, 1250);
+    transition = { from: active, started: performance.now(), duration, dip, complete };
     targets.setHint();
     redraw();
   };
@@ -111,6 +122,7 @@ export const explore = (
   const clearPlay = () => {
     if (!play) return;
     play.session.dispose();
+    renderer.shadowMap.needsUpdate = true;
     play = null;
     playHud.hidden = true;
     playControls.replaceChildren();
@@ -121,13 +133,13 @@ export const explore = (
   const stopPlay = () => {
     clearPlay();
     fixed = undefined;
-    move(420, () => canvas.focus({ preventScroll: true }));
+    move(() => canvas.focus({ preventScroll: true }));
   };
   const start = (id: PlayId) => {
     const { scene, room } = world;
     playControls.replaceChildren();
     playStats.textContent = '';
-    playTitle.textContent = content.labelFor(id);
+    playTitle.textContent = targets.nameOf(id);
     let session: PlaySession;
     try {
       session = startPlay(id, {
@@ -151,8 +163,9 @@ export const explore = (
     root.dataset.roomPlay = id;
     playHud.hidden = false;
     canvas.style.cursor = 'none';
-    fixed = shot(session.pose.position.toArray(), session.pose.lookAt.toArray(), 62, 0, 0, 0);
-    move(520, () => {
+    fixed = playShot(session);
+    renderer.shadowMap.needsUpdate = true;
+    move(() => {
       if (play?.session === session) play.active = true;
     });
   };
@@ -164,7 +177,7 @@ export const explore = (
       const eye = target.camera ?? walk.view.eye.toArray();
       fixed = shot(eye, target.position, 55, 0, 0.48, -0.267);
     }
-    move(490, () => void content.loadContent(id));
+    move(() => void content.loadContent(id));
   };
   const rest = () => {
     if (!resting && !enabled()) return;
@@ -174,12 +187,12 @@ export const explore = (
     if (!resting) {
       delete root.dataset.roomResting;
       fixed = undefined;
-      move(440);
+      move();
       return;
     }
     root.dataset.roomResting = 'true';
     fixed = shot([1.895, 0.49, 0.527], [-1.56, 1.07, -0.91], 64, 0.045, 0.16, 0);
-    move(620, () => {
+    move(() => {
       hint.textContent = window.matchMedia('(pointer: coarse)').matches
         ? copy.mobileResting
         : copy.resting;
@@ -192,8 +205,10 @@ export const explore = (
     walk.release();
     if (id === 'light') switches.light();
     else if (id === 'closet') switches.toggleCloset();
-    else if (id === 'fan') switches.toggleFan();
-    else if (id === 'nesoberi') targets.patPlush();
+    else if (id === 'balcony') {
+      if (!walk.inDoorway()) switches.toggleBalcony();
+    } else if (id === 'fan') switches.toggleFan();
+    else if (id === 'nesoberi') targets.poke();
     else if (isPlayable(id)) start(id);
     else inspect(id);
     redraw();
@@ -217,11 +232,12 @@ export const explore = (
     canvas.style.cursor = 'grab';
     canvas.focus({ preventScroll: true });
     walk.lock();
-    move(tour ? 950 : 0);
+    move();
   };
   const exit = () => {
     if (!entered) return;
     entered = false;
+    if (switches.balcony) switches.toggleBalcony();
     walk.release();
     clearPlay();
     if (reading || panel.open) content.closePanel();
@@ -238,7 +254,7 @@ export const explore = (
     canvas.setAttribute('aria-hidden', 'true');
     canvas.blur();
     setPageInert(false);
-    move(730);
+    move();
     requestAnimationFrame(() => (source ?? ui.enterButton).focus({ preventScroll: true }));
   };
   root.querySelectorAll<HTMLAnchorElement>('[data-room-destination]').forEach((link) => {
@@ -248,7 +264,8 @@ export const explore = (
         const id = link.dataset.roomDestination as TargetId;
         if (!entered || !targetDefinitions.some((item) => item.id === id)) return;
         event.preventDefault();
-        select(id);
+        if (id !== 'photos') select(id);
+        else if (enabled()) inspect(id);
       },
       { signal }
     );
@@ -281,18 +298,23 @@ export const explore = (
       return Boolean(play || transition);
     },
     updateLabels: targets.updateTargetLabels,
+    drawn: () => play?.session.drawn?.(canvas),
     pose(now: number, delta: number, base: Shot, reduced: boolean) {
       walk.tick(now, delta);
       targets.tick(delta);
-      if (play?.active) play.session.update(delta);
+      if (play?.active) {
+        play.session.update(delta);
+        fixed = playShot(play.session);
+        canvas.style.cursor = play.session.cursor ?? 'none';
+      }
       const to = entered ? (fixed ?? walk.view) : base;
       if (transition) {
-        const t =
-          reduced || !transition.duration
-            ? 1
-            : THREE.MathUtils.smoothstep(now - transition.started, 0, transition.duration);
-        active = mixShot(transition.from, to, t);
-        if (t === 1) {
+        const passed = reduced ? 1 : (now - transition.started) / transition.duration;
+        const t = THREE.MathUtils.smootherstep(passed, 0, 1);
+        if (transition.dip) active = passed < 0.5 ? transition.from : to;
+        else active = mixShot(transition.from, to, t);
+        root.toggleAttribute('data-tour-cut', transition.dip && passed < 0.5);
+        if (passed >= 1) {
           const done = transition.complete;
           transition = null;
           done?.();
@@ -302,3 +324,5 @@ export const explore = (
     }
   };
 };
+
+export type Explore = ReturnType<typeof explore>;

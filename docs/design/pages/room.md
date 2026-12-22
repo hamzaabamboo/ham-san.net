@@ -1,7 +1,7 @@
 # Room
 
 - **URL:** `/{locale}/room`
-- **Source:** `apps/astro/src/pages/[locale]/room.astro`, UI in `src/components/home/RoomHome.astro`, scene in `room-runtime.ts`, copy in `room-copy.ts`, model in `public/models/room.glb`
+- **Source:** `apps/astro/src/pages/[locale]/room.astro`, UI in `src/components/home/RoomHome.astro`, scene in `room-runtime.ts`, objects in `studio/`, games in `play/`, copy in `room-copy.ts` and `play/copy.ts`
 - **Layout:** `BaseLayout` (full-bleed, no site shell)
 
 ## Purpose
@@ -25,14 +25,20 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 
 ## Data and caching
 
-- The room itself has no CMS data. The GLB model and panoramas are static assets.
+- The room itself has no CMS data. Most objects are built in code; soft items and prints are static files in `public/models/studio/`.
 - The embedded pages carry their own data and caching.
 
 ## Interactions
 
 - **Desktop:** WASD movement, arrow-key or mouse look (pointer lock on click), click an object to examine it, Escape to close.
 - **Touch:** drag to look, tap the floor to move, tap an object to examine it.
-- **Controls:** lights on/off (manual day preview), left and right lights, automatic restore; curtains; closet; lie down; darts mini-game in the darts panel.
+- **Controls:** lights on/off (manual day preview), left and right lights, automatic restore; curtains; closet; lie down.
+- **Games:** darts, Rubik's Cube, piano, typing, yo-yo, penlights, cardistry, pen spinning, kendama and juggling. Each opens with its own view, has separate instructions for touch, and leaves every object where it was. One Sound button mutes all of them and is remembered.
+- **Camera:** clicking the camera picks it up. The visitor looks through a viewfinder, zooms from 24 to 200 mm, and takes photos that can be saved. It focuses on whatever is in the middle of the frame.
+- **Balcony:** clicking the glass door opens it. The visitor can walk out to the rail, look over the street and come back.
+- **Closet:** the folding doors open on Ham's clothes.
+- **Small objects:** plushies, cushions, the chair, bottles and other loose things react to a click with a small movement and a sound. They have no label.
+- **Moving the view:** opening an object turns the camera in a time that fits the distance. A move across the whole room fades through dark instead.
 - **Desk fan:** clicking the fan toggles its rotor; it spins up and down smoothly. It has no label (`label: false`), only the hover hint.
 - **Lighting** follows Asia/Tokyo time (day and night).
 

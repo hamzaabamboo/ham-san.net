@@ -248,8 +248,8 @@ const deskSide = (room: Parts, dyes: Dyes) => {
 
 const sleeve = (room: Parts, dyes: Dyes) => {
   const pouch = room.group('Orange pouch');
-  pouch.root.position.set(0.12, 0.0305, -0.43);
-  pouch.root.rotation.y = 0.42;
+  pouch.root.position.set(-1.752, 0.0955, -1.02);
+  pouch.root.rotation.set(Math.PI / 2, 0, Math.PI / 2);
   const rim = tile(0.2625, 0.1925, 0.022)
     .getSpacedPoints(80)
     .slice(0, -1)
