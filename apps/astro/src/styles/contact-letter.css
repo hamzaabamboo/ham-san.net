@@ -1,0 +1,186 @@
+.contact-write {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 46rem);
+  justify-content: space-between;
+  gap: 2rem clamp(2.5rem, 6vw, 6rem);
+}
+
+.contact-write > div > p {
+  max-width: 38ch;
+  margin-top: 1rem;
+  line-height: 1.65;
+  color: var(--atelier-fg-muted);
+  text-wrap: pretty;
+}
+
+.letter {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+
+.letter > :not(.action) {
+  width: 100%;
+}
+
+.letter-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+}
+
+.letter-field {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.letter-field label {
+  width: fit-content;
+  font-weight: 600;
+}
+
+.letter-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--atelier-fg);
+  background: var(--atelier-surface-low);
+  border: 1px solid var(--atelier-outline);
+  border-radius: 0;
+  appearance: none;
+  outline: 0 solid var(--atelier-accent);
+  outline-offset: 0;
+  transition:
+    border-color var(--quick) ease-out,
+    background-color var(--quick) ease-out;
+}
+
+.letter-field textarea {
+  min-height: 11rem;
+  resize: vertical;
+}
+
+.letter-field ::placeholder {
+  color: var(--atelier-outline);
+  opacity: 1;
+}
+
+.letter-choice select {
+  padding-inline-end: 3rem;
+  cursor: pointer;
+}
+
+.letter-choice option {
+  color: var(--atelier-fg);
+  background: var(--atelier-surface-low);
+}
+
+.letter-choice svg {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 15px;
+  color: var(--atelier-fg-muted);
+  pointer-events: none;
+  transition: color var(--quick) ease-out;
+}
+
+.letter-field :is(input, select, textarea):focus-visible {
+  border-color: var(--atelier-accent);
+  outline-width: 1px;
+}
+
+.letter-choice select:focus-visible ~ svg {
+  color: var(--atelier-accent);
+}
+
+.letter-field [aria-invalid='true'],
+.letter-field [aria-invalid='true']:focus-visible {
+  border-color: var(--atelier-danger);
+  outline-color: var(--atelier-danger);
+}
+
+.letter-field p {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--atelier-danger);
+}
+
+.letter-sent {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.35rem 1.5rem 1.5rem;
+  line-height: 1.6;
+  background: var(--atelier-surface-low);
+  border-top: 2px solid var(--atelier-accent);
+  transition:
+    opacity var(--steady) ease-out,
+    translate var(--steady) var(--ease);
+}
+
+.letter-sent[hidden] {
+  display: none;
+}
+
+.letter-sent:focus {
+  outline: 0;
+}
+
+.letter-sent h3 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.letter-sent p {
+  color: var(--atelier-fg-muted);
+}
+
+.letter-sent .copy-row {
+  margin-top: 0.5rem;
+}
+
+@starting-style {
+  .letter-sent {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .letter-field :is(input, select, textarea):not(:focus-visible, [aria-invalid='true']):hover {
+    background: var(--atelier-surface-high);
+    border-color: var(--atelier-accent-soft);
+  }
+}
+
+@media (max-width: 960px) {
+  .contact-write {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .letter > .action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .letter-sent {
+      translate: none;
+    }
+  }
+}
+
+@media print {
+  .contact-write {
+    display: none;
+  }
+}

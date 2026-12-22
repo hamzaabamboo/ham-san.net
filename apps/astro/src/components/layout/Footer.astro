@@ -1,32 +1,61 @@
 ---
+import { languages } from '~/i18n/ui';
+import { localizePath } from '~/i18n/path';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import { isCurrentPath, siteLinks } from '~/utils/site-links';
+import '~/styles/footer.css';
 
 const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
+const elsewhere = [
+  { label: 'GitHub', href: 'https://github.com/hamzaabamboo/ham-san.net', external: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tvittayapalotai/', external: true },
+  { label: 'RSS', href: `/${locale}/rss.xml` },
+  { label: t('common.sitemap'), href: `/${locale}/sitemap.xml` }
+];
 ---
 
-<footer class="shell-footer">
-  <div class="shell-footer-copy">{t('common.copyright')}</div>
-  <div class="shell-footer-links">
-    <a
-      target="_blank"
-      rel="noreferrer"
-      href="https://github.com/hamzaabamboo/ham-san.net"
-      class="shell-footer-link"
-    >
-      GitHub
-      <span class="shell-footer-sr">{t('note.opens-new-tab')}</span>
-    </a>
-    <a
-      target="_blank"
-      rel="noreferrer"
-      href="https://www.linkedin.com/in/tvittayapalotai/"
-      class="shell-footer-link"
-    >
-      LinkedIn
-      <span class="shell-footer-sr">{t('note.opens-new-tab')}</span>
-    </a>
-    <a href={`/${locale}/rss.xml`} class="shell-footer-link"> RSS </a>
-    <a href={`/${locale}/sitemap.xml`} class="shell-footer-link"> {t('common.sitemap')} </a>
+<footer class="shell-footer site-footer">
+  <nav class="site-footer-pages" aria-label={t('common.find-pages')}>
+    {
+      siteLinks.map(({ key, path }) => (
+        <a
+          href={`/${locale}${path}`}
+          aria-current={isCurrentPath(Astro.url.pathname, locale, path) ? 'page' : undefined}
+        >
+          {t(key)}
+        </a>
+      ))
+    }
+  </nav>
+  <nav class="site-footer-langs" aria-label={t('common.language')}>
+    {
+      Object.entries(languages).map(([code, name]) => (
+        <a
+          href={localizePath(Astro.url.pathname, code, Astro.url.search)}
+          lang={code}
+          hreflang={code}
+          aria-current={code === locale ? 'true' : undefined}
+        >
+          {name}
+        </a>
+      ))
+    }
+  </nav>
+  <p class="site-footer-copy">{t('common.copyright')}</p>
+  <div class="site-footer-elsewhere">
+    {
+      elsewhere.map(({ label, href, external }) => (
+        <a
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noreferrer' : undefined}
+          data-astro-reload={external ? undefined : ''}
+        >
+          {label}
+          {external && <span class="shell-footer-sr">{t('note.opens-new-tab')}</span>}
+        </a>
+      ))
+    }
   </div>
 </footer>

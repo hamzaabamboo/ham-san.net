@@ -1,20 +1,17 @@
 ---
-import { Box, Container, Grid, Stack, Wrap } from 'styled-system/jsx';
 import { formatMonthSpan, formatMonthYear, parseDate } from 'utils/date';
 import { toKebabCase } from 'utils/kebab-case';
-import { Heading } from '~/components/ui/heading';
-import { Text } from '~/components/ui/text';
 import { graphQLSdk } from '~/graphql';
 import { withLastGood } from '~/utils/cms-cache';
 import type { TagFragment } from '~/graphql/generated/client';
 import { Enum_Tag_Type } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
-import SectionHeading from '~/components/common/SectionHeading.astro';
-import Eyebrow from '~/components/common/Eyebrow.astro';
-import TagChip from '~/components/about/TagChip.astro';
+import PageMasthead from '~/components/common/PageMasthead.astro';
+import Chapter from '~/components/about/Chapter.astro';
 import { mergeLocaleRecords, pickCurrentLocaleRecord, pickLocale } from '~/utils/fallbackLocale';
 import { sortTags, tagSlug } from '~/utils/tags';
+import '~/styles/about.css';
 
 export const prerender = false;
 
@@ -23,6 +20,10 @@ const { locale } = Astro.params;
 if (!validateLocale(locale)) {
   return Astro.redirect('/404');
 }
+
+const EMAIL = 'hello@ham-san.net';
+const TOOLS = ['VS Code', 'Figma', 'Git', 'Docker', 'Node.js', 'Blender'];
+const GROUP_LIMIT = 12;
 
 const t = useTranslations(locale);
 const pageTitle = `${t('common.about-me')} | ${t('common.name')}`;
@@ -41,58 +42,13 @@ const formatDuration = (start?: string, end?: string) => {
   return formatMonthSpan(startDate, endDate, locale);
 };
 
-const stripMarkdown = (text: string): string =>
-  text
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/`([^`]*)`/g, '$1')
-    .replace(/(\*\*|__)(.*?)\1/g, '$2')
-    .replace(/(\*|_)(.*?)\1/g, '$2')
-    .replace(/\s+/g, ' ')
-    .trim();
+const namedTags = (tags: Array<TagFragment | null>) =>
+  sortTags(tags.filter((tag): tag is TagFragment => !!tag && !!(tag.title || tag.slug)));
 
-const extractListItems = (md: string, limit = 3): string[] =>
-  md
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => /^[-*]\s/.test(line))
-    .map((line) => stripMarkdown(line.replace(/^[-*]\s+/, '')))
-    .filter(Boolean)
-    .slice(0, limit);
-
-const extractFirstParagraph = (md: string): string => {
-  const lines = md.split('\n');
-  const paragraphs: string[] = [];
-  let current = '';
-  for (const line of lines) {
-    if (/^#{1,6}\s/.test(line)) break;
-    if (line.trim() === '') {
-      if (current) {
-        paragraphs.push(current.trim());
-        current = '';
-      }
-      if (paragraphs.length >= 1) break;
-      continue;
-    }
-    if (/^[-*]\s/.test(line.trim())) break;
-    current += (current ? ' ' : '') + line.trim();
-  }
-  if (current) paragraphs.push(current.trim());
-  return stripMarkdown(paragraphs[0] ?? '')
-    .replace(/(?:^|(?<=[.!?]))[^.!?]*\bas follows\b[.:]?\s*$/i, '')
-    .replace(/(?:^|(?<=。))[^。]*（以下参照）[。：:]?\s*$/, '')
-    .trim();
-};
-
-const nonNullTags = (tags: Array<TagFragment | null>) => tags.filter((t): t is TagFragment => !!t);
-
-const groupByType = <T extends { type: Enum_Tag_Type }>(items: T[]) =>
-  items.reduce<Record<string, T[]>>((acc, item) => {
-    acc[item.type] ??= [];
-    acc[item.type].push(item);
-    return acc;
-  }, {});
+const tagLink = (tag: { title?: string | null; slug?: string | null }) => ({
+  label: tag.title ?? tag.slug ?? '',
+  href: tagSlug(tag) ? `/${locale}/tags/${tagSlug(tag)}` : undefined
+});
 
 const cmsLocale = locale === 'ja' ? 'ja' : 'en';
 const cmsFallback = cmsLocale !== locale;
@@ -133,8 +89,47 @@ try {
 
 const hasEnglishFallback = (items: any[] | null) =>
   cmsLocale === 'ja' && (items ?? []).some((item) => pickLocale(item, locale)?.locale === 'en');
-const partialExperienceEnglish = hasEnglishFallback(experiences);
-const partialEducationEnglish = hasEnglishFallback(educations);
+
+const sourceNotice = (items: any[] | null) => {
+  if (cmsFallback && items?.length) return t('about-me.source-english');
+  return hasEnglishFallback(items) ? t('about-me.source-partial-english') : undefined;
+};
+
+const langOf = (record: { locale?: string | null }) =>
+  record.locale && record.locale !== locale ? record.locale : undefined;
+
+const jobs = (experiences ?? []).flatMap((item) => {
+  const record: any = pickLocale(item, locale);
+  if (!record) return [];
+  const recordTags = record.tags?.length ? record.tags : (pickLocale(item, 'en') as any)?.tags;
+  return [
+    {
+      heading: record.position ?? record.title,
+      place: record.position ? record.title : undefined,
+      range: formatDateRange(record.start, record.end),
+      duration: formatDuration(record.start, record.end),
+      content: record.content,
+      tags: namedTags(recordTags ?? []).map(tagLink),
+      lang: langOf(record)
+    }
+  ];
+});
+
+const schools = (educations ?? []).flatMap((item) => {
+  const record: any = pickLocale(item, locale);
+  if (!record) return [];
+  const written = (text?: string | null) =>
+    text && !/^\s*[（(]なし[)）]\s*$/.test(text) ? text : undefined;
+  return [
+    {
+      heading: record.title,
+      range: formatDateRange(record.start, record.end),
+      note: written(record.description),
+      content: written(record.content),
+      lang: langOf(record)
+    }
+  ];
+});
 
 const currentRoleTags = (() => {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -143,23 +138,47 @@ const currentRoleTags = (() => {
     month: '2-digit',
     day: '2-digit'
   }).format(new Date());
-  const first = pickCurrentLocaleRecord(experiences, locale, today);
-  const exp = first ? pickLocale(first, locale) : null;
-  const list = exp?.tags?.length ? exp.tags : first ? pickLocale(first, 'en')?.tags : null;
-  return list ? sortTags(nonNullTags(list)).filter((tag) => tag.title || tag.slug) : [];
+  const current: any = pickCurrentLocaleRecord(experiences, locale, today);
+  const record: any = current ? pickLocale(current, locale) : null;
+  const list = record?.tags?.length
+    ? record.tags
+    : current
+      ? (pickLocale(current, 'en') as any)?.tags
+      : null;
+  return list ? namedTags(list) : [];
 })();
 const currentRoleSlugs = new Set(currentRoleTags.map((tag) => tag.slug));
 
-const skillTags = (tags?.filter(
-  (tag: any): tag is NonNullable<typeof tag> & { type: Enum_Tag_Type } =>
-    !!tag?.title &&
-    !!tag?.slug &&
-    !!tag?.type &&
+const skillTags = (tags ?? []).filter(
+  (tag) =>
+    tag?.title &&
+    tag.slug &&
+    tag.type &&
     tag.type !== Enum_Tag_Type.NonDev &&
     !currentRoleSlugs.has(tag.slug)
-) ?? []) as Array<NonNullable<NonNullable<typeof tags>[number]> & { type: Enum_Tag_Type }>;
+);
+const skillGroups = Array.from(
+  new Set<Enum_Tag_Type>(sortTags(skillTags.map(({ type }) => ({ type }))).map(({ type }) => type))
+).map((type) => ({
+  label: t(`common.${toKebabCase(type) as 'frontend'}`),
+  tags: skillTags
+    .filter((tag) => tag.type === type)
+    .sort((a, b) => (b.projects?.length ?? 0) - (a.projects?.length ?? 0))
+    .slice(0, GROUP_LIMIT)
+    .map(tagLink)
+}));
+const skillRows = [
+  { label: t('about-me.current-stack'), tags: currentRoleTags.map(tagLink) },
+  ...skillGroups
+].filter((row) => row.tags.length > 0);
 
-const skills = groupByType(skillTags);
+const sentences = (...lines: string[]) => lines.join(locale === 'ja' ? '' : ' ');
+
+const facts = [
+  [t('about-me.credentials-certification'), t('about-me.credentials-certification-value')],
+  [t('about-me.credentials-location'), t('about-me.credentials-location-value')],
+  [t('about-me.credentials-availability'), t('about-me.credentials-availability-value')]
+];
 
 Astro.response.headers.set(
   'CDN-Cache-Control',
@@ -168,527 +187,132 @@ Astro.response.headers.set(
 ---
 
 <MainLayout title={pageTitle} description={t('about-me.hero-summary')}>
-  <Container maxW="breakpoint-xl" w="full" className="page-shell">
-    <Stack py="10" gap="12">
-      <Stack className="page-header-rule" py="4">
-        <Box mb="4">
-          <Eyebrow label={t('about-me.eyebrow')} />
-        </Box>
-        <Heading as="h1" fontSize={{ base: '5xl', md: '7xl' }} lineHeight="0.95" mb="4">
-          {t('about-me.hero-title')}
-        </Heading>
+  <PageMasthead
+    corner="about"
+    heading={t('about-me.hero-title')}
+    lede={t('about-me.hero-summary')}
+  />
+
+  <div class="page about">
+    {
+      aboutUnavailable ? (
+        <div class="notice" role="status">
+          <h2>{t('about-me.timeline-empty-title')}</h2>
+          <p>{t('about-me.timeline-empty-description')}</p>
+          <div class="notice-actions">
+            <a class="action" href={Astro.url.pathname}>
+              {t('about-me.reload')}
+            </a>
+            <a class="action action-quiet" href={`/${locale}/contact`}>
+              {t('common.contact')}
+            </a>
+          </div>
+        </div>
+      ) : (
+        <>
+          <section class="about-part" aria-labelledby="about-experience">
+            <div class="about-part-head">
+              <h2 class="section-title" id="about-experience">
+                {t('common.experiences')}
+              </h2>
+              {sourceNotice(experiences) && <p>{sourceNotice(experiences)}</p>}
+            </div>
+            <div class="about-part-body">
+              {jobs.length > 0 ? (
+                jobs.map((job) => <Chapter locale={locale} {...job} />)
+              ) : (
+                <p class="about-pending">{t('common.records-pending')}</p>
+              )}
+            </div>
+          </section>
+
+          <section class="about-part" aria-labelledby="about-education">
+            <div class="about-part-head">
+              <h2 class="section-title" id="about-education">
+                {t('common.education')}
+              </h2>
+              {hasEnglishFallback(educations) && <p>{t('about-me.source-partial-english')}</p>}
+            </div>
+            <div class="about-part-body">
+              {schools.length > 0 ? (
+                schools.map((school) => <Chapter locale={locale} {...school} />)
+              ) : (
+                <p class="about-pending">{t('common.records-pending')}</p>
+              )}
+            </div>
+          </section>
+        </>
+      )
+    }
+
+    <section class="about-part" aria-labelledby="about-skills">
+      <div class="about-part-head">
+        <h2 class="section-title" id="about-skills">{t('about-me.skills')}</h2>
+      </div>
+      <div class="about-part-body">
         {
-          /* Always the authored line. The CMS `introduction` is résumé boilerplate
-            ("proficient in modern web technologies… Committed to delivering…") that reads
-            boastful against this voice and contradicts the page's own meta description —
-            and it surfaced on /en alone, because ja's is null and th never took the branch. */
-        }
-        <Text maxW="2xl" fontSize="lg" color="var(--atelier-fg-muted)" lineHeight="1.8">
-          {t('about-me.hero-summary')}
-        </Text>
-        {
-          aboutUnavailable && (
-            <Wrap gap="4" alignItems="center" role="status" mt="2">
-              <Text color="var(--atelier-fg-muted)">{t('about-me.unavailable-notice')}</Text>
-              <a
-                href={`/${locale}/about`}
-                style="color:var(--atelier-fg);text-decoration:underline;display:inline-block;padding-block:0.75rem"
-              >
-                {t('about-me.reload')}
-              </a>
-              <a
-                href={`/${locale}/contact`}
-                style="color:var(--atelier-fg);text-decoration:underline;display:inline-block;padding-block:0.75rem"
-              >
-                {t('common.contact')}
-              </a>
-            </Wrap>
+          skillRows.length === 0 && !aboutUnavailable && (
+            <p class="about-pending">{t('common.records-pending')}</p>
           )
         }
-      </Stack>
-
-      <Grid
-        gridTemplateColumns={{ base: 'minmax(0, 1fr)', xl: 'minmax(0, 0.8fr) minmax(0, 1.2fr)' }}
-        gap="12"
-      >
-        <Stack gap="16" order={{ base: 1, xl: 2 }}>
-          <Stack gap="8">
-            <SectionHeading label={t('common.experiences')} />
-            {
-              ((cmsFallback && experiences && experiences.length > 0) ||
-                partialExperienceEnglish) && (
-                <Text
-                  fontFamily="var(--font-code)"
-                  fontSize="xs"
-                  color="var(--atelier-fg-muted)"
-                  className="mono-label"
-                >
-                  {cmsFallback
-                    ? t('about-me.source-english')
-                    : t('about-me.source-partial-english')}
-                </Text>
-              )
-            }
-            {
-              experiences && experiences.length > 0 ? (
-                <Box position="relative" pl={{ base: '6', md: '12' }}>
-                  <Box
-                    position="absolute"
-                    left="0"
-                    top="0"
-                    bottom="0"
-                    w="1px"
-                    className="spine-gradient"
-                  />
-                  <Stack gap="12">
-                    {experiences.map((d, idx) => {
-                      const exp = pickLocale(d, locale);
-                      if (!exp) return null;
-                      const { title, content, position } = exp;
-                      const expLang = exp.locale && exp.locale !== locale ? exp.locale : undefined;
-                      const expTags = exp.tags?.length ? exp.tags : pickLocale(d, 'en')?.tags;
-                      const dateRange = formatDateRange(exp.start as string, exp.end as string);
-                      const duration = formatDuration(exp.start as string, exp.end as string);
-                      const blurb = content ? extractFirstParagraph(content) : '';
-                      const blurbItems = !blurb && content ? extractListItems(content) : [];
-                      return (
-                        <Box position="relative">
-                          <Box
-                            className={
-                              idx === 0 ? 'timeline-node timeline-node-active' : 'timeline-node'
-                            }
-                            position="absolute"
-                            left={{ base: '-30px', md: '-52px' }}
-                            top="2rem"
-                            w="10px"
-                            h="10px"
-                            border="2px solid"
-                          />
-                          <Stack
-                            border="1px solid"
-                            borderColor="var(--atelier-line)"
-                            bg="var(--atelier-surface-low)"
-                            p="8"
-                            className="blocky-shadow"
-                          >
-                            <Stack gap="1">
-                              <Heading
-                                as="h3"
-                                fontSize="xl"
-                                fontWeight="bold"
-                                fontStyle="normal"
-                                textTransform="uppercase"
-                                letterSpacing="-0.02em"
-                                lang={expLang}
-                              >
-                                {position}
-                              </Heading>
-                              <Text fontFamily="var(--font-code)" fontSize="xs">
-                                <Box as="span" color="var(--atelier-fg)" lang={expLang}>
-                                  {title}
-                                </Box>
-                                <Box as="span" color="var(--atelier-fg-muted)">
-                                  {title && (dateRange || duration) ? ' · ' : ''}
-                                  {dateRange}
-                                  {duration && (
-                                    <Text as="span" whiteSpace="nowrap">
-                                      {t('project.duration-span').replace('{duration}', duration)}
-                                    </Text>
-                                  )}
-                                </Box>
-                              </Text>
-                            </Stack>
-                            {expTags && nonNullTags(expTags).length > 0 && (
-                              <Wrap gap="2" mt="4">
-                                {sortTags(nonNullTags(expTags))
-                                  .filter((s) => s.title || s.slug)
-                                  .slice(0, 3)
-                                  .map((s) => (
-                                    <TagChip
-                                      label={s.title ?? s.slug ?? ''}
-                                      href={
-                                        tagSlug(s) ? `/${locale}/tags/${tagSlug(s)}` : undefined
-                                      }
-                                    />
-                                  ))}
-                              </Wrap>
-                            )}
-                            {blurb && (
-                              <Text
-                                color="var(--atelier-fg-muted)"
-                                fontSize="md"
-                                lineHeight="1.8"
-                                mt="5"
-                                lang={expLang}
-                              >
-                                {blurb}
-                              </Text>
-                            )}
-                            {blurbItems.length > 0 && (
-                              <Stack gap="2" mt="5" lang={expLang}>
-                                {blurbItems.map((item) => (
-                                  <Text
-                                    color="var(--atelier-fg-muted)"
-                                    fontSize="md"
-                                    lineHeight="1.7"
-                                  >
-                                    – {item}
-                                  </Text>
-                                ))}
-                              </Stack>
-                            )}
-                          </Stack>
-                        </Box>
-                      );
-                    })}
-                  </Stack>
-                </Box>
-              ) : !aboutUnavailable ? (
-                <Box py="4">
-                  <Text
-                    fontFamily="var(--font-code)"
-                    fontSize="10px"
-                    textTransform="uppercase"
-                    letterSpacing="0.15em"
-                    color="var(--atelier-outline)"
-                    className="mono-label"
-                  >
-                    {t('common.records-pending')}
-                  </Text>
-                </Box>
-              ) : (
-                <Box
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                  bg="var(--atelier-surface-low)"
-                  p={{ base: '6', md: '8' }}
-                >
-                  <Stack alignItems="center" textAlign="center" py="8" gap="4">
-                    <Text
-                      fontFamily="var(--font-code)"
-                      fontSize="10px"
-                      textTransform="uppercase"
-                      letterSpacing="0.15em"
-                      color="var(--atelier-outline)"
-                      className="mono-label"
-                    >
-                      {t('note.status-unavailable')}
-                    </Text>
-                    <Heading as="h3" fontSize={{ base: '2xl', md: '3xl' }}>
-                      {t('about-me.timeline-empty-title')}
-                    </Heading>
-                    <Text
-                      color="var(--atelier-fg-muted)"
-                      maxW="sm"
-                      lineHeight="1.7"
-                      fontSize={{ base: 'lg', md: 'xl' }}
-                    >
-                      {t('about-me.timeline-empty-description')}
-                    </Text>
-                  </Stack>
-                </Box>
-              )
-            }
-          </Stack>
-        </Stack>
-
-        <Stack gap="8" order={{ base: 2, xl: 1 }}>
+        <dl class="about-skills">
           {
-            /* A 2px frame wrapped two 1px-framed blocks, one of which carries a third inset
-              border — two concentric hairlines 12px apart with nothing between them. The
-              column reads as a column without an enclosing box. */
+            skillRows.map(({ label, tags }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  {tags.map(({ label, href }) =>
+                    href ? (
+                      <a class="chip" href={href}>
+                        {label}
+                      </a>
+                    ) : (
+                      <span>{label}</span>
+                    )
+                  )}
+                </dd>
+              </div>
+            ))
           }
-          <Box position="relative">
-            <Stack gap="6">
-              {
-                currentRoleTags.length > 0 && (
-                  <Stack
-                    border="1px solid"
-                    borderColor="var(--atelier-line)"
-                    bg="linear-gradient(135deg, rgba(255, 176, 0, 0.06), transparent 42%), var(--atelier-bg)"
-                    p="8"
-                    gap="4"
-                    _print={{ bg: 'transparent', breakInside: 'avoid' }}
-                  >
-                    <Text
-                      fontFamily="var(--font-code)"
-                      fontSize="10px"
-                      textTransform="uppercase"
-                      letterSpacing={locale === 'th' ? 'normal' : '0.12em'}
-                      color="var(--atelier-accent)"
-                      className="mono-label"
-                    >
-                      {t('about-me.current-stack')}
-                    </Text>
-                    <Wrap gap="2">
-                      {currentRoleTags.map((tag) => (
-                        <TagChip
-                          label={tag.title ?? tag.slug ?? ''}
-                          href={tagSlug(tag) ? `/${locale}/tags/${tagSlug(tag)}` : undefined}
-                        />
-                      ))}
-                    </Wrap>
-                  </Stack>
-                )
-              }
-              <Box
-                position="relative"
-                border="1px solid"
-                borderColor="var(--atelier-line)"
-                minH="28"
-                overflow="hidden"
-                className="fallback-grid-lines"
-              >
-                <Box
-                  position="absolute"
-                  inset="4"
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                />
-                {
-                  /* Sat outside the frame it belongs to, with the italic descender crossing
-                    the bottom rule — in a hard-edged language with no other overhangs that
-                    reads as clipping, not as a bleed. */
-                }
-                <Text
-                  position="absolute"
-                  left="7"
-                  bottom="6"
-                  fontFamily="var(--font-display)"
-                  fontSize="5xl"
-                  fontStyle="italic"
-                  lineHeight="1.15"
-                >
-                  Ham
-                </Text>
-                <Text
-                  position="absolute"
-                  right="6"
-                  top="6"
-                  fontFamily="var(--font-code)"
-                  fontSize="10px"
-                  color="var(--atelier-accent)"
-                >
-                  WEB / UI
-                </Text>
-              </Box>
-            </Stack>
-          </Box>
-          <Stack
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            bg="var(--atelier-surface-low)"
-            p="8"
-            _print={{ breakInside: 'avoid' }}
-          >
-            <Box mb="8">
-              <SectionHeading label={t('common.education')} />
-            </Box>
-            {
-              partialEducationEnglish && (
-                <Text fontFamily="var(--font-code)" fontSize="xs" color="var(--atelier-fg-muted)">
-                  {t('about-me.source-partial-english')}
-                </Text>
-              )
-            }
-            <Stack gap="0">
-              {
-                educations && educations.length > 0 ? (
-                  educations.map((d, i) => {
-                    const edu = pickLocale(d, locale);
-                    if (!edu) return null;
-                    const eduLang = edu.locale && edu.locale !== locale ? edu.locale : undefined;
-                    return (
-                      <Box
-                        className={
-                          i > 0 ? 'education-entry education-entry-separated' : 'education-entry'
-                        }
-                        pb="6"
-                        borderColor="var(--atelier-line)"
-                      >
-                        <Text
-                          fontFamily="var(--font-code)"
-                          fontSize="xs"
-                          color="var(--atelier-fg-muted)"
-                          mb="1"
-                        >
-                          {formatDateRange(edu.start as string, edu.end as string)}
-                        </Text>
-                        <Heading
-                          as="h3"
-                          fontSize="xl"
-                          fontStyle="normal"
-                          fontWeight="bold"
-                          textTransform="uppercase"
-                          letterSpacing="-0.02em"
-                          lang={eduLang}
-                        >
-                          {edu.title}
-                        </Heading>
-                        {edu.description && !/^\s*[（(]なし[)）]\s*$/.test(edu.description) && (
-                          <Text color="var(--atelier-fg-muted)" fontSize="sm" mt="1" lang={eduLang}>
-                            {edu.description}
-                          </Text>
-                        )}
-                      </Box>
-                    );
-                  })
-                ) : aboutUnavailable ? null : (
-                  <Box py="4">
-                    <Text
-                      fontFamily="var(--font-code)"
-                      fontSize="10px"
-                      textTransform="uppercase"
-                      letterSpacing="0.15em"
-                      color="var(--atelier-outline)"
-                      className="mono-label"
-                    >
-                      {t('common.records-pending')}
-                    </Text>
-                  </Box>
-                )
-              }
-            </Stack>
-          </Stack>
-          <Stack
-            bg="var(--atelier-surface-low)"
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            p="8"
-            _print={{ breakInside: 'avoid' }}
-          >
-            <Box mb="6">
-              <SectionHeading label={t('about-me.methodology')} />
-            </Box>
-            <Text color="var(--atelier-fg-muted)" lineHeight="1.8" mb="4">
-              {t('about-me.methodology-body')}
-            </Text>
-            <Text color="var(--atelier-fg)" lineHeight="1.8" fontWeight="bold">
-              {t('about-me.methodology-coda')}
-            </Text>
-          </Stack>
-          <Stack
-            gap="8"
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            bg="var(--atelier-surface-low)"
-            p="8"
-            _print={{ breakInside: 'avoid' }}
-          >
-            <SectionHeading label={t('about-me.skills')} />
-            {
-              Object.keys(skills).length === 0 && !aboutUnavailable && (
-                <Text
-                  fontFamily="var(--font-code)"
-                  fontSize="10px"
-                  textTransform="uppercase"
-                  letterSpacing="0.15em"
-                  color="var(--atelier-outline)"
-                  className="mono-label"
-                >
-                  {t('common.records-pending')}
-                </Text>
-              )
-            }
-            {
-              Object.keys(skills)
-                .slice(0, 2)
-                .map((key) => {
-                  const sorted = skills[key]
-                    .sort((a, b) => (b.projects?.length ?? 0) - (a.projects?.length ?? 0))
-                    .slice(0, 4);
-                  return (
-                    <Stack gap="4">
-                      <Text
-                        fontFamily="var(--font-code)"
-                        fontSize="10px"
-                        textTransform="uppercase"
-                        color="var(--atelier-accent)"
-                        letterSpacing={locale === 'th' ? 'normal' : '0.1em'}
-                        className="mono-label"
-                      >
-                        {t(`common.${toKebabCase(key) as 'frontend'}`)}
-                      </Text>
-                      <Wrap gap="2">
-                        {sorted.map((s) => (
-                          <TagChip
-                            label={s.title}
-                            href={tagSlug(s) ? `/${locale}/tags/${tagSlug(s)}` : undefined}
-                          />
-                        ))}
-                      </Wrap>
-                    </Stack>
-                  );
-                })
-            }
-            <Stack gap="4">
-              <Text
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                color="var(--atelier-accent)"
-                letterSpacing={locale === 'th' ? 'normal' : '0.1em'}
-                className="mono-label"
-              >
-                {t('about-me.tools')}
-              </Text>
-              <Wrap gap="2">
-                {
-                  ['VS Code', 'Figma', 'Git', 'Docker', 'Node.js', 'Blender'].map((tool) => (
-                    <Box
-                      px="2"
-                      py="1"
-                      border="1px solid"
-                      borderColor="var(--atelier-line)"
-                      fontFamily="var(--font-code)"
-                      fontSize="10px"
-                      textTransform="uppercase"
-                      color="var(--atelier-fg-muted)"
-                    >
-                      {tool}
-                    </Box>
-                  ))
-                }
-              </Wrap>
-            </Stack>
-          </Stack>
-        </Stack>
-      </Grid>
-
-      {
-        /* Full width, closing the page. Inside the Experience column it sat under that
-          column's rule and read as a footnote to the last job, while the left rail ended
-          ~230px above it. */
-      }
-      <Stack gap="4" pt="10" borderTop="1px solid var(--atelier-line)">
-        <Text fontSize="2xl" lineHeight="1.6" fontFamily="var(--font-display)" maxW="4xl">
-          {t('about-me.bio-integrity')}
-        </Text>
-        <Text fontSize="2xl" lineHeight="1.6" fontFamily="var(--font-display)" maxW="4xl">
-          {t('about-me.bio-subtractive')}
-        </Text>
-      </Stack>
-    </Stack>
-
-    <section class="credentials-grid">
-      <div class="credentials-cell">
-        <span class="credentials-key">{t('about-me.credentials-certification')}</span>
-        <span class="credentials-value">{t('about-me.credentials-certification-value')}</span>
-      </div>
-      <div class="credentials-cell">
-        <span class="credentials-key">{t('about-me.credentials-location')}</span>
-        <span class="credentials-value-alt">{t('about-me.credentials-location-value')}</span>
-      </div>
-      <div class="credentials-cell">
-        <span class="credentials-key">{t('about-me.credentials-availability')}</span>
-        <span class="credentials-value">{t('about-me.credentials-availability-value')}</span>
-      </div>
-      <div class="credentials-cell">
-        <span class="credentials-key">{t('about-me.credentials-signal')}</span>
-        <a href="mailto:hello@ham-san.net" class="credentials-signal" style="text-transform:none"
-          >hello@ham-san.net</a
-        >
+          <div>
+            <dt>{t('about-me.tools')}</dt>
+            <dd class="about-tools">{TOOLS.join(', ')}</dd>
+          </div>
+        </dl>
+        <a class="text-link about-all-tags" href={`/${locale}/tags`}>{t('about-me.all-tags')}</a>
       </div>
     </section>
-  </Container>
+
+    <section class="about-part" aria-labelledby="about-method">
+      <div class="about-part-head">
+        <h2 class="section-title" id="about-method">{t('about-me.methodology')}</h2>
+      </div>
+      <div class="about-part-body about-method">
+        <p>{sentences(t('about-me.methodology-body'), t('about-me.methodology-coda'))}</p>
+        <p>{sentences(t('about-me.bio-integrity'), t('about-me.bio-subtractive'))}</p>
+      </div>
+    </section>
+
+    <section class="about-part" aria-labelledby="about-contact">
+      <div class="about-part-head">
+        <h2 class="section-title" id="about-contact">{t('about-me.credentials-signal')}</h2>
+      </div>
+      <div class="about-part-body about-contact">
+        <dl>
+          {
+            facts.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="about-reach">
+          <a class="action" href={`/${locale}/contact`}>{t('contact.form-heading')}</a>
+          <a class="text-link" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </p>
+      </div>
+    </section>
+  </div>
 </MainLayout>

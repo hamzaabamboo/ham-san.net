@@ -1,8 +1,7 @@
 {
   "title": "プロフィール",
   "skills": "スキル",
-  "eyebrow": "プロフィール",
-  "hero-title": "東京のフロントエンドエンジニア",
+  "hero-title": "東京の​フロントエンド​エンジニア",
   "hero-summary": "主にWebフロントエンドとプロダクトのUIを開発しています。日々の作業に使う小さなツールも作っています。",
   "methodology": "仕事の進め方",
   "methodology-body": "コードでも写真でも語学でも、仕組みを調べて理解するのが好きです。",
@@ -17,10 +16,11 @@
   "credentials-availability-value": "お仕事のご相談を受付中",
   "credentials-signal": "連絡",
   "tools": "ツール",
+  "more": "詳しく見る",
+  "all-tags": "すべてのタグ",
   "current-stack": "今のスタック",
   "timeline-empty-title": "タイムラインは現在利用できません",
   "timeline-empty-description": "経歴を読み込めませんでした。少し時間をおいてから再読み込みしてください。",
-  "unavailable-notice": "プロフィールの記録を現在読み込めません。",
   "reload": "再読み込み",
   "source-partial-english": "一部の項目は英語の原文で表示しています。",
   "source-english": "経歴と学歴は英語の原文で表示しています。"

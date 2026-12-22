@@ -1,9 +1,14 @@
 ---
 import { BrandMark } from '~/components/brand/BrandMark';
+import CornerImage from '~/components/common/CornerImage.astro';
+import { Glyph } from '~/components/ui/glyph';
 import { useTranslations } from '~/i18n/utils';
 import { roomCopy } from './room-copy';
 import { roomPhaseForTokyoHour } from './room-logic';
+import '~/styles/interface.css';
+import '~/styles/room-home.css';
 import '~/styles/room-controls.css';
+import '~/styles/room-dialog.css';
 
 const { locale, tour = false } = Astro.props as { locale: 'en' | 'ja' | 'th'; tour?: boolean };
 const Root = tour ? 'div' : 'main';
@@ -42,7 +47,7 @@ const destinations = [
 >
   <div class="room-static-preview" data-room-preview aria-hidden="true">
     {
-      tour && (
+      tour ? (
         <picture>
           <source
             media="(max-aspect-ratio: 21/20)"
@@ -56,6 +61,8 @@ const destinations = [
             fetchpriority="high"
           />
         </picture>
+      ) : (
+        <CornerImage corner="room" priority />
       )
     }
   </div>
@@ -89,15 +96,17 @@ const destinations = [
       </div>
     ) : (
       <section class="room-entry" data-room-entry>
-        <h1>{copy.title}</h1>
-        <p>{copy.intro}</p>
-        <button class="room-enter" data-room-enter>
-          {copy.enter}
-        </button>
+        <h1 class="masthead-title">{copy.title}</h1>
+        <p class="masthead-lede">{copy.intro}</p>
+        <div class="room-entry-actions">
+          <button type="button" class="action" data-room-enter>
+            {copy.enter}
+          </button>
+          <a class="action action-quiet" href={`/${locale}`}>
+            {copy.conventional}
+          </a>
+        </div>
         <p class="room-status" data-room-status role="status" />
-        <a class="room-text-link" href={`/${locale}`}>
-          {copy.conventional} ↗
-        </a>
       </section>
     )
   }
@@ -164,7 +173,7 @@ const destinations = [
             >{copy.lightAuto}</button
           >
         </div>
-        <div class="room-toolbar-group">
+        <div class="room-toolbar-group" role="group" aria-label={copy.room}>
           <button type="button" data-room-curtains aria-pressed="false">{copy.curtains}</button>
           <button type="button" class="room-toolbar-reset" data-room-curtains-auto hidden
             >{copy.curtainsAuto}</button
@@ -183,15 +192,19 @@ const destinations = [
     <p class="room-play-stats" data-room-play-stats></p>
     <div class="room-play-controls" data-room-play-controls></div>
     <div class="room-play-actions">
-      <button type="button" data-room-play-page>{copy.play.openPage}</button>
-      <button type="button" data-room-play-exit>{copy.play.exit}</button>
+      <button type="button" class="action" data-room-play-exit>{copy.play.exit}</button>
+      <button type="button" class="action action-quiet" data-room-play-page
+        >{copy.play.openPage}</button
+      >
     </div>
   </section>
   <dialog class="room-panel" data-room-panel aria-labelledby="room-panel-title">
     <header class="room-panel-header">
       <h2 id="room-panel-title"></h2>
-      <a data-room-full-page href={`/${locale}`}>{copy.fullPage} ↗</a>
-      <button data-room-close aria-label={copy.close}>×</button>
+      <a class="text-link" data-room-full-page href={`/${locale}`}>{copy.fullPage}</a>
+      <button type="button" data-room-close aria-label={copy.close} title={copy.close}>
+        <Glyph name="close" />
+      </button>
     </header>
     <nav class="room-panel-tabs" data-room-tabs aria-label={copy.related}></nav>
     <p class="room-panel-status" data-room-panel-status role="status">{copy.loadingDescription}</p>
@@ -201,241 +214,3 @@ const destinations = [
 <script>
   import './mount-room';
 </script>
-
-<style>
-  .room-home {
-    --room-inset: 2rem;
-    position: relative;
-    min-height: 100svh;
-    overflow: hidden;
-    background: var(--atelier-bg);
-    color: var(--atelier-fg);
-  }
-  .room-static-preview {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: var(--atelier-bg);
-  }
-  .room-static-preview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    filter: var(--atelier-image-preview);
-  }
-  .room-static-preview picture {
-    display: block;
-    height: 100%;
-  }
-  .room-stage {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    touch-action: none;
-    transition: filter 260ms ease;
-  }
-  .room-stage :global(canvas) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .room-stage :global(canvas:focus-visible) {
-    outline: 2px solid var(--atelier-accent);
-    outline-offset: -2px;
-  }
-  .room-header {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 1.25rem var(--room-inset);
-    background: linear-gradient(
-      color-mix(in srgb, var(--atelier-bg) 80%, transparent),
-      transparent
-    );
-    pointer-events: none;
-  }
-  .room-header a,
-  .room-header button {
-    pointer-events: auto;
-  }
-  .room-exit {
-    min-height: 44px;
-    margin-left: auto;
-    padding: 0 1rem;
-    color: var(--atelier-fg);
-    font-size: 0.85rem;
-    background: color-mix(in srgb, var(--atelier-bg) 82%, transparent);
-    border: 1px solid var(--atelier-line);
-  }
-  .room-exit:hover {
-    border-color: var(--atelier-fg-muted);
-  }
-  .room-brand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    color: var(--atelier-fg);
-    text-decoration: none;
-    text-shadow: 0 1px 8px var(--atelier-bg);
-  }
-  .room-time,
-  .room-languages {
-    font-size: 0.8rem;
-  }
-  .room-time {
-    display: inline-flex;
-    gap: 0.35em;
-    margin: 0 0 0 auto;
-    color: var(--atelier-fg);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    text-shadow: 0 1px 8px var(--atelier-bg);
-  }
-  .room-time[data-city-first] .room-city {
-    order: -1;
-  }
-  .room-exit:not([hidden]) + .room-time {
-    margin-left: 0;
-  }
-  .room-languages {
-    display: flex;
-    gap: 0.25rem;
-  }
-  .room-languages a {
-    display: grid;
-    place-items: center;
-    min-width: 44px;
-    min-height: 44px;
-    color: var(--atelier-fg);
-    text-decoration: none;
-    text-shadow: 0 1px 8px var(--atelier-bg);
-  }
-  .room-languages a[aria-current] {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
-  }
-  .room-entry {
-    position: relative;
-    z-index: 2;
-    width: min(26rem, calc(100% - 3rem));
-    margin: clamp(3rem, 15svh, 10rem) 0 12rem var(--room-inset);
-    padding: 2rem;
-    background: color-mix(in srgb, var(--atelier-bg) 88%, transparent);
-    border: 1px solid var(--atelier-line);
-    backdrop-filter: blur(12px);
-  }
-  .room-eyebrow {
-    font-family: var(--font-code);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.13em;
-    color: var(--atelier-accent-soft);
-  }
-  .room-entry h1 {
-    margin: 0.8rem 0 1rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 4vw, 4rem);
-    line-height: 1.05;
-  }
-  .room-entry > p:not(.room-eyebrow) {
-    font-size: 0.9rem;
-    line-height: 1.7;
-    color: var(--atelier-fg-muted);
-  }
-  .room-entry > .room-status[data-room-status-error] {
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-    color: var(--atelier-fg);
-    border-top: 1px solid var(--atelier-line);
-  }
-  button,
-  a {
-    -webkit-tap-highlight-color: transparent;
-  }
-  button {
-    cursor: pointer;
-  }
-  button:focus-visible,
-  a:focus-visible {
-    outline: 2px solid var(--atelier-accent);
-    outline-offset: 4px;
-  }
-  .room-enter {
-    margin: 1.5rem 0 0.8rem;
-    padding: 0.8rem 1.3rem;
-    background: var(--atelier-accent);
-    color: var(--atelier-bg);
-    font-weight: 700;
-    min-height: 44px;
-  }
-  .room-enter:disabled {
-    opacity: 0.5;
-    cursor: progress;
-  }
-  .room-enter:hover:not(:disabled) {
-    background: var(--atelier-accent-soft);
-  }
-  .room-text-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 0.4rem;
-    font-size: 0.8rem;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-  }
-  [hidden] {
-    display: none !important;
-  }
-  @media (max-width: 700px) {
-    .room-home {
-      --room-inset: 1rem;
-    }
-    .room-header {
-      gap: 1rem;
-    }
-    .room-time {
-      display: none;
-    }
-    .room-exit[hidden] ~ .room-languages {
-      margin-left: auto;
-    }
-    .room-entry {
-      margin: 5svh var(--room-inset) 14rem;
-      width: calc(100% - 2 * var(--room-inset));
-      padding: 1.5rem;
-    }
-    .room-controls {
-      padding: 2rem var(--room-inset) max(0.75rem, env(safe-area-inset-bottom));
-    }
-    .room-destinations {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
-      justify-content: start;
-      column-gap: 1.25rem;
-    }
-    .room-home[data-room-entered] .room-destinations {
-      display: none;
-    }
-    .room-toolbar-group button {
-      padding: 0 0.7rem;
-    }
-    .room-target-labels :global(.room-target-label) {
-      font-size: 0.75rem;
-    }
-    .room-panel {
-      inset: 28svh 0.5rem 0.5rem;
-      width: calc(100vw - 1rem);
-      max-width: none;
-      height: calc(72svh - 0.5rem);
-    }
-    .room-panel-header {
-      padding: 0.5rem 0.8rem;
-    }
-  }
-</style>

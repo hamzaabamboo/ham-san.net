@@ -1,0 +1,97 @@
+---
+import { Markdown } from '~/components/lib/Markdown';
+import { useTranslations } from '~/i18n/utils';
+import type { Languages } from '~/i18n/ui';
+import { splitStory } from '~/utils/story';
+
+interface Props {
+  locale: Languages;
+  heading?: string | null;
+  place?: string | null;
+  range: string;
+  duration?: string;
+  note?: string | null;
+  content?: string | null;
+  tags?: { label: string; href?: string }[];
+  lang?: string;
+}
+
+const { locale, heading, place, range, duration, note, content, tags = [], lang } = Astro.props;
+const t = useTranslations(locale);
+const { lead, points, rest, brief } = splitStory(content);
+const prose = {
+  headingLevelOffset: 3,
+  newTabLabel: t('note.opens-new-tab'),
+  tableLabel: t('common.table-region'),
+  codeLabel: t('common.code-block'),
+  locale
+};
+---
+
+<article class="chapter">
+  <header class="chapter-head">
+    <h3 lang={lang}>{heading}</h3>
+    {
+      place && (
+        <p class="chapter-place" lang={lang}>
+          {place}
+        </p>
+      )
+    }
+  </header>
+  {
+    range && (
+      <p class="chapter-dates">
+        <span>{range}</span>
+        {duration && <span>{duration}</span>}
+      </p>
+    )
+  }
+  <div class="chapter-body">
+    {note && <p lang={lang}>{note}</p>}
+    {lead && <p lang={lang}>{lead}</p>}
+    {
+      points.length > 0 && (
+        <ul class="chapter-points" lang={lang}>
+          {points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      rest && brief && (
+        <div class="chapter-rest" lang={lang}>
+          <Markdown content={rest} {...prose} />
+        </div>
+      )
+    }
+    {
+      rest && !brief && (
+        <details class="chapter-more">
+          <summary>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+              <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+            {t('about-me.more')}
+            <span class="shell-footer-sr" lang={lang}>
+              {heading}
+            </span>
+          </summary>
+          <div class="chapter-rest" lang={lang}>
+            <Markdown content={rest} {...prose} />
+          </div>
+        </details>
+      )
+    }
+    {
+      tags.length > 0 && (
+        <ul class="chapter-tags" aria-label={t('common.tags')}>
+          {tags.map(({ label, href }) => (
+            <li>{href ? <a href={href}>{label}</a> : label}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>

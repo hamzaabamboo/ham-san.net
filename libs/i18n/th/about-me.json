@@ -1,7 +1,6 @@
 {
   "title": "ประวัติ",
   "skills": "ทักษะ",
-  "eyebrow": "โปรไฟล์",
   "hero-title": "Frontend Engineer ที่โตเกียว",
   "hero-summary": "งานหลักคือเว็บฟรอนต์เอนด์และอินเทอร์เฟซของโปรดักต์ และทำเครื่องมือเล็ก ๆ ไว้ใช้ในงานประจำวันด้วย",
   "methodology": "วิธีการทำงาน",
@@ -17,10 +16,11 @@
   "credentials-availability-value": "เปิดรับโอกาสงานใหม่ ๆ",
   "credentials-signal": "ช่องทางติดต่อ",
   "tools": "เครื่องมือ",
+  "more": "ดูรายละเอียด",
+  "all-tags": "แท็กทั้งหมด",
   "current-stack": "สแต็กที่ใช้ตอนนี้",
   "timeline-empty-title": "ไทม์ไลน์ยังไม่พร้อม",
   "timeline-empty-description": "โหลดประวัติการทำงานไม่สำเร็จ ลองใหม่อีกครั้งในอีกสักครู่",
-  "unavailable-notice": "ตอนนี้โหลดข้อมูลโปรไฟล์ไม่ได้",
   "reload": "โหลดใหม่",
   "source-partial-english": "บางรายการแสดงเป็นภาษาอังกฤษ",
   "source-english": "ประสบการณ์และการศึกษาแสดงเป็นภาษาอังกฤษ"

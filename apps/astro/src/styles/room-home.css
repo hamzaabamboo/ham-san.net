@@ -1,0 +1,259 @@
+.room-home {
+  --room-inset: var(--gutter);
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--atelier-bg);
+  color: var(--atelier-fg);
+}
+
+.room-home:not(.room-tour) {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-home :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.room-home button {
+  cursor: pointer;
+}
+
+.room-home > [hidden],
+:is(.room-header, .room-controls, .room-panel) [hidden] {
+  display: none !important;
+}
+
+.room-static-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--atelier-bg);
+}
+
+.room-static-preview picture {
+  display: block;
+  height: 100%;
+}
+
+.room-static-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.room-tour .room-static-preview img {
+  filter: var(--atelier-image-preview);
+}
+
+.room-home:not(.room-tour) .room-static-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--atelier-surface-lowest) 92%, transparent),
+      color-mix(in srgb, var(--atelier-surface-lowest) 64%, transparent) 36%,
+      transparent 72%
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--atelier-surface-lowest) 90%, transparent),
+      transparent 40%
+    );
+}
+
+.room-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+  transition: filter var(--steady) ease-out;
+}
+
+.room-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.room-stage canvas:focus-visible {
+  outline: 2px solid var(--atelier-accent);
+  outline-offset: -2px;
+}
+
+.room-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+  min-height: var(--bar);
+  padding: 0.5rem var(--room-inset) 1.5rem;
+  background: linear-gradient(
+    color-mix(in srgb, var(--atelier-surface-lowest) 88%, transparent),
+    color-mix(in srgb, var(--atelier-surface-lowest) 55%, transparent) 55%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.room-header :is(a, button) {
+  pointer-events: auto;
+}
+
+.room-brand {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  transition: opacity var(--quick) ease-out;
+}
+
+.room-home .room-brand svg {
+  width: 32px;
+  height: 32px;
+}
+
+.room-exit {
+  order: 1;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  color: var(--atelier-fg);
+  background: color-mix(in srgb, var(--atelier-bg) 88%, transparent);
+  border: 1px solid var(--atelier-outline);
+}
+
+.room-time {
+  display: inline-flex;
+  gap: 0.35em;
+  margin: 0 0 0 auto;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--atelier-fg);
+}
+
+.room-time[data-city-first] .room-city {
+  order: -1;
+}
+
+.room-languages {
+  display: flex;
+}
+
+.room-languages a {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 44px;
+  font-size: 0.8125rem;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  transition: color var(--quick) ease-out;
+}
+
+.room-languages a[aria-current] {
+  color: var(--atelier-accent);
+}
+
+.room-entry {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  flex: 1;
+  width: min(36rem, 100%);
+  padding: 2rem var(--room-inset) 11rem;
+}
+
+.room-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.room-entry .action-quiet {
+  background: color-mix(in srgb, var(--atelier-bg) 70%, transparent);
+  border-color: var(--atelier-outline);
+}
+
+.room-entry .action:disabled {
+  cursor: progress;
+  opacity: 1;
+  animation: waiting 900ms ease-in-out infinite alternate;
+}
+
+.room-entry .room-status {
+  min-height: 1.6em;
+  margin-top: 1rem;
+  line-height: 1.6;
+}
+
+.room-entry .room-status[data-room-status-error] {
+  max-width: 46ch;
+  padding: 0.75rem 1rem;
+  background: var(--atelier-bg);
+  border: 1px solid var(--atelier-danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .room-languages a:hover {
+    color: var(--atelier-accent);
+  }
+  .room-brand:hover {
+    opacity: 0.8;
+  }
+  .room-exit:hover {
+    color: var(--atelier-accent-soft);
+    border-color: var(--atelier-accent);
+  }
+}
+
+@media (max-width: 700px) {
+  .room-time {
+    display: none;
+  }
+  .room-exit {
+    order: 0;
+    margin-inline-start: auto;
+    padding-inline: 0.8rem;
+  }
+  .room-exit[hidden] ~ .room-languages {
+    margin-inline-start: auto;
+  }
+  .room-languages a {
+    min-width: 2.5rem;
+  }
+  .room-entry {
+    align-content: end;
+    padding-bottom: 11rem;
+  }
+  .room-home:not(.room-tour) .room-static-preview img {
+    object-position: 74% 50%;
+  }
+  .room-home:not(.room-tour) .room-static-preview::after {
+    background: linear-gradient(
+      to top,
+      var(--atelier-surface-lowest) 12%,
+      color-mix(in srgb, var(--atelier-surface-lowest) 86%, transparent) 58%,
+      transparent 92%
+    );
+  }
+}
+
+@media (max-height: 560px) {
+  .room-entry {
+    align-content: start;
+    padding-block: 0.5rem 7rem;
+  }
+}

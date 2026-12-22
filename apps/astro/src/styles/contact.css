@@ -1,0 +1,406 @@
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(4rem, 8vw, 6.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem);
+}
+
+.contact-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.contact-address > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--atelier-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--atelier-accent) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--quick) ease-out;
+}
+
+.copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.copy-button {
+  background: color-mix(in srgb, var(--atelier-bg) 78%, transparent);
+  border-color: var(--atelier-outline);
+}
+
+.copy-words {
+  display: grid;
+  text-align: start;
+}
+
+.copy-words > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--quick) ease-out,
+    translate var(--steady) var(--ease);
+}
+
+.copy-words > span + span,
+.copy-tick {
+  opacity: 0;
+}
+
+.copy-words > span + span {
+  translate: 0 0.5em;
+}
+
+.copy-button path {
+  transition: opacity var(--quick) ease-out;
+}
+
+.copy-tick {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+}
+
+.copy-button[data-copy-state='done'] {
+  color: var(--atelier-accent);
+  border-color: var(--atelier-accent);
+}
+
+.copy-button[data-copy-state='done'] .copy-words > span {
+  opacity: 0;
+  translate: 0 -0.5em;
+}
+
+.copy-button[data-copy-state='done'] .copy-words > span + span {
+  opacity: 1;
+  translate: none;
+}
+
+.copy-button[data-copy-state='done'] .copy-sheets {
+  opacity: 0;
+}
+
+.copy-button[data-copy-state='done'] .copy-tick {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition:
+    opacity var(--quick) ease-out,
+    stroke-dashoffset var(--steady) var(--ease);
+}
+
+.copy-status {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.copy-button[data-copy-state='done'] + .copy-status {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.contact-around {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  gap: 3.5rem clamp(2.5rem, 6vw, 6rem);
+}
+
+.contact-accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  margin-top: 1.25rem;
+  list-style: none;
+}
+
+.contact-accounts a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  padding-block: 1.05rem;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  transition: border-color var(--quick) ease-out;
+}
+
+.contact-accounts a > span:first-child {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  transition:
+    color var(--quick) ease-out,
+    translate var(--steady) var(--ease);
+}
+
+.contact-accounts a > span:nth-child(2) {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+  color: var(--atelier-fg-muted);
+}
+
+.contact-accounts a:active > span:first-child {
+  color: var(--atelier-accent);
+}
+
+.contact-clock {
+  margin-top: 1.35rem;
+}
+
+.contact-clock time {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6vw, 4.75rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.contact-clock > span {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.6em;
+  margin-top: 0.7rem;
+  color: var(--atelier-accent-soft);
+}
+
+.contact-tokyo:not([data-tokyo='day']) .contact-sun,
+.contact-tokyo:not([data-tokyo='night']) .contact-moon {
+  display: none;
+}
+
+.contact-daylight {
+  position: relative;
+  height: 6px;
+  margin-top: 1rem;
+  background: linear-gradient(
+    to right,
+    var(--atelier-surface-high) 23%,
+    var(--atelier-outline) 27% 73%,
+    var(--atelier-surface-high) 77%
+  );
+}
+
+.contact-daylight i {
+  position: absolute;
+  inset-block: -5px;
+  left: calc(var(--now, 0) * 100%);
+  width: 3px;
+  margin-inline-start: -1px;
+  background: var(--atelier-accent);
+  outline: 3px solid var(--atelier-bg);
+}
+
+.contact-tokyo:not([style]) .contact-daylight i {
+  visibility: hidden;
+}
+
+.contact-replies {
+  margin-top: 1.35rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  color: var(--atelier-fg-muted);
+  text-wrap: pretty;
+}
+
+.contact-cards-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+}
+
+.contact-cards-head .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.contact-cards {
+  --size: 0.9;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: space-between;
+  gap: 2.25rem 1.5rem;
+  margin-top: 1.5rem;
+  list-style: none;
+}
+
+.contact-card {
+  --card-width: calc(91mm * var(--size));
+  display: block;
+  width: var(--card-width);
+  color: var(--atelier-fg);
+  text-decoration: none;
+  perspective: 900px;
+}
+
+.contact-card-face {
+  position: relative;
+  display: block;
+  width: var(--card-width);
+  height: calc(55mm * var(--size));
+  overflow: hidden;
+  transform: rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg));
+  transition: transform var(--steady) ease-out;
+}
+
+.contact-card-print {
+  display: block;
+  width: 91mm;
+  height: 55mm;
+  transform: scale(var(--size));
+  transform-origin: top left;
+}
+
+.contact-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--shine-x, 50%) var(--shine-y, 0%),
+    color-mix(in srgb, var(--atelier-fg) 50%, transparent),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity var(--steady) ease-out;
+}
+
+.contact-card-name {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 0.9375rem;
+  color: var(--atelier-fg-muted);
+  transition: color var(--quick) ease-out;
+}
+
+.contact-card:focus-visible {
+  outline-offset: 6px;
+}
+
+.contact-card:active .contact-card-face {
+  scale: 0.98;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-address > a:hover {
+    text-decoration-color: currentColor;
+  }
+  .contact-accounts a:hover {
+    border-color: var(--atelier-accent);
+  }
+  .contact-accounts a:hover > span:first-child {
+    color: var(--atelier-accent-soft);
+    translate: 0.35rem 0;
+  }
+  .contact-card:hover .contact-card-face::after {
+    opacity: 1;
+  }
+  .contact-card:hover .contact-card-name {
+    color: var(--atelier-accent-soft);
+  }
+}
+
+@media (min-width: 1200px) {
+  .contact-cards {
+    --size: 1;
+  }
+}
+
+@media (min-width: 1440px) {
+  .contact-cards {
+    --size: 1.2;
+  }
+}
+
+@media (max-width: 1079px) {
+  .contact-cards {
+    --size: 1.28;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+@media (max-width: 999px) {
+  .contact-cards {
+    --size: 1.12;
+  }
+}
+
+@media (max-width: 900px) {
+  .contact-around {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact-cards {
+    --size: 0.98;
+  }
+}
+
+@media (max-width: 767px) {
+  .contact-cards {
+    --size: 0.92;
+  }
+}
+
+@media (max-width: 720px) {
+  .masthead:has(+ .contact) .masthead-view::after {
+    background:
+      linear-gradient(
+        to top,
+        var(--atelier-bg) 14%,
+        color-mix(in srgb, var(--atelier-bg) 86%, transparent) 62%,
+        transparent 94%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--atelier-surface-lowest) 80%, transparent),
+        transparent 7rem
+      );
+  }
+  .contact-cards {
+    --size: 0.8;
+    display: flex;
+    gap: 1rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.5rem var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .contact-cards li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .contact-cards {
+    --size: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-card-face {
+    transform: none;
+  }
+  .contact-accounts a:hover > span:first-child,
+  .copy-button .copy-words > span {
+    translate: none !important;
+  }
+}

@@ -1,7 +1,6 @@
 {
   "title": "About me",
   "skills": "Skills",
-  "eyebrow": "Profile",
   "hero-title": "Frontend engineer in Tokyo",
   "hero-summary": "I mostly build web frontends and product interfaces, plus small tools for everyday work.",
   "methodology": "How I work",
@@ -17,10 +16,11 @@
   "credentials-availability-value": "Open to opportunities",
   "credentials-signal": "Contact",
   "tools": "Tools",
+  "more": "More detail",
+  "all-tags": "All tags",
   "current-stack": "Current stack",
   "timeline-empty-title": "Timeline unavailable",
   "timeline-empty-description": "Couldn't load work experience. Try again in a minute.",
-  "unavailable-notice": "Profile records are unavailable right now.",
   "reload": "Reload",
   "source-partial-english": "Some entries are shown in English.",
   "source-english": "Experience and education entries are shown in English."
