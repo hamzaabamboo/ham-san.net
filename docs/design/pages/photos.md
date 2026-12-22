@@ -42,11 +42,12 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
 - `CDN-Cache-Control: public, max-age=60, must-revalidate`。
 - **Refresh:** `cd apps/astro && bun run sync:photos --workflow`. A daily T3 task runs it. It needs no key of its own, only `gh` signed in as `hamzaabamboo`.
   - New posts come from FxTwitter (free, no key): the account's media timeline, from 24 hours before the catalog watermark to now. Known posts, reposts, replies to others, posts without a photo and posts without `#カメコしてみた` are skipped. A performer's tag alone never qualifies, because personal posts carry it too.
-  - `--dry-run` lists what would be written. Without a flag the script writes through the CMS API and needs `STRAPI_API_TOKEN`.
+  - **Nothing is written on its own.** A new post is written only when its ID is passed with `--accept=<post id>`. Every other new post stays held, and the watermark waits behind it.
+  - `--dry-run` lists the new posts with their picture addresses. Without a flag the script writes through the CMS API and needs `STRAPI_API_TOKEN`.
   - `--workflow` sends only the new posts to the "Import photo catalog" workflow, which writes them inside the server. The CMS is offline for about 40 seconds. With nothing new, no workflow runs.
   - Every new post is read back and compared field by field. The watermark moves only after that. A copy of the catalog from before the write is kept in `.scratch/photo-catalog-backups/`.
-  - **Held posts:** a post that names a person the catalog does not know, without a handle, is held, and the watermark stays behind it. Read the caption, then add `--accept=<post id>` when it is a real name. `--hold=<post id>` holds a post by hand.
-  - **Personal posts stay out:** no instant photos, two-shots, selfies, merchandise, signed goods or tickets, whatever the tags. Look at the pictures of every new post before writing.
+  - **Names:** a person the catalog does not know, without a handle, is marked "name not seen before". Read the caption and accept the post only when it is a real name.
+  - **Personal posts stay out:** no instant photos, two-shots, selfies, merchandise, signed goods or tickets, whatever the tags. Look at every picture of a post before accepting it.
   - `--workflow --remove=<post id>` takes a post off the page: it empties the record (photos, text, tags, names) and keeps the ID, so the post is never taken in again.
 - **Paid fallback:** `bun run fetch:kameko` uses twitterapi.io and bills per returned post. `KAMEKO_DEEP=1` runs a full sweep. Both need the owner's approval and a credit estimate. The key lives in `with-meets-reminder/.env`, is read at runtime only and is never written to this repo.
 

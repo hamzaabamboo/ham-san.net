@@ -6,7 +6,8 @@ import { syncPhotos, withdrawPosts } from './kameko-sync.mjs';
 import { createWorkflowPublisher } from './kameko-workflow.mjs';
 
 const usage =
-  'Usage: bun run sync:photos [--dry-run | --workflow] [--accept=<held post id>] [--hold=<post id>] [--remove=<post id>]';
+  'Usage: bun run sync:photos [--dry-run | --workflow] [--accept=<post id>] [--remove=<post id>]\n' +
+  'Only accepted posts are written. Look at every picture of a post before accepting it.';
 const backupDir = resolve(import.meta.dirname, '../../../.scratch/photo-catalog-backups');
 
 const backup = async (snapshot) => {
@@ -15,7 +16,7 @@ const backup = async (snapshot) => {
   await writeFile(resolve(backupDir, name), JSON.stringify(snapshot, null, 2), { flag: 'wx' });
 };
 
-const postFlag = /^--(accept|hold|remove)=(\d+)$/;
+const postFlag = /^--(accept|remove)=(\d+)$/;
 const postIds = (args, name) =>
   args.map((arg) => arg.match(postFlag)).flatMap((match) => (match?.[1] === name ? match[2] : []));
 
@@ -27,8 +28,12 @@ const describe = (mark, entry) =>
       '(no person named: stored, not shown on the page)',
     `${entry.media.length} photo(s)`,
     entry.caption.replaceAll('\n', ' / ') || '(no caption)',
-    entry.url
-  ].join(' | ');
+    entry.unfamiliar.length ? `name not seen before: ${entry.unfamiliar.join('、')}` : '',
+    entry.url,
+    ...entry.media.map(({ url }) => url)
+  ]
+    .filter(Boolean)
+    .join(' | ');
 
 const run = async () => {
   const args = process.argv.slice(2);
@@ -37,7 +42,6 @@ const run = async () => {
     throw new Error(`Unknown option. ${usage}`);
   }
   const accepted = postIds(args, 'accept');
-  const withheld = postIds(args, 'hold');
   const dryRun = args.includes('--dry-run');
   const cms = createKamekoCms();
   const publish = args.includes('--workflow') ? createWorkflowPublisher(cms) : undefined;
@@ -51,9 +55,9 @@ const run = async () => {
   }
 
   const source = createFxTwitter();
-  const result = await syncPhotos({ cms, source, backup, dryRun, publish, accepted, withheld });
+  const result = await syncPhotos({ cms, source, backup, dryRun, publish, accepted });
   result.entries.forEach((entry) => console.log(describe('+', entry)));
-  result.held.forEach((entry) => console.log(describe('? held:', entry)));
+  result.held.forEach((entry) => console.log(describe('? not accepted:', entry)));
   const skipped = Object.entries(result.skipped).map(([reason, count]) => `${reason} ${count}`);
   console.log(
     `photos ${dryRun ? 'dry-run' : 'sync'}: found=${result.found} new=${result.entries.length} ` +

@@ -52,33 +52,32 @@ const parseRecords = (records) =>
     }))
   );
 
-const holdUnclear = (existing, candidates, accepted, withheld) => {
+const splitByApproval = (existing, candidates, accepted) => {
+  const listed = new Set([...existing, ...candidates].map(({ sourceId }) => sourceId));
+  const stray = accepted.filter((id) => !listed.has(id));
+  if (stray.length) throw new Error(`--accept names unknown posts: ${stray.join(', ')}.`);
   const entries = new Map(
     parseRecords([...existing, ...candidates]).map((entry) => [entry.id, entry])
   );
   const people = new Set(
     existing.flatMap(({ sourceId }) => entries.get(sourceId).subjects.map(({ name }) => name))
   );
-  const isHeld = (record) =>
-    withheld.includes(record.sourceId) ||
-    entries
-      .get(record.sourceId)
-      .subjects.some(
-        ({ name, handle }) => !handle && !people.has(name) && !record.hashtags.includes(name)
-      );
-  const suspicious = candidates.filter(isHeld);
-  const stray = accepted.filter((id) => !suspicious.some((record) => record.sourceId === id));
-  if (stray.length) throw new Error(`--accept names posts that are not held: ${stray.join(', ')}.`);
-  const held = suspicious.filter((record) => !accepted.includes(record.sourceId));
-  const describe = (record) => entries.get(record.sourceId);
+  const describe = (record) => {
+    const entry = entries.get(record.sourceId);
+    const unfamiliar = entry.subjects.filter(
+      ({ name, handle }) => !handle && !people.has(name) && !record.hashtags.includes(name)
+    );
+    return { ...entry, unfamiliar: unfamiliar.map(({ name }) => name) };
+  };
+  const isAccepted = ({ sourceId }) => accepted.includes(sourceId);
   return {
-    created: candidates.filter((record) => !held.includes(record)),
-    held: held.map(describe),
+    created: candidates.filter(isAccepted),
+    held: candidates.filter((record) => !isAccepted(record)).map(describe),
     describe
   };
 };
 
-const planSync = async ({ cms, source, accepted, withheld, maxPages }) => {
+const planSync = async ({ cms, source, accepted, maxPages }) => {
   const catalog = await cms.getCatalog();
   validateCatalog(catalog);
   if (!catalog.newestSeenAt) throw new Error('Photo catalog has no watermark to continue from.');
@@ -102,7 +101,7 @@ const planSync = async ({ cms, source, accepted, withheld, maxPages }) => {
     if (!names.has(key)) names.set(key, await source.displayName(userName));
   }
   const candidates = selected.map((post) => toRecord(post, names));
-  const { created, held, describe } = holdUnclear(existing, candidates, accepted, withheld);
+  const { created, held, describe } = splitByApproval(existing, candidates, accepted);
   const newest = posts
     .filter((post) => !post.reposted && sameAccount(post.author.userName, catalog.account))
     .reduce((latest, post) => Math.max(latest, Date.parse(post.createdAt)), watermark);
@@ -173,10 +172,9 @@ export const syncPhotos = async ({
   dryRun,
   publish,
   accepted = [],
-  withheld = [],
   maxPages = 40
 }) => {
-  const plan = await planSync({ cms, source, accepted, withheld, maxPages });
+  const plan = await planSync({ cms, source, accepted, maxPages });
   const { catalog, existing, created, newestSeenAt } = plan;
   const result = {
     found: plan.found,

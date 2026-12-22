@@ -64,6 +64,7 @@ const sync = (cms, options = {}) =>
     source: options.source ?? fakeSource(),
     backup: async () => cms.calls.push('backup'),
     dryRun: false,
+    accepted: newIds,
     ...options
   });
 
@@ -185,15 +186,30 @@ describe('photo sync', () => {
     expect(cms.calls).toEqual(['watermark']);
   });
 
-  test('a caption read as a person is held and stays behind the watermark', async () => {
+  test('a post nobody accepted is never written, even with the tag and a known person', async () => {
     const cms = fakeCms();
-    await sync(cms);
+    const result = await sync(cms, { accepted: [] });
+    expect(result).toMatchObject({ entries: [], written: 0 });
+    expect(result.held.map(({ id }) => id)).toEqual([...newIds, heldId].sort());
+    expect(cms.posts).toEqual(stored);
+    expect(cms.catalog().newestSeenAt).toBe('2026-11-11T00:00:00.000Z');
+    const later = await sync(cms, { accepted: [], dryRun: true });
+    expect(later.held.map(({ id }) => id)).toEqual(result.held.map(({ id }) => id));
+    const known = result.held.find(({ id }) => id === newIds[0]);
+    expect(known.subjects[0].name).toBe('百瀬安由未');
+    expect(known.unfamiliar).toEqual([]);
+  });
+
+  test('a caption read as a person is flagged and stays behind the watermark', async () => {
+    const cms = fakeCms();
+    const { held } = await sync(cms);
+    expect(held).toMatchObject([{ id: heldId, unfamiliar: [expect.any(String)] }]);
     expect(cms.posts.some(({ sourceId }) => sourceId === heldId)).toBe(false);
     expect(cms.catalog().newestSeenAt).toBe('2026-11-18T17:25:23.000Z');
     await sync(cms, { accepted: [heldId] });
     expect(cms.posts.some(({ sourceId }) => sourceId === heldId)).toBe(true);
     expect(cms.catalog().newestSeenAt > '2026-12-13').toBe(true);
-    await expect(sync(cms, { accepted: ['1'] })).rejects.toThrow('not held');
+    await expect(sync(cms, { accepted: ['1'] })).rejects.toThrow('unknown posts');
   });
 
   test('a failed write or readback leaves the watermark alone', async () => {
@@ -229,9 +245,9 @@ describe('photo sync', () => {
     expect(cms.calls).toEqual([]);
   });
 
-  test('a post held by hand waits with the watermark behind it', async () => {
+  test('a post left out waits with the watermark behind it', async () => {
     const cms = fakeCms();
-    const result = await sync(cms, { withheld: [newIds[2]] });
+    const result = await sync(cms, { accepted: newIds.filter((id) => id !== newIds[2]) });
     expect(result.held.map(({ id }) => id)).toEqual([newIds[2], heldId]);
     expect(result.newestSeenAt).toBe('2026-11-11T00:01:00.000Z');
   });
