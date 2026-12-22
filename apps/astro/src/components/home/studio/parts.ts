@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Finishes } from './surfaces';
 
 export type Point = [number, number, number];
+export const pause = () => new Promise<void>((resolve) => setTimeout(resolve));
 type Surface = keyof Finishes | THREE.Material;
 
 const projectUv = (geometry: THREE.BufferGeometry, center: Point, tile: [number, number]) => {

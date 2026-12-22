@@ -1,3 +1,5 @@
+import { tokyoTime } from './room-logic';
+
 type RoomHomeLifecycle = { root?: HTMLElement; dispose?: () => void };
 const windowWithRoom = window as Window & { __roomHomeLifecycle?: RoomHomeLifecycle };
 const lifecycle = windowWithRoom.__roomHomeLifecycle ?? {};
@@ -14,15 +16,7 @@ const mount = () => {
   let disposed = false;
   let runtimeDispose: (() => void) | undefined;
   const updateClock = () => {
-    if (!timeElement) return;
-    const locale =
-      root.dataset.locale === 'ja' ? 'ja-JP' : root.dataset.locale === 'th' ? 'th-TH' : 'en-GB';
-    timeElement.textContent = new Intl.DateTimeFormat(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      timeZone: 'Asia/Tokyo'
-    }).format(new Date());
+    if (timeElement) timeElement.textContent = tokyoTime();
   };
   updateClock();
   const clockTimer = window.setInterval(updateClock, 30_000);
@@ -34,7 +28,8 @@ const mount = () => {
     try {
       const { initRoom } = await import('./room-runtime');
       if (disposed || !root.isConnected) return;
-      runtimeDispose = initRoom(root, true);
+      runtimeDispose = await initRoom(root, true);
+      if (disposed) runtimeDispose?.();
     } catch {
       status.textContent = root.dataset.roomError ?? '';
       status.dataset.roomStatusError = '';
@@ -164,12 +159,13 @@ const mount = () => {
       try {
         const { initRoom } = await import('./room-runtime');
         if (disposed || !root.isConnected) return;
-        runtimeDispose = initRoom(root, enterWhenReady, {
+        runtimeDispose = await initRoom(root, enterWhenReady, {
           stops,
           progress,
           reducedMotion: () => !motionEnabled,
           entrySource: () => entrySource
         });
+        if (disposed) runtimeDispose?.();
       } catch {
         status.dataset.roomStatusError = '';
         status.textContent = root.dataset.roomError ?? '';

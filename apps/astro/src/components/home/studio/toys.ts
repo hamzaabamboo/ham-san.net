@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries as fuse } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { Parts, Point } from './parts';
+import { pause, type Parts, type Point } from './parts';
 import { slab } from './sculpt';
 
 type Pen = CanvasRenderingContext2D;
@@ -485,16 +485,22 @@ const screen = (room: Parts) => {
   display.mesh(panel, look, [-1.6638, 1.1555, -0.84]).name = 'Monitor screen image';
 };
 
-export const toys = (room: Parts) => {
+export const toys = async (room: Parts) => {
   const coat = toyPaint();
   const cord = finish({ name: 'Toy cord', color: 0xf1efe8, roughness: 0.9 });
+  await pause();
   darts(room, coat);
+  await pause();
   penlights(room, coat);
+  await pause();
   rubik(room);
+  await pause();
   kendama(room, coat, cord);
   juggling(room, coat);
+  await pause();
   yoyo(room, coat, cord);
   cards(room);
+  await pause();
   pen(room, coat);
   screen(room);
 };

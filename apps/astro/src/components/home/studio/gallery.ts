@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type { Parts } from './parts';
+import { pause, type Parts } from './parts';
 import { buildCamera } from './camera';
 import { library } from './library';
 
@@ -82,10 +82,14 @@ const cameraShelf = (room: Parts) => {
   buildCamera(rack);
 };
 
-export const gallery = (room: Parts, print: (name: string) => THREE.Texture) => {
+export const gallery = async (room: Parts, print: (name: string) => THREE.Texture) => {
   library(room, print);
+  await pause();
   lowTable(room);
+  await pause();
   darts(room);
+  await pause();
   liveWall(room);
+  await pause();
   cameraShelf(room);
 };

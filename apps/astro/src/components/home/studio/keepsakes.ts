@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Parts, Point } from './parts';
+import { pause, type Parts, type Point } from './parts';
 import { belongings } from './belongings';
 import { clear, matte } from './mattes';
 import { lathe, outline, slab } from './sculpt';
@@ -373,15 +373,19 @@ const stripedBag = (room: Parts) => {
   bag.mesh(new THREE.TubeGeometry(loop, 30, 0.005, 8), matte(0xf2c52c, 0.9), [0, 0, 0]);
 };
 
-export const keepsakes = (room: Parts, print: (name: string) => THREE.Texture) => {
+export const keepsakes = async (room: Parts, print: (name: string) => THREE.Texture) => {
   shelfware(room);
+  await pause();
   floorThings(room);
   rackThings(room);
+  await pause();
   cameraShelfThings(room);
   stripedBag(room);
+  await pause();
   duffel(room, [-1.2, 0, -0.17], 1.25);
   whiteCat(room, [1.45, 0, -1.38], 0.05, 0.15);
   pointedHat(room, [0.8, 0.96, -1.7], 0.25, 0.42);
+  await pause();
   const dyes = dyeworks();
   const badges = new THREE.MeshStandardMaterial({
     map: print('itabag'),
@@ -390,7 +394,10 @@ export const keepsakes = (room: Parts, print: (name: string) => THREE.Texture) =
     side: THREE.DoubleSide
   });
   itabag(room, dyes, badges, [2.995, 0.076, -1.43], -1.45);
+  await pause();
   photobag(room, dyes, badges, [-0.06, 0, 1.66], Math.PI - 0.12);
+  await pause();
   wallgoods(room, dyes, print('belongings'));
+  await pause();
   belongings(room, dyes, print('belongings'));
 };

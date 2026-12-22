@@ -1,11 +1,10 @@
-import { roomPhaseForTokyoHour, type RoomPhase } from '../room-logic';
+import { roomPhaseForTokyoHour, tokyoTime, type RoomPhase } from '../room-logic';
 import type { Bindings } from './bindings';
 import type { World } from './world';
 
 export const switches = (ui: Bindings, world: World, redraw: () => void) => {
   const {
     root,
-    locale,
     copy,
     hint,
     lightLeft,
@@ -25,24 +24,10 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
   let curtains: boolean | undefined;
   let closet = false;
   let fan = true;
-  const clock = new Intl.DateTimeFormat(
-    locale === 'ja' ? 'ja-JP' : locale === 'th' ? 'th-TH' : 'en-GB',
-    {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Asia/Tokyo',
-      hourCycle: 'h23'
-    }
-  );
-  const tokyo = new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    timeZone: 'Asia/Tokyo',
-    hourCycle: 'h23'
-  });
   const update = () => {
-    const now = new Date();
-    if (timeElement) timeElement.textContent = clock.format(now);
-    const phase = roomPhaseForTokyoHour(Number(tokyo.format(now)), manualPhase);
+    const time = tokyoTime();
+    if (timeElement) timeElement.textContent = time;
+    const phase = roomPhaseForTokyoHour(Number(time.slice(0, 2)), manualPhase);
     const night = phase === 'night';
     const open = curtains ?? !night;
     const a = left ?? night;

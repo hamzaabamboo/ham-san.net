@@ -1,88 +1,25 @@
 ---
-import { Glyph } from '~/components/ui/glyph';
 import SectionHeading from '~/components/common/SectionHeading.astro';
 import { styled } from 'styled-system/jsx';
 import { resolveMedia } from 'utils/media';
-import { graphQLSdk } from '~/graphql';
-import type { ProjectPreviewFragment } from '~/graphql/generated/client';
 import type { Languages } from '~/i18n/ui';
 import { useTranslations } from '~/i18n/utils';
 import { roomCopy } from '~/components/home/room-copy';
-import { withFreshLastGoodState, withLastGoodState, withinLastGood } from '~/utils/cms-cache';
-import { mergeLocaleRecords, pickLocale } from '~/utils/fallbackLocale';
+import HomeWaiting from '~/components/home/HomeWaiting.astro';
+import { pickLocale } from '~/utils/fallbackLocale';
+import type { HomeData } from '~/utils/home-data';
 import { projectMonogram } from '~/utils/monogram';
-import { getPhotoCatalog } from '~/utils/photo-catalog';
-import { getEventernoteReport } from '~/utils/eventernote-report';
-import { outlineClient } from '~/utils/outline-api';
-import { requireOutlineOk } from '~/utils/outline-response';
 
 interface Props {
   locale: Languages;
+  data: HomeData;
 }
 
-const { locale } = Astro.props;
+const { locale, data } = Astro.props;
+const { report: eventReport, career: careerRecords, notes: noteRecords, catalog } = data;
+const projects = data.projects ?? [];
 const t = useTranslations(locale);
 const room = roomCopy[locale];
-const cmsLocale = locale === 'ja' ? 'ja' : 'en';
-
-const within = <T,>(promise: Promise<T>, ms: number) =>
-  Promise.race([
-    promise,
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
-  ]);
-const fresh = <T,>(key: string, fetcher: () => Promise<T>, ms: number) =>
-  withinLastGood(
-    key,
-    withFreshLastGoodState(key, fetcher).then(({ value }) => value),
-    ms
-  );
-
-const photoCatalog = within(getPhotoCatalog(), 700).catch(() => null);
-const report = withinLastGood(
-  'home:events',
-  withLastGoodState('home:events', () => getEventernoteReport()).then(({ value }) => value),
-  700
-).catch(() => null);
-const career = fresh(
-  `home:about:${cmsLocale}`,
-  () => graphQLSdk.fetchAboutMe({ locale: cmsLocale, includeFallback: cmsLocale === 'ja' }),
-  700
-)
-  .then((value) =>
-    cmsLocale === 'ja'
-      ? mergeLocaleRecords(value.experiences, value.fallbackExperiences)
-      : (value.experiences ?? [])
-  )
-  .catch(() => null);
-const notes = fresh(
-  'home:notes',
-  async () => {
-    const response = requireOutlineOk(
-      await outlineClient.POST('/shares.list', {
-        body: { sort: 'createdAt', direction: 'DESC', limit: 100, offset: 0 },
-        headers: { Authorization: undefined as unknown as 'Bearer hoge' }
-      }),
-      'shares.list'
-    );
-    return response.data?.data ?? [];
-  },
-  700
-).catch(() => null);
-
-let projects: ProjectPreviewFragment[] = [];
-let projectsUnavailable = false;
-try {
-  const data = await fresh(
-    `home:${cmsLocale}`,
-    () => graphQLSdk.fetchHomePage({ locale: cmsLocale }),
-    900
-  );
-  projects = (data?.projects ?? [])
-    .map((p) => pickLocale(p, locale))
-    .filter((p): p is ProjectPreviewFragment => !!p);
-} catch {
-  projectsUnavailable = true;
-}
 
 const yearFormatter = new Intl.DateTimeFormat(locale, {
   year: 'numeric',
@@ -103,7 +40,6 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
   calendar: 'gregory'
 });
 
-const eventReport = await report;
 const firstEventDate = (eventReport?.attendedEvents ?? [])
   .map((event) => event.dateKey)
   .filter(Boolean)
@@ -116,21 +52,18 @@ const mostSeenSuffix = eventReport?.topArtists[0]
         : ''
     }`
   : '';
-const careerRecords = await career;
 const experiences = (careerRecords ?? [])
   .map((item: any) => pickLocale(item, locale) ?? item)
   .filter((item: any) => item?.title && item?.start)
   .sort((a: any, b: any) => String(b.start).localeCompare(String(a.start)))
   .slice(0, 4);
 const noteDate = (note: any): string | undefined => note.documentCreatedAt ?? note.createdAt;
-const noteRecords = await notes;
 const latestNotes = (noteRecords ?? [])
   .filter((note: any) => note?.id && note?.documentTitle)
   .sort(
     (a: any, b: any) => (Date.parse(noteDate(b) ?? '') || 0) - (Date.parse(noteDate(a) ?? '') || 0)
   )
   .slice(0, 3);
-const catalog = await photoCatalog;
 const kamekoEntries = catalog?.entries ?? [];
 const photoLang = locale === 'ja' ? undefined : 'ja';
 const recentPhotos = kamekoEntries
@@ -163,17 +96,21 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
               <span class="home-timeline-role">{item.position}</span>
               <span class="home-timeline-place">{item.title}</span>
               <span class="home-timeline-years">
-                {yearOf(item.start)}–{item.end ? yearOf(item.end) : t('home.work-present')}
+                {Array.from(
+                  new Set([
+                    yearOf(item.start),
+                    item.end ? yearOf(item.end) : t('home.work-present')
+                  ])
+                ).join('–')}
               </span>
             </li>
           ))}
         </ol>
       )
     }
-    {careerRecords === null && <p class="home-chapter-note">{t('home.section-unavailable')}</p>}
+    {careerRecords === null && <HomeWaiting locale={locale} />}
     <a class="home-chapter-link" href={`/${locale}/about`}>
       {t('home.work-about')}
-      <Glyph name="north_east" />
     </a>
   </div>
 </section>
@@ -181,7 +118,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 <section
   class="home-chapter home-builds"
   data-tour-stop="projects"
-  data-home-degraded={projectsUnavailable && projects.length === 0 ? '' : undefined}
+  data-home-degraded={data.projects === null ? '' : undefined}
   aria-labelledby="home-builds"
 >
   <div class="home-panel home-panel-wide">
@@ -224,16 +161,11 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
           })}
         </ul>
       ) : (
-        projectsUnavailable && (
-          <p class="home-chapter-note">
-            <strong>{t('home.projects-empty-title')}</strong> {t('home.projects-empty-description')}
-          </p>
-        )
+        data.projects === null && <HomeWaiting locale={locale} />
       )
     }
     <a class="home-chapter-link" href={`/${locale}/projects`}>
       {t('home.view-my-work')}
-      <Glyph name="north_east" />
     </a>
   </div>
 </section>
@@ -276,10 +208,9 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
         </p>
       )
     }
-    {!eventReport && <p class="home-chapter-note">{t('home.section-unavailable')}</p>}
+    {!eventReport && <HomeWaiting locale={locale} />}
     <a class="home-chapter-link" href={`/${locale}/events`}>
       {t('home.crowd-link')}
-      <Glyph name="north_east" />
     </a>
   </div>
 </section>
@@ -292,7 +223,6 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
     </ul>
     <a class="home-chapter-link" href={`/${locale}/hobbies`}>
       {t('home.explore-hobbies')}
-      <Glyph name="north_east" />
     </a>
   </div>
 </section>
@@ -323,10 +253,9 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
         </ul>
       )
     }
-    {noteRecords === null && <p class="home-chapter-note">{t('home.section-unavailable')}</p>}
+    {noteRecords === null && <HomeWaiting locale={locale} />}
     <a class="home-chapter-link" href={`/${locale}/notes`}>
       {t('home.notes-all')}
-      <Glyph name="north_east" />
     </a>
   </div>
 </section>
@@ -344,7 +273,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
           {photoTitle}
           {photoTag && <span lang="ja">{photoTag}</span>}
         </h2>
-        {catalog === null && <p class="home-chapter-note">{t('home.section-unavailable')}</p>}
+        {catalog === null && <HomeWaiting locale={locale} />}
         <ul class="home-photos">
           {recentPhotos.map((entry) => (
             <li>
@@ -375,7 +304,6 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
         </ul>
         <a href={`/${locale}/photos`} class="home-chapter-link">
           {t('home.photos-all')}
-          <Glyph name="north_east" />
         </a>
       </div>
     </section>

@@ -1,0 +1,27 @@
+---
+import type { Languages } from '~/i18n/ui';
+import { useTranslations } from '~/i18n/utils';
+
+interface Props {
+  locale: Languages;
+}
+
+const t = useTranslations(Astro.props.locale);
+---
+
+<p
+  class="home-chapter-note home-waiting"
+  role="status"
+  data-home-waiting
+  data-failed={t('home.section-unavailable')}
+>
+  {t('common.find-loading')}
+</p>
+<noscript>
+  <style>
+    .home-waiting {
+      display: none;
+    }
+  </style>
+  <p class="home-chapter-note">{t('home.section-unavailable')}</p>
+</noscript>

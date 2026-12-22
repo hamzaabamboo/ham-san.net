@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { pause } from './parts';
 
 const lensShader = `
   varying vec2 coord;
@@ -121,7 +122,44 @@ export const createLens = (
     depthWrite: false
   });
   const quad = new FullScreenQuad(post);
+  const uploaded = new WeakSet<THREE.Texture>();
+  let disposed = false;
+  let compiling: Promise<unknown> = Promise.resolve();
   return {
+    async compile(object: THREE.Object3D, scene: THREE.Scene) {
+      const textures = new Set<THREE.Texture>();
+      object.traverse((mesh) => {
+        if (!(mesh instanceof THREE.Mesh)) return;
+        for (const material of [mesh.material].flat())
+          for (const value of Object.values(material))
+            if (value instanceof THREE.Texture && !uploaded.has(value)) textures.add(value);
+      });
+      for (const texture of textures) {
+        if (disposed) return;
+        renderer.initTexture(texture);
+        uploaded.add(texture);
+        await pause();
+      }
+      const parts = object.children
+        .flatMap((child) => (child.children.length ? child.children : [child]))
+        .filter((part) => !part.getObjectByProperty('isLight', true));
+      let since = performance.now();
+      for (const part of parts) {
+        if (disposed) return;
+        renderer.setRenderTarget(target);
+        renderer.compile(part, camera, scene);
+        renderer.setRenderTarget(null);
+        if (performance.now() - since < 12) continue;
+        await pause();
+        since = performance.now();
+      }
+      if (disposed) return;
+      renderer.setRenderTarget(target);
+      const compiled = renderer.compileAsync(object, camera, scene);
+      renderer.setRenderTarget(null);
+      compiling = compiled;
+      await compiled;
+    },
     render(
       scene: THREE.Scene,
       focus: number,
@@ -144,6 +182,10 @@ export const createLens = (
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
       quad.render(renderer);
+    },
+    async stop() {
+      disposed = true;
+      await compiling.catch(() => undefined);
     },
     dispose() {
       target.dispose();

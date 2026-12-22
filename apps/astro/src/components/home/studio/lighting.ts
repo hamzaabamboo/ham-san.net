@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createDust, createWindowBeam } from '../room-atmosphere';
+import { pause } from './parts';
 
 const probe = new THREE.Vector3(0.75, 1.25, 0.1);
 
@@ -54,6 +55,7 @@ export const illuminate = (
 
   const levels = { environment: 0, ambient: 0, key: 0, sky: 0, lamps: [0, 0], beam: 0, dust: 0 };
   let house = 1;
+  let disposed = false;
   const apply = () => {
     scene.environmentIntensity = levels.environment * house;
     ambient.intensity = levels.ambient * house;
@@ -85,7 +87,21 @@ export const illuminate = (
   };
 
   return {
-    set(night: boolean, left: boolean, right: boolean, open: boolean) {
+    async rehearse(compile: () => Promise<void>) {
+      const blank = filter.fromScene(new THREE.Scene(), 0, 0.05, 12, { size: 128 });
+      await compile();
+      scene.environment = blank.texture;
+      await compile();
+      scene.environment = null;
+      blank.dispose();
+      for (let i = 0; i < 3; i++) {
+        await pause();
+        if (disposed) return;
+        renderer.shadowMap.needsUpdate = true;
+        capture(1);
+      }
+    },
+    set(night: boolean, left: boolean, right: boolean, open: boolean, bake: boolean) {
       const lit = Number(left) + Number(right);
       ceiling.castShadow = !night;
       if (night) key.position.set(0.3, 6, -0.7);
@@ -99,6 +115,7 @@ export const illuminate = (
       levels.beam = night || !open ? 0 : 0.3;
       levels.dust = night ? 0.12 : 0.4;
       screen.intensity = night ? 0.32 : 0.12;
+      if (!bake) return apply();
       renderer.shadowMap.needsUpdate = true;
       capture(scene.environment ? 2 : 3);
       renderer.shadowMap.needsUpdate = true;
@@ -113,6 +130,7 @@ export const illuminate = (
       beam.material.uniforms.time.value = seconds;
     },
     dispose() {
+      disposed = true;
       bounce?.dispose();
       filter.dispose();
       key.shadow.dispose();

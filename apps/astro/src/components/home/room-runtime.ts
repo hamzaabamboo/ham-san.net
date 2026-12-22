@@ -21,7 +21,7 @@ const freeView = () => {
   return view && shot(view.eye, view.aim, view.fov ?? 45, 0, 0, 0);
 };
 
-export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomTour) => {
+export const initRoom = async (root: HTMLElement, enterWhenReady = false, tour?: RoomTour) => {
   const ui = bind(root);
   if (!ui) return;
   const { signal, stage, preview, copy, status, enterButton } = ui;
@@ -52,13 +52,19 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   canvas.setAttribute('aria-hidden', 'true');
   canvas.setAttribute('aria-label', copy.scene);
   canvas.setAttribute('aria-describedby', 'room-help');
-  stage.replaceChildren(canvas);
   const mobile = window.matchMedia('(pointer: coarse)').matches;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const world = createWorld(renderer, mobile);
+  const world = await createWorld(renderer, mobile);
+  if (signal.aborted || !root.isConnected) {
+    ui.controller.abort();
+    world.dispose();
+    renderer.dispose();
+    return;
+  }
+  stage.replaceChildren(canvas);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.015, 25);
   const lens = createLens(renderer, camera, mobile ? 2 : 4);
   let dirty = true;
@@ -182,7 +188,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   };
   const resume = () => {
     cancelAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden || !ready) return;
     redraw();
     last = 0;
     frame = requestAnimationFrame(draw);
@@ -207,20 +213,22 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
         button.hidden = false;
       });
       if (ready && tour) root.dataset.roomTourReady = '';
+      world.rebake();
+      controls.update();
       renderer.shadowMap.needsUpdate = true;
       resume();
     },
     { signal }
   );
 
-  resume();
   world
-    .load()
+    .load(lens.compile, redraw)
     .then(() => {
       if (signal.aborted) return;
       controls.update();
       room.prepare();
       ready = true;
+      resume();
       status.textContent = '';
       buttons.forEach((button) => {
         button.disabled = false;
@@ -240,9 +248,11 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     ui.controller.abort();
     cancelAnimationFrame(frame);
     observer.disconnect();
-    world.dispose();
-    lens.dispose();
-    renderer.dispose();
     canvas.remove();
+    void lens.stop().then(() => {
+      world.dispose();
+      lens.dispose();
+      renderer.dispose();
+    });
   };
 };
