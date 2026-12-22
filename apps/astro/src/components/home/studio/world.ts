@@ -9,7 +9,7 @@ import { toys } from './toys';
 import { deskware } from './deskware';
 import { keepsakes } from './keepsakes';
 import { freshMattes } from './mattes';
-import { furnish } from './items';
+import { furnish, furniture, softThings } from './items';
 import { workbench } from './workbench';
 import { illuminate } from './lighting';
 import { floorplan } from './floorplan';
@@ -91,10 +91,16 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   };
 
   const load = async () => {
-    await Promise.all([textured, furnish(room)]);
-    if (disposed) return;
-    room.updateMatrixWorld(true);
-    renderer.shadowMap.needsUpdate = true;
+    const settle = () => {
+      if (disposed) return;
+      room.updateMatrixWorld(true);
+      renderer.shadowMap.needsUpdate = true;
+    };
+    await Promise.all([textured, furnish(room, 'items', furniture)]);
+    settle();
+    void furnish(room, 'soft', softThings).then(settle, (error: unknown) =>
+      console.error('Soft items did not load', error)
+    );
   };
 
   return {

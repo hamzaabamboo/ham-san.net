@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Point } from './parts';
 
 const grid = (
   columns: number,
@@ -104,4 +105,25 @@ export const tile = (width: number, height: number, radius: number) => {
   ])
     shape.absarc(cx, cy, radius, from * Math.PI, (from + 0.5) * Math.PI, false);
   return shape;
+};
+
+export const surface = (columns: number, rows: number, place: (u: number, v: number) => Point) => {
+  const positions: number[] = [];
+  const index: number[] = [];
+  for (let row = 0; row <= rows; row++)
+    for (let column = 0; column < columns; column++) {
+      positions.push(...place(column / columns, row / rows));
+      if (row === rows) continue;
+      const [a, b] = [row * columns + column, row * columns + ((column + 1) % columns)];
+      index.push(a, a + columns, b, b, a + columns, b + columns);
+    }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute(
+    'uv',
+    new THREE.Float32BufferAttribute(new Float32Array((positions.length / 3) * 2), 2)
+  );
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
 };

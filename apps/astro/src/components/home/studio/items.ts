@@ -8,23 +8,56 @@ type Placement = {
   at: Point;
   height: number;
   turn: number;
-  tilt?: number;
+  spin?: Point;
   target?: string;
 };
 
 const left = -Math.PI / 2;
+const plush = (id: string, at: Point, height: number, turn = 0): Placement => ({
+  id: `plush-${id}`,
+  at,
+  height,
+  turn,
+  target: 'nesoberi'
+});
 
-const placements: Placement[] = [
+export const furniture: Placement[] = [
   { id: 'chair', at: [-0.62, 0.018, -0.78], height: 0.84, turn: left - 0.16 },
-  { id: 'plush-raven', at: [0.93, 0.426, -1.62], height: 0.25, turn: -0.12, target: 'nesoberi' },
-  { id: 'beanbag', at: [1.99, 0, 0.557], height: 0.6, turn: left + 0.35 },
-  { id: 'plush-peach', at: [0.66, 0.766, -1.62], height: 0.3, turn: 0.15, target: 'nesoberi' }
+  { id: 'beanbag', at: [1.99, 0, 0.557], height: 0.6, turn: left + 0.35 }
 ];
 
-export const furnish = async (room: THREE.Object3D) => {
+export const softThings: Placement[] = [
+  plush('peach', [0.64, 0.766, -1.6], 0.25, 0.12),
+  plush('purple-suit', [0.82, 0.766, -1.58], 0.19, -0.05),
+  plush('pink-bear', [0.955, 0.766, -1.56], 0.2, -0.12),
+  plush('blonde', [0.31, 0.402, 1.6], 0.21, Math.PI - 0.1),
+  plush('tealeye', [0.985, 0.766, -1.71], 0.25, -0.15),
+  plush('ginger', [0.605, 0.426, -1.62], 0.145, 0.1),
+  plush('sleepy', [0.81, 0.426, -1.63], 0.19, -0.04),
+  plush('raven', [1.0, 0.426, -1.6], 0.22, -0.16),
+  {
+    ...plush('white-round', [1.63, 0.012, -1.64], 0.25),
+    spin: [-0.3, -0.12, 0]
+  },
+  plush('striped-dog', [1.385, 0, -1.6], 0.24, 0.2),
+  plush('chick', [1.88, 0, -1.6], 0.21, -0.25),
+  plush('cat', [0.4, 0.122, 1.59], 0.2, Math.PI + 0.15),
+  plush('twintail', [2.97, 1.09, 0.28], 0.12, left),
+  { id: 'lucky-cat', at: [-1.64, 0.83, -0.63], height: 0.1, turn: Math.PI / 2 - 0.2 },
+  {
+    id: 'cap',
+    at: [3.222, 1.985, 1.38],
+    height: 0.15,
+    turn: 0,
+    spin: [Math.PI / 2 - 0.4, 0, Math.PI / 2],
+    target: 'events'
+  }
+];
+
+export const furnish = async (room: THREE.Object3D, file: string, placements: Placement[]) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene: collection } = await loader.loadAsync('/models/studio/items.glb');
-  for (const { id, at, height, turn, tilt = 0, target } of placements) {
+  const { scene: collection } = await loader.loadAsync(`/models/studio/${file}.glb`);
+  for (const { id, at, height, turn, spin, target } of placements) {
     const source = collection.getObjectByName(id);
     if (!source) throw new Error(`Room item is missing: ${id}`);
     const holder = new THREE.Group();
@@ -40,7 +73,7 @@ export const furnish = async (room: THREE.Object3D) => {
     });
     holder.add(item);
     holder.position.set(...at);
-    holder.rotation.set(0, turn, tilt);
+    holder.rotation.set(...(spin ?? ([0, turn, 0] as Point)));
     holder.scale.setScalar(height);
     room.add(holder);
   }

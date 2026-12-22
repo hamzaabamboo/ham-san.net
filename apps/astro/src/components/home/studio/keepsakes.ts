@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import type { Parts, Point } from './parts';
 import { clear, matte } from './mattes';
 import { lathe, outline, slab } from './sculpt';
+import { duffel } from './duffel';
+import { pointedHat } from './hat';
 import { shelfware } from './shelfware';
+import { whiteCat } from './whitecat';
 
 const floorThings = (room: Parts) => {
   const roller = room.group('Foam roller');
@@ -371,4 +374,7 @@ export const keepsakes = (room: Parts) => {
   rackThings(room);
   cameraShelfThings(room);
   stripedBag(room);
+  duffel(room, [-1.2, 0, -0.17], 1.25);
+  whiteCat(room, [1.45, 0, -1.38], 0.05, 0.15);
+  pointedHat(room, [0.8, 0.96, -1.7], 0.25, 0.42);
 };
