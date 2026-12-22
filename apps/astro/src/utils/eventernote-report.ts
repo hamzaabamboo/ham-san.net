@@ -50,23 +50,21 @@ let pendingReport: Promise<EventernoteReport> | undefined;
 
 export async function getEventernoteReport() {
   const now = Date.now();
+  const expired =
+    !cachedReport ||
+    now - cachedReport.fetchedAt >=
+      (cachedReport.report.attendanceIncomplete ? 60_000 : EVENTERNOTE_CACHE_TTL_MS);
 
-  if (
-    cachedReport &&
-    now - cachedReport.fetchedAt <
-      (cachedReport.report.attendanceIncomplete ? 60_000 : EVENTERNOTE_CACHE_TTL_MS)
-  ) {
-    return {
-      ...cachedReport.report,
-      cached: true
-    };
+  if (expired && !pendingReport) {
+    pendingReport = loadEventernoteReport(now).finally(() => {
+      pendingReport = undefined;
+    });
   }
-
-  if (pendingReport) return pendingReport;
-  pendingReport = loadEventernoteReport(now).finally(() => {
-    pendingReport = undefined;
-  });
-  return pendingReport;
+  if (cachedReport) {
+    pendingReport?.catch(() => undefined);
+    return { ...cachedReport.report, cached: true };
+  }
+  return pendingReport!;
 }
 
 async function loadEventernoteReport(now: number) {

@@ -1,5 +1,10 @@
 import { describe, expect, it, spyOn } from 'bun:test';
-import { withFreshLastGoodState, withLastGood, withLastGoodState } from '../src/utils/cms-cache';
+import {
+  withFreshLastGoodState,
+  withLastGood,
+  withLastGoodState,
+  withQuickLastGood
+} from '../src/utils/cms-cache';
 
 describe('withLastGood', () => {
   it('returns and caches successful results', async () => {
@@ -155,5 +160,36 @@ describe('withFreshLastGoodState', () => {
     } finally {
       clock.mockRestore();
     }
+  });
+});
+
+describe('withQuickLastGood', () => {
+  it('answers from memory at once and refreshes behind an old answer', async () => {
+    let version = 0;
+    const fetcher = async () => `version ${(version += 1)}`;
+    const ask = (maxAge: number) => withQuickLastGood('quick', fetcher, undefined, maxAge);
+    expect(await ask(1000)).toBe('version 1');
+    expect(await ask(1000)).toBe('version 1');
+    expect(version).toBe(1);
+    expect(await ask(0)).toBe('version 1');
+    await Bun.sleep(1);
+    expect(version).toBe(2);
+    expect(await ask(1000)).toBe('version 2');
+  });
+
+  it('forgets a page once the source says it is gone', async () => {
+    let page: string | undefined = 'published';
+    const ask = () =>
+      withQuickLastGood(
+        'gone',
+        async () => page,
+        (value) => !!value,
+        0
+      );
+    expect(await ask()).toBe('published');
+    page = undefined;
+    expect(await ask()).toBe('published');
+    await Bun.sleep(1);
+    expect(await ask()).toBeUndefined();
   });
 });

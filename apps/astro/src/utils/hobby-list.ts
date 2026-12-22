@@ -1,9 +1,9 @@
-import { withLastGood } from './cms-cache';
+import { withQuickLastGood } from './cms-cache';
 import { outlineClient } from './outline-api';
 import { getOutlineSettings } from './outline-settings';
 
 export const fetchHobbyList = (locale: string, untitled: string): Promise<any[]> =>
-  withLastGood(`hobbies:list:${locale}`, async () => {
+  withQuickLastGood(`hobbies:list:${locale}`, async () => {
     const settings = await getOutlineSettings();
     if (!settings?.['hobbies-collection']) throw new Error('hobbies collection not configured');
     const allDocuments: any[] = [];

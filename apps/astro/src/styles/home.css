@@ -152,24 +152,10 @@
   background: var(--atelier-accent-soft);
 }
 
-.home-actions .home-hero-cta-primary::after {
-  content: '→';
-  font-size: 1.2em;
-  transition: transform 180ms;
-}
-
-.home-actions .home-hero-cta-primary:hover::after {
-  transform: translateX(0.18rem);
-}
-
 .home-actions .cta-secondary {
   color: var(--atelier-fg);
   padding-inline: 0;
   background: none;
-}
-
-.home-actions .cta-secondary::after {
-  content: '↗';
 }
 
 .home-actions .cta-secondary:hover {
@@ -290,7 +276,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-actions .home-hero-cta::after,
   .home-project-grid .project-card-img {
     transition: none;
   }

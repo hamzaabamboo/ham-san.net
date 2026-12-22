@@ -59,8 +59,9 @@ COPY --from=astro-runtime-dependencies /usr/src/app/node_modules /usr/src/app/no
 COPY --from=astro-runtime-dependencies /usr/src/app/apps/astro/node_modules ./node_modules
 COPY --from=astro-runtime-dependencies /usr/src/app/apps/astro/package.json ./package.json
 COPY --from=build-astro /usr/src/app/apps/astro/dist ./dist
+COPY apps/astro/server.mjs ./server.mjs
 EXPOSE 4321
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["node", "./server.mjs"]
 
 FROM build-legacy-client AS legacy-client
 ENV PATH=/usr/src/app/apps/client/node_modules/.bin:/usr/src/app/node_modules/.bin:$PATH

@@ -1,12 +1,12 @@
 import { cleanArticleContent } from 'outline/article';
 import { parseMarkdown } from 'utils/markdown';
-import { withLastGood } from './cms-cache';
+import { withQuickLastGood } from './cms-cache';
 import { outlineClient, outlineSettingsDocumentId } from './outline-api';
 
 import type { Link, Table, Text } from 'mdast';
 
 export const getOutlineSettings = async () => {
-  const events = await withLastGood(
+  const events = await withQuickLastGood(
     'outline:settings',
     async () => {
       const request = await outlineClient.POST('/documents.info', {

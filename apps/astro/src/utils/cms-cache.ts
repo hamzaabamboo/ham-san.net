@@ -1,4 +1,6 @@
 const lastGood = new Map<string, unknown>();
+const savedAt = new Map<string, number>();
+const refreshing = new Set<string>();
 const MAX_ENTRIES = 256;
 const fresh = new Map<string, { value: unknown; storedAt: number }>();
 const inFlight = new Map<string, Promise<{ value: unknown; fromCache: boolean }>>();
@@ -13,9 +15,14 @@ export const withLastGoodState = async <T>(
     if (!shouldStore || shouldStore(value)) {
       if (!lastGood.has(key) && lastGood.size >= MAX_ENTRIES) {
         const oldest = lastGood.keys().next().value;
-        if (oldest !== undefined) lastGood.delete(oldest);
+        if (oldest !== undefined) {
+          lastGood.delete(oldest);
+          savedAt.delete(oldest);
+        }
       }
+      lastGood.delete(key);
       lastGood.set(key, value);
+      savedAt.set(key, Date.now());
     }
     return { value, fromCache: false };
   } catch (error) {
@@ -33,6 +40,27 @@ export const withLastGood = async <T>(
 ): Promise<T> => {
   const { value } = await withLastGoodState(key, fetcher, shouldStore);
   return value;
+};
+
+export const withQuickLastGood = async <T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  shouldStore?: (value: T) => boolean,
+  maxAge = 60_000
+): Promise<T> => {
+  if (!lastGood.has(key)) return withLastGood(key, fetcher, shouldStore);
+  if (Date.now() - (savedAt.get(key) ?? 0) >= maxAge && !refreshing.has(key)) {
+    refreshing.add(key);
+    void withLastGood(key, fetcher, shouldStore)
+      .then((value) => {
+        if (!shouldStore || shouldStore(value)) return;
+        lastGood.delete(key);
+        savedAt.delete(key);
+      })
+      .catch(() => undefined)
+      .finally(() => refreshing.delete(key));
+  }
+  return lastGood.get(key) as T;
 };
 
 export const withFreshLastGoodState = async <T>(
@@ -74,9 +102,12 @@ export const withinLastGood = <T>(key: string, promise: Promise<T>, ms: number) 
   Promise.race([
     promise,
     new Promise<T>((resolve, reject) =>
-      setTimeout(() => {
-        if (lastGood.has(key)) resolve(lastGood.get(key) as T);
-        else reject(new Error('timeout'));
-      }, ms)
+      setTimeout(
+        () => {
+          if (lastGood.has(key)) resolve(lastGood.get(key) as T);
+          else reject(new Error('timeout'));
+        },
+        lastGood.has(key) ? Math.min(ms, 50) : ms
+      )
     )
   ]);

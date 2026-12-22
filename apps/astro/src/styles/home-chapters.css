@@ -223,3 +223,9 @@
 .home-gallery .home-panel {
   width: min(42rem, 45vw);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-home-waiting] {
+    animation: waiting 900ms ease-in-out infinite alternate;
+  }
+}

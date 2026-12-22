@@ -6,6 +6,7 @@ import MainLayout from '~/layouts/MainLayout.astro';
 import HomeBody from '~/components/home/HomeBody.astro';
 import RoomHome from '~/components/home/RoomHome.astro';
 import StatusRow from '~/components/home/StatusRow.astro';
+import { loadHome } from '~/utils/home-data';
 import { getHomepageStatus } from '~/utils/homepage-status';
 import '~/styles/home.css';
 
@@ -19,11 +20,18 @@ if (!validateLocale(locale)) {
 
 const t = useTranslations(locale);
 const pageTitle = `${t('common.home')} | ${t('common.name')}`;
-const status = Promise.race([
-  getHomepageStatus(locale),
-  new Promise<null>((resolve) => setTimeout(() => resolve(null), 500))
-]).catch(() => null);
-Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=60, must-revalidate');
+const [data, status] = await Promise.all([
+  loadHome(locale),
+  Promise.race([
+    getHomepageStatus(locale),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 500))
+  ]).catch(() => null)
+]);
+const complete = Object.values(data).every((part) => part !== null);
+Astro.response.headers.set(
+  'CDN-Cache-Control',
+  complete ? 'public, max-age=60, must-revalidate' : 'no-store'
+);
 ---
 
 <MainLayout title={pageTitle} description={t('home.hero-subtitle')}>
@@ -51,10 +59,10 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=60, must-revali
               {t('home.view-my-work')}
             </a>
           </div>
-          <StatusRow locale={locale} status={await status} />
+          <StatusRow locale={locale} status={status} />
         </div>
       </section>
-      <HomeBody locale={locale} />
+      <HomeBody locale={locale} data={data} />
     </RoomHome>
   </div>
 </MainLayout>
@@ -87,10 +95,18 @@ Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=60, must-revali
     mountHomePhotos();
   };
 
+  const retryDelays = [800, 2000, 4000, 8000];
   const refreshDegraded = (run: number, path: string, attempt = 0): Promise<void> => {
-    if (run !== refreshRun || !document.querySelector('[data-home-degraded]') || attempt > 2)
+    if (run !== refreshRun || !document.querySelector('[data-home-degraded]'))
       return Promise.resolve();
-    return new Promise((resolve) => setTimeout(resolve, 2500 * (attempt + 1)))
+    if (attempt >= retryDelays.length) {
+      document.querySelectorAll<HTMLElement>('[data-home-waiting]').forEach((note) => {
+        note.textContent = note.dataset.failed ?? '';
+        delete note.dataset.homeWaiting;
+      });
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]))
       .then(() =>
         run === refreshRun
           ? fetch(`${path}?refresh=${Date.now()}`, { headers: { accept: 'text/html' } })

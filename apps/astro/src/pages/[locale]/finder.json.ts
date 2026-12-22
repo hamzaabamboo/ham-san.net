@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { graphQLSdk } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import { withFreshLastGoodState, withLastGood } from '~/utils/cms-cache';
+import { withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { fetchHobbyList } from '~/utils/hobby-list';
 import { outlineClient } from '~/utils/outline-api';
@@ -10,8 +10,6 @@ import { requireProjects } from '~/utils/project-groups';
 import { siteLinks } from '~/utils/site-links';
 
 export const prerender = false;
-
-const warmFor = 600_000;
 
 type Hit = { group: string; title: string; detail?: string; href: string; words?: string };
 
@@ -34,14 +32,9 @@ export const GET: APIRoute = async ({ params }) => {
     words: 'tags'
   });
 
-  const projects = withFreshLastGoodState(
-    'finder:projects',
-    () =>
-      withLastGood('projects', async () =>
-        requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
-      ),
-    warmFor
-  ).then(({ value: data }): Hit[] =>
+  const projects = withQuickLastGood('projects', async () =>
+    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+  ).then((data): Hit[] =>
     (data.projects ?? [])
       .map((project) => pickLocale(project, locale))
       .filter((project: any) => !!project)
@@ -54,7 +47,7 @@ export const GET: APIRoute = async ({ params }) => {
       }))
   );
 
-  const notes = withFreshLastGoodState('home:notes', async () => {
+  const notes = withQuickLastGood('home:notes', async () => {
     const response = requireOutlineOk(
       await outlineClient.POST('/shares.list', {
         body: { sort: 'createdAt', direction: 'DESC', limit: 100, offset: 0 },
@@ -63,7 +56,7 @@ export const GET: APIRoute = async ({ params }) => {
       'shares.list'
     );
     return response.data?.data ?? [];
-  }).then(({ value }): Hit[] =>
+  }).then((value): Hit[] =>
     value.map((share: any) => ({
       group: t('common.note'),
       title: share.documentTitle ?? t('note.untitled'),
@@ -72,11 +65,7 @@ export const GET: APIRoute = async ({ params }) => {
     }))
   );
 
-  const hobbies = withFreshLastGoodState(
-    `finder:hobbies:${locale}`,
-    () => fetchHobbyList(locale, String(t('hobbies.untitled'))),
-    warmFor
-  ).then(({ value: list }): Hit[] =>
+  const hobbies = fetchHobbyList(locale, String(t('hobbies.untitled'))).then((list): Hit[] =>
     list.flatMap((hobby) => [
       { group: t('common.hobbies'), title: hobby.title, href: `${root}/hobbies/${hobby.id}` },
       ...hobby.childPages.map((child: { id: string; title: string }) => ({

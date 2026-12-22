@@ -1,5 +1,5 @@
 import type { Languages } from '~/i18n/ui';
-import { withFreshLastGoodState } from './cms-cache';
+import { withQuickLastGood } from './cms-cache';
 
 export const getHomepageStatus = async (locale: Languages): Promise<string | null | undefined> => {
   const base =
@@ -12,7 +12,7 @@ export const getHomepageStatus = async (locale: Languages): Promise<string | nul
   try {
     const url = new URL(`${base.replace(/\/+$/, '')}/api/homepage`);
     url.searchParams.set('locale', locale);
-    const result = await withFreshLastGoodState(`homepage-status:${url.href}`, async () => {
+    return await withQuickLastGood(`homepage-status:${url.href}`, async () => {
       const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
       if (response.status === 404) {
         if (locale === 'en') return null;
@@ -33,7 +33,6 @@ export const getHomepageStatus = async (locale: Languages): Promise<string | nul
       }
       return data.currentFocus?.trim() || null;
     });
-    return result.value;
   } catch {
     return null;
   }
