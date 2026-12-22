@@ -22,7 +22,7 @@
 - ツアーは水平固定・一方向・章ごとに静止。遠い移動は暗転。規則は `docs/design/pages/home.md`。
 - 追加済み：実景の街と空、歩いて出られるベランダ、服の入ったクローゼット、カメラの作り直しと撮影モード（`play/photo.ts`）、けん玉・ジャグリング・ダーツ・キューブの作り直し、小物の反応（`studio/pokes.ts`）、ほこり（`studio/motes.ts`）、配置の整頓。
 - 写真：毎日12:30のT3定期タスクが新着を調べる。`bun run sync:photos --workflow` は `--accept=<投稿ID>` を付けた投稿だけを書く（既定は全て保留）。全画像を見てから許可する。掲載は `#カメコしてみた` のイベント写真のみ。`2123105301801115730` は新サイト公開まで許可しない。
-- 第三者レビュー1回目：12件。全件修正済み（ツアーの速度と暗転は `tour-pace.ts`、キー操作、ヒント表示、収納前への移動、横になったままのリンク、ラベルの端切れ、撮影画面の重なり、ピアノの和音、文言）。確認は `.scratch/recook/review/fixed.sh <jump|room|camera|piano|labels>`。
+- 第三者レビュー：12件、全件修正し実画面で確認済み（ツアーの速度と暗転は `tour-pace.ts`）。再確認は `.scratch/recook/review/fixed.sh <jump|room|camera|piano|labels>`。
 - 公開済み：2026-12-23 04:36、`main` 0b4b831（戻す場合は 92d18cf）。3言語30ページが200・1秒未満、ホームの操作とエラーなしを実サイトで確認。再起動直後の約1分は一部のページが503。`build.sh` でビルド、`detach.sh 4391` で確認、`review/live-check.sh` と `live.sh` で実サイトを確認。残り：実機での確認、未使用の `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx`。
 ## 以前の記録
 - 2026-12-17 容量整理：記録は `.scratch/housekeeping-2026-12-17.json`。
