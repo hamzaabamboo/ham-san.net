@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Books } from './books';
-import type { Parts, Point } from './parts';
+import { pause, type Parts, type Point } from './parts';
 import type { Picture, Pictures } from './pictures';
 import { oblong, place, type Acrylics } from './stands';
 
@@ -420,12 +420,16 @@ const printSheet = (shelves: Parts, { books, sheet }: Kit) => {
   tiles.forEach((tile) => tile.dispose());
 };
 
-export const collection = (shelves: Parts, kit: Kit) => {
+export const collection = async (shelves: Parts, kit: Kit) => {
   portrait(kit);
   leftCrowd(kit);
+  await pause();
   middleTop(kit);
+  await pause();
   standShelves(kit);
+  await pause();
   cubeCrowd(kit);
+  await pause();
   cases(kit);
   caseTops(kit);
   ledge(kit);

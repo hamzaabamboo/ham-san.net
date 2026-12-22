@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Parts, Point } from './parts';
+import { pause, type Parts, type Point } from './parts';
 import { bookbinder, type Books } from './books';
 import { collection } from './collection';
 import { matte } from './mattes';
@@ -321,21 +321,25 @@ const tubes = (books: Books, acrylic: Acrylics) => {
   });
 };
 
-export const library = (room: Parts, print: (name: string) => THREE.Texture) => {
+export const library = async (room: Parts, print: (name: string) => THREE.Texture) => {
   const shelves = room.group('Library', 'hobbies');
   metalUnit(shelves);
   boardUnit(shelves);
   cubeUnit(shelves);
+  await pause();
   const books = bookbinder();
   const acrylic = acrylics(print('stands'));
   const art = pictures();
   magazines(books);
   folders(books, acrylic);
+  await pause();
   paperbacks(books);
   discs(books);
   binders(books, acrylic);
   tubes(books, acrylic);
-  collection(shelves, { books, acrylic, art, sheet: print('poster-yellow') });
+  await pause();
+  await collection(shelves, { books, acrylic, art, sheet: print('poster-yellow') });
+  await pause();
   shelves.root.add(books.mesh(), ...acrylic.meshes());
   art.show(shelves);
 };

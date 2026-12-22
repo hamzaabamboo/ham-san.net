@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clear } from './mattes';
-import type { Parts, Point } from './parts';
+import { pause, type Parts, type Point } from './parts';
 import { atlasTile, cord, dye, place, sew, sheet, type Dyes } from './dye';
 import { outline, slab, tile } from './sculpt';
 
@@ -267,9 +267,12 @@ const sleeve = (room: Parts, dyes: Dyes) => {
   );
 };
 
-export const belongings = (room: Parts, dyes: Dyes, map: THREE.Texture) => {
+export const belongings = async (room: Parts, dyes: Dyes, map: THREE.Texture) => {
   pouches(room, dyes);
+  await pause();
   papers(room, dyes, map);
+  await pause();
   deskSide(room, dyes);
+  await pause();
   sleeve(room, dyes);
 };

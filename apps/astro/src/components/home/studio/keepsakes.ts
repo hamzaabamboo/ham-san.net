@@ -399,5 +399,5 @@ export const keepsakes = async (room: Parts, print: (name: string) => THREE.Text
   await pause();
   wallgoods(room, dyes, print('belongings'));
   await pause();
-  belongings(room, dyes, print('belongings'));
+  await belongings(room, dyes, print('belongings'));
 };

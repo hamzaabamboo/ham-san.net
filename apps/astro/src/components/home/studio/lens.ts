@@ -122,6 +122,8 @@ export const createLens = (
     depthWrite: false
   });
   const quad = new FullScreenQuad(post);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
+  const plateCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uploaded = new WeakSet<THREE.Texture>();
   let disposed = false;
   let compiling: Promise<unknown> = Promise.resolve();
@@ -140,6 +142,8 @@ export const createLens = (
         uploaded.add(texture);
         await pause();
       }
+      renderer.compile(plate, plateCamera);
+      await pause();
       const parts = object.children
         .flatMap((child) => (child.children.length ? child.children : [child]))
         .filter((part) => !part.getObjectByProperty('isLight', true));
@@ -191,6 +195,7 @@ export const createLens = (
       target.dispose();
       post.dispose();
       quad.dispose();
+      plate.geometry.dispose();
     }
   };
 };

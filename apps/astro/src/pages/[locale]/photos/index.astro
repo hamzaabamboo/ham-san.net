@@ -80,7 +80,7 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
 });
 const formatDate = (value: string) => dateFormatter.format(new Date(`${value}T00:00:00+09:00`));
 const mediaUrl = (url: string, size: 'small' | 'medium' | 'large') =>
-  `${url}?format=jpg&name=${size}`;
+  `${url}?format=webp&name=${size}`;
 const nameSeparator = locale === 'ja' ? '、' : ', ';
 const namesOf = ({ entry }: PhotoTile) =>
   entry.subjects.map((subject) => subject.name).join(nameSeparator);
@@ -235,6 +235,7 @@ const viewerPhotos = tiles.map((tile) => ({
                     height={tile.height}
                     loading={eagerTiles.has(tile) ? 'eager' : 'lazy'}
                     decoding="async"
+                    fetchpriority="low"
                     draggable="false"
                     referrerpolicy="no-referrer"
                   />

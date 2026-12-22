@@ -25,6 +25,8 @@
 - 2026-12-23 実施：スマホ用の共通層 `styles/phone.css`（規則は `docs/design/interface.md` の Phones と Loading）、CMS応答は常にメモリから返し裏で更新（`withQuickLastGood`）、起動時に `apps/astro/server.mjs` が全ページを読み込む、部屋の起動を小分け化、ラテン書体は自サイト配信、部屋の角の写真20枚を撮り直し。独立レビュー14件は全て修正。
 - 本番の事実（2026-12-23計測）：`https://ham-san.net/en/projects` は7.9秒、Cloudflareは `DYNAMIC` でHTMLを保存していない。
 - 検証手順：`apps/astro` で `ASTRO_ADAPTER=node bunx astro build` → `.scratch/recook/prod.sh wait` → `phone.sh`（画面）、`act.sh`（操作と320px×3言語×12ページ）、`lh.sh`（採点）、`reveal.sh`（部屋の表示時間）。`prod.sh stop` で終了。
+- ノートの象徴は低い白机の上の開いたノートとペン（`studio/notebook.ts`）。ホームのNotes章、ページ見出しの写真、部屋内のタップ先を共通化。
+- 採点（Lighthouse、負荷の高いMac上）：ホームはPC 87・スマホ66、他の計測ページは95〜100。スマホのホームは3D構築の処理時間が上限。
 - 残り：実機での確認、未使用になった `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx` の整理。main への push は本番公開のため未許可。
 ## 以前の記録
 - 2026-12-17 容量整理：3日以上更新なし・Git管理外・開放中でないNetlifyビルド出力、Astro生成型、HF取得メタデータ4対象を削除（実割当19,091,456B）。Data空き32,535,464→32,635,844KiB。元シーン・チェックポイント・媒体・証拠・履歴・ログは保持。再生成コマンドと保留候補は `.scratch/housekeeping-2026-12-17.json`。ホーム制作の状態・承認は変更しない。

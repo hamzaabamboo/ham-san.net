@@ -59,7 +59,7 @@ export const createWorld = async (renderer: THREE.WebGLRenderer, mobile: boolean
   const textured = new Promise<void>((resolve) => {
     texturesReady = resolve;
   });
-  const { palette, print, complete } = finishes(() => texturesReady());
+  const { palette, print, complete } = finishes(() => texturesReady(), mobile);
   const build = new Parts(palette, 'Atelier');
   await pause();
   const { doors, lights, ceiling } = architecture(build);

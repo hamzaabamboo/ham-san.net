@@ -16,7 +16,7 @@ const flipsBitmaps = () => {
   return !agent.includes('Firefox') || version(/Firefox\/(\d+)/) >= 98;
 };
 
-export const finishes = (loaded: () => void) => {
+export const finishes = (loaded: () => void, mobile: boolean) => {
   const manager = new THREE.LoadingManager(loaded);
   manager.itemStart('build');
   const flips = flipsBitmaps();
@@ -58,7 +58,7 @@ export const finishes = (loaded: () => void) => {
     new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
   const linen = { normal: 'linen-normal', double: true };
   const print = (name: string) => {
-    const map = texture(name, true);
+    const map = texture(mobile && name === 'stands' ? 'stands-small' : name, true);
     map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
     return map;
   };
