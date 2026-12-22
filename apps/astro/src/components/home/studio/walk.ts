@@ -108,9 +108,8 @@ export const bindWalk = (
     if (play) {
       if (root.dataset.roomPlay === 'typing') {
         const held = world.keyboard.held;
-        const key = event.key.toUpperCase();
-        if (down) held.add(key);
-        else held.delete(key);
+        if (down) held.add(event.code);
+        else held.delete(event.code);
       }
       if (down ? play.keyDown(event) : play.keyUp(event)) event.preventDefault();
       return;

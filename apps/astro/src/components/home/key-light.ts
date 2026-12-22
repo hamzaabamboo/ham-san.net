@@ -1,46 +1,33 @@
 import * as THREE from 'three';
 
-const vertexShader = `
+const vertexHead = `
+  #include <common>
+  attribute vec3 glyph;
   varying vec3 point, worldPoint, surface, sight;
   varying vec2 legend;
-  #ifdef USE_INSTANCING
-    attribute vec2 glyph;
-  #endif
+`;
 
-  void main() {
-    mat4 object = modelMatrix;
-    #ifdef USE_INSTANCING
-      object = object * instanceMatrix;
-      legend = glyph;
-    #else
-      legend = vec2(-1.);
-    #endif
-    point = position;
-    vec4 world = object * vec4(point, 1.);
-    sight = transpose(mat3(modelMatrix)) * (cameraPosition - world.xyz);
-    #ifdef USE_INSTANCING
-      worldPoint = (instanceMatrix * vec4(point, 1.)).xyz;
-      surface = mat3(instanceMatrix) * normal;
-    #else
-      worldPoint = point;
-      surface = normal;
-    #endif
-    gl_Position = projectionMatrix * viewMatrix * world;
-  }
+const vertexBody = `
+  vec3 transformed = position + vec3(sign(position.x) * glyph.z, 0., 0.);
+  point = transformed;
+  legend = glyph.xy;
+  worldPoint = (instanceMatrix * vec4(point, 1.)).xyz;
+  surface = mat3(instanceMatrix) * normal;
+  sight = transpose(mat3(modelMatrix)) * (cameraPosition - (modelMatrix * vec4(worldPoint, 1.)).xyz);
 `;
 
 const studio = `
+  #include <common>
   varying vec3 point, worldPoint, surface, sight;
   varying vec2 legend;
   uniform sampler2D labels;
-  uniform float night, time, pressure;
-  uniform bool linearOutput;
+  uniform float night, time, pressure, macro;
 
   const vec3 tungsten = vec3(1., .445, .113);
   const vec3 silver = vec3(.68, .828, 1.);
   const vec3 ice = vec3(.21, .51, 1.);
 
-  float rand(vec2 p) {
+  float speck(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * .1031);
     q += dot(q, q.yzx + 33.33);
     return fract((q.x + q.y) * q.z);
@@ -72,17 +59,17 @@ const studio = `
     return c;
   }
 
-  vec3 finish(vec3 c) {
-    c = max(vec3(0.), c);
-    if (linearOutput) return c;
-    return pow(clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.), vec3(.4545));
+  float lettering() {
+    vec2 cell = legend + clamp(point.xz * 2.56 + .5, .01, .99);
+    float ink = texture2D(labels, cell / vec2(16., 6.)).a;
+    return ink * step(0., legend.x) * smoothstep(.31, .36, point.y);
   }
 `;
 
 const polymer = `
-  void main() {
+  vec3 closeUp() {
     vec3 v = normalize(sight);
-    float pores = rand(floor((point.xz + vec2(.64, .38) * point.y) * 430.)) - .5;
+    float pores = speck(floor((point.xz + vec2(.64, .38) * point.y) * 430.)) - .5;
     vec3 n = normalize(surface + vec3(pores * .014, 0., pores * .021));
     vec3 r = reflect(-v, n);
     float top = smoothstep(.31, .36, point.y);
@@ -97,12 +84,8 @@ const polymer = `
     c += lightTent(r, .27) * (.018 + edge * .12);
     c *= .83 * pool * fill * (1.06 - .28 * night + pores * .26);
     c += tungsten * distanceLight * (.031 + .25 * max(0., dot(n, normalize(vec3(-worldPoint.x, .25, -worldPoint.z))))) * (1. + pressure * 2.);
-    if (legend.x >= 0. && top > .5) {
-      vec2 uv = point.xz * 2.56 + .5;
-      float label = texture2D(labels, (legend + clamp(uv, .01, .99)) / vec2(16., 4.)).a;
-      c += mix(vec3(.64, .72, .8), vec3(1., .87, .7), distanceLight) * label * (.28 + .23 * pool);
-    }
-    gl_FragColor = vec4(finish(c), 1.);
+    c += mix(vec3(.64, .72, .8), vec3(1., .87, .7), distanceLight) * lettering() * (.28 + .23 * pool);
+    return max(vec3(0.), c);
   }
 `;
 
@@ -136,7 +119,7 @@ const crystal = `
     return c;
   }
 
-  void main() {
+  vec3 closeUp() {
     vec3 v = normalize(sight);
     vec3 n = normalize(surface);
     vec3 r = reflect(-v, n);
@@ -167,24 +150,44 @@ const crystal = `
     c += lid * (vec3(1., .976, .834) * 2.9 * (1. - smoothstep(-pixel, pixel, h))
         + tungsten * 2.45 * (1. - smoothstep(-pixel, pixel, frame))
         + tungsten * exp(-43. * abs(frame)) * .42 + silver * exp(-38. * abs(h)) * .3) * bright;
-    gl_FragColor = vec4(finish(c), 1.);
+    return max(vec3(0.), c);
   }
 `;
 
-export const createKeyLight = (night: boolean, linearOutput = false) => {
+export const createKeyLight = () => {
   const uniforms = {
-    linearOutput: { value: linearOutput },
     time: { value: 0 },
-    night: { value: Number(night) },
+    night: { value: 0 },
     pressure: { value: 0 },
+    macro: { value: 1 },
     labels: { value: null as THREE.Texture | null }
   };
-  const material = (fragment: string) =>
-    new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader,
-      fragmentShader: studio + fragment,
-      toneMapped: false
-    });
-  return { uniforms, keys: material(polymer), glass: material(crystal) };
+  const material = (name: string, look: string) => {
+    const surface = new THREE.MeshStandardMaterial({ roughness: 0.44 });
+    surface.customProgramCacheKey = () => name;
+    surface.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', vertexHead)
+        .replace('#include <begin_vertex>', vertexBody);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', studio + look)
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .67, .72), lettering() * .85);`
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `#include <opaque_fragment>
+          if (macro > 0.) gl_FragColor.rgb = mix(gl_FragColor.rgb, closeUp(), macro);`
+        );
+    };
+    return surface;
+  };
+  return {
+    uniforms,
+    keys: material('key-polymer', polymer),
+    glass: material('key-crystal', crystal)
+  };
 };
