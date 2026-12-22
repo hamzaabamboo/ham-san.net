@@ -164,20 +164,31 @@ export const piano = (context: PlayContext): PlaySession => {
   const sustainButton = button(copy.piano.sustain, () => setSustain(!sustain));
   sustainButton.setAttribute('aria-pressed', 'false');
   controls.append(sustainButton);
+  let padTimer = 0;
   chordPads.forEach(([label, notes]) => {
-    const pad = button(label, () => {});
+    let down = false;
     const release = () => {
-      if (pad.dataset.down !== '1') return;
-      pad.dataset.down = '';
-      notes.forEach(noteOff);
+      if (down) notes.forEach(noteOff);
+      down = false;
     };
+    const press = () => {
+      release();
+      down = true;
+      notes.forEach((note) => noteOn(note, 0.7));
+    };
+    const pad = button(label, () => {});
+    pad.addEventListener('click', ({ detail }) => {
+      if (detail) return;
+      press();
+      window.clearTimeout(padTimer);
+      padTimer = window.setTimeout(release, 450);
+    });
     pad.addEventListener('pointerdown', (event) => {
       event.stopPropagation();
-      pad.dataset.down = '1';
-      notes.forEach((note, index) => setTimeout(() => noteOn(note, 0.7), index * 12));
+      press();
     });
-    pad.addEventListener('pointerup', release);
-    pad.addEventListener('pointerleave', release);
+    for (const type of ['pointerup', 'pointerleave', 'pointercancel'] as const)
+      pad.addEventListener(type, release);
     controls.append(pad);
   });
   const keyboardCenter = keys.length
@@ -261,6 +272,7 @@ export const piano = (context: PlayContext): PlaySession => {
       return true;
     },
     dispose: () => {
+      window.clearTimeout(padTimer);
       framing.dispose();
       voices.forEach((voice) => voice.stop(sound.currentTime));
       keys.forEach((key) => key.node.position.copy(key.rest));

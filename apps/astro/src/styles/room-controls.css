@@ -277,6 +277,7 @@
   position: absolute;
   top: calc(50% + 2rem);
   left: 50%;
+  z-index: 3;
   width: max-content;
   max-width: min(30rem, calc(100% - 2 * var(--room-inset)));
   transform: translateX(-50%);

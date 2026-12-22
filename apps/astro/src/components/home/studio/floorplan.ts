@@ -8,7 +8,7 @@ export const floorplan: Navigation = {
     hobbies: { position: [3.0775, 1.0675, -0.495], camera: [1.4636, 1.4175, -0.1518] },
     photos: { position: [0.4, 0.82, 1.7034], camera: [0.52, 0.93, 1.0] },
     events: { position: [3.0588, 1.3375, 1.2309], camera: [1.6878, 1.6875, 0.5] },
-    closet: { position: [2.31, 1.075, 1.8059] },
+    closet: { position: [2.31, 1.075, 1.8059], camera: [1.15, 1.47, 0.35] },
     darts: { position: [0.795, 1.54, -1.72], camera: [0.7688, 1.8299, -0.6974] },
     juggling: { position: [0.9448, 0.2867, -1.6265], camera: [0.8697, 0.95, -0.9999] },
     kendama: { position: [2.1599, 0.4013, -0.4044], camera: [1.5104, 0.95, -0.2181] },

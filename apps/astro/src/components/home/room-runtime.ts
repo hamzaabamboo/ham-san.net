@@ -10,7 +10,7 @@ import { roomPhaseForTokyoHour, tokyoTime } from './room-logic';
 
 export type RoomTour = {
   stops: string[];
-  progress: () => number;
+  progress: (reach: number) => number;
   reducedMotion: () => boolean;
   entrySource: () => HTMLElement | null;
 };
@@ -105,7 +105,6 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   if (tour && !mobile) window.addEventListener('pointermove', onPointer, { signal });
   let opened = false;
   let ready = false;
-  let travelled = 0;
   let startWhenReady = enterWhenReady;
   let source: HTMLElement | null = null;
   const enter = (event: Event) => {
@@ -136,21 +135,16 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       redraw();
     }
     if (!reduced) clock += dt;
-    const asked = tour ? Math.min(tour.progress(), world.reach) : 0;
-    travelled =
-      asked - travelled > 0.25 ? THREE.MathUtils.damp(travelled, asked, 2.4, dt || 0.016) : asked;
-    const progress = travelled;
+    const progress = tour?.progress(world.reach) ?? 0;
     const current = reduced ? Math.round(progress) : progress;
     if (current !== previous) redraw();
     previous = current;
     if (reduced) parallax.set(0, 0);
     else parallax.lerp(pointer, 1 - Math.exp(-4.2 * dt));
-    const base = tour
-      ? track(tour.stops, current, aspect, reduced ? 0 : clock, parallax)
-      : entrance();
+    const base = tour ? track(tour.stops, current, aspect, parallax) : entrance();
     const pose =
       (import.meta.env.DEV && freeView()) || (room?.pose(now, dt, base, reduced) ?? base);
-    if (reduced && !dirty && !room?.moving && !world.arriving && travelled === asked) return;
+    if (reduced && !dirty && !room?.moving && !world.arriving) return;
     dirty = false;
     const macro = pose.macro === 1;
     if (macro !== previousMacro) {

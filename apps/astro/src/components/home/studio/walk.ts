@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Bindings } from './bindings';
 import type { World } from './world';
+import type { Point } from './parts';
 import type { bindTargets } from './targets';
 import type { TargetId } from './bindings';
 import type { PlaySession } from '../room-play';
@@ -45,14 +46,14 @@ export const bindWalk = (
     world.keyboard.held.clear();
     route = [];
   };
-  const reset = () => {
-    const { entry, lookAt } = world.navigation;
-    view.eye.set(...entry);
-    view.aim.set(...lookAt);
+  const visit = (eye: Point, aim: Point) => {
+    view.eye.set(...eye);
+    view.aim.set(...aim);
     axis.subVectors(view.aim, view.eye).normalize();
     yaw = Math.atan2(-axis.x, -axis.z);
     pitch = Math.asin(axis.y);
   };
+  const reset = () => visit(world.navigation.entry, world.navigation.lookAt);
   const denied = () => {
     root.dataset.roomPointerLock = 'denied';
     canvas.style.cursor = 'grab';
@@ -113,6 +114,9 @@ export const bindWalk = (
       1 - (2 * (event.clientY - rect.top)) / rect.height
     );
   };
+  const pressesControl = ({ key, target }: KeyboardEvent) =>
+    target instanceof Element &&
+    ((key === 'Enter' && target.closest('a, button')) || (key === ' ' && target.closest('button')));
   const onKey = (event: KeyboardEvent, down: boolean) => {
     if (!root.hasAttribute('data-room-entered')) return;
     if (event.key === 'Escape' && down) {
@@ -120,6 +124,7 @@ export const bindWalk = (
       actions.escape();
       return;
     }
+    if (pressesControl(event)) return;
     const play = actions.play();
     if (play) {
       if (root.dataset.roomPlay === 'typing') {
@@ -221,6 +226,7 @@ export const bindWalk = (
   const held = (key: string) => Number(keys.has(key));
   return {
     reset,
+    visit,
     view,
     inDoorway: () => Math.abs(view.eye.z - threshold) < 0.27,
     lock,

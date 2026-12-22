@@ -46,6 +46,14 @@ export const bindTargets = (
   const targetPosition = (id: TargetId) =>
     new THREE.Vector3(...world.navigation.targets[id].position);
   const targetLabels = new Map<TargetId, HTMLElement>();
+  const labelWidths = new Map<Element, number>();
+  const labelSizes = new ResizeObserver((entries) => {
+    entries.forEach(({ target, borderBoxSize }) => {
+      const width = borderBoxSize[0].inlineSize;
+      if (width) labelWidths.set(target, width);
+    });
+    redraw();
+  });
   targetDefinitions.forEach((target) => {
     if (target.label === false) return;
     const label = document.createElement('button');
@@ -63,6 +71,7 @@ export const bindTargets = (
       if (enabled()) focusTarget(target.id);
     });
     targetLabelsRoot.append(label);
+    labelSizes.observe(label);
     targetLabels.set(target.id, label);
   });
   const accent = getComputedStyle(root).getPropertyValue('--atelier-accent').trim();
@@ -164,7 +173,13 @@ export const bindTargets = (
         'data-room-target-near',
         position.distanceToSquared(camera.position) < nearLabelDistance * nearLabelDistance
       );
-      label.style.left = `${canvasRect.left - rootRect.left + ((projected.x + 1) / 2) * canvasRect.width}px`;
+      const margin = Math.min(canvasRect.width, (labelWidths.get(label) ?? 0) + 16) / 2;
+      const screenX = THREE.MathUtils.clamp(
+        ((projected.x + 1) / 2) * canvasRect.width,
+        margin,
+        canvasRect.width - margin
+      );
+      label.style.left = `${canvasRect.left - rootRect.left + screenX}px`;
       label.style.top = `${canvasRect.top - rootRect.top + screenY}px`;
     });
   };
@@ -266,6 +281,7 @@ export const bindTargets = (
   };
 
   signal.addEventListener('abort', () => {
+    labelSizes.disconnect();
     targetLabelsRoot.replaceChildren();
     pokes.dispose();
     highlightMaterial.dispose();

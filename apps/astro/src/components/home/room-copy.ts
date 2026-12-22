@@ -7,7 +7,7 @@ export const roomCopy = {
     welcome: 'My room',
     title: 'My room',
     intro:
-      'Click the monitor for projects, the paper on the wall for notes, or the shelf for hobbies.',
+      'Click the monitor for projects, the notebook on the low table for notes, or the shelf for hobbies.',
     enter: 'Enter room',
     loading: 'Preparing the room…',
     loadingDescription: 'Loading…',
@@ -78,7 +78,7 @@ export const roomCopy = {
     scene: '操作できる3Dの部屋',
     welcome: '私の部屋',
     title: '私の部屋',
-    intro: 'モニターからプロジェクト、壁のメモからノート、棚から趣味のページを開けます。',
+    intro: 'モニターからプロジェクト、ローテーブルの手帳からノート、棚から趣味のページを開けます。',
     enter: '部屋に入る',
     loading: '部屋を準備しています…',
     loadingDescription: '読み込み中…',
@@ -148,7 +148,8 @@ export const roomCopy = {
     scene: 'ห้องสามมิติที่สำรวจได้',
     welcome: 'ห้องของผม',
     title: 'ห้องของผม',
-    intro: 'คลิกจอเพื่อดูโปรเจกต์ คลิกกระดาษบนผนังเพื่ออ่านบันทึก หรือคลิกชั้นวางเพื่อดูงานอดิเรก',
+    intro:
+      'คลิกจอเพื่อดูโปรเจกต์ คลิกสมุดบนโต๊ะเตี้ยเพื่ออ่านบันทึก หรือคลิกชั้นวางเพื่อดูงานอดิเรก',
     enter: 'เข้าห้อง',
     loading: 'กำลังเตรียมห้อง…',
     loadingDescription: 'กำลังโหลด…',

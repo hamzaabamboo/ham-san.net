@@ -1,9 +1,11 @@
 import { tokyoTime } from './room-logic';
+import { longJump, tourPace } from './tour-pace';
 
 type RoomHomeLifecycle = { root?: HTMLElement; dispose?: () => void };
 const windowWithRoom = window as Window & { __roomHomeLifecycle?: RoomHomeLifecycle };
 const lifecycle = windowWithRoom.__roomHomeLifecycle ?? {};
 windowWithRoom.__roomHomeLifecycle = lifecycle;
+
 const mount = () => {
   const root = document.querySelector<HTMLElement>('[data-room-home]');
   if (!root || lifecycle.root === root) return;
@@ -74,8 +76,6 @@ const mount = () => {
     updateMotion();
     let anchors: number[] = [];
     let exact = 0;
-    let smooth = 0;
-    let last = 0;
     let active = -1;
     const number = root.querySelector<HTMLElement>('[data-tour-number]');
     const caption = root.querySelector<HTMLElement>('[data-tour-caption]');
@@ -87,21 +87,11 @@ const mount = () => {
       jump.setAttribute('aria-label', label);
       jump.title = label;
       jump.addEventListener('click', () => {
-        const far = Math.abs(sections.indexOf(section) - exact) > 1.2;
-        if (!motionEnabled || !far) {
-          section.scrollIntoView({
-            behavior: motionEnabled ? 'smooth' : 'instant',
-            block: 'start'
-          });
-          return;
-        }
-        root.dataset.tourCut = '';
-        window.setTimeout(() => {
-          section.scrollIntoView({ behavior: 'instant', block: 'start' });
-          read();
-          smooth = exact;
-          delete root.dataset.tourCut;
-        }, 240);
+        const far = Math.abs(sections.indexOf(section) - exact) > longJump;
+        section.scrollIntoView({
+          behavior: motionEnabled && !far ? 'smooth' : 'instant',
+          block: 'start'
+        });
       });
       track?.append(jump);
       return jump;
@@ -131,19 +121,13 @@ const mount = () => {
       anchors = sections.map((section) => section.getBoundingClientRect().top + window.scrollY);
       read();
     };
-    const progress = () => {
-      const now = performance.now();
-      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
-      last = now;
-      smooth = !motionEnabled ? exact : smooth + (exact - smooth) * (1 - Math.exp(-6 * dt));
-      if (Math.abs(smooth - exact) < 0.0005) smooth = exact;
-      return smooth;
-    };
+    const pace = tourPace((dark) => root.toggleAttribute('data-tour-cut', dark));
+    const progress = (reach: number) =>
+      pace(Math.min(exact, reach), motionEnabled, performance.now());
     const observer = new ResizeObserver(measure);
     sections.forEach((section) => observer.observe(section));
     window.addEventListener('scroll', read, { passive: true });
     measure();
-    smooth = exact;
     root.dataset.tourConductor = '';
     const enterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-room-enter]'));
     const environment = navigator as Navigator & {

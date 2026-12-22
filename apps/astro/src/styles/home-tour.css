@@ -279,6 +279,9 @@ body:has(.home-experience) .shell-footer {
   z-index: 60;
   pointer-events: auto;
 }
+.room-tour .room-game-layer {
+  z-index: 60;
+}
 .room-tour[data-room-entered] .room-header {
   display: flex;
   position: fixed;

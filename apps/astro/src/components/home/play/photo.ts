@@ -9,6 +9,7 @@ const lengths = [24, 50, 85, 135];
 const shortest = 24;
 const longest = 200;
 const keptPrints = 5;
+const printColumn = 136;
 const subject = new THREE.Vector3(2.5, 1.12, -0.35);
 
 const fovAt = (length: number) => THREE.MathUtils.radToDeg(2 * Math.atan(12 / length));
@@ -47,6 +48,7 @@ const createFinder = (stats: HTMLElement) => {
       },
       true
     );
+    if (size.width > 700) area.right -= printColumn / size.width;
     const wide = (area.right - area.left) * size.width - 32;
     const tall = (area.bottom - area.top) * size.height - 32;
     const ratio = wide > tall ? 3 / 2 : 4 / 5;
@@ -99,6 +101,7 @@ export const photo = (context: PlayContext): PlaySession => {
   let checked = Infinity;
   let taken = 0;
   let pending = false;
+  let closed = false;
   let drag: { from: THREE.Vector2; last: THREE.Vector2; moved: boolean } | undefined;
 
   const chips = lengths.map((value) => {
@@ -121,7 +124,7 @@ export const photo = (context: PlayContext): PlaySession => {
   controls.append(button(copy.shoot, shoot), ...chips);
 
   const keep = (blob: Blob | null) => {
-    if (!blob) return;
+    if (!blob || closed) return;
     taken += 1;
     const link = element('a', 'room-photo-print');
     link.href = URL.createObjectURL(blob);
@@ -262,6 +265,7 @@ export const photo = (context: PlayContext): PlaySession => {
     },
     keyUp: (event) => keys.delete(event.key),
     dispose() {
+      closed = true;
       window.removeEventListener('wheel', onWheel);
       held.forEach((object) => (object.visible = true));
       [...finder.prints.children].forEach(discard);

@@ -29,12 +29,12 @@ export const shot = (
   offset
 });
 
-export const opening = (aspect: number, time: number, pointer: THREE.Vector2) => {
+export const opening = (aspect: number, pointer: THREE.Vector2) => {
   const portrait = aspect < 1.05;
   const distance =
     (portrait ? Math.max(3.4, 3.77 / aspect) : Math.max(2.72, 5.4 / aspect)) * keyPitch;
   const result = shot(
-    [1.04, 1.04 - pointer.y * 0.09, 0.44 - 0.09 * pointer.x - 0.045 * Math.sin(time * 0.49)],
+    [1.04, 1.04 - pointer.y * 0.09, 0.44 - 0.09 * pointer.x],
     keyCenter.toArray(),
     31,
     0,
@@ -139,12 +139,11 @@ export const track = (
   chapters: string[],
   progress: number,
   aspect: number,
-  time: number,
   pointer: THREE.Vector2
 ) => {
   const index = Math.min(chapters.length - 2, Math.floor(progress));
   const to = stops[chapters[index + 1]];
-  const from = index <= 0 ? opening(aspect, time, pointer) : stops[chapters[index]];
+  const from = index <= 0 ? opening(aspect, pointer) : stops[chapters[index]];
   if (!from || !to) return entrance();
   const t = progress - index;
   const view = t <= 0 ? mixShot(from, from, 0) : walk(from, to, t);

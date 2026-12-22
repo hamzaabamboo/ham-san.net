@@ -179,23 +179,45 @@ export const explore = (
     }
     move(() => void content.loadContent(id));
   };
+  const standUp = () => {
+    resting = false;
+    fixed = undefined;
+    lieDownButton.setAttribute('aria-pressed', 'false');
+    delete root.dataset.roomResting;
+  };
   const rest = () => {
-    if (!resting && !enabled()) return;
-    walk.release();
-    resting = !resting;
-    lieDownButton.setAttribute('aria-pressed', String(resting));
-    if (!resting) {
-      delete root.dataset.roomResting;
-      fixed = undefined;
+    if (resting) {
+      standUp();
       move();
       return;
     }
+    if (!enabled()) return;
+    walk.release();
+    resting = true;
+    lieDownButton.setAttribute('aria-pressed', 'true');
     root.dataset.roomResting = 'true';
     fixed = shot([1.895, 0.49, 0.527], [-1.56, 1.07, -0.91], 64, 0.045, 0.16, 0);
     move(() => {
       hint.textContent = window.matchMedia('(pointer: coarse)').matches
         ? copy.mobileResting
         : copy.resting;
+      hint.hidden = false;
+    });
+  };
+
+  const seen = new THREE.Vector3();
+  const useCloset = () => {
+    switches.toggleCloset();
+    const { camera: eye, position } = world.navigation.targets.closet;
+    if (!switches.closet || !eye || play || reading) return;
+    const { x, y, z } = seen.set(...position).project(camera);
+    if (enabled() && Math.abs(x) < 0.7 && Math.abs(y) < 0.9 && z < 1) return;
+    const words = hint.textContent;
+    if (resting) standUp();
+    walk.release();
+    walk.visit(eye, position);
+    move(() => {
+      hint.textContent = words;
       hint.hidden = false;
     });
   };
@@ -241,13 +263,11 @@ export const explore = (
     walk.release();
     clearPlay();
     if (reading || panel.open) content.closePanel();
-    resting = reading = false;
-    fixed = undefined;
+    standUp();
+    reading = false;
     delete root.dataset.roomEntered;
-    delete root.dataset.roomResting;
     delete root.dataset.roomExamine;
     entry.hidden = false;
-    lieDownButton.setAttribute('aria-pressed', 'false');
     exitButton.hidden = reticle.hidden = lightControl.hidden = hint.hidden = true;
     closetButton.hidden = lieDownButton.hidden = true;
     canvas.tabIndex = -1;
@@ -264,12 +284,23 @@ export const explore = (
         const id = link.dataset.roomDestination as TargetId;
         if (!entered || !targetDefinitions.some((item) => item.id === id)) return;
         event.preventDefault();
-        if (id !== 'photos') select(id);
-        else if (enabled()) inspect(id);
+        if (play || reading) return;
+        if (resting) standUp();
+        transition = null;
+        if (id === 'photos') inspect(id);
+        else select(id);
       },
       { signal }
     );
   });
+  playHud.addEventListener(
+    'click',
+    ({ detail }) => {
+      if (detail && play && document.activeElement instanceof HTMLButtonElement)
+        canvas.focus({ preventScroll: true });
+    },
+    { signal }
+  );
   playExit.addEventListener('click', stopPlay, { signal });
   playPage.addEventListener(
     'click',
@@ -282,6 +313,7 @@ export const explore = (
     { signal }
   );
   lieDownButton.addEventListener('click', rest, { signal });
+  closetButton.addEventListener('click', useCloset, { signal });
   exitButton.addEventListener('click', exit, { signal });
   signal.addEventListener('abort', () => {
     clearPlay();

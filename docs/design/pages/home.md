@@ -28,7 +28,7 @@ These rules exist because earlier versions made people dizzy.
 - The horizon stays level. No roll, no motion blur, no idle sway.
 - The camera goes round the room in one direction. Between two chapters it steps back, turns, then walks in.
 - Every chapter has a rest: the camera stands still while its text is read, and moves only in the gap before the next one.
-- A jump of more than one chapter fades through dark for a moment instead of flying across the room.
+- The camera covers at most about one chapter a second. When it falls more than a chapter behind (a jump, fast scrolling, or a room that was still being built), the picture fades to dark and opens again at the right chapter.
 - With motion off, the page shows one still view per chapter.
 
 ## Start-up

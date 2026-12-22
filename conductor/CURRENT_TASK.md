@@ -21,10 +21,12 @@
 - 2026-12-23 後半（f804cb7、ローカルのみ）：Hキーは独立した先行スクリプトで即描画し、部屋は `studio/fit-out.ts` が背後で2段階に組む。実測（本番ビルド）は最初の動きまで1.5秒→0.15〜0.3秒。反射光は `scripts/room-light/bake.sh` で焼いた `light-*.bin`。広い面・窓・照明を変えたら焼き直す。
 - ツアーは水平固定・一方向・章ごとに静止。遠い移動は暗転。規則は `docs/design/pages/home.md`。
 - 追加済み：実景の街と空、歩いて出られるベランダ、服の入ったクローゼット、カメラの作り直しと撮影モード（`play/photo.ts`）、けん玉・ジャグリング・ダーツ・キューブの作り直し、小物の反応（`studio/pokes.ts`）、ほこり（`studio/motes.ts`）、配置の整頓。
-- 写真：毎日12:30のT3定期タスクが `bun run sync:photos --workflow` を実行（鍵不要、GitHubの Import photo catalog を使用）。掲載は `#カメコしてみた` のみ。推し活の私物・ツーショット・チェキは不可。書込み前に必ず画像を見る。2026-12-23 に35件を追加、私的な6件を空にした。`2123105301801115730` は新サイト公開まで保留。
-- 検証：全画面・全操作の第三者レビュー（2回まで）→ 修正 → `BIND=0.0.0.0 prod.sh wait` で 4390 を更新。残り：実機、`main` への push（本番公開のため未許可）、未使用の `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx`。
+- 写真：毎日12:30のT3定期タスクが新着を調べる。`bun run sync:photos --workflow` は `--accept=<投稿ID>` を付けた投稿だけを書く（既定は全て保留）。全画像を見てから許可する。掲載は `#カメコしてみた` のイベント写真のみ。`2123105301801115730` は新サイト公開まで許可しない。
+- 第三者レビュー1回目：12件。全件修正済み（ツアーの速度と暗転は `tour-pace.ts`、キー操作、ヒント表示、収納前への移動、横になったままのリンク、ラベルの端切れ、撮影画面の重なり、ピアノの和音、文言）。確認は `.scratch/recook/review/fixed.sh <jump|room|camera|piano|labels>`。
+- 重い処理は `.scratch/recook/heavy.sh <命令>` 経由（このMacで同時に1つ、10分以内）。`build.sh` でビルド、`detach.sh 4391` で確認用、`detach.sh 4390 0.0.0.0` で閲覧用。残り：実機、`main` への push（本番公開のため未許可）。
 ## 以前の記録
-- 2026-12-17 容量整理：3日以上更新なし・Git管理外・開放中でないNetlifyビルド出力、Astro生成型、HF取得メタデータ4対象を削除（実割当19,091,456B）。Data空き32,535,464→32,635,844KiB。元シーン・チェックポイント・媒体・証拠・履歴・ログは保持。再生成コマンドと保留候補は `.scratch/housekeeping-2026-12-17.json`。ホーム制作の状態・承認は変更しない。
+- 2026-12-17 容量整理：記録は `.scratch/housekeeping-2026-12-17.json`。
+- 2026-12-23 プロジェクト欄の刷新：93件×3言語、手間順（長期運用→集中制作→その場の必要→一発もの）。別ブランチ `projects-refresh`（main から2コミット）。本番公開の承認待ち。素材と投入ツールは `.scratch/projects-refresh/`。
 - 全コンテンツ・雰囲気・体験を保つ。対象のみローカルコミット済み。公開なし。既存の変更は保持。
 - https://ham-san.net/en/ の現行HTML、apps/astro/src/pages/[locale]/index.astro、ADR 0008 が基準。旧ホーム仕様より部屋のスクロールツアー優先。
 - 導入、職歴、制作、参戦、趣味、ノート、写真、入室の8章。自由移動、通常導線、言語、昼夜、動き設定、静止画とSSRを維持。
@@ -50,6 +52,6 @@
 - Projects 埋込は旧入れ子クエリで503。apps/astro/src/graphql/project-reader.tsが翻訳を文書IDでまとめて取得し、.scratch/panorama-projects-resolved.png で200と全57件（31/26）を確認。初回単体11.2秒。グローバルなタイムアウトは変更なし。独自の章テスト・新規公開・プッシュなし。追試完了。.scratch/atelier-touch.mp4 は390×844タッチ入室、726フレーム。ドラッグと床のタップは .scratch/atelier-touch-{initial,drag,move}.jpg。Vite再起動で開発ツールの古い依存関係による504解消、関係リソース200、ページエラー0。最終画面 .scratch/panorama-wrap-final.png。専用ブラウザーとポート4322を停止。https://developer.mozilla.org/en-US/docs/Web/API/Element/requestPointerLock
 ## 旧制作の停止記録（現行要件ではない）
 - Full room remake remains incomplete. Zero generated assets accepted or integrated. Both beanbag candidates rejected; massage-gun process completed, quality not yet reviewed.
-- Source walkthrough: `/Users/vittayapalotai.tanyawat/Downloads/PXL_20261127_101519129.mp4`,2160x3840,60fps,159.529s. Inventory `.scratch/room-item-inventory/inventory.json`:117entries,244crops,17initialinputs;320/9594thumbnailframes plus128closeframes, not full-frame coverage. Further beanbag search112frames found no second complete viewpoint.
+- Source walkthrough: `~/Downloads/PXL_20261127_101519129.mp4`,2160x3840,60fps,159.529s. Inventory `.scratch/room-item-inventory/inventory.json`:117entries,244crops,17initialinputs;320/9594thumbnailframes plus128closeframes, not full-frame coverage. Further beanbag search112frames found no second complete viewpoint.
 - Specs: `conductor/room-spec.md`, `room-model-design-spec.md`, `room-reference-map.md`; source `.blend` `assets/room/room-v2.blend`, working `.scratch/antigravity-room/room-v3.blend`.
 - Preserve approved5.05m main-room floorplan,2same-wall openings/central darts, layout/navigation/motion/day-night/126uniqueACRYLIC_ARTWORK. No kitchen/hangers or generated faces/text/logos on prints. No new lighting/rebake before accepted generated assets integrated.

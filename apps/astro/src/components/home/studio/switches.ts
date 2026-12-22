@@ -107,7 +107,6 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
   );
   curtainButton.addEventListener('click', () => toggleCurtains(false), { signal });
   curtainAuto.addEventListener('click', () => toggleCurtains(true), { signal });
-  closetButton.addEventListener('click', toggleCloset, { signal });
   update();
   return {
     update,
