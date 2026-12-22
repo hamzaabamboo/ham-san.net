@@ -69,11 +69,6 @@ const wordsOf = (project: any) =>
   ]
     .filter(Boolean)
     .join(' ');
-const pictureOf = (project: any, width: number) =>
-  project.media?.[0]?.url
-    ? resolveMedia(project.media[0], width, import.meta.env.PUBLIC_API_URL)
-    : undefined;
-
 if (projectsUnavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
@@ -152,7 +147,9 @@ if (projectsUnavailable) {
             </h2>
             <div class="project-grid">
               {activeProjects.map((project, index) => {
-                const picture = pictureOf(project, 1000);
+                const picture =
+                  project.media?.[0]?.url &&
+                  resolveMedia(project.media[0], 1000, import.meta.env.PUBLIC_API_URL);
                 return (
                   <a
                     class="project-tile"
@@ -200,7 +197,9 @@ if (projectsUnavailable) {
             </h2>
             <div class="project-rows">
               {inactiveProjects.map((project) => {
-                const picture = pictureOf(project, 320);
+                const picture =
+                  project.media?.[0]?.url &&
+                  resolveMedia(project.media[0], 320, import.meta.env.PUBLIC_API_URL);
                 return (
                   <a
                     class="project-row"
