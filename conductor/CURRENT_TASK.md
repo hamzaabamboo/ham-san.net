@@ -12,7 +12,6 @@
 - 参照12件は全合格。黄色い犬の耳だけは写真に写らず推定。モデル0件。L4/A100はHTTP 503で未割当、残高386.63 CU。
 - DINOv3は非ゲートのtimm版を変換し、公式timmモデルと数値照合してから使う。トークンは求めない。
 - 遊び道具は委任先が `studio/toys.ts` のみを担当。印刷物と窓外背景は `prints.txt` から生成。
-- 検証用ブラウザーは窓が隠れると描画が止まる。`--disable-backgrounding-occluded-windows` を付けて起動する。
 - 椅子は生成・検査・配置済み（T4、512、259秒）。TRELLIS出力の色は線形値なので `tools/room-harness/build-room-items.mjs` でsRGBへ変換する。配置は `studio/items.ts`。
 - 所有者指定：3D側に推測させない。全品目で正面・左・右・背面（上から見える物は上面も）を実写付きで先に作画する。手順は `run_views.sh`→`feed.sh`→Colab `conveyor.py`（四面条件で形状生成）→`project4.py`（顔は図から直接、他は部位別に着色）→`painted/` と `checks/`。顔の範囲は `colab/faces.json`。検査合格後に `models/` へ移し、`build-room-items.mjs` で梱包、`studio/items.ts` で配置。
 - 合格・配置済み：椅子、クッション、桃色ぬいぐるみ。全10ゲームの起動と夜間表示は実画面で確認済み。
