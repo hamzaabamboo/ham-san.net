@@ -72,7 +72,7 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
     curtains = reset ? undefined : !(curtains ?? !world.night);
     update();
     hint.hidden = false;
-    hint.textContent = `${copy.curtains} · ${reset ? copy.curtainsAuto : curtains ? copy.curtainsOpen : copy.curtainsClose}`;
+    hint.textContent = `${copy.curtains} · ${reset ? copy.curtainsAuto : curtains ? copy.curtainsClose : copy.curtainsOpen}`;
   };
   const coarse = window.matchMedia('(pointer: coarse)');
   const updateHelp = () => {
