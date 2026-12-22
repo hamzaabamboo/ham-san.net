@@ -1,11 +1,10 @@
 ---
 import { HobbyInteractiveEmbed } from '~/components/hobbies/HobbyInteractiveEmbed';
-import { hobbyStyles } from '~/components/hobbies/hobbyStyles';
+import HobbyPicture from '~/components/hobbies/HobbyPicture.astro';
 import { Markdown } from '~/components/lib/Markdown';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
 import MainLayout from '~/layouts/MainLayout.astro';
-import Eyebrow from '~/components/common/Eyebrow.astro';
 import {
   getHobbyBodyIntro,
   hasExplicitHobbyStatus,
@@ -19,12 +18,17 @@ import {
   getHobbyOverviewDescription,
   getHobbyOverviewSummary
 } from '~/utils/hobby-labels';
-import { withLastGood } from '~/utils/cms-cache';
+import { hobbyObject } from '~/utils/hobby-object';
+import { withQuickLastGood } from '~/utils/cms-cache';
 import { outlineClient, outlineServerUrl } from '~/utils/outline-api';
 import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outline-assets';
 import { getOutlineSettings } from '~/utils/outline-settings';
 import { requireOutlineOk } from '~/utils/outline-response';
-import { cx } from 'styled-system/css';
+import { Glyph } from '~/components/ui/glyph';
+import '~/styles/hobbies.css';
+import '~/styles/hobby-detail.css';
+import '~/styles/hobby-modules.css';
+import '~/styles/reader.css';
 
 export const prerender = false;
 
@@ -57,7 +61,7 @@ const documentId = childId ?? rootId;
 const fetchHobbyDocument = (collectionId: string, id: string) =>
   outlineClient.POST('/documents.info', { body: { collectionId, id } });
 const loadHobbyDocument = (id: string) =>
-  withLastGood(
+  withQuickLastGood(
     `hobby:${id}`,
     async () => {
       const request = await fetchHobbyDocument(settings!['hobbies-collection'], id);
@@ -112,7 +116,7 @@ if (data && childId) {
 const childDocumentsParentId = childId && data?.parentDocumentId ? data.parentDocumentId : data?.id;
 let childDocumentsUnavailable = false;
 const childDocumentsRequest = data
-  ? await withLastGood(`hobby-children:${childDocumentsParentId}`, async () => {
+  ? await withQuickLastGood(`hobby-children:${childDocumentsParentId}`, async () => {
       const request = await outlineClient.POST('/documents.list', {
         body: { parentDocumentId: childDocumentsParentId }
       });
@@ -123,8 +127,6 @@ const childDocumentsRequest = data
     })
   : null;
 const childDocuments = (childDocumentsRequest?.data?.data ?? []).filter(Boolean);
-const backHref = childId ? `/${locale}/hobbies/${rootId}` : `/${locale}/hobbies`;
-const backLabel = childId ? t('hobbies.back-to-parent') : t('hobbies.back-to-hobbies');
 const content = parseHobbyContent({
   title: data?.title ?? '',
   text: data?.text ?? '',
@@ -144,7 +146,7 @@ const effectiveStatus = hasExplicitStatus || hasSourceContent ? content.status :
 const nestedTitles = nestedPages.map((child) => child.title).filter(Boolean);
 const hiddenNestedCount = nestedTitles.length - 3;
 const nestedDescription = [
-  nestedTitles.slice(0, 3).join(' / '),
+  nestedTitles.slice(0, 3).join(', '),
   hiddenNestedCount > 0
     ? String(t('hobbies.more-count')).replace('{count}', String(hiddenNestedCount))
     : ''
@@ -185,9 +187,10 @@ const statusLabel = hasExplicitStatus
     ? t('hobbies.status-inactive')
     : t('hobbies.status-active')
   : undefined;
-const eyebrowLabel =
-  [statusLabel, hasModule ? embedLabel : undefined].filter(Boolean).join(' / ') ||
-  t('common.hobbies');
+const moduleLabel = hasModule ? embedLabel : undefined;
+const object =
+  hobbyObject(data?.title, content.embeds[0]?.type) ??
+  (childId ? hobbyObject(rootTitle) : undefined);
 const banner = resolveHobbyAssetUrl(content.banner);
 const resolvedImages = content.images
   .map((src, index) => ({ src: resolveHobbyAssetUrl(src), alt: content.imageAlts[index] ?? '' }))
@@ -240,199 +243,148 @@ Astro.response.headers.set('CDN-Cache-Control', responseState.cacheControl);
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>
-  <div class={cx(hobbyStyles.detail, 'page-shell', 'hobby-detail')}>
-    <a class={cx(hobbyStyles.detailBack, 'hobby-meta')} href={backHref}>
-      <span aria-hidden="true">←</span>
-      <span>{backLabel}</span>
-    </a>
-
-    {
-      cmsUnavailable && (
-        <section class={hobbyStyles.detailBody}>
-          <div class={hobbyStyles.detailMain}>
-            <div class={hobbyStyles.detailPanel}>
-              <p class={cx(hobbyStyles.detailPanelTitle, 'hobby-meta')}>
-                {t('hobbies.status-unavailable')}
-              </p>
-              <h1 class={hobbyStyles.detailTitle}>{t('hobbies.empty-title')}</h1>
-              <p class={hobbyStyles.detailDescription}>{t('hobbies.empty-description')}</p>
-              <a
-                class={cx(hobbyStyles.detailBack, 'amber-link')}
-                href={`${Astro.url.pathname}${Astro.url.search}`}
-              >
-                {t('hobbies.reload')}
+  {
+    cmsUnavailable ? (
+      <div class="page notice">
+        <h1 class="reader-title">{t('hobbies.empty-title')}</h1>
+        <p>{t('hobbies.empty-description')}</p>
+        <div class="notice-actions">
+          <a class="action" href={`${Astro.url.pathname}${Astro.url.search}`}>
+            {t('hobbies.reload')}
+          </a>
+          <a class="action action-quiet" href={`/${locale}/hobbies`}>
+            {t('hobbies.back-to-hobbies')}
+          </a>
+        </div>
+      </div>
+    ) : (
+      <article
+        class="page hobby"
+        data-reader
+        data-copy-code={t('note.copy-code')}
+        data-copy-link={t('note.copy-link')}
+        data-copied={t('note.copied')}
+        data-copy-failed={t('note.copy-failed')}
+      >
+        <header class="hobby-head">
+          <nav class="reader-back" aria-label={t('note.back')}>
+            <a class="back-link" href={`/${locale}/hobbies`} data-back-to-list>
+              <Glyph name="arrow_back" />
+              {t('hobbies.back-to-hobbies')}
+            </a>
+            {childId && (
+              <a class="text-link" href={`/${locale}/hobbies/${rootId}`}>
+                {rootTitle ?? t('hobbies.back-to-parent')}
               </a>
-            </div>
-          </div>
-        </section>
-      )
-    }
-
-    {
-      !cmsUnavailable && (
-        <section class={hobbyStyles.detailHero}>
-          <div class={hobbyStyles.detailHeadline}>
-            <Eyebrow label={eyebrowLabel} />
-            <h1 class={hobbyStyles.detailTitle}>{data?.title}</h1>
-            {heroDescription && <p class={hobbyStyles.detailDescription}>{heroDescription}</p>}
-            <p class={cx(hobbyStyles.detailUpdated, 'hobby-meta')}>
-              <span>{t('hobbies.last-updated')}</span>
-              <span aria-hidden="true">/</span>
+            )}
+          </nav>
+          <h1 class="reader-title">{data?.title}</h1>
+          {heroDescription && <p class="hobby-lede">{heroDescription}</p>}
+          <p class="hobby-facts">
+            {statusLabel && <span>{statusLabel}</span>}
+            {moduleLabel && <span>{moduleLabel}</span>}
+            <span>
+              {t('hobbies.last-updated')}{' '}
               {content.updatedAt ? (
                 <time datetime={content.updatedAt}>{updatedLabel}</time>
               ) : (
-                <span>{updatedLabel}</span>
+                updatedLabel
               )}
-            </p>
-          </div>
+            </span>
+          </p>
+          {childDocuments.length > 0 && bodyParts.length > 0 && (
+            <nav class="hobby-pages chip-row" aria-label={t('hobbies.learning-resources')}>
+              {nestedPages.map((page, index) => (
+                <a
+                  class="chip"
+                  href={page.href}
+                  aria-current={childDocuments[index].id === data?.id ? 'page' : undefined}
+                >
+                  {page.title}
+                </a>
+              ))}
+            </nav>
+          )}
+        </header>
 
-          {banner && (
-            <div class={hobbyStyles.detailVisual} data-visual="image">
-              <img
-                src={banner}
-                alt=""
-                width="1200"
-                height="900"
-                class={hobbyStyles.detailBanner}
-                onerror="this.closest('[data-visual]')?.remove()"
-              />
+        <div class="hobby-side">
+          <HobbyPicture id={rootId} object={object} banner={banner} eager />
+        </div>
+
+        <div class="hobby-main" data-reader-main>
+          {childDocumentsUnavailable && (
+            <div class="hobby-list">
+              <h2>{t('hobbies.learning-resources')}</h2>
+              <p>{t('hobbies.children-unavailable')}</p>
             </div>
           )}
-        </section>
-      )
-    }
-
-    {
-      !cmsUnavailable && (
-        <section
-          class={hobbyStyles.detailBody}
-          data-has-aside={childDocuments.length > 0 && bodyParts.length > 0}
-        >
-          <div class={hobbyStyles.detailMain}>
-            {childDocumentsUnavailable && (
-              <div class={hobbyStyles.detailPanel}>
-                <p class={cx(hobbyStyles.detailPanelTitle, 'hobby-meta')}>
-                  {t('hobbies.learning-resources')}
-                </p>
-                <p class={hobbyStyles.detailDescription}>{t('hobbies.children-unavailable')}</p>
-              </div>
-            )}
-            {bodyParts.length === 0 &&
-              childDocuments.length === 0 &&
-              !childDocumentsUnavailable && (
-                <div class={hobbyStyles.detailPanel}>
-                  {/* The hero already carries this sentence as its subtitle; repeating it
-                      190px lower in the same face read as an unfiltered dump. The panel
-                      title states the condition, so the panel only needs the way out. */}
-                  <p class={cx(hobbyStyles.detailPanelTitle, 'hobby-meta')}>
-                    {t('hobbies.empty-source-state')}
-                  </p>
-                  <div class={hobbyStyles.detailNested}>
-                    <a href={`/${locale}/hobbies`}>
-                      <span>{t('hobbies.back-to-hobbies')}</span>
-                      <span class="hobby-meta">{t('common.open')}</span>
-                    </a>
-                  </div>
-                </div>
-              )}
-            {bodyParts.length === 0 && childDocuments.length > 0 && (
-              <nav class={hobbyStyles.detailPanel} aria-labelledby="hobby-related-pages">
-                {childId && (
-                  <p class={cx(hobbyStyles.detailPanelTitle, 'hobby-meta')}>
-                    {t('hobbies.empty-source-state')}
-                  </p>
-                )}
-                <h2 id="hobby-related-pages" class={cx(hobbyStyles.detailPanelTitle, 'hobby-meta')}>
-                  {t('hobbies.learning-resources')}
-                </h2>
-                <ul class={hobbyStyles.detailNested} role="list">
-                  {childDocuments.map((child) => (
-                    <li>
-                      <a
-                        href={`/${locale}/hobbies/${rootId}/doc/${child.id}`}
-                        aria-current={child.id === data?.id ? 'page' : undefined}
-                      >
-                        <span>{child.title ?? t('hobbies.untitled')}</span>
-                        {child.id !== data?.id && (
-                          <span class="hobby-meta">{t('common.open')}</span>
-                        )}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-            {bodyParts.map((part) => {
-              if (part.type === 'markdown') {
-                return (
-                  <div class={hobbyStyles.detailSurface}>
-                    <Markdown
-                      content={part.content}
-                      assetsPrefix={outlineAssetPrefix}
-                      assetProxyBasePath={outlineAssetProxyPath}
-                      headingLevelOffset={1}
-                      newTabLabel={t('note.opens-new-tab')}
-                      linkLabels={knownLinkLabelsFrom(t)}
-                      codeLabel={t('common.code-block')}
-                      locale={locale}
-                      tableLabel={t('common.table-region')}
-                    />
-                  </div>
-                );
-              }
-
-              const embed = content.embeds[part.index];
-              if (!embed) return null;
-
-              return (
-                <HobbyInteractiveEmbed
-                  client:visible
-                  {...embedProps}
-                  type={embed.type}
-                  moduleTitle={
-                    embed.label === embed.type
-                      ? getHobbyContentLabel({ hasSource: hasSourceContent, type: embed.type, t })
-                      : embed.label
-                  }
-                  moduleDescription={
-                    hasSourceContent
-                      ? getHobbyOverviewDescription(t, embed.type)
-                      : detailDescription
-                  }
-                />
-              );
-            })}
-          </div>
-
-          {childDocuments.length > 0 && bodyParts.length > 0 && (
-            <aside class={hobbyStyles.detailAside} aria-labelledby="hobby-related-pages-aside">
-              <div class={hobbyStyles.detailPanel}>
-                <h2
-                  id="hobby-related-pages-aside"
-                  class={cx(hobbyStyles.detailPanelTitle, 'hobby-meta')}
-                >
-                  {t('hobbies.learning-resources')}
-                </h2>
-                <ul class={hobbyStyles.detailNested} role="list">
-                  {childDocuments.map((child) => (
-                    <li>
-                      <a
-                        href={`/${locale}/hobbies/${rootId}/doc/${child.id}`}
-                        aria-current={child.id === data?.id ? 'page' : undefined}
-                      >
-                        <span>{child.title ?? t('hobbies.untitled')}</span>
-                        {child.id !== data?.id && (
-                          <span class="hobby-meta">{t('common.open')}</span>
-                        )}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
+          {bodyParts.length === 0 && childDocuments.length === 0 && !childDocumentsUnavailable && (
+            <p class="hobby-empty">{t('hobbies.empty-source-state')}</p>
           )}
-        </section>
-      )
-    }
-  </div>
+          {bodyParts.length === 0 && childDocuments.length > 0 && (
+            <nav class="hobby-list" aria-labelledby="hobby-related-pages">
+              {childId && <p>{t('hobbies.empty-source-state')}</p>}
+              <h2 id="hobby-related-pages">{t('hobbies.learning-resources')}</h2>
+              <ul role="list">
+                {nestedPages.map((page, index) => (
+                  <li>
+                    <a
+                      href={page.href}
+                      aria-current={childDocuments[index].id === data?.id ? 'page' : undefined}
+                    >
+                      {page.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {bodyParts.map((part) => {
+            if (part.type === 'markdown') {
+              return (
+                <div class="reader-body" data-reader-body>
+                  <Markdown
+                    content={part.content}
+                    assetsPrefix={outlineAssetPrefix}
+                    assetProxyBasePath={outlineAssetProxyPath}
+                    headingLevelOffset={1}
+                    newTabLabel={t('note.opens-new-tab')}
+                    linkLabels={knownLinkLabelsFrom(t)}
+                    codeLabel={t('common.code-block')}
+                    locale={locale}
+                    tableLabel={t('common.table-region')}
+                  />
+                </div>
+              );
+            }
+
+            const embed = content.embeds[part.index];
+            if (!embed) return null;
+
+            return (
+              <HobbyInteractiveEmbed
+                client:visible
+                {...embedProps}
+                type={embed.type}
+                moduleTitle={
+                  embed.label === embed.type
+                    ? getHobbyContentLabel({ hasSource: hasSourceContent, type: embed.type, t })
+                    : embed.label
+                }
+                moduleDescription={
+                  hasSourceContent ? getHobbyOverviewDescription(t, embed.type) : detailDescription
+                }
+              />
+            );
+          })}
+        </div>
+        <span class="shell-footer-sr" role="status" data-reader-status />
+      </article>
+    )
+  }
 </MainLayout>
+
+<script>
+  import '~/scripts/back-to-list';
+  import '~/scripts/reader';
+</script>

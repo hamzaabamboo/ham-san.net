@@ -1,0 +1,27 @@
+---
+import { getLangFromUrl } from '~/i18n/utils';
+import { scriptRuns } from '~/utils/content-lang';
+
+interface Props {
+  text: string;
+}
+
+const locale = getLangFromUrl(Astro.url);
+const runs = scriptRuns(Astro.props.text).map((run) => ({
+  ...run,
+  parts: run.text.split(/(?<=[_/])/)
+}));
+---
+
+{
+  runs.map(({ lang, parts }) => (
+    <span lang={lang && lang !== locale ? lang : undefined}>
+      {parts.map((part, index) => (
+        <Fragment>
+          {index > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </span>
+  ))
+}

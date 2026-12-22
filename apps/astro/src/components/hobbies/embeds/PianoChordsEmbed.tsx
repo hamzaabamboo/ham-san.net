@@ -1,20 +1,19 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { getHobbyChordItems } from '~/utils/hobby-chords';
-import { hobbyStyles } from '../hobbyStyles';
 import type { HobbyEmbedProps } from './types';
+import { useReady } from './use-ready';
 
-const whiteKeySemitones = [0, 2, 4, 5, 7, 9, 11];
-const blackKeyAfter = new Set([0, 1, 3, 4, 5]);
-const keyCount = 14;
+const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const middleC = 261.6256;
 
-const pianoKeys = Array.from({ length: keyCount }, (_, index) => {
-  const octave = Math.floor(index / 7);
-  const step = index % 7;
-  const semitone = octave * 12 + whiteKeySemitones[step];
-  const hasBlack = blackKeyAfter.has(step) && index < keyCount - 1;
-  return { semitone, blackSemitone: hasBlack ? semitone + 1 : undefined };
+const pianoKeys = Array.from({ length: 24 }, (_, semitone) => {
+  const name = names[semitone % 12];
+  const octave = Math.floor(semitone / 12);
+  const white =
+    octave * 7 + names.slice(0, (semitone % 12) + 1).filter((n) => n.length === 1).length;
+  return { semitone, black: name.length > 1, column: white, label: `${name}${octave + 4}` };
 });
+const frequencyOf = (semitone: number) => middleC * 2 ** (semitone / 12);
 
 const getChordSemitones = (notes: number[]) =>
   new Set(
@@ -24,21 +23,38 @@ const getChordSemitones = (notes: number[]) =>
     })
   );
 
-type PlayedChord = { name: string; semitones: Set<number> };
+type Played = { name: string; semitones: Set<number>; chord: boolean };
 
 export const PianoChordsEmbed = ({
   body = '',
   audioUnavailableLabel = 'audio unavailable',
   playedLabel = 'Played',
   audioStartsAfterTapLabel = 'Audio starts after a tap.',
-  noChordsLabel = 'No chords are listed yet.'
+  noChordsLabel = 'No chords are listed yet.',
+  moduleTitle
 }: HobbyEmbedProps) => {
-  const [playedChord, setPlayedChord] = useState<PlayedChord | null>(null);
+  const ready = useReady();
+  const [played, setPlayed] = useState<Played | null>(null);
+  const [sounding, setSounding] = useState(false);
+  const [reachable, setReachable] = useState(0);
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<AudioContext | null>(null);
+  const quietTimer = useRef(0);
+  const keysRef = useRef<HTMLDivElement>(null);
+  useEffect(
+    () => () => {
+      window.clearTimeout(quietTimer.current);
+      void audioRef.current?.close();
+    },
+    []
+  );
   const chordItems = getHobbyChordItems(body).filter((chord) => chord.notes);
 
-  const playChord = (name: string, notes: number[]) => {
+  const play = (name: string, notes: number[], chord: boolean) => {
+    setPlayed({ name, chord, semitones: getChordSemitones(notes) });
+    setSounding(true);
+    window.clearTimeout(quietTimer.current);
+    quietTimer.current = window.setTimeout(() => setSounding(false), 900);
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
       setAudioFailed(true);
@@ -65,42 +81,68 @@ export const PianoChordsEmbed = ({
     });
 
     setAudioFailed(false);
-    setPlayedChord({ name, semitones: getChordSemitones(notes) });
+  };
+
+  const walk = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = Math.min(pianoKeys.length - 1, Math.max(0, reachable + step));
+    setReachable(next);
+    keysRef.current?.querySelectorAll('button')[next]?.focus();
   };
 
   if (chordItems.length === 0) {
-    return <p className={hobbyStyles.sourceEmpty}>{noChordsLabel}</p>;
+    return <p className="module-empty">{noChordsLabel}</p>;
   }
 
   return (
-    <div>
-      <div className={hobbyStyles.pianoKeys} aria-hidden="true">
-        {pianoKeys.map((key) => (
-          <span key={key.semitone} data-active={!!playedChord?.semitones.has(key.semitone)}>
-            {key.blackSemitone !== undefined && (
-              <i data-active={!!playedChord?.semitones.has(key.blackSemitone)} />
-            )}
-          </span>
-        ))}
-      </div>
-      <div className={hobbyStyles.pianoControls}>
+    <div className="piano" data-sounding={sounding}>
+      <div className="piano-chords">
         {chordItems.map((item) => (
           <button
             key={item.name}
+            className="chip"
             type="button"
-            data-active={playedChord?.name === item.name}
-            aria-pressed={playedChord?.name === item.name}
-            onClick={() => playChord(item.name, item.notes!)}
+            disabled={!ready}
+            aria-pressed={!!played?.chord && played.name === item.name}
+            onClick={() => play(item.name, item.notes!, true)}
           >
             {item.name}
           </button>
         ))}
       </div>
-      <p className={hobbyStyles.pianoStatus} aria-live="polite">
+      <div
+        className="piano-keys"
+        role="group"
+        aria-label={moduleTitle}
+        ref={keysRef}
+        onKeyDown={walk}
+      >
+        {pianoKeys.map(({ semitone, black, column, label }) => (
+          <button
+            key={semitone}
+            type="button"
+            disabled={!ready}
+            tabIndex={semitone === reachable ? 0 : -1}
+            aria-label={label}
+            data-tone={black ? 'sharp' : 'natural'}
+            data-active={!!played?.semitones.has(semitone)}
+            style={{ '--column': column } as React.CSSProperties}
+            onClick={() => {
+              setReachable(semitone);
+              play(label, [frequencyOf(semitone)], false);
+            }}
+          >
+            {semitone % 12 === 0 && <span aria-hidden="true">{label}</span>}
+          </button>
+        ))}
+      </div>
+      <p className="module-status" aria-live="polite">
         {audioFailed
           ? audioUnavailableLabel
-          : playedChord
-            ? `${playedLabel} ${playedChord.name}`
+          : played
+            ? `${playedLabel} ${played.name}`
             : audioStartsAfterTapLabel}
       </p>
     </div>

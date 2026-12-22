@@ -1,0 +1,66 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { EventernoteReport } from '~/utils/eventernote-types';
+
+interface Props {
+  report: EventernoteReport;
+  format: EventFormat;
+}
+
+const { report, format: f } = Astro.props;
+const { t } = f;
+const artists = report.favoriteArtistAttendance;
+const sum = (key: 'attended' | 'missed' | 'total') =>
+  artists.reduce((total, artist) => total + artist[key], 0);
+const totals = { attended: sum('attended'), missed: sum('missed'), total: sum('total') };
+const overall = totals.total ? (totals.attended / totals.total) * 100 : 0;
+const columns = [
+  t('common.events-report-went-column'),
+  t('common.events-report-missed-column'),
+  t('common.events-report-total-column'),
+  t('common.events-report-rate-column')
+];
+const rows = [
+  ...artists.map((artist) => ({ ...artist, foot: false })),
+  { name: t('common.events-report-total-column'), ...totals, pct: overall, foot: true }
+];
+---
+
+<div class="attendance">
+  <h3 id="attendance-title">{t('common.events-report-favorite-attendance')}</h3>
+  {
+    report.attendanceIncomplete ? (
+      <p class="report-none">{t('events.attendance-unavailable')}</p>
+    ) : artists.length === 0 ? (
+      <p class="report-none">{t('events.attendance-none')}</p>
+    ) : (
+      <table role="table" aria-labelledby="attendance-title">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
+              {t('common.events-report-artist-column')}
+            </th>
+            {columns.map((column) => (
+              <th scope="col" role="columnheader">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((row) => (
+            <tr role="row" data-total={row.foot || undefined} style={`--size: ${row.pct}%`}>
+              <th scope="row" role="rowheader" lang={row.foot ? undefined : f.nameLang}>
+                {row.name}
+              </th>
+              <td role="cell">{f.number(row.attended)}</td>
+              <td role="cell">{f.number(row.missed)}</td>
+              <td role="cell">{f.number(row.total)}</td>
+              <td role="cell">{f.percent(row.pct)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</div>

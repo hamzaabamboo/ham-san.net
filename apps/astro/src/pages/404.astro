@@ -1,108 +1,55 @@
 ---
-import { Container, Flex, Stack } from 'styled-system/jsx';
-import { Text } from '~/components/ui/text';
+import CornerImage from '~/components/common/CornerImage.astro';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
+import '~/styles/missing.css';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
 <MainLayout title={`404 · ${t('common.page-not-found')} | ${t('common.name')}`}>
-  <Container maxW="breakpoint-xl" className="page-shell">
-    {
-      /* Every other page is built on a hard left-aligned spine; centring made this the one
-        page from a different site, and the CTA lost the structural anchor the rest uses. */
-    }
-    <Flex minH="70vh" alignItems="center">
-      <Stack gap="0" maxW="520px">
-        <Text
-          fontFamily="var(--font-display)"
-          fontWeight="400"
-          fontStyle="italic"
-          lineHeight="1"
-          fontSize={{ base: '7xl', md: '8xl' }}
-          color="var(--atelier-fg)"
-          mb="4"
+  <section class="masthead missing" data-missing>
+    <div class="masthead-view" aria-hidden="true">
+      <CornerImage corner="missing" priority />
+      <div class="missing-dark"></div>
+    </div>
+    <div class="masthead-inner missing-inner">
+      <div class="missing-wall">
+        <button
+          type="button"
+          class="missing-switch"
+          aria-pressed="false"
+          aria-label={t('common.light-on')}
+          data-light-switch
         >
-          404
-        </Text>
-
-        <Text
-          as="h1"
-          fontFamily="var(--font-display)"
-          fontWeight="400"
-          lineHeight="1.2"
-          fontSize={{ base: '2xl', md: '3xl' }}
-          color="var(--atelier-fg)"
-          mb="6"
-        >
-          {t('common.not-found-heading')}
-        </Text>
-
-        <Text
-          fontFamily="var(--font-body)"
-          fontSize="14px"
-          lineHeight="1.7"
-          color="var(--atelier-fg-muted)"
-          mb="10"
-        >
-          {t('common.not-found-description')}
-        </Text>
-
-        <Flex gap="3" flexWrap="wrap">
-          <a href={`/${lang}/`} class="not-found-cta blocky-shadow blocky-shadow-hover">
-            {t('common.return-home')}
-          </a>
-          <a href={`/${lang}/projects`} class="not-found-link"> {t('common.projects')} </a>
-          <a href={`/${lang}/contact`} class="not-found-link"> {t('common.contact')} </a>
-        </Flex>
-      </Stack>
-    </Flex>
-  </Container>
+          <span class="missing-rocker"><span class="missing-pilot"></span></span>
+        </button>
+        <p class="missing-hint" aria-hidden="true">
+          <span>{t('common.light-on')}</span>
+          <span>{t('common.light-off')}</span>
+        </p>
+      </div>
+      <div>
+        <h1 class="masthead-title">{t('common.not-found-heading')}</h1>
+        <p class="masthead-lede">{t('common.not-found-description')}</p>
+        <div class="missing-links">
+          <a class="action" href={`/${lang}/`}>{t('common.return-home')}</a>
+          <a class="action action-quiet" href={`/${lang}/projects`}>{t('common.projects')}</a>
+          <a class="action action-quiet" href={`/${lang}/contact`}>{t('common.contact')}</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </MainLayout>
 
-<style>
-  .not-found-cta {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-family: var(--font-body);
-    font-size: 1rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--atelier-on-accent);
-    background: var(--atelier-accent);
-    padding: 0 20px;
-    text-decoration: none;
-  }
-  .not-found-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-family: var(--font-body);
-    font-size: 1rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--atelier-fg-muted);
-    border: 1px solid var(--atelier-line);
-    padding: 0 20px;
-    text-decoration: none;
-    transition:
-      border-color 0.15s ease,
-      color 0.15s ease;
-  }
-  .not-found-link:hover {
-    border-color: var(--atelier-outline);
-    color: var(--atelier-fg);
-  }
-  @media (max-width: 640px) {
-    .not-found-cta,
-    .not-found-link {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-</style>
+<script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('[data-light-switch]');
+    if (!button) return;
+    const lit = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(lit));
+    button.closest('[data-missing]')?.toggleAttribute('data-lit', lit);
+  });
+</script>

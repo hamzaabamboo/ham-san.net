@@ -1,0 +1,194 @@
+---
+import {
+  MdOutlineArrowBack,
+  MdOutlineArrowForward,
+  MdOutlineClose,
+  MdOutlineOpenInFull
+} from 'react-icons/md';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import { projectMonogram } from '~/utils/monogram';
+import '~/styles/gallery.css';
+
+interface Picture {
+  src: string;
+  full: string;
+  thumb: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  title: string;
+  pictures: Picture[];
+}
+
+const { title, pictures } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+const [lead] = pictures;
+const tall = lead.height > lead.width;
+const ratio = tall
+  ? Math.min(0.8, Math.max(0.45, lead.width / lead.height))
+  : Math.min(2.2, Math.max(4 / 3, lead.width / lead.height));
+const several = pictures.length > 1;
+const label = t('project.image-alt').replace('{title}', title);
+const monogram = projectMonogram(title);
+---
+
+<section
+  class="gallery"
+  data-gallery
+  data-shape={tall ? 'tall' : 'wide'}
+  aria-label={label}
+  style={`--ratio:${ratio.toFixed(4)}`}
+>
+  <div class="gallery-track" data-gallery-track>
+    {
+      pictures.map((picture, index) => (
+        <a
+          class="gallery-slide"
+          href={picture.full}
+          data-gallery-slide
+          data-current={index === 0 ? '' : undefined}
+        >
+          <span class="gallery-monogram" aria-hidden="true">
+            {monogram}
+          </span>
+          <img
+            src={picture.src}
+            alt={picture.alt}
+            width={picture.width}
+            height={picture.height}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : undefined}
+            decoding="async"
+            draggable="false"
+            onerror="this.closest('[data-gallery-slide]').dataset.failed='';this.remove()"
+          />
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="gallery-tools">
+    {
+      several && (
+        <div class="gallery-thumbs" data-gallery-thumbs>
+          {pictures.map((picture, index) => (
+            <button
+              type="button"
+              data-gallery-thumb
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              aria-label={t('common.carousel-goto').replace('{n}', String(index + 1))}
+            >
+              <img
+                src={picture.thumb}
+                alt=""
+                width="160"
+                height="100"
+                loading="lazy"
+                decoding="async"
+                onerror="this.remove()"
+              />
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <div class="gallery-buttons">
+      {
+        several && (
+          <>
+            <p class="gallery-count" role="status">
+              <span data-gallery-position>1</span> / {pictures.length}
+            </p>
+            <button
+              type="button"
+              class="gallery-button"
+              data-gallery-step="-1"
+              aria-label={t('common.carousel-previous')}
+            >
+              <MdOutlineArrowBack aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="gallery-button"
+              data-gallery-step="1"
+              aria-label={t('common.carousel-next')}
+            >
+              <MdOutlineArrowForward aria-hidden="true" />
+            </button>
+          </>
+        )
+      }
+      <button
+        type="button"
+        class="gallery-button"
+        data-gallery-open
+        aria-haspopup="dialog"
+        aria-label={t('project.view-full')}
+        title={t('project.view-full')}
+      >
+        <MdOutlineOpenInFull aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <dialog class="viewer" data-gallery-viewer data-lenis-prevent aria-label={label}>
+    <div class="viewer-top">
+      <p class="gallery-count" role="status">
+        {
+          several && (
+            <>
+              <span data-gallery-position>1</span> / {pictures.length}
+            </>
+          )
+        }
+      </p>
+      <button type="button" class="viewer-close" data-gallery-close autofocus>
+        <MdOutlineClose aria-hidden="true" />
+        {t('common.close')}
+      </button>
+    </div>
+    <div class="gallery-track" data-gallery-track>
+      {
+        pictures.map((picture) => (
+          <div class="viewer-slide">
+            <img
+              src={picture.full}
+              alt={picture.alt}
+              width={picture.width}
+              height={picture.height}
+              style={`background-image:url("${picture.src}")`}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+          </div>
+        ))
+      }
+    </div>
+    {
+      several && (
+        <div class="viewer-steps">
+          <button
+            type="button"
+            class="gallery-button"
+            data-gallery-step="-1"
+            aria-label={t('common.carousel-previous')}
+          >
+            <MdOutlineArrowBack aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="gallery-button"
+            data-gallery-step="1"
+            aria-label={t('common.carousel-next')}
+          >
+            <MdOutlineArrowForward aria-hidden="true" />
+          </button>
+        </div>
+      )
+    }
+  </dialog>
+</section>

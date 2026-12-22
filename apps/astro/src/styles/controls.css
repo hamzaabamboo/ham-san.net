@@ -1,0 +1,207 @@
+.section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  scroll-margin-top: 6rem;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.section-title small {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  color: var(--atelier-fg-muted);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.6rem 1.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--atelier-on-accent);
+  text-decoration: none;
+  background: var(--atelier-accent);
+  border: 1px solid var(--atelier-accent);
+  cursor: pointer;
+  transition:
+    background-color var(--quick) ease-out,
+    border-color var(--quick) ease-out,
+    color var(--quick) ease-out;
+}
+
+.action-quiet {
+  color: var(--atelier-fg);
+  background: transparent;
+  border-color: var(--atelier-line);
+}
+
+.action:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid var(--atelier-line);
+  cursor: pointer;
+  transition:
+    background-color var(--quick) ease-out,
+    border-color var(--quick) ease-out,
+    color var(--quick) ease-out,
+    opacity var(--quick) ease-out;
+}
+
+.chip > [data-facet-count] {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--atelier-fg-muted);
+}
+
+.chip:is([aria-current='true'], [aria-pressed='true']) {
+  color: var(--atelier-on-accent);
+  background: var(--atelier-accent);
+  border-color: var(--atelier-accent);
+}
+
+.chip:is([aria-current='true'], [aria-pressed='true']) > [data-facet-count] {
+  color: inherit;
+}
+
+.chip[data-none] {
+  opacity: 0.4;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 52px;
+  padding-inline: 1rem;
+  color: var(--atelier-fg-muted);
+  background: var(--atelier-surface-low);
+  border: 1px solid var(--atelier-line);
+  transition: border-color var(--quick) ease-out;
+}
+
+.field > svg {
+  flex: none;
+  font-size: 1.35rem;
+}
+
+.field:focus-within {
+  border-color: var(--atelier-accent);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  font-size: 1.0625rem;
+  color: var(--atelier-fg);
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.field input::placeholder {
+  color: var(--atelier-outline);
+}
+
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--atelier-fg-muted);
+  text-decoration: none;
+  transition: color var(--quick) ease-out;
+}
+
+.back-link svg {
+  font-size: 1.25rem;
+  transition: translate var(--steady) var(--ease);
+}
+
+.masthead-room-short {
+  display: none;
+}
+
+.text-link {
+  color: var(--atelier-accent-soft);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--atelier-accent) 45%, transparent);
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--quick) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:not(:disabled, .action-quiet):hover {
+    background: var(--atelier-accent-soft);
+    border-color: var(--atelier-accent-soft);
+  }
+  .action-quiet:not(:disabled):hover,
+  .chip:not([aria-current='true'], [aria-pressed='true']):hover {
+    color: var(--atelier-accent-soft);
+    border-color: var(--atelier-accent);
+  }
+  .back-link:hover {
+    color: var(--atelier-accent-soft);
+  }
+  .back-link:hover svg {
+    translate: -0.25rem 0;
+  }
+  .field:hover {
+    border-color: var(--atelier-outline);
+  }
+  .field:focus-within:hover {
+    border-color: var(--atelier-accent);
+  }
+  .text-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:where(button, .action, .chip) {
+  transition-property: background-color, border-color, color, opacity, scale;
+  transition-duration: var(--quick);
+  transition-timing-function: ease-out;
+}
+
+:where(button, .action, .chip):not(:disabled, [data-static]):active {
+  scale: 0.96;
+}
+
+[data-pending] {
+  cursor: progress;
+}
+
+:is(.action, .chip, .shell-nav-link, .site-menu-links a)[data-pending] {
+  animation: waiting 900ms ease-in-out 200ms infinite alternate;
+}
+
+@keyframes waiting {
+  to {
+    opacity: 0.45;
+  }
+}

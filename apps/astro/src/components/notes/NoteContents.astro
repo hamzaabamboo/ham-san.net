@@ -1,0 +1,28 @@
+---
+import type { NoteHeading } from '~/utils/note-text';
+
+interface Props {
+  headings: NoteHeading[];
+  label: string;
+  lang?: string;
+  rail?: boolean;
+}
+
+const { headings, label, lang, rail = false } = Astro.props;
+const top = Math.min(...headings.map(({ level }) => level));
+---
+
+<nav class="note-contents" aria-label={label}>
+  {rail && <p>{label}</p>}
+  <ol role="list" lang={lang}>
+    {
+      headings.map(({ id, level, text }) => (
+        <li>
+          <a class="note-toc-link" href={`#${id}`} data-toc-for={id} data-depth={level - top}>
+            {text}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>

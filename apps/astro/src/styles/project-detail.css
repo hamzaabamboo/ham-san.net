@@ -1,0 +1,223 @@
+.project {
+  padding-block: 0.75rem clamp(4rem, 8vw, 7rem);
+}
+
+.project-sheet {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 0.5rem;
+}
+
+.project-info {
+  min-width: 0;
+}
+
+.project-info h1 {
+  view-transition-name: page-title;
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.project-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  margin-top: 0.9rem;
+  font-size: 0.9375rem;
+  color: var(--atelier-outline);
+}
+
+.project-lede {
+  max-width: 52ch;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.project-links .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-end: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-story {
+  min-width: 0;
+  max-width: 68ch;
+  padding-top: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.project-plate {
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 14vw, 9rem);
+  line-height: 1;
+  color: var(--atelier-outline);
+  background: var(--atelier-surface-low);
+}
+
+@media (min-width: 900px) {
+  .project-sheet {
+    grid-template:
+      'picture info' auto
+      'story info' minmax(0, 1fr) / minmax(0, 1fr) clamp(18rem, 27vw, 25rem);
+    column-gap: clamp(2rem, 3.5vw, 3.5rem);
+  }
+  .gallery,
+  .project-plate {
+    grid-area: picture;
+  }
+  .project-info {
+    grid-area: info;
+  }
+  .project-story {
+    grid-area: story;
+  }
+  .project-sheet-bare {
+    grid-template:
+      'info picture' auto
+      'story picture' minmax(0, 1fr) / minmax(0, 1fr) clamp(16rem, 27vw, 22rem);
+  }
+  .project-plate {
+    align-self: start;
+    aspect-ratio: 1;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 640px) {
+  .project-sheet:not(.project-sheet-bare) .project-info {
+    position: sticky;
+    top: calc(var(--bar) + 1.5rem);
+    align-self: start;
+  }
+}
+
+.project-near {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem clamp(1.25rem, 3vw, 3rem);
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--atelier-line);
+}
+
+.project-near-link {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+  color: var(--atelier-fg);
+  text-decoration: none;
+}
+
+.project-near-link[data-rel='next'] {
+  grid-column: 2;
+  flex-direction: row-reverse;
+  text-align: end;
+}
+
+.project-near-picture {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(6rem, 13vw, 11rem);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--atelier-outline);
+  background: var(--atelier-surface-high);
+}
+
+.project-near-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: scale 500ms var(--ease);
+}
+
+.project-near-text {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.project-near-text small {
+  font-size: 0.9375rem;
+  color: var(--atelier-fg-muted);
+}
+
+.project-near-text strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transition: color var(--quick) ease-out;
+}
+
+.project .notice h1 {
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+@media (max-width: 640px) {
+  .project-near {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-near-link[data-rel='next'] {
+    grid-column: 1;
+    flex-direction: row;
+    text-align: start;
+  }
+  .project-tags .chip {
+    min-height: 44px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-near-link:hover img {
+    scale: 1.04;
+  }
+  .project-near-link:hover strong {
+    color: var(--atelier-accent-soft);
+  }
+}
+
+@media print {
+  .gallery-tools,
+  .project-near,
+  .back-link {
+    display: none;
+  }
+}

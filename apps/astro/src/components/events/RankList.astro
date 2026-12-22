@@ -1,0 +1,54 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+
+interface Props {
+  title: string;
+  note?: string;
+  items: { name: string; count: number; share?: number }[];
+  names?: boolean;
+  format: EventFormat;
+}
+
+const { title, note, items, names = false, format: f } = Astro.props;
+const { t } = f;
+const shown = 12;
+const limit = 50;
+const maximum = Math.max(1, ...items.map(({ count }) => count));
+const groups = [items.slice(0, shown), items.slice(shown, limit)];
+const more =
+  items.length >= limit
+    ? t('events.show-top').replace('{n}', f.number(limit))
+    : t('events.show-all').replace('{n}', f.number(items.length));
+const Rows = groups.map((group, part) => ({ group, start: part * shown + 1 }));
+---
+
+<div class="rank">
+  <h3>{title}</h3>
+  {note && <p class="rank-note">{note}</p>}
+  {
+    Rows.map(({ group, start }) => {
+      const list = (
+        <ol start={start}>
+          {group.map(({ name, count, share }, index) => (
+            <li
+              data-leader={(start === 1 && index === 0) || undefined}
+              style={`--size: ${(count / maximum) * 100}%`}
+            >
+              <span lang={names ? f.nameLang : undefined}>{name}</span>
+              <strong>{f.number(count)}</strong>
+              {share !== undefined && <small>{f.percent(share)}</small>}
+              <i />
+            </li>
+          ))}
+        </ol>
+      );
+      if (start === 1) return list;
+      return group.length ? (
+        <details>
+          <summary>{more}</summary>
+          {list}
+        </details>
+      ) : null;
+    })
+  }
+</div>

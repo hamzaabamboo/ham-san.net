@@ -1,0 +1,74 @@
+import { styled } from 'styled-system/jsx';
+import { formatBareUrlLabel, type KnownLinkLabels } from '~/utils/link-label';
+import { Link } from '../ui/link';
+import { FILENAME_ALT, URL_TEXT } from './markdown-text';
+
+type MarkdownImageProps = { src?: string; alt: string; linkLabels: KnownLinkLabels };
+
+export const MarkdownImage = ({ src, alt, linkLabels }: MarkdownImageProps) => {
+  const caption = FILENAME_ALT.test(alt) ? '' : alt;
+  const plate = (
+    <styled.div
+      display="flex"
+      justifyContent="center"
+      alignItems="center"
+      border="1px solid"
+      borderColor="var(--atelier-line)"
+      maxW="full"
+      // CMS markdown carries no intrinsic dimensions, so nothing can reserve the
+      // exact box. Width/height attributes reserve it but pin the ratio: measured
+      // a 140x200 portrait rendered 538x302. A floor bounds the shift to the
+      // difference from 220px rather than from zero, and distorts nothing.
+      minH="220px"
+      p="1"
+      lineHeight="0"
+      bg="var(--atelier-surface-lowest)"
+      overflow="hidden"
+      // Offscreen images are not laid out until they approach the viewport, and
+      // the browser remembers each box's real size after first render, so the
+      // reserved height converges on the true one instead of staying a guess.
+      contentVisibility="auto"
+      containIntrinsicSize="auto 420px"
+    >
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        style={{
+          // `width: 100%` upscaled small images to the column width and made a
+          // 146px grid cell render a full-width box.
+          maxWidth: '100%',
+          height: 'auto',
+          maxHeight: '70vh',
+          objectFit: 'contain'
+        }}
+      />
+    </styled.div>
+  );
+  if (!caption) return plate;
+  return (
+    <styled.figure display="flex" gap="2" flexDirection="column" maxW="full" m="0">
+      {plate}
+      <styled.figcaption
+        maxW="42rem"
+        color="var(--atelier-fg-muted)"
+        fontSize="0.9375rem"
+        lineHeight="1.6"
+      >
+        {URL_TEXT.test(caption) ? (
+          <Link
+            href={caption.startsWith('www.') ? `https://${caption}` : caption}
+            target="_blank"
+            rel="noreferrer"
+            color="inherit"
+          >
+            {formatBareUrlLabel(caption, undefined, linkLabels)}
+          </Link>
+        ) : (
+          caption
+        )}
+      </styled.figcaption>
+    </styled.figure>
+  );
+};

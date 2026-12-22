@@ -1,11 +1,24 @@
 ---
-import MainLayout from '~/layouts/MainLayout.astro';
 import PageMasthead from '~/components/common/PageMasthead.astro';
-import { Container } from 'styled-system/jsx';
+import PhotoFacetMenu from '~/components/photos/PhotoFacetMenu.astro';
+import PhotoViewer from '~/components/photos/PhotoViewer.astro';
+import { Glyph } from '~/components/ui/glyph';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import type { KamekoEntry } from '~/utils/kameko';
+import MainLayout from '~/layouts/MainLayout.astro';
 import { getPhotoCatalog } from '~/utils/photo-catalog';
+import { photoCount } from '~/utils/photo-count';
+import {
+  facetValues,
+  photoFacets,
+  photoOptions,
+  photoTiles,
+  photoWords,
+  readPhotoFilters,
+  type PhotoFacet,
+  type PhotoTile
+} from '~/utils/photo-gallery';
 import '~/styles/photos.css';
+import '~/styles/photo-viewer.css';
 
 export const prerender = false;
 
@@ -19,9 +32,7 @@ const t = useTranslations(locale);
 const pageTitle = `${t('photos.title')} | ${t('common.name')}`;
 
 const catalog = await getPhotoCatalog().catch(() => null);
-const kamekoEntries = catalog?.entries ?? [];
-const kamekoAccount = catalog?.account;
-const kamekoFetchedAt = catalog?.fetchedAt;
+const entries = catalog?.entries ?? [];
 
 if (catalog) {
   Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=60, must-revalidate');
@@ -32,88 +43,36 @@ if (catalog) {
 }
 
 const params = Astro.url.searchParams;
-const person = params.get('person')?.trim() ?? '';
-const eventFilter = params.get('event')?.trim() ?? '';
-const tag = params.get('tag')?.trim() ?? '';
-const query = params.get('q')?.trim() ?? '';
-
-const personKey = (subject: KamekoEntry['subjects'][number]) => subject.handle ?? subject.name;
-const searchText = (entry: KamekoEntry) =>
-  [
-    entry.event,
-    entry.caption,
-    ...entry.tags,
-    ...entry.subjects.flatMap((subject) => [subject.name, subject.handle ?? ''])
-  ]
-    .join(' ')
-    .toLowerCase();
-
-const matches = (entry: KamekoEntry, skip?: 'person' | 'event' | 'tag') =>
-  (skip === 'person' ||
-    !person ||
-    entry.subjects.some((subject) => personKey(subject).toLowerCase() === person.toLowerCase())) &&
-  (skip === 'event' || !eventFilter || entry.event === eventFilter) &&
-  (skip === 'tag' || !tag || entry.tags.includes(tag)) &&
-  (!query || searchText(entry).includes(query.toLowerCase()));
-
-const entries = kamekoEntries.filter((entry) => matches(entry));
-
-const countBy = <T,>(items: T[], keyOf: (item: T) => string) =>
-  [
-    ...items.reduce((counts, item) => {
-      const key = keyOf(item);
-      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
-      return counts;
-    }, new Map<string, number>())
-  ].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-const countPeople = (source: KamekoEntry[]) =>
-  source
-    .flatMap((entry) => entry.subjects)
-    .reduce((map, subject) => {
-      const key = personKey(subject);
-      const current = map.get(key);
-      map.set(key, { name: subject.name, count: (current?.count ?? 0) + 1 });
-      return map;
-    }, new Map<string, { name: string; count: number }>());
-const peopleMap = countPeople(kamekoEntries.filter((entry) => matches(entry, 'person')));
-if (person && ![...peopleMap.keys()].some((key) => key.toLowerCase() === person.toLowerCase())) {
-  const known = [...countPeople(kamekoEntries)].find(
-    ([key]) => key.toLowerCase() === person.toLowerCase()
-  );
-  if (known) peopleMap.set(known[0], { name: known[1].name, count: 0 });
-}
-const people = [...peopleMap].sort(
-  (a, b) => b[1].count - a[1].count || a[1].name.localeCompare(b[1].name)
-);
-const events = countBy(
-  kamekoEntries.filter((entry) => matches(entry, 'event')),
-  (entry) => entry.event
-);
-if (eventFilter && !events.some(([name]) => name === eventFilter)) events.push([eventFilter, 0]);
-const tags = countBy(
-  kamekoEntries.filter((entry) => matches(entry, 'tag')).flatMap((entry) => entry.tags),
-  (item) => item
-);
-if (tag && !tags.some(([name]) => name === tag)) tags.push([tag, 0]);
-const filtered = Boolean(person || eventFilter || tag || query);
-const tiles = entries.flatMap((entry) => entry.media.map((media) => ({ entry, media })));
-
 const pagePath = `/${locale}/photos`;
-const hrefWith = (key: 'person' | 'event' | 'tag', value: string) => {
+const filters = readPhotoFilters(entries, params);
+const addressWith = (key: string, value: string) => {
   const next = new URLSearchParams(params);
   if (value) next.set(key, value);
   else next.delete(key);
   const search = next.toString();
   return search ? `${pagePath}?${search}` : pagePath;
 };
-const clearQueryHref = (() => {
-  const next = new URLSearchParams(params);
-  next.delete('q');
-  const search = next.toString();
-  return search ? `${pagePath}?${search}` : pagePath;
-})();
-const postCount = new Set(tiles.map((tile) => tile.entry.url)).size;
+const misspelt = photoFacets.find((facet) => (params.get(facet) ?? '') !== filters[facet]);
+if (catalog && misspelt) {
+  return Astro.redirect(addressWith(misspelt, filters[misspelt]));
+}
+
+const keptParams = Array.from(params).filter(([key, value]) => key !== 'q' && value);
+const clearAddress = params.get('roomEmbed') === '1' ? `${pagePath}?roomEmbed=1` : pagePath;
+const filtered = Object.values(filters).some(Boolean);
+const tiles = photoTiles(entries, filters);
+const visibleTiles = tiles.filter(({ visible }) => visible);
+const eagerTiles = new Set(visibleTiles.slice(0, 4));
+const people = photoOptions(entries, filters, 'person');
+const menus: { facet: PhotoFacet; label: string; prefix?: string }[] = [
+  { facet: 'event', label: t('photos.filter-events') },
+  { facet: 'tag', label: t('photos.filter-tags'), prefix: '#' }
+];
+
+const countCopy = {
+  photos: { one: t('photos.photos-one'), other: t('photos.photos-other') },
+  posts: { one: t('photos.posts-one'), other: t('photos.posts-other') }
+};
 const dateFormatter = new Intl.DateTimeFormat(locale, {
   dateStyle: 'medium',
   timeZone: 'Asia/Tokyo',
@@ -123,455 +82,210 @@ const formatDate = (value: string) => dateFormatter.format(new Date(`${value}T00
 const mediaUrl = (url: string, size: 'small' | 'medium' | 'large') =>
   `${url}?format=jpg&name=${size}`;
 const nameSeparator = locale === 'ja' ? '、' : ', ';
-const formatNames = (entry: KamekoEntry) =>
+const namesOf = ({ entry }: PhotoTile) =>
   entry.subjects.map((subject) => subject.name).join(nameSeparator);
-const describe = (entry: KamekoEntry) =>
-  [formatNames(entry), entry.event, formatDate(entry.shotOn)].filter(Boolean).join(' · ');
-const plurals = new Intl.PluralRules(locale);
-const COUNT_MARK = '\u0000';
-const templates = {
-  photos: {
-    one: t('photos.photos-one').replace('{n}', COUNT_MARK),
-    other: t('photos.photos-other').replace('{n}', COUNT_MARK)
-  },
-  posts: {
-    one: t('photos.posts-one').replace('{n}', COUNT_MARK),
-    other: t('photos.posts-other').replace('{n}', COUNT_MARK)
-  }
-};
-const pluralTemplate = (kind: 'photos' | 'posts', n: number) =>
-  templates[kind][plurals.select(n) === 'one' ? 'one' : 'other'];
-const splitCount = (template: string) => template.split(COUNT_MARK) as [string, string];
-const countTemplates = JSON.stringify({ locale, ...templates });
-const [photosPrefix, photosSuffix] = splitCount(pluralTemplate('photos', tiles.length));
-const [postsPrefix, postsSuffix] = splitCount(pluralTemplate('posts', postCount));
+const describe = (tile: PhotoTile) =>
+  [namesOf(tile), tile.entry.event, formatDate(tile.entry.shotOn)]
+    .filter(Boolean)
+    .join(nameSeparator);
+const viewerPhotos = tiles.map((tile) => ({
+  src: mediaUrl(tile.media.url, 'large'),
+  thumb: mediaUrl(tile.media.url, 'small'),
+  alt: tile.media.alt ?? describe(tile),
+  ratio: tile.width / tile.height,
+  name: namesOf(tile),
+  event: tile.entry.event,
+  date: formatDate(tile.entry.shotOn),
+  caption: tile.entry.caption,
+  url: tile.entry.url
+}));
 ---
 
 <MainLayout title={pageTitle} description={t('photos.lede')}>
-  <Container maxW="breakpoint-xl" className="page-shell">
-    <div class="kameko" id="kameko-top">
-      <PageMasthead
-        eyebrow="#カメコしてみた"
-        heading={t('photos.heading')}
-        lede={t('photos.lede')}
-      />
+  <PageMasthead corner="photos" heading={t('photos.heading')} lede={t('photos.lede')} />
 
-      {
-        catalog && (
-          <section class="kameko__filters" aria-label={t('photos.aria-filters')}>
-            <form class="kameko__search" method="get" action={pagePath} role="search">
-              {person && <input type="hidden" name="person" value={person} />}
-              {eventFilter && <input type="hidden" name="event" value={eventFilter} />}
-              {tag && <input type="hidden" name="tag" value={tag} />}
-              <label for="kameko-search">{t('photos.search-label')}</label>
-              <div class="kameko__search-row">
-                <input
-                  id="kameko-search"
-                  name="q"
-                  type="search"
-                  value={query}
-                  placeholder={t('photos.search-placeholder')}
-                  autocomplete="off"
+  {
+    !catalog ? (
+      <div class="page notice" role="status">
+        <h2>{t('photos.unavailable-title')}</h2>
+        <p>{t('photos.unavailable')}</p>
+        <div class="notice-actions">
+          <a class="action" href={Astro.url.pathname}>
+            {t('project.reload')}
+          </a>
+        </div>
+      </div>
+    ) : (
+      <div class="page photos" id="photos-top" data-instant-list data-photos>
+        <section class="photos-tools" aria-label={t('photos.aria-filters')}>
+          <form class="photos-search" method="get" action={pagePath} role="search">
+            {keptParams.map(([key, value]) => (
+              <input type="hidden" name={key} value={value} />
+            ))}
+            <label class="field">
+              <Glyph name="search" />
+              <span class="shell-footer-sr">{t('photos.search-label')}</span>
+              <input
+                type="search"
+                name="q"
+                value={filters.q}
+                autocomplete="off"
+                placeholder={t('photos.search-placeholder')}
+                data-instant-search
+              />
+            </label>
+            <noscript>
+              <button type="submit" class="action">
+                {t('photos.search-submit')}
+              </button>
+            </noscript>
+          </form>
+          <div class="photos-menus">
+            {menus.map(({ facet, label, prefix }) => {
+              const { all, options } = photoOptions(entries, filters, facet);
+              return (
+                <PhotoFacetMenu
+                  facet={facet}
+                  label={label}
+                  allLabel={t('photos.filter-all')}
+                  all={all}
+                  options={options}
+                  chosen={filters[facet]}
+                  hrefFor={(value) => addressWith(facet, value)}
+                  prefix={prefix}
                 />
-                <button type="submit">{t('photos.search-submit')}</button>
-                {query && (
-                  <a href={clearQueryHref} class="kameko__search-clear">
-                    {t('photos.clear-search')}
-                  </a>
-                )}
-              </div>
-            </form>
-
-            <div class="kameko__facet kameko__facet--people">
-              <h2>{t('photos.filter-people')}</h2>
-              <div>
-                <a
-                  href={hrefWith('person', '')}
-                  aria-current={!person ? 'true' : undefined}
-                  aria-label={`${t('photos.filter-all')} · ${t('photos.filter-people')}`}
-                >
-                  {t('photos.filter-all')}
-                </a>
-                {people.map(([key, item]) => (
-                  <a
-                    href={hrefWith('person', key)}
-                    aria-current={person.toLowerCase() === key.toLowerCase() ? 'true' : undefined}
-                  >
-                    {item.name}
-                    <span>{item.count}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            <details class="kameko__facet" open={Boolean(eventFilter) || undefined}>
-              <summary>
-                {t('photos.filter-events')}
-                <span>{events.length}</span>
-              </summary>
-              <div>
-                <a
-                  href={hrefWith('event', '')}
-                  aria-current={!eventFilter ? 'true' : undefined}
-                  aria-label={`${t('photos.filter-all')} · ${t('photos.filter-events')}`}
-                >
-                  {t('photos.filter-all')}
-                </a>
-                {events.map(([name, count]) => (
-                  <a
-                    href={hrefWith('event', name)}
-                    aria-current={eventFilter === name ? 'true' : undefined}
-                  >
-                    {name}
-                    <span>{count}</span>
-                  </a>
-                ))}
-              </div>
-            </details>
-
-            <details class="kameko__facet" open={Boolean(tag) || undefined}>
-              <summary>
-                {t('photos.filter-tags')}
-                <span>{tags.length}</span>
-              </summary>
-              <div>
-                <a
-                  href={hrefWith('tag', '')}
-                  aria-current={!tag ? 'true' : undefined}
-                  aria-label={`${t('photos.filter-all')} · ${t('photos.filter-tags')}`}
-                >
-                  {t('photos.filter-all')}
-                </a>
-                {tags.map(([name, count]) => (
-                  <a href={hrefWith('tag', name)} aria-current={tag === name ? 'true' : undefined}>
-                    #{name}
-                    <span>{count}</span>
-                  </a>
-                ))}
-              </div>
-            </details>
-
-            <p class="kameko__result-line">
-              <span class="kameko__result-counts" role="status" data-kameko-counts={countTemplates}>
-                <span>
-                  <>
-                    <span data-kameko-photo-prefix>{photosPrefix}</span>
-                    <strong data-kameko-photo-count>{tiles.length}</strong>
-                    <span data-kameko-photo-suffix>{photosSuffix}</span>
-                  </>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  <>
-                    <span data-kameko-post-prefix>{postsPrefix}</span>
-                    <strong data-kameko-post-count>{postCount}</strong>
-                    <span data-kameko-post-suffix>{postsSuffix}</span>
-                  </>
-                </span>
-              </span>
-              {filtered && <a href={pagePath}>{t('photos.clear')}</a>}
-            </p>
-          </section>
-        )
-      }
-
-      {
-        entries.length === 0 ? (
-          <p class="kameko__empty" role={catalog ? undefined : 'status'}>
-            {catalog ? t('photos.empty') : t('photos.unavailable')}
+              );
+            })}
+          </div>
+          <p class="photos-result">
+            <span role="status" data-photos-status data-copy={JSON.stringify(countCopy)}>
+              {photoCount(
+                locale,
+                countCopy,
+                visibleTiles.length,
+                new Set(visibleTiles.map(({ entry }) => entry.url)).size
+              )}
+            </span>
+            <a class="text-link" href={clearAddress} data-instant-clear hidden={!filtered}>
+              {t('photos.clear')}
+            </a>
           </p>
-        ) : (
-          <>
-            <p class="kameko__empty" data-kameko-empty hidden>
-              {t('photos.empty')}
-            </p>
-            <ul class="kameko-collage" aria-label={t('photos.aria-grid')}>
-              {tiles.map((tile, index) => (
-                <li
-                  class="kameko-tile"
-                  style={`--w: ${tile.media.width}; --h: ${tile.media.height}`}
-                  data-kameko-card
-                  data-kameko-post={tile.entry.url}
-                >
-                  <a
-                    href={tile.entry.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${t('photos.open-on-x')}: ${describe(tile.entry)}`}
-                  >
-                    <img
-                      src={mediaUrl(tile.media.url, 'small')}
-                      srcset={`${mediaUrl(tile.media.url, 'small')} 680w, ${mediaUrl(tile.media.url, 'medium')} 1200w`}
-                      sizes="(min-width: 900px) 30vw, 50vw"
-                      alt={tile.media.alt ?? describe(tile.entry)}
-                      width={tile.media.width ?? undefined}
-                      height={tile.media.height ?? undefined}
-                      loading={index < 6 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      draggable="false"
-                      referrerpolicy="no-referrer"
-                      data-kameko-image
-                    />
-                    <span class="kameko-tile__caption">
-                      <span class="kameko-tile__name">
-                        {tile.entry.subjects.map((subject, position) => (
-                          <>
-                            {position > 0 && nameSeparator}
-                            <span class="kameko-tile__person">{subject.name}</span>
-                          </>
-                        ))}
-                      </span>
-                      {tile.entry.event && (
-                        <span class="kameko-tile__event">{tile.entry.event}</span>
-                      )}
-                    </span>
-                  </a>
-                  <button
-                    type="button"
-                    class="kameko-tile__expand"
-                    data-kameko-open={index}
-                    aria-label={`${t('photos.view-photo')}: ${describe(tile.entry)}`}
-                  >
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path
-                        d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                      />
-                    </svg>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <a class="kameko__top" href="#kameko-top" data-kameko-top>
-              {t('photos.back-to-top')}
+          <div class="chip-row" role="group" aria-label={t('photos.filter-people')}>
+            <a
+              class="chip"
+              href={addressWith('person', '')}
+              data-facet="person"
+              data-value=""
+              aria-current={String(!filters.person) as 'true' | 'false'}
+            >
+              {t('photos.filter-all')} <span data-facet-count>{people.all}</span>
             </a>
-          </>
-        )
-      }
+            {people.options.map(({ value, name, count }) => (
+              <a
+                class="chip"
+                href={addressWith('person', value)}
+                data-facet="person"
+                data-value={value}
+                data-none={count === 0 && value !== filters.person ? '' : undefined}
+                aria-current={String(value === filters.person) as 'true' | 'false'}
+              >
+                {name} <span data-facet-count>{count}</span>
+              </a>
+            ))}
+          </div>
+        </section>
 
-      <dialog
-        class="kameko-viewer"
-        data-kameko-viewer
-        data-lenis-prevent
-        aria-label={t('photos.view-photo')}
-      >
-        <figure>
-          <img data-viewer-image alt="" draggable="false" referrerpolicy="no-referrer" />
-          <p class="kameko-viewer__error" data-viewer-error hidden>{t('photos.viewer-error')}</p>
-          <figcaption>
-            <p class="kameko-viewer__name" data-viewer-name></p>
-            <p class="kameko-viewer__event" data-viewer-event></p>
-            <p class="kameko-viewer__caption" data-viewer-caption></p>
-            <a data-viewer-link target="_blank" rel="noopener noreferrer">
-              {t('photos.open-on-x')} ↗
-            </a>
-          </figcaption>
-        </figure>
-        <button
-          type="button"
-          class="kameko-viewer__close"
-          data-viewer-close
-          autofocus
-          aria-label={t('photos.viewer-close')}>×</button
-        >
-        <button
-          type="button"
-          class="kameko-viewer__nav"
-          data-viewer-prev
-          aria-label={t('photos.viewer-prev')}>‹</button
-        >
-        <button
-          type="button"
-          class="kameko-viewer__nav"
-          data-viewer-next
-          aria-label={t('photos.viewer-next')}>›</button
-        >
-      </dialog>
-      <script
-        type="application/json"
-        id="kameko-viewer-data"
-        set:html={JSON.stringify(
-          tiles.map((tile) => ({
-            src: mediaUrl(tile.media.url, 'large'),
-            thumb: mediaUrl(tile.media.url, 'small'),
-            alt: tile.media.alt ?? describe(tile.entry),
-            name: formatNames(tile.entry),
-            event: [formatDate(tile.entry.shotOn), tile.entry.event].filter(Boolean).join(' · '),
-            caption: tile.entry.caption,
-            url: tile.entry.url
-          }))
-        ).replace(/</g, '\\u003c')}
-      />
+        <p class="photos-empty" data-instant-empty hidden={visibleTiles.length > 0}>
+          {t('photos.empty')}
+        </p>
 
-      {
-        catalog && (
-          <footer class="kameko__source">
+        <ul
+          class="photo-wall"
+          aria-label={t('photos.aria-grid')}
+          data-photo-wall
+          data-missing={t('photos.tile-error')}
+        >
+          {tiles.map((tile, index) => (
+            <li
+              class="photo"
+              style={`--ratio: ${(tile.width / tile.height).toFixed(4)}`}
+              hidden={!tile.visible}
+              data-item
+              data-post={tile.entry.url}
+              data-starts-post={tile.startsPost ? '' : undefined}
+              data-words={photoWords(tile.entry)}
+              data-person={facetValues(tile.entry, 'person')}
+              data-event={facetValues(tile.entry, 'event')}
+              data-tag={facetValues(tile.entry, 'tag')}
+            >
+              <a
+                href={tile.entry.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t('photos.view-photo')}: ${describe(tile)}`}
+                data-photo={index}
+              >
+                <span class="photo-picture">
+                  <img
+                    src={mediaUrl(tile.media.url, 'small')}
+                    srcset={`${mediaUrl(tile.media.url, 'small')} 680w, ${mediaUrl(tile.media.url, 'medium')} 1200w`}
+                    sizes={`(min-width: 721px) ${Math.round((tile.width / tile.height) * 26)}rem, 33vw`}
+                    alt={tile.media.alt ?? describe(tile)}
+                    width={tile.width}
+                    height={tile.height}
+                    loading={eagerTiles.has(tile) ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable="false"
+                    referrerpolicy="no-referrer"
+                  />
+                </span>
+                <span class="photo-words" aria-hidden="true">
+                  <span class="photo-name">{namesOf(tile)}</span>
+                  <span class="photo-event">
+                    {tile.entry.event || formatDate(tile.entry.shotOn)}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <footer class="photos-source">
+          <div>
             <p>{t('photos.source-note')}</p>
             <p>
               {`${t('photos.posted-by')} `}
-              <a href={`https://x.com/${kamekoAccount}`} target="_blank" rel="noopener noreferrer">
-                @{kamekoAccount}
+              <a
+                class="text-link"
+                href={`https://x.com/${catalog.account}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @{catalog.account}
               </a>
-              {kamekoFetchedAt && (
-                <>
-                  {' · '}
-                  {`${t('photos.updated')} ${formatDate(kamekoFetchedAt.slice(0, 10))}`}
-                </>
+              {catalog.fetchedAt && (
+                <span>
+                  {`${t('photos.updated')} ${formatDate(catalog.fetchedAt.slice(0, 10))}`}
+                </span>
               )}
             </p>
-          </footer>
-        )
-      }
-    </div>
-  </Container>
+          </div>
+          <a class="action action-quiet" href="#photos-top" data-photos-top>
+            {t('photos.back-to-top')}
+          </a>
+        </footer>
+
+        <PhotoViewer />
+        <script
+          type="application/json"
+          data-photo-list
+          set:html={JSON.stringify(viewerPhotos).replace(/</g, '\\u003c')}
+        />
+      </div>
+    )
+  }
 </MainLayout>
 
 <script>
-  const mount = () => {
-    const viewer = document.querySelector<HTMLDialogElement>('[data-kameko-viewer]');
-    if (!viewer) return;
-    const dataNode = document.getElementById('kameko-viewer-data');
-    const photos: Array<{
-      src: string;
-      thumb: string;
-      alt: string;
-      name: string;
-      event: string;
-      caption: string;
-      url: string;
-    }> = dataNode ? JSON.parse(dataNode.textContent ?? '[]') : [];
-    let current = 0;
-    let loadToken = 0;
-    const viewerImage = viewer.querySelector<HTMLImageElement>('[data-viewer-image]');
-    const viewerError = viewer.querySelector<HTMLElement>('[data-viewer-error]');
-    const setViewerState = (state: 'loading' | 'error' | null) => {
-      if (state === 'loading') viewer.dataset.loading = '';
-      else delete viewer.dataset.loading;
-      viewerError?.toggleAttribute('hidden', state !== 'error');
-    };
-
-    const peopleRow = document.querySelector<HTMLElement>('.kameko__facet--people > div');
-    const activePerson = peopleRow?.querySelector<HTMLElement>('a[aria-current="true"]');
-    if (peopleRow && activePerson && peopleRow.scrollWidth > peopleRow.clientWidth) {
-      const previous = activePerson.previousElementSibling as HTMLElement | null;
-      peopleRow.scrollLeft = activePerson.offsetLeft - (previous?.offsetWidth ?? 0) / 2;
-    }
-
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-kameko-card]'));
-    const isHidden = (index: number) => cards[index]?.hasAttribute('hidden') ?? false;
-
-    const show = (index: number, step = 1) => {
-      if (!viewer || photos.length === 0) return;
-      let target = (index + photos.length) % photos.length;
-      for (let tried = 0; isHidden(target) && tried < photos.length; tried++) {
-        target = (target + step + photos.length) % photos.length;
-      }
-      if (isHidden(target)) return;
-      current = target;
-      const photo = photos[current];
-      if (viewerImage) {
-        const token = ++loadToken;
-        const large = new Image();
-        setViewerState('loading');
-        viewerImage.alt = photo.alt;
-        viewerImage.src = photo.thumb;
-        large.referrerPolicy = 'no-referrer';
-        large.onload = () => {
-          if (token !== loadToken) return;
-          viewerImage.src = photo.src;
-          setViewerState(null);
-        };
-        large.onerror = () => {
-          if (token !== loadToken) return;
-          setViewerState(viewerImage.complete && viewerImage.naturalWidth === 0 ? 'error' : null);
-        };
-        large.src = photo.src;
-      }
-      viewer.querySelector('[data-viewer-name]')!.textContent = photo.name;
-      viewer.querySelector('[data-viewer-event]')!.textContent = photo.event;
-      viewer.querySelector('[data-viewer-caption]')!.textContent = photo.caption;
-      viewer.querySelector<HTMLAnchorElement>('[data-viewer-link]')!.href = photo.url;
-      if (!viewer.open) viewer.showModal();
-    };
-
-    document.querySelectorAll<HTMLButtonElement>('[data-kameko-open]').forEach((button) => {
-      button.addEventListener('click', () => show(Number(button.dataset.kamekoOpen)));
-    });
-
-    viewer?.querySelector('[data-viewer-close]')?.addEventListener('click', () => viewer.close());
-    viewer
-      ?.querySelector('[data-viewer-prev]')
-      ?.addEventListener('click', () => show(current - 1, -1));
-    viewer?.querySelector('[data-viewer-next]')?.addEventListener('click', () => show(current + 1));
-    viewer?.addEventListener('click', (event) => {
-      if (event.target === viewer || event.target === viewer.querySelector('figure'))
-        viewer.close();
-    });
-    viewer?.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') show(current - 1, -1);
-      if (event.key === 'ArrowRight') show(current + 1);
-    });
-    let touchStart: number | null = null;
-    viewer?.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'touch') touchStart = event.clientX;
-    });
-    viewer?.addEventListener('pointerup', (event) => {
-      if (touchStart === null) return;
-      const delta = event.clientX - touchStart;
-      touchStart = null;
-      if (Math.abs(delta) > 48) show(current + (delta < 0 ? 1 : -1), delta < 0 ? 1 : -1);
-    });
-
-    const countsNode = document.querySelector<HTMLElement>('[data-kameko-counts]');
-    const countTemplates: {
-      locale: string;
-      photos: { one: string; other: string };
-      posts: { one: string; other: string };
-    } | null = countsNode ? JSON.parse(countsNode.dataset.kamekoCounts ?? 'null') : null;
-    const setCount = (kind: 'photo' | 'post', total: number) => {
-      if (!countTemplates) return;
-      const templates = kind === 'photo' ? countTemplates.photos : countTemplates.posts;
-      const form =
-        new Intl.PluralRules(countTemplates.locale).select(total) === 'one' ? 'one' : 'other';
-      const [prefix, suffix] = templates[form].split('\u0000');
-      const set = (part: string, value: string) => {
-        const node = document.querySelector(`[data-kameko-${kind}-${part}]`);
-        if (node) node.textContent = value;
-      };
-      set('prefix', prefix);
-      set('count', String(total));
-      set('suffix', suffix);
-    };
-    const syncVisible = () => {
-      const visible = cards.filter((card) => !card.hasAttribute('hidden'));
-      setCount('photo', visible.length);
-      setCount('post', new Set(visible.map((card) => card.dataset.kamekoPost)).size);
-      const empty = visible.length === 0;
-      document.querySelector('[data-kameko-empty]')?.toggleAttribute('hidden', !empty);
-      document.querySelector('.kameko-collage')?.toggleAttribute('hidden', empty);
-      document.querySelector('[data-kameko-top]')?.toggleAttribute('hidden', empty);
-    };
-    let syncTimer = 0;
-    const hideRemoved = (image: HTMLImageElement) => {
-      image.closest<HTMLElement>('[data-kameko-card]')?.setAttribute('hidden', '');
-      window.clearTimeout(syncTimer);
-      syncTimer = window.setTimeout(syncVisible, 300);
-    };
-    document
-      .querySelectorAll<HTMLImageElement>('img[data-kameko-image], [data-viewer-image]')
-      .forEach((image) => {
-        if (image.matches('[data-kameko-image]')) {
-          if (image.complete && image.naturalWidth === 0) hideRemoved(image);
-          image.addEventListener('error', () => hideRemoved(image), { once: true });
-        } else {
-          image.addEventListener('error', () => setViewerState('error'));
-        }
-        image.addEventListener('contextmenu', (event) => event.preventDefault());
-        image.addEventListener('dragstart', (event) => event.preventDefault());
-      });
-  };
-
-  document.addEventListener('astro:page-load', mount);
+  import '~/scripts/photos';
 </script>

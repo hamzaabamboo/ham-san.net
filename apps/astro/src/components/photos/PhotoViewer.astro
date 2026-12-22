@@ -1,0 +1,55 @@
+---
+import { Glyph } from '~/components/ui/glyph';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<dialog
+  class="photo-viewer"
+  data-photo-viewer
+  data-lenis-prevent
+  data-position={t('photos.viewer-position')}
+  aria-label={t('photos.view-photo')}
+>
+  <div class="photo-viewer-stage" data-viewer-stage>
+    <img data-viewer-image alt="" draggable="false" referrerpolicy="no-referrer" />
+    <p class="photo-viewer-error" role="status" data-viewer-error hidden>
+      {t('photos.viewer-error')}
+    </p>
+  </div>
+  <div class="photo-viewer-about">
+    <div class="photo-viewer-words" aria-live="polite">
+      <p class="photo-viewer-name" data-viewer-name></p>
+      <p class="photo-viewer-event" data-viewer-event></p>
+      <p class="photo-viewer-date" data-viewer-date></p>
+      <p class="photo-viewer-caption" lang="ja" data-viewer-caption></p>
+    </div>
+    <a class="action action-quiet" data-viewer-link target="_blank" rel="noopener noreferrer">
+      <Glyph name="open_in_new" />
+      {t('photos.open-on-x')}
+    </a>
+    <div class="photo-viewer-steps">
+      <button type="button" data-viewer-step="-1" aria-label={t('photos.viewer-prev')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+        </svg>
+      </button>
+      <p data-viewer-position></p>
+      <button type="button" data-viewer-step="1" aria-label={t('photos.viewer-next')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="photo-viewer-close"
+    data-viewer-close
+    autofocus
+    aria-label={t('photos.viewer-close')}
+  >
+    <Glyph name="close" />
+  </button>
+</dialog>

@@ -1,0 +1,95 @@
+---
+import { FaGithub, FaGlobe } from 'react-icons/fa';
+import { formatMonthYear, parseDate } from 'utils/date';
+import { resolveMedia } from 'utils/media';
+import type { ProjectPreviewFragment } from '~/graphql/generated/client';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import { projectMonogram } from '~/utils/monogram';
+import { projectLinks } from '~/utils/project-links';
+
+interface Props {
+  project: ProjectPreviewFragment;
+  layout?: 'tile' | 'row';
+}
+
+const { project, layout = 'tile' } = Astro.props;
+const locale = getLangFromUrl(Astro.url);
+const t = useTranslations(locale);
+const { title, description, slug, date, category } = project;
+const row = layout === 'row';
+const file = project.media?.[0] ?? project.banner;
+const picture = row
+  ? resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL)
+  : resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL);
+const lang = project.locale && project.locale !== locale ? project.locale : undefined;
+const when = date ? formatMonthYear(parseDate(date as string), locale) : undefined;
+const links = projectLinks(project.links);
+const outside = [
+  { link: links.find(({ kind }) => kind === 'site'), label: t('project.visit-site') },
+  { link: links.find(({ kind }) => kind === 'source'), label: t('project.source-code') }
+];
+---
+
+<div class:list={['linked-project', { 'linked-project-row': row }]}>
+  <a class={row ? 'project-row' : 'project-tile'} href={`/${locale}/projects/${slug}`}>
+    <span class={row ? 'project-row-picture' : 'project-tile-picture'}>
+      <span aria-hidden="true">{projectMonogram(title)}</span>
+      {
+        picture && (
+          <img
+            src={picture.src}
+            alt=""
+            width={picture.width ?? 960}
+            height={picture.height ?? 600}
+            loading="lazy"
+            onerror="this.remove()"
+          />
+        )
+      }
+    </span>
+    {
+      row ? (
+        <>
+          <h3 lang={lang}>{title}</h3>
+          <span class="project-row-text" lang={lang}>
+            {description}
+          </span>
+          <span class="project-row-year">{when}</span>
+        </>
+      ) : (
+        <>
+          <span class="project-tile-head">
+            <h3 lang={lang}>{title}</h3>
+            <span>{when}</span>
+          </span>
+          <span class="project-tile-text" lang={lang}>
+            {description}
+          </span>
+          {category?.name && (
+            <span class="project-tile-tech" lang={lang}>
+              {category.name}
+            </span>
+          )}
+        </>
+      )
+    }
+  </a>
+  <span class="linked-project-out">
+    {
+      outside.map(
+        ({ link, label }) =>
+          link && (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              title={label}
+              aria-label={`${label}: ${title} ${t('note.opens-new-tab')}`}
+            >
+              {link.kind === 'site' ? <FaGlobe /> : <FaGithub />}
+            </a>
+          )
+      )
+    }
+  </span>
+</div>

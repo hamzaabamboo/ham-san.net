@@ -1,4 +1,3 @@
-import { hobbyStyles } from '../hobbyStyles';
 import { cleanSourceText, getListItems, getMarkdownSection } from './source';
 import type { HobbyEmbedProps } from './types';
 
@@ -44,29 +43,31 @@ export const DartsBoardEmbed = ({
   const gearGroups = parseGearGroups(body);
 
   if (stats.length === 0 && gearGroups.length === 0) {
-    return <p className={`${hobbyStyles.sourceEmpty} hobby-meta`}>{noDartsDataLabel}</p>;
+    return <p className="module-empty">{noDartsDataLabel}</p>;
   }
 
   return (
-    <div className={hobbyStyles.dartsBoard}>
+    <div className="darts">
       {stats.length > 0 && (
-        <div className={hobbyStyles.dartsStats}>
+        <dl className="darts-stats">
           {stats.map((stat) => (
             <div key={stat.label}>
-              <span>{stat.label}</span>
-              <strong>{stat.value}</strong>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
       {gearGroups.length > 0 && (
-        <div className={hobbyStyles.dartsGear}>
+        <div className="darts-gear">
           {gearGroups.map((group) => (
             <section key={group.label}>
-              <span>{group.label}</span>
-              {group.items.map((item) => (
-                <p key={item}>{item}</p>
-              ))}
+              <h3>{group.label}</h3>
+              <ul role="list">
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </section>
           ))}
         </div>

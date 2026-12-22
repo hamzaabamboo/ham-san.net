@@ -1,16 +1,12 @@
 ---
-import { FaArrowLeft } from 'react-icons/fa';
-import { Box, Container, Grid, GridItem, HStack, Stack, Wrap } from 'styled-system/jsx';
 import { formatMonthSpan, formatMonthYear, parseDate } from 'utils/date';
 import { toKebabCase } from 'utils/kebab-case';
 import { Markdown } from '~/components/lib/Markdown';
-import { ProjectCard } from '~/components/projects/ProjectCard';
-import { TagBadge } from '~/components/tags/TagBadge';
-import { Heading } from '~/components/ui/heading';
-import { Link } from '~/components/ui/link';
-import { Text } from '~/components/ui/text';
+import PageMasthead from '~/components/common/PageMasthead.astro';
+import ProjectTile from '~/components/projects/ProjectTile.astro';
+import { Glyph } from '~/components/ui/glyph';
 import { graphQLSdk } from '~/graphql';
-import { withLastGood } from '~/utils/cms-cache';
+import { withQuickLastGood } from '~/utils/cms-cache';
 import type {
   ExperienceFragment,
   GetTagBySlugQuery,
@@ -20,9 +16,10 @@ import type {
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
 import MainLayout from '~/layouts/MainLayout.astro';
-import Eyebrow from '~/components/common/Eyebrow.astro';
-import SectionHeading from '~/components/common/SectionHeading.astro';
+import { groupProjectsByActivity } from '~/utils/project-groups';
 import { sortTags, tagSlug } from '~/utils/tags';
+import '~/styles/projects.css';
+import '~/styles/tags.css';
 
 export const prerender = false;
 
@@ -36,13 +33,13 @@ if (!validateLocale(locale)) {
 let tagData: TagData | undefined;
 let tagUnavailable = false;
 try {
-  tagData = await withLastGood(
+  tagData = await withQuickLastGood(
     `tag:${slug}`,
     async () => {
       const data = await graphQLSdk.getTagBySlug({ slug });
       let tag = data?.tags?.[0] ?? undefined;
       if (!tag) {
-        const aboutData = await withLastGood('about:en', () =>
+        const aboutData = await withQuickLastGood('about:en', () =>
           graphQLSdk.fetchAboutMe({ locale: 'en' })
         );
         const match = (aboutData.tags ?? []).find(
@@ -96,263 +93,173 @@ const contentLangOf = (recordLocale?: string | null) =>
 const nonNullTags = (tags: Array<TagFragment | null>) => tags.filter((t): t is TagFragment => !!t);
 const isCurrentTag = (tag: TagFragment) =>
   tagSlug(tag) === slug || (!!tag.slug && tag.slug === tagData?.slug);
+const { active, inactive } = groupProjectsByActivity(
+  projectItems as Array<Omit<ProjectPreviewFragment, 'isActive'> & { isActive?: boolean }>
+) as { active: ProjectPreviewFragment[]; inactive: ProjectPreviewFragment[] };
 const pageTitle = `${title ?? t('common.tags')} | ${t('common.name')}`;
 
 if (tagUnavailable) {
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=86400, must-revalidate');
+  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 }
 ---
 
 <MainLayout title={pageTitle}>
-  <Container maxW="breakpoint-xl" py="8" w="full">
-    <Stack gap="8">
-      <Link
-        href={`/${locale}/tags`}
-        display="inline-flex"
-        alignItems="center"
-        alignSelf="start"
-        minH="44px"
-      >
-        <Wrap
-          fontSize="xs"
-          fontFamily="var(--font-code)"
-          alignItems="center"
-          color="var(--atelier-fg-muted)"
-          _hover={{ color: 'var(--atelier-accent)' }}
-        >
-          <FaArrowLeft />
-          <Text>{t('project.back-to-tags')}</Text>
-        </Wrap>
-      </Link>
+  <PageMasthead
+    corner="tags"
+    heading={tagUnavailable ? t('project.tag-detail-empty-title') : (title ?? t('common.tags'))}
+    lede={tagUnavailable ? undefined : typeLabel}
+  >
+    <div class="tag-ways">
+      <a class="back-link tag-back" href={`/${locale}/tags`} data-back-to-list>
+        <Glyph name="arrow_back" />
+        {t('project.back-to-tags')}
+      </a>
       {
-        tagUnavailable && (
-          <Stack
-            gap="4"
-            alignItems="center"
-            textAlign="center"
-            py="12"
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            bg="var(--atelier-surface-low)"
-            p={{ base: '8', md: '12' }}
-          >
-            <Text
-              fontFamily="var(--font-code)"
-              fontSize="10px"
-              textTransform="uppercase"
-              letterSpacing="0.12em"
-              color="var(--atelier-outline)"
-            >
-              {t('note.status-unavailable')}
-            </Text>
-            <Heading as="h1" fontSize={{ base: '3xl', md: '4xl' }}>
-              {t('project.tag-detail-empty-title')}
-            </Heading>
-            <Text color="var(--atelier-fg-muted)" maxW="md" lineHeight="1.7">
-              {t('project.tag-detail-empty-description')}
-            </Text>
-            <Wrap gap="6" justifyContent="center">
-              <Link
-                href={Astro.url.pathname}
-                display="inline-flex"
-                alignItems="center"
-                minH="44px"
-                className="amber-link"
-              >
-                {t('project.reload')}
-              </Link>
-              <Link
-                href={`/${locale}/projects`}
-                display="inline-flex"
-                alignItems="center"
-                minH="44px"
-                className="amber-link"
-              >
-                {t('common.projects')}
-              </Link>
-            </Wrap>
-          </Stack>
-        )
-      }
-      {
-        !tagUnavailable && (
+        experienceItems.length > 0 && projectItems.length > 0 && (
           <>
-            <Stack gap="4" className="page-header-rule" py="2">
-              <Eyebrow label={t('common.tags')} />
-              <Stack gap="1">
-                <Heading as="h1" fontSize={{ base: '5xl', md: '7xl' }}>
-                  {title}
-                </Heading>
-                <Wrap fontSize="sm" color="var(--atelier-outline)" fontFamily="var(--font-code)">
-                  {typeLabel && <Text>{typeLabel}</Text>}
-                </Wrap>
-              </Stack>
-            </Stack>
-
-            {experienceItems.length > 0 && <SectionHeading label={t('common.experiences')} />}
-            {experienceItems.map((experience) => {
-              const {
-                title,
-                content,
-                position,
-                tags,
-                start,
-                end,
-                locale: recordLocale
-              } = experience;
-              const recordLang = contentLangOf(recordLocale);
-              const startDate = start ? parseDate(start as string) : null;
-              const endDate = end ? parseDate(end as string) : null;
-              const duration = startDate
-                ? formatMonthSpan(startDate, endDate ?? new Date(), locale)
-                : '';
-              return (
-                <Stack
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                  bg="var(--atelier-surface-low)"
-                  p="6"
-                  maxW="calc(70ch + token(spacing.12))"
-                >
-                  <Heading as="h3" fontSize={{ base: '2xl', md: '3xl' }} lang={recordLang}>
-                    {title}
-                  </Heading>
-                  <Wrap
-                    fontSize="sm"
-                    color="var(--atelier-outline)"
-                    fontFamily="var(--font-code)"
-                    columnGap="3"
-                    rowGap="1"
-                  >
-                    {position && (
-                      <Text color="var(--atelier-fg-muted)" lang={recordLang}>
-                        {position}
-                      </Text>
-                    )}
-                    {position && startDate && (
-                      <Text aria-hidden="true" display={{ base: 'none', md: 'inline' }}>
-                        |
-                      </Text>
-                    )}
-                    {startDate && (
-                      <Text>
-                        {formatMonthYear(startDate, locale)} –{' '}
-                        {endDate ? formatMonthYear(endDate, locale) : t('common.present')}
-                        {duration && (
-                          <Text as="span" whiteSpace="nowrap">
-                            {t('project.duration-span').replace('{duration}', duration)}
-                          </Text>
-                        )}
-                      </Text>
-                    )}
-                  </Wrap>
-                  {tags && (
-                    <HStack alignItems="start" gap="2">
-                      <Text
-                        fontFamily="var(--font-code)"
-                        fontSize="xs"
-                        color="var(--atelier-outline)"
-                        display="flex"
-                        alignItems="center"
-                        minH="44px"
-                      >
-                        {t('common.tags')}
-                      </Text>
-                      <Wrap columnGap="2" rowGap="0">
-                        {sortTags(nonNullTags(tags)).map(
-                          (tag) =>
-                            tag &&
-                            (isCurrentTag(tag) ? (
-                              <Box
-                                display="inline-flex"
-                                alignItems="center"
-                                justifyContent="center"
-                                minW="44px"
-                                minH="44px"
-                                aria-current="page"
-                              >
-                                <TagBadge tag={tag} size="sm" current />
-                              </Box>
-                            ) : (
-                              <Link
-                                href={`/${locale}/tags/${tagSlug(tag)}`}
-                                display="inline-flex"
-                                alignItems="center"
-                                justifyContent="center"
-                                minW="44px"
-                                minH="44px"
-                                className="group"
-                              >
-                                <TagBadge tag={tag} size="sm" interactive />
-                              </Link>
-                            ))
-                        )}
-                      </Wrap>
-                    </HStack>
-                  )}
-                  {/* The card body ran the full 1070px container — about 130 characters a
-                      line, against ~70 on every other prose surface on the site. */}
-                  {content && (
-                    <Box maxW="70ch">
-                      <div lang={recordLang}>
-                        <Markdown
-                          content={content}
-                          headingLevelOffset={3}
-                          newTabLabel={t('note.opens-new-tab')}
-                          linkLabels={knownLinkLabelsFrom(t)}
-                          codeLabel={t('common.code-block')}
-                          locale={locale}
-                        />
-                      </div>
-                    </Box>
-                  )}
-                </Stack>
-              );
-            })}
-            {projectItems.length > 0 && (
-              <>
-                <SectionHeading label={t('common.projects')} />
-                <Grid
-                  gridTemplateColumns="repeat(auto-fill, minmax(min(100%, 300px), 1fr))"
-                  alignItems={{ base: 'start', md: 'stretch' }}
-                  gap="8"
-                >
-                  {projectItems.map((project) => (
-                    <GridItem>
-                      <ProjectCard data={project} locale={locale} />
-                    </GridItem>
-                  ))}
-                </Grid>
-              </>
-            )}
-            {experienceItems.length === 0 && projectItems.length === 0 && (
-              <Stack
-                gap="4"
-                alignItems="start"
-                border="1px solid"
-                borderColor="var(--atelier-line)"
-                bg="var(--atelier-surface-low)"
-                p={{ base: '6', md: '8' }}
-              >
-                <Text color="var(--atelier-fg-muted)" lineHeight="1.7">
-                  {t('project.tag-empty')}
-                </Text>
-                <Link
-                  href={`/${locale}/tags`}
-                  display="inline-flex"
-                  alignItems="center"
-                  minH="44px"
-                  className="amber-link"
-                >
-                  {t('project.back-to-tags')}
-                </Link>
-              </Stack>
-            )}
+            <a class="chip" href="#tag-jobs">
+              {t('common.experiences')} <span data-facet-count>{experienceItems.length}</span>
+            </a>
+            <a class="chip" href="#tag-projects">
+              {t('common.projects')} <span data-facet-count>{projectItems.length}</span>
+            </a>
           </>
         )
       }
-    </Stack>
-  </Container>
+    </div>
+  </PageMasthead>
+
+  {
+    tagUnavailable && (
+      <div class="page notice">
+        <p>{t('project.tag-detail-empty-description')}</p>
+        <div class="notice-actions">
+          <a class="action" href={Astro.url.pathname}>
+            {t('project.reload')}
+          </a>
+          <a class="action action-quiet" href={`/${locale}/projects`}>
+            {t('common.projects')}
+          </a>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    !tagUnavailable && (
+      <div class="page tag-detail">
+        {experienceItems.length > 0 && (
+          <section aria-labelledby="tag-jobs">
+            <h2 class="section-title" id="tag-jobs" tabindex="-1">
+              {t('common.experiences')} <small>{experienceItems.length}</small>
+            </h2>
+            <div class="tag-jobs">
+              {experienceItems.map((experience) => {
+                const recordLang = contentLangOf(experience.locale);
+                const startDate = experience.start ? parseDate(experience.start as string) : null;
+                const endDate = experience.end ? parseDate(experience.end as string) : null;
+                const duration = startDate
+                  ? formatMonthSpan(startDate, endDate ?? new Date(), locale)
+                  : '';
+                return (
+                  <article class="tag-job">
+                    <header>
+                      <h3 lang={recordLang}>{experience.title}</h3>
+                      {experience.position && <p lang={recordLang}>{experience.position}</p>}
+                      {startDate && (
+                        <p class="tag-job-when">
+                          {formatMonthYear(startDate, locale)} –{' '}
+                          {endDate ? formatMonthYear(endDate, locale) : t('common.present')}
+                          {duration && (
+                            <span>
+                              {t('project.duration-span').replace('{duration}', duration)}
+                            </span>
+                          )}
+                        </p>
+                      )}
+                    </header>
+                    <div class="tag-job-body">
+                      {experience.content && (
+                        <div class="tag-job-text" lang={recordLang}>
+                          <Markdown
+                            content={experience.content}
+                            headingLevelOffset={3}
+                            newTabLabel={t('note.opens-new-tab')}
+                            linkLabels={knownLinkLabelsFrom(t)}
+                            codeLabel={t('common.code-block')}
+                            locale={locale}
+                          />
+                        </div>
+                      )}
+                      {experience.tags && (
+                        <ul class="tag-chips" aria-label={t('common.tags')}>
+                          {sortTags(nonNullTags(experience.tags)).map((tag) => (
+                            <li>
+                              {isCurrentTag(tag) ? (
+                                <span class="chip tag-chip-here" aria-current="page">
+                                  {tag.title}
+                                </span>
+                              ) : (
+                                <a class="chip" href={`/${locale}/tags/${tagSlug(tag)}`}>
+                                  {tag.title}
+                                </a>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {projectItems.length > 0 && (
+          <section aria-labelledby="tag-projects">
+            <h2 class="section-title" id="tag-projects" tabindex="-1">
+              {t('common.projects')} <small>{projectItems.length}</small>
+            </h2>
+            {active.length > 0 && (
+              <div class="project-grid">
+                {active.map((project) => (
+                  <ProjectTile project={project} />
+                ))}
+              </div>
+            )}
+            {inactive.length > 0 && (
+              <div class="tag-older">
+                <p id="tag-older">
+                  {t('project.inactive')} <small>{inactive.length}</small>
+                </p>
+                <div class="project-rows" role="group" aria-labelledby="tag-older">
+                  {inactive.map((project) => (
+                    <ProjectTile project={project} layout="row" />
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {experienceItems.length === 0 && projectItems.length === 0 && (
+          <div class="notice">
+            <p>{t('project.tag-empty')}</p>
+            <div class="notice-actions">
+              <a class="action" href={`/${locale}/tags`}>
+                {t('project.back-to-tags')}
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
 </MainLayout>
+
+<script>
+  import '~/scripts/back-to-list';
+</script>

@@ -1,5 +1,5 @@
 import { getSocialFeedLinks } from '~/utils/hobby-links';
-import { hobbyStyles } from '../hobbyStyles';
+import { LinkRows } from './LinkRows';
 import { getHostLabel, getPathLabel } from './source';
 import type { HobbyEmbedProps } from './types';
 
@@ -8,26 +8,14 @@ export const TwitterFeedEmbed = ({
   description,
   noFeedLabel = 'No public feed link is attached to this note.'
 }: HobbyEmbedProps) => {
-  const feedLinks = getSocialFeedLinks(links);
-
+  const feeds = getSocialFeedLinks(links);
+  if (feeds.length === 0) return <p className="module-empty">{description || noFeedLabel}</p>;
   return (
-    <div className={hobbyStyles.feed}>
-      {feedLinks.length > 0 ? (
-        feedLinks.map((link) => (
-          <article key={link.href}>
-            <span>{getHostLabel(link.href)}</span>
-            <p>
-              <a href={link.href} target="_blank" rel="noreferrer">
-                {link.label === getHostLabel(link.href) ? getPathLabel(link.href) : link.label}
-              </a>
-            </p>
-          </article>
-        ))
-      ) : (
-        <article>
-          <p>{description || noFeedLabel}</p>
-        </article>
-      )}
-    </div>
+    <LinkRows
+      links={feeds.map(({ href, label }) => {
+        const host = getHostLabel(href);
+        return { href, label: label === host ? getPathLabel(href) : label, detail: host };
+      })}
+    />
   );
 };

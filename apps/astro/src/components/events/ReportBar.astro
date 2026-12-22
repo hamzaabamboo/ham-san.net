@@ -1,0 +1,60 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+
+interface Props {
+  action: string;
+  kept: [string, string][];
+  years: string[];
+  selected: string;
+  empty: boolean;
+  format: EventFormat;
+}
+
+const { action, kept, years, selected, empty, format: f } = Astro.props;
+const { t } = f;
+const sections = [
+  { id: 'overview', label: t('common.events-report-overview') },
+  { id: 'highlights', label: t('common.events-report-highlights') },
+  { id: 'charts', label: t('common.events-report-charts') },
+  { id: 'rhythm', label: t('common.events-report-rhythm') },
+  { id: 'activity', label: t('common.events-report-activity') },
+  { id: 'rankings', label: t('common.events-report-rankings') },
+  { id: 'events', label: t('common.events-report-events') }
+];
+---
+
+<div class="report-bar" data-report-bar>
+  <form method="get" action={action} data-year-form>
+    {kept.map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+    <label class="shell-footer-sr" for="report-year">{t('common.events-report-filter')}</label>
+    <select id="report-year" name="year" data-year-select>
+      <option value="all" selected={selected === 'all'}
+        >{t('common.events-report-all-years')}</option
+      >
+      {
+        years.map((year) => (
+          <option value={year} selected={selected === year}>
+            {f.year(year)}
+          </option>
+        ))
+      }
+      {
+        selected !== 'all' && !years.includes(selected) && (
+          <option value={selected} selected>
+            {f.year(selected)}
+          </option>
+        )
+      }
+    </select>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+    <noscript>
+      <button type="submit" class="action action-quiet">{t('events.year-submit')}</button>
+    </noscript>
+  </form>
+  <nav aria-label={t('events.aria-sections')} data-section-nav hidden={empty}>
+    {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+  <p class="report-bar-error" role="alert" data-year-error data-copy={t('events.year-error')}></p>
+</div>

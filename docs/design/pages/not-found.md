@@ -11,14 +11,16 @@ This page tells the visitor the address doesn't exist and gives the three most u
 ## Anatomy
 
 ```
-404            (display italic numeral)
-Page not found.
-The requested route does not exist or has been relocated.
-[Return home]  [Projects]  [Contact]
+┌ a dark room ───────────────────────────────┐
+  [wall switch]   Page not found.
+   Light on       The requested route does not exist or has been relocated.
+                  [Return home] [Projects] [Contact]
+└────────────────────────────────────────────┘
 ```
 
 ## Rules
 
-- Buttons are tracked uppercase in the body face. The primary button is amber and the others are outlined.
+- The switch turns the light on and off; it flickers, or changes at once under reduced motion.
+- The three links work without scripts.
 - The copy states what happened and where to go; it doesn't apologise.
 - Detail routes (projects, tags, hobbies, notes, namecards) redirect here for unknown IDs.

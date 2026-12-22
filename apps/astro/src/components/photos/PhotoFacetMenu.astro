@@ -1,0 +1,59 @@
+---
+import type { PhotoFacet, PhotoOption } from '~/utils/photo-gallery';
+
+interface Props {
+  facet: PhotoFacet;
+  label: string;
+  allLabel: string;
+  all: number;
+  options: PhotoOption[];
+  chosen: string;
+  hrefFor: (value: string) => string;
+  prefix?: string;
+}
+
+const { facet, label, allLabel, all, options, chosen, hrefFor, prefix = '' } = Astro.props;
+const current = options.find((option) => option.value === chosen);
+---
+
+<details
+  class="photo-menu"
+  name="photo-facet"
+  data-photo-menu
+  data-chosen={chosen ? '' : undefined}
+>
+  <summary>
+    <span class="photo-menu-label">{label}</span>
+    <span class="photo-menu-value" data-photo-menu-value>
+      {current ? `${prefix}${current.name}` : options.filter(({ count }) => count > 0).length}
+    </span>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+  </summary>
+  <div class="photo-menu-list" role="group" aria-label={label}>
+    <a
+      href={hrefFor('')}
+      data-facet={facet}
+      data-value=""
+      aria-current={String(!chosen) as 'true' | 'false'}
+    >
+      <span>{allLabel}</span>
+      <span data-facet-count>{all}</span>
+    </a>
+    {
+      options.map(({ value, name, count }) => (
+        <a
+          href={hrefFor(value)}
+          data-facet={facet}
+          data-value={value}
+          data-none={count === 0 && value !== chosen ? '' : undefined}
+          aria-current={String(value === chosen) as 'true' | 'false'}
+        >
+          <span data-photo-option-name>{`${prefix}${name}`}</span>
+          <span data-facet-count>{count}</span>
+        </a>
+      ))
+    }
+  </div>
+</details>

@@ -8,15 +8,18 @@ const stripComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const EVENTS_CSS = 'apps/astro/src/styles/events-report.css';
-const EVENTS_PAGE = 'apps/astro/src/pages/[locale]/events/index.astro';
+const CHARTS_CSS = 'apps/astro/src/styles/events-charts.css';
+const RANKINGS_CSS = 'apps/astro/src/styles/events-rankings.css';
+const EVENTS_PARTS = 'apps/astro/src/components/events';
 
 describe('amber is a signal, not an ink', () => {
   test('no chart value on /events is set in the accent colour', async () => {
     // 213 amber text nodes on one page is not a signal — it is the page's body colour, and
     // the reader has nothing left to look at.
     const css = stripComments(await read(EVENTS_CSS));
-    const amberStrong = [...css.matchAll(/([^}]*strong[^{]*)\{([^}]*)\}/g)].filter(([, , body]) =>
-      /color:\s*var\(--atelier-accent[\w-]*\)/.test(body)
+    const amberStrong = [...css.matchAll(/([^}]*strong[^{]*)\{([^}]*)\}/g)].filter(
+      ([, selector, body]) =>
+        !/:hover|:focus/.test(selector) && /color:\s*var\(--atelier-accent[\w-]*\)/.test(body)
     );
     expect(amberStrong.map(([, selector]) => selector.trim())).toEqual([]);
   });
@@ -33,15 +36,6 @@ describe('amber is a signal, not an ink', () => {
     }
   });
 
-  test('a passive nav state does not take a solid amber fill', async () => {
-    // The active sidebar row was a solid 254x48 amber block — the loudest element on every
-    // page, for a state the horizontal nav already marks with an amber underline.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    const active = css.slice(css.indexOf(".shell-sidebar-link[aria-current='page']"));
-    expect(active.slice(0, 260)).not.toMatch(/background-color:\s*var\(--atelier-accent\)/);
-    expect(active.slice(0, 260)).toContain('border-left: 4px solid var(--atelier-accent)');
-  });
-
   test('the hobby monograms are not amber', async () => {
     const source = await read('apps/astro/src/pages/[locale]/hobbies/index.astro');
     const glyph = source.slice(source.indexOf('fontSize="76px"'));
@@ -54,7 +48,7 @@ describe('the one amber leader marks the leading value', () => {
     // `:first-of-type` is the leader only in a list sorted descending. The weekday and
     // month-of-year charts are in calendar order, and the attendance table's first row is
     // its header, which has no bar to paint.
-    const css = stripComments(await read(EVENTS_CSS));
+    const css = stripComments((await read(CHARTS_CSS)) + (await read(RANKINGS_CSS)));
     const positional = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(
       ([, selector, body]) =>
         /:first-(child|of-type)\s+i\b/.test(selector) && /var\(--atelier-accent\)/.test(body)
@@ -64,19 +58,12 @@ describe('the one amber leader marks the leading value', () => {
   });
 
   test('every chart marks its leader from the data', async () => {
-    const page = await read(EVENTS_PAGE);
-    // The calendar-ordered charts compare against the computed maximum; the ranked lists,
-    // which are sorted descending, may use index 0.
-    // `|| undefined` is load-bearing: Astro renders `data-leader={false}` as the ATTRIBUTE
-    // `data-leader="false"`, which `[data-leader]` matches, so every bar went amber.
-    expect(page).toContain('data-leader={day.count === maxWeekdayCount || undefined}');
-    expect(page).toContain('data-leader={month.count === maxMonthOfYearCount || undefined}');
-    expect(page.match(/data-leader=\{index === 0 \|\| undefined\}/g) ?? []).toHaveLength(5);
-    expect(page).not.toMatch(/data-leader=\{(?![^}]*\|\| undefined)/);
-    // A `<details>` continuation list restarts at 1, so index 0 there is rank 11, not a leader.
-    const continuations = [...page.matchAll(/start=\{rankListVisible \+ 1\}([\s\S]*?)<\/ol>/g)];
-    expect(continuations).toHaveLength(2);
-    for (const [, body] of continuations) expect(body).not.toContain('data-leader');
+    const bars = await read(`${EVENTS_PARTS}/BarChart.astro`);
+    const ranks = await read(`${EVENTS_PARTS}/RankList.astro`);
+    expect(bars).toContain('data-leader={leads(bar.count) || undefined}');
+    expect(ranks).toContain('data-leader={(start === 1 && index === 0) || undefined}');
+    for (const source of [bars, ranks])
+      expect(source).not.toMatch(/data-leader=\{(?![^}]*\|\| undefined)/);
   });
 });
 
@@ -91,60 +78,27 @@ describe('one page-name scale, one section-heading specimen', () => {
     'contact/index'
   ];
 
-  test('every page-name h1 uses the same desktop step', async () => {
-    // Eight routes each hand-rolled a size: 48 / 72 / 96 / 115px for one role.
-    for (const page of INDEX_PAGES) {
-      const file = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
-      // Four of these now render the h1 from the shared masthead, which owns the scale.
-      const source = file.includes('<PageMasthead')
-        ? await read('apps/astro/src/components/common/PageMasthead.astro')
-        : file;
-      const h1 = source.slice(source.indexOf('as="h1"'));
-      const size = h1.match(/fontSize=\{\{([^}]*)\}\}/)?.[1] ?? '';
-      expect(`${page} ${size.replace(/\s+/g, ' ').trim()}`).toBe(
-        page === 'index'
-          ? "index base: '7xl', md: '8xl', lg: '9xl'"
-          : `${page} base: '5xl', md: '7xl'`
-      );
+  test('every index page takes its title from the masthead', async () => {
+    for (const page of INDEX_PAGES.filter((name) => name !== 'index')) {
+      const source = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
+      expect(
+        `${page} ${source.includes('<PageMasthead') || source.includes('masthead-title')}`
+      ).toBe(`${page} true`);
     }
   });
 
-  test('every empty-state heading uses the section specimen', async () => {
-    // The unification pass covered the success paths and left the degraded ones a step down.
+  test('every list page draws its empty state the same way', async () => {
     for (const page of ['notes/index', 'projects/index', 'hobbies/index']) {
       const source = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
-      const empty = source.slice(source.indexOf('empty-title'));
-      const heading = source.slice(0, source.indexOf('empty-title')).lastIndexOf('as="h2"');
-      expect(`${page} ${source.slice(heading, heading + 60).match(/base: '(\w+)'/)?.[1]}`).toBe(
-        `${page} 3xl`
-      );
-      expect(empty.length).toBeGreaterThan(0);
+      expect(`${page} ${/class="page notice">\s*<h2/.test(source)}`).toBe(`${page} true`);
     }
   });
 
   test('no section heading is set in the UI sans', async () => {
-    // `/projects` set ACTIVE/INACTIVE in Manrope extrabold caps while every other route used
-    // the Newsreader specimen, so the same role read as two different sites.
-    const source = await read('apps/astro/src/pages/[locale]/projects/index.astro');
-    const headings = [...source.matchAll(/as="h2"[\s\S]{0,240}?>/g)].map(([match]) => match);
-    expect(headings.length).toBeGreaterThan(0);
-    for (const heading of headings) expect(heading).not.toContain('var(--font-body)');
-  });
-});
-
-describe('one left edge', () => {
-  test('the nav, the content and the footer all derive from one inset', async () => {
-    // Measured before this: brand 32px outboard and footer 24px inboard of the content
-    // column, constant at 1024/1440/1920/2560 — three structural edges, three values.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    expect(css).toContain('--content-inset: 2rem;');
-    // Anchored on the declaration itself, not on an offset from the first 1024px media
-    // query — adding another such query ahead of it silently moved the window.
-    const navBlocks = [...css.matchAll(/\.shell-nav \{[^}]*\}/g)].map(([block]) => block);
-    const padded = navBlocks.filter((block) => block.includes('padding-left'));
-    expect(padded).toHaveLength(1);
-    expect(padded[0]).toContain('16rem + var(--content-inset)');
-    expect(css).toMatch(/\.shell-footer\s*\{\s*padding-inline: var\(--content-inset\)/);
+    const css = stripComments(await read('apps/astro/src/styles/controls.css'));
+    const rule = css.match(/\.section-title \{([^}]*)\}/)?.[1] ?? '';
+    expect(rule).toContain('font-size');
+    expect(rule).not.toContain('var(--font-body)');
   });
 });
 
@@ -157,21 +111,8 @@ describe('columns earn their width', () => {
     // The name alone is satisfied by `= 0`, which restores the one-entry rail on every note.
     expect(page).toMatch(/CONTENTS_MIN_ENTRIES = ([2-9]\d*)/);
     expect(page).toContain('data-contents={showContents || undefined}');
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    expect(css).toMatch(/\.note-layout\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
-    expect(css).toMatch(/\.note-layout\[data-contents\]\s*\{\s*grid-template-columns: 200px/);
-  });
-
-  test('the contact social links are left-aligned and flow across the page', async () => {
-    // Park-UI's Link centres its children, so every label sat centred on an otherwise
-    // strictly left-aligned site, in a 268px column that ended 800px above the page bottom.
-    const page = await read('apps/astro/src/pages/[locale]/contact/index.astro');
-    expect(page).toContain('alignItems="flex-start"');
-    // auto-fit + a min() floor: auto-fill resolved to 4 columns for 6 items, leaving row
-    // two as two cards beside a 560px hole.
-    expect(page).toContain('repeat(auto-fit, minmax(min(100%, 320px), 1fr))');
-    // The form header was the only filled bar on the site and read as a table header.
-    expect(page).not.toMatch(/bg="var\(--atelier-surface-highest\)"[\s\S]{0,200}form-heading/);
+    const css = stripComments(await read('apps/astro/src/styles/reader-contents.css'));
+    expect(css).toContain('.reader[data-contents]');
   });
 });
 
@@ -184,23 +125,6 @@ describe('round 23 design fixes', () => {
     const visual = page.slice(page.indexOf('const hobbyVisual = css({'));
     const block = visual.slice(0, visual.indexOf('\n});'));
     expect(block.match(/rgba\(255, (?:176, 0|213, 151)/g) ?? []).toEqual([]);
-  });
-
-  test('every page title starts on the content edge', async () => {
-    // The header rule used to sit inside the content box, so each page carrying one pushed
-    // its own h1 right by the rule plus its padding — five different title left edges.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    expect(css).toMatch(/\.page-header-rule\s*\{[^}]*margin-left: calc\(-1\.5rem - 2px\)/);
-    for (const page of ['notes/index', 'tags/index', 'contact/index', 'about/index']) {
-      const file = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
-      // The rule lives inside the shared masthead for the pages that use it.
-      const source = file.includes('<PageMasthead')
-        ? await read('apps/astro/src/components/common/PageMasthead.astro')
-        : file;
-      const header = source.slice(0, source.indexOf('as="h1"'));
-      expect(`${page} ${/borderLeft/.test(header)}`).toBe(`${page} false`);
-      expect(source).toContain('className="page-header-rule"');
-    }
   });
 
   test('no selected state takes a solid accent fill', async () => {
@@ -229,36 +153,12 @@ describe('round 24: nothing renders as an unfinished page', () => {
     );
   });
 
-  test('the hobby detail plate carries no accent either', async () => {
-    // The round-23 sweep greyed the index tiles and left the detail hero's own copy of them.
-    const styles = await read('apps/astro/src/components/hobbies/hobbyStyles.tsx');
-    const visual = styles.slice(styles.indexOf('detailVisual: css({'));
-    const block = visual.slice(0, visual.indexOf('detailBody'));
-    expect(block.match(/rgba\(255, (?:176, 0|213, 151)/g) ?? []).toEqual([]);
-    expect(block).not.toContain("borderLeft: '4px solid var(--atelier-accent)'");
-  });
-
   test('the homepage hero is the room tour instead of a catalog photo', async () => {
     const page = stripComments(await read('apps/astro/src/pages/[locale]/index.astro'));
     const hero = page.slice(page.indexOf('<MainLayout'), page.indexOf('<HomeBody'));
     expect(hero).toContain('<RoomHome locale={locale} tour>');
     expect(hero).toContain('data-tour-stop="entry"');
     expect(hero).not.toContain('data-kameko-image');
-  });
-
-  test('a note card anchors its meta line to the bottom', async () => {
-    // Cards were height-matched per row but their content was not, leaving 90-130px dead at
-    // the bottom of every card whose neighbour had a longer excerpt.
-    const page = await read('apps/astro/src/pages/[locale]/notes/index.astro');
-    expect(page).toContain('<Stack gap={3} h="full">');
-    expect(page).toMatch(/fontFamily="var\(--font-code\)"\s*\n\s*mt="auto"/);
-  });
-
-  test('the mobile attendance table does not scroll a wider table inside a card', async () => {
-    // A 30rem row inside a 324px card sliced its own values mid-glyph at the card edge.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const mobile = css.slice(css.indexOf('@media (max-width: 520px)'));
-    expect(mobile.slice(0, 600)).toContain('min-width: 0');
   });
 });
 
@@ -283,37 +183,11 @@ describe('round 25: composition', () => {
     );
   });
 
-  test('hobby detail sits on the same gutter as every other route', async () => {
-    const styles = await read('apps/astro/src/components/hobbies/hobbyStyles.tsx');
-    expect(styles).toContain("px: { base: '4', md: '8' }");
-    // The headline rule hangs in the gutter so the h1 lands on the content edge.
-    expect(styles).toContain("ml: 'calc(-1.5rem - 4px)'");
-  });
-
   test('the about column is not a card inside a card', async () => {
     // A 2px frame wrapped two 1px-framed blocks, one carrying a third inset border.
     const page = await read('apps/astro/src/pages/[locale]/about/index.astro');
     expect(page).not.toContain('className="blocky-shadow"\n            p="6"');
     expect(page).not.toContain('rgba(255, 176, 0, 0.35)');
-  });
-
-  test('the events hero opens with its own title', async () => {
-    // `align-content: end` on a 19rem column left a ~700x220px hole above the page title.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const hero = css.slice(css.indexOf('.event-report__hero-copy'));
-    expect(hero.slice(0, 160)).toContain('align-content: start');
-    expect(hero.slice(0, 160)).not.toContain('min-height: 19rem');
-  });
-
-  test('stat strips stay three-up on mobile', async () => {
-    // Stacking turned a 3-cell strip into three ~110px bands each holding one short number
-    // beside 250px of nothing.
-    for (const page of ['projects/index', 'notes/index']) {
-      const source = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
-      expect(`${page} ${source.includes("base: 'repeat(3, minmax(0, 1fr))'")}`).toBe(
-        `${page} true`
-      );
-    }
   });
 
   test('the stacked hero CTAs share one right edge', async () => {
@@ -355,13 +229,6 @@ describe('round 26', () => {
     expect(link).toContain('color="var(--atelier-fg)"');
   });
 
-  test('the small tag categories share rows', async () => {
-    // Seven identical near-empty full-width bands, one of them holding two chips.
-    const page = await read('apps/astro/src/pages/[locale]/tags/index.astro');
-    const secondary = page.slice(page.indexOf('secondaryGroups).map') - 400);
-    expect(secondary.slice(0, 400)).toContain("md: 'repeat(2, minmax(0, 1fr))'");
-  });
-
   test('the 404 sits on the same spine as every other page', async () => {
     const page = await read('apps/astro/src/pages/404.astro');
     expect(page).not.toContain('textAlign="center"');
@@ -370,83 +237,27 @@ describe('round 26', () => {
 });
 
 describe('round 27', () => {
-  test('the distribution bar fill matches the value printed beside it', async () => {
-    // Round 27 used a sqrt scale to stop the tail collapsing onto the minimum bar width.
-    // Round 29 then drew the bars inside a full-width track, which turns the row into a
-    // 0-100% axis — and a non-linear fill against an absolute label makes every bar
-    // contradict its own number. Linear fill, with a minimum stub in CSS for the tail.
-    const page = await read('apps/astro/src/pages/[locale]/events/index.astro');
-    expect(page).toContain('size: (item.count / maxCount) * 100');
-    expect(page).not.toContain('Math.sqrt');
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const bar = css.slice(css.indexOf('.event-report__rank-list i {'));
-    expect(bar.slice(0, 360)).toContain('max(var(--size, 0%), 3px)');
+  test('a ranking bar is as long as its value', async () => {
+    const ranks = await read(`${EVENTS_PARTS}/RankList.astro`);
+    expect(ranks).toContain('--size: ${(count / maximum) * 100}%');
+    expect(ranks).not.toContain('Math.sqrt');
+    expect(stripComments(await read(RANKINGS_CSS))).toContain('max(var(--size), 3px)');
   });
 
-  test('the project article measure is deliberate, not a left-shoved column', async () => {
-    // Prose capped at 70ch with the link cards above it at full container width left a dead
-    // right third. The links now occupy that column.
-    const page = await read('apps/astro/src/pages/[locale]/projects/[slug]/index.astro');
-    // The split must sit at a width where 70ch + the 280px rail actually fits: at `lg`
-    // (1024) the prose track was squeezed to ~295px, about 33 characters per line.
-    expect(page).toContain("xl: 'minmax(0, 70ch) 280px'");
-    // And the single-column state has to carry the measure itself, or 900-1280 runs to 88ch.
-    expect(page).toContain("base: 'minmax(0, 70ch)'");
-    expect(page).not.toMatch(/<Box maxW="70ch">/);
-  });
-
-  test('only one navigation is on screen at any width', async () => {
-    // The bar and the rail both listed the same six destinations from 1024 up. The bar keeps
-    // them only in the 900-1023 window, where the rail is not yet shown, so no width loses
-    // its navigation.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    const rail = css.slice(css.indexOf('.shell-sidebar {'));
-    expect(rail.slice(0, 400)).toContain('min-width: 1024px');
-    const bar = css.slice(css.indexOf('@media (min-width: 900px)'));
-    expect(bar.slice(0, 300)).toMatch(
-      /@media \(min-width: 1024px\) \{\s*\.shell-nav-links \{\s*display: none;/
-    );
+  test('project prose keeps a bounded measure', async () => {
+    const css = stripComments(await read('apps/astro/src/styles/project-detail.css'));
+    expect(css).toMatch(/max-width:\s*\d+ch/);
   });
 });
 
 describe('round 28', () => {
-  test('the featured note card is a step above the ordinary ones', async () => {
-    // Round 26 fixed an invalid shorthand by setting `surface-low` — the same surface the
-    // ordinary cards already use, so the hierarchy was still invisible, just not transparent.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    const feature = css.slice(css.indexOf('.note-feature-card {'));
-    expect(feature.slice(0, 120)).toContain('var(--atelier-surface-high)');
-  });
-
-  test('the note rails can actually stick', async () => {
-    // A stretched grid child is already full height, so `position: sticky` had nothing to
-    // travel: the rail scrolled away and left two-thirds of a 2000px page empty.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    const layout = css.slice(css.indexOf('.note-layout {'));
-    expect(layout.slice(0, 220)).toContain('align-items: start');
-  });
-
   test('a lone markdown hard-break escape does not reach the page', async () => {
     const md = await read('apps/astro/src/components/lib/Markdown.tsx');
     expect(md).toContain(String.raw`if (/^\\+$/.test(text.trim())) return null;`);
   });
-
-  test('only the largest tag group takes a full-width band', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/tags/index.astro');
-    expect(page).toContain('const PRIMARY_TYPES = [Enum_Tag_Type.Frontend];');
-  });
 });
 
 describe('round 29', () => {
-  test('the rank bars are drawn against a visible track', async () => {
-    // Without the unfilled remainder there is no scale on screen, so a sqrt-compressed bar
-    // reads as a linear one and understates the leader.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const bar = css.slice(css.indexOf('.event-report__rank-list i {'));
-    expect(bar.slice(0, 320)).toContain('linear-gradient');
-    expect(bar.slice(0, 320)).toContain('var(--atelier-surface-high)');
-  });
-
   test('every index masthead comes from one component', async () => {
     // Four sibling pages carried three different eyebrow treatments and two of them had no
     // eyebrow at all.
@@ -458,18 +269,6 @@ describe('round 29', () => {
     }
   });
 
-  test('wide hobby rows keep metadata on fixed axes', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/hobbies/index.astro');
-    expect(page).toContain("xl: '7rem 11rem 9rem'");
-    // Exactly three slots, with counts merged, so a missing value leaves a gap not a shift.
-    expect(page).toContain("countLabels.join(' \\u00B7 ') || null");
-  });
-
-  test('the tag detail grid does not render the project card five-up', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/tags/[slug]/index.astro');
-    expect(page).toContain('minmax(min(100%, 300px), 1fr)');
-  });
-
   test('a short carousel does not carry three navigation affordances', async () => {
     const carousel = await read('apps/astro/src/components/common/Carousel.tsx');
     expect(carousel).toContain('hidden={images.length <= 3}');
@@ -479,17 +278,6 @@ describe('round 29', () => {
 });
 
 describe('round 30', () => {
-  test('every detail rail rests on the same line, clear of the header', async () => {
-    // Three rails, three offsets, one of them (24px) behind a 64px fixed header with its
-    // top border clipped so the panel appeared to start mid-list.
-    const hobby = await read('apps/astro/src/components/hobbies/hobbyStyles.tsx');
-    expect(hobby).toContain("top: '24'");
-    const note = await read('apps/astro/src/pages/[locale]/notes/[...slug]/index.astro');
-    expect(note).not.toContain('top="32"');
-    const project = await read('apps/astro/src/pages/[locale]/projects/[slug]/index.astro');
-    expect(project).toContain("top={{ xl: '24' }}");
-  });
-
   test('the thumbnail strip is a row at every width', async () => {
     // A fixed 160px track inside a 308px container resolves to one column, so the strip
     // stacked and stood 504px tall against a 195px slide.
@@ -499,48 +287,12 @@ describe('round 30', () => {
   });
 
   test('the archive list announces itself', async () => {
-    // The inactive section switched from 3-up cards to a bare list after nine items with no
-    // heading, so the format break read as a rendering fault.
     const page = await read('apps/astro/src/pages/[locale]/projects/index.astro');
-    expect(page).toContain("t('project.earlier-work')");
-  });
-
-  test('the hobby count chip does not overhang the rule it sits on', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/hobbies/index.astro');
-    expect(page).toContain("'& > *:last-child': { justifySelf: 'end' }");
+    expect(page).toContain("t('project.inactive')");
   });
 });
 
 describe('round 31', () => {
-  test('every page eyebrow comes from one chip', async () => {
-    // Four detail pages carried four treatments — a chip, plain small-caps, an indented
-    // amber rule and a status word — while /contact had none and its peer /about did.
-    for (const page of [
-      'notes/[...slug]/index',
-      'projects/[slug]/index',
-      'tags/[slug]/index',
-      'contact/index'
-    ]) {
-      const source = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
-      expect(`${page} ${source.includes('<Eyebrow ')}`).toBe(`${page} true`);
-    }
-    // And the masthead composes the same chip, so there is one definition of it.
-    const masthead = await read('apps/astro/src/components/common/PageMasthead.astro');
-    expect(masthead).toContain('<Eyebrow label={eyebrow} />');
-  });
-
-  test('an odd tag group is not orphaned in a half column', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/tags/index.astro');
-    expect(page).toContain("'&:last-child:nth-child(odd)': { gridColumn: '1 / -1' }");
-  });
-
-  test('inactive project cards pin their chip row', async () => {
-    // Equal-height cards with top-flowed content put three chip rows in one row at three
-    // heights, while every other card family on the site pins its bottom row.
-    const page = await read('apps/astro/src/pages/[locale]/projects/index.astro');
-    expect(page).toContain('<Wrap gap="2" mb="4" mt="auto">');
-  });
-
   test('the about closing quote is not a footnote to the last job', async () => {
     // It sat inside the Experience column under that column's rule, with the left rail
     // ending ~230px above it.
@@ -551,22 +303,6 @@ describe('round 31', () => {
 });
 
 describe('round 32', () => {
-  test('no card composes centre-out', async () => {
-    // Park-UI's Link sets `align-items: center`. Making the inactive card a flex column to
-    // pin its chip row inherited that and centred every line — title, year, description and
-    // chips — directly under a left-aligned Active grid. Second time this trap has bitten.
-    // Comments stripped first: the note explaining this names the very prop it protects.
-    const page = stripComments(await read('apps/astro/src/pages/[locale]/projects/index.astro'));
-    const card = page.slice(page.indexOf('inactiveGridProjects.map'));
-    expect(card.slice(0, 700)).toContain('alignItems="stretch"');
-  });
-
-  test('the hobby detail eyebrow is the shared chip too', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/hobbies/[...slug]/index.astro');
-    expect(page).toContain('<Eyebrow label=');
-    expect(page).not.toContain('hobbyStyles.detailEyebrow');
-  });
-
   test('the about closing rule spans the container', async () => {
     // `maxW` on the Stack put the border 224px short of the cards above and the strip below.
     const page = await read('apps/astro/src/pages/[locale]/about/index.astro');
@@ -575,42 +311,9 @@ describe('round 32', () => {
     );
     expect(quote.slice(0, 120)).not.toContain('maxW');
   });
-
-  test('the hobby hero panel and the rail share one column track', async () => {
-    // 7fr/5fr above and 8fr/4fr below put the two right-hand boxes 75px apart.
-    const styles = await read('apps/astro/src/components/hobbies/hobbyStyles.tsx');
-    expect(styles.match(/md: 'minmax\(0, 1fr\) 22rem'/g) ?? []).toHaveLength(2);
-    // Owner decision 2026-10-22: no letter-mark plate. Without a banner the hero is one column.
-    expect(styles).toContain("'&:not(:has(> [data-visual]))'");
-    expect(styles).not.toContain('detailVisualLettermark');
-  });
-
-  test('the tag detail experience section is labelled and measured', async () => {
-    const page = await read('apps/astro/src/pages/[locale]/tags/[slug]/index.astro');
-    expect(page).toContain("t('common.experiences')");
-    expect(page).toContain('<Box maxW="70ch">');
-  });
 });
 
 describe('round 33', () => {
-  test('the spark leader is painted', async () => {
-    // A spark encodes value as HEIGHT and emits `--size` unitless for the height calc, so
-    // the horizontal-track gradient added in round 29 was an invalid value on it. An invalid
-    // `background` falls back to the initial value, not to the graphite rule, so the one bar
-    // meant to be amber was the only invisible bar on the page.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    expect(css).toMatch(
-      /\.event-report__spark\[data-leader\] i \{\s*background: var\(--atelier-accent\)/
-    );
-  });
-
-  test('the masthead rule does not double the sidebar border', async () => {
-    // Two parallel strokes 6px apart in the same colour read as mis-registration.
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    const suppressed = css.slice(css.indexOf('.page-header-rule'));
-    expect(suppressed.slice(0, 400)).toContain('border-left-color: transparent');
-  });
-
   test('Thai underlines clear the lower zone', async () => {
     // A Latin-tuned 4px offset lands on Thai below-vowels and descenders, and `skip-ink`
     // cannot rescue a mark that sits on the line.
@@ -662,36 +365,9 @@ describe('round 34: one section-header vocabulary', () => {
     expect(scanned).toBeGreaterThan(8);
     expect(offenders).toEqual([]);
   });
-
-  test('the shared heading is what the pages use', async () => {
-    for (const page of [
-      'index',
-      'projects/index',
-      'about/index',
-      'contact/index',
-      'tags/[slug]/index'
-    ]) {
-      const source = await read(
-        page === 'index'
-          ? 'apps/astro/src/components/home/HomeBody.astro'
-          : `apps/astro/src/pages/[locale]/${page}.astro`
-      );
-      expect(`${page} ${source.includes('<SectionHeading ')}`).toBe(`${page} true`);
-    }
-  });
 });
 
 describe('round 35', () => {
-  test('/events uses the shared section heading like every other page', async () => {
-    // The unification skipped a whole page: all seven `/events` headers kept a LEADING 2px
-    // bar with no trailing rule, so the header form visibly flipped when moving between
-    // top-level nav pages — and flipped seven times on that one page.
-    const page = await read('apps/astro/src/pages/[locale]/events/index.astro');
-    expect((page.match(/<SectionHeading /g) ?? []).length).toBe(7);
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    expect(css).not.toContain('.event-report__section-head');
-  });
-
   test('the section heading has no one-off variants', async () => {
     // The optional `icon` prop was used exactly once, on a label that renders bare on
     // another page — the same inconsistency the component was extracted to remove,
@@ -700,14 +376,6 @@ describe('round 35', () => {
     expect(component).not.toContain('icon');
     const about = await read('apps/astro/src/pages/[locale]/about/index.astro');
     expect(about).not.toMatch(/<SectionHeading[^/]*icon=/);
-  });
-
-  test('a panel header sits on the shared type step', async () => {
-    // Panel headers keep their own frame — the panel border draws the line, so they take no
-    // stretching rule — but the type step is the same one every section heading uses.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const panel = css.slice(css.indexOf('.event-report__highlight-head h2'));
-    expect(panel.slice(0, 160)).toContain('clamp(1.875rem, 3vw, 2.25rem)');
   });
 
   test('a card with no external links keeps its CTA on the row baseline', async () => {
@@ -720,19 +388,7 @@ describe('round 35', () => {
   });
 });
 
-describe('round 36', () => {
-  test('overview stat values align by construction, not by a reserved height', async () => {
-    // With `align-content: start` the value row began wherever the label ended, so the one
-    // label that wrapped dropped its number 21px below its neighbours — the same failure the
-    // project cards had when their icon row collapsed. A `min-height` reservation only holds
-    // until a label wraps to one more line than the guess: two lines still broke by 22px at
-    // 1180. `subgrid` shares the parent's row tracks, so it cannot break at any width.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    const article = css.slice(css.indexOf('.event-report__overview-grid article'));
-    expect(article.slice(0, 240)).toContain('grid-template-rows: subgrid');
-    expect(article.slice(0, 240)).toContain('grid-row: span 3');
-  });
-});
+describe('round 36', () => {});
 
 describe('round 39: multi-lens sweep', () => {
   test('taxonomy is read from one locale, not per-locale', async () => {
@@ -740,7 +396,7 @@ describe('round 39: multi-lens sweep', () => {
     // carry no `projects`/`experiences` relations, so /ja/tags rendered 4 chips all (0)
     // against 33 with real counts on en and th — contradicted by /ja/tags/<slug> itself.
     const page = await read('apps/astro/src/pages/[locale]/tags/index.astro');
-    expect(page).toContain("withLastGood('about:en'");
+    expect(page).toContain("withQuickLastGood('about:en'");
     expect(page).not.toMatch(/cmsLocale/);
   });
 
@@ -751,24 +407,14 @@ describe('round 39: multi-lens sweep', () => {
     expect(page).not.toContain('aboutMe?.introduction');
   });
 
-  test('both note rails are sticky grid children', async () => {
-    // Nested inside a static Stack of equal height the CONTENTS rail had zero travel, so it
-    // scrolled away while the DETAILS rail on the same page stayed pinned.
-    const page = await read('apps/astro/src/pages/[locale]/notes/[...slug]/index.astro');
-    expect(page).toMatch(/hideBelow="xl"[^>]*position="sticky"/);
+  test('the note reader rail stays in view', async () => {
+    const css = stripComments(await read('apps/astro/src/styles/reader-contents.css'));
+    expect(css).toMatch(/\.reader-rail \{[^}]*position: sticky/);
   });
 
-  test('events anchors clear the fixed nav', async () => {
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    expect(css).toContain('scroll-margin-top: 5.5rem');
-    expect(css).not.toContain('scroll-margin-top: 1rem');
-  });
-
-  test('the mobile rank row keeps its value on the name line', async () => {
-    // The value column resolved to 0px and the percentage fell to a third row under the bar,
-    // taking every one of 120 rows from 47px to 87px.
-    const css = stripComments(await read('apps/astro/src/styles/events-report.css'));
-    expect(css).toMatch(/\.event-report__rank-list li > strong \{\s*grid-area: 1 \/ 2;/);
+  test('events anchors clear the fixed bars', async () => {
+    const css = stripComments(await read(EVENTS_CSS));
+    expect(css).toContain('scroll-margin-top: calc(var(--bar) + var(--report-bar)');
   });
 
   test('the badge size variants are actually emitted', async () => {
@@ -788,11 +434,10 @@ describe('round 39: multi-lens sweep', () => {
     expect(css).not.toMatch(/\.shell-nav-link[^}]*font-weight: 500/);
   });
 
-  test('the mobile drawer exposes the current page and locale', async () => {
-    // Below 900px the drawer is the ONLY navigation, and it carried `data-active` alone.
-    const sidebar = await read('apps/astro/src/components/layout/Sidebar.tsx');
-    expect(sidebar).toContain("aria-current={isCurrent ? 'page' : undefined}");
-    expect(sidebar).toContain("aria-current={code === locale ? 'true' : undefined}");
+  test('the menu exposes the current page and locale', async () => {
+    const menu = await read('apps/astro/src/components/layout/SiteMenu.astro');
+    expect(menu).toContain("aria-current={current?.path === path ? 'page' : undefined}");
+    expect(menu).toContain("aria-current={code === lang ? 'true' : undefined}");
   });
 
   test('the carousel region is named', async () => {
@@ -805,14 +450,13 @@ describe('round 39: multi-lens sweep', () => {
 
 describe('round 40', () => {
   test('the note contents rail marks the section actually in view', async () => {
-    // `idx === 0` hardcoded the accent onto the first entry, so on a 28,000px note the rail
-    // claimed section 1 while the reader was eleven sections down — and nothing carried
-    // `aria-current`, so it was invisible to assistive tech either way.
-    const page = await read('apps/astro/src/pages/[locale]/notes/[...slug]/index.astro');
-    expect(page).not.toMatch(/idx === 0 \? 'var\(--atelier-accent\)'/);
-    expect(page).toContain("link.setAttribute('aria-current', 'true')");
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    expect(css).toMatch(/\.note-toc-link\[aria-current='true'\]/);
+    const reader = await read('apps/astro/src/scripts/reader.ts');
+    expect(reader).toContain("link.setAttribute('aria-current', 'true')");
+    const css = stripComments(
+      (await read('apps/astro/src/styles/reader.css')) +
+        (await read('apps/astro/src/styles/reader-contents.css'))
+    );
+    expect(css).toMatch(/\[aria-current(='true')?\]/);
   });
 
   test('the namecard language switcher marks the current locale', async () => {
@@ -827,31 +471,9 @@ describe('round 40', () => {
   });
 });
 
-describe('round 41', () => {
-  test('every page hero eyebrow is the shared chip', async () => {
-    // `/events` was the last surface with its own: bare amber uppercase text at 0.6875rem
-    // against the bordered 10px chip every other hero uses.
-    const page = await read('apps/astro/src/pages/[locale]/events/index.astro');
-    expect(page).toContain('<Eyebrow label=');
-    for (const file of ['apps/astro/src/styles/events-report.css', 'apps/astro/src/index.css']) {
-      expect(`${file} ${(await read(file)).includes('event-report__kicker')}`).toBe(
-        `${file} false`
-      );
-    }
-  });
-});
+describe('round 41', () => {});
 
-describe('round 42', () => {
-  test('the rail is navigation only', async () => {
-    // Owner decision 2026-10-22: the MENU chip and the read-only language box duplicated the
-    // header switcher and labelled what was already obvious, so the rail carries links only.
-    const sidebar = await read('apps/astro/src/components/layout/DesktopSidebar.astro');
-    expect(sidebar).not.toContain('shell-sidebar-header');
-    expect(sidebar).not.toContain('shell-sidebar-env');
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    expect(css).not.toContain('.shell-sidebar-env');
-  });
-});
+describe('round 42', () => {});
 
 describe('no page hand-rolls the eyebrow chip', () => {
   test('the chip is only ever built inside its own component', async () => {

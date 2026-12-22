@@ -1,0 +1,320 @@
+.gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.gallery-track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.gallery-track::-webkit-scrollbar,
+.gallery-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-slide {
+  position: relative;
+  display: grid;
+  flex: 0 0 100%;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: var(--ratio);
+  max-height: 72svh;
+  background: var(--atelier-surface-low);
+  cursor: zoom-in;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.gallery-slide:focus-visible {
+  outline-offset: -2px;
+}
+
+.gallery-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.gallery-monogram {
+  display: none;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 9rem);
+  line-height: 1;
+  color: var(--atelier-outline);
+}
+
+.gallery-slide[data-failed] {
+  cursor: default;
+}
+
+.gallery-slide[data-failed] .gallery-monogram {
+  display: block;
+}
+
+.gallery[data-shape='tall'] {
+  --slide: min(calc(64svh * var(--ratio)), 27rem, 76vw);
+}
+
+.gallery[data-shape='tall'] > .gallery-track {
+  gap: 0.75rem;
+  padding-inline: calc((100% - var(--slide)) / 2);
+  background: var(--atelier-surface-low);
+}
+
+.gallery[data-shape='tall'] .gallery-slide {
+  flex-basis: var(--slide);
+  max-height: none;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity var(--steady) ease-out;
+}
+
+.gallery[data-shape='tall'] .gallery-slide[data-current] {
+  opacity: 1;
+  cursor: zoom-in;
+}
+
+.gallery-tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  transition: opacity var(--quick) ease-out;
+}
+
+.gallery:not([data-ready]) .gallery-tools {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gallery-thumbs {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.gallery-thumbs button {
+  position: relative;
+  flex: none;
+  width: 5rem;
+  height: 3.25rem;
+  overflow: hidden;
+  background: var(--atelier-surface-high);
+  cursor: pointer;
+}
+
+.gallery-thumbs button:focus-visible {
+  outline-offset: -2px;
+}
+
+.gallery-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0.6;
+  transition: opacity var(--quick) ease-out;
+}
+
+.gallery-thumbs button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  transition: border-color var(--quick) ease-out;
+}
+
+.gallery-thumbs [aria-pressed='true'] img {
+  opacity: 1;
+}
+
+.gallery-thumbs [aria-pressed='true']::after {
+  border-color: var(--atelier-accent);
+}
+
+.gallery-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+.gallery-count {
+  min-width: 3.5rem;
+  padding-inline-end: 0.5rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+  color: var(--atelier-fg-muted);
+}
+
+.gallery-button,
+.viewer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--atelier-fg);
+  cursor: pointer;
+}
+
+.gallery-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.gallery-button svg,
+.viewer-close svg {
+  font-size: 1.4rem;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: var(--atelier-fg);
+  background: var(--atelier-surface-lowest);
+  border: 0;
+}
+
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+}
+
+.viewer-top .gallery-count {
+  min-width: 0;
+  padding-inline: 0.5rem;
+}
+
+.viewer-close {
+  padding-inline: 0.75rem;
+}
+
+.viewer-slide {
+  display: grid;
+  flex: 0 0 100%;
+  min-height: 0;
+  padding: 0 clamp(0px, 5vw, 5rem) clamp(0px, 2vw, 1.5rem);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.viewer-slide img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  background: center / contain no-repeat;
+}
+
+.viewer-steps {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding-block: 0.25rem max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 900px) {
+  .viewer-steps {
+    position: absolute;
+    inset: 50% 0.75rem auto;
+    justify-content: space-between;
+    padding: 0;
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+  .viewer-steps .gallery-button {
+    width: 3.25rem;
+    height: 3.25rem;
+    background: color-mix(in srgb, var(--atelier-surface-lowest) 80%, transparent);
+    pointer-events: auto;
+  }
+}
+
+html[data-viewing] :is(.shell-nav, .project-info h1) {
+  view-transition-name: none;
+}
+
+html[data-viewing] .shell-nav-link[aria-current='page']::after {
+  view-transition-name: none;
+}
+
+html[data-viewing]::view-transition-group(gallery-picture) {
+  animation-duration: var(--steady);
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-old(gallery-picture),
+::view-transition-new(gallery-picture) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .gallery[data-shape='wide'] > .gallery-track {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .gallery-thumbs {
+    display: none;
+  }
+  .gallery-count {
+    min-width: 0;
+    margin-inline-end: auto;
+  }
+  .gallery-buttons {
+    flex: 1;
+    justify-content: flex-end;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-button:not(:disabled):hover,
+  .viewer-close:hover {
+    color: var(--atelier-accent);
+  }
+  .gallery-thumbs button:hover img {
+    opacity: 1;
+  }
+  .gallery[data-shape='tall'] .gallery-slide:hover {
+    opacity: 1;
+  }
+}

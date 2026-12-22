@@ -1,26 +1,21 @@
 ---
-import { FaArrowLeft } from 'react-icons/fa';
-import { Box, Container, Divider, Grid, HStack, Stack, Wrap } from 'styled-system/jsx';
 import { formatMonthYear, parseDate } from 'utils/date';
 import { resolveMedia } from 'utils/media';
-import { tagSlug } from '~/utils/tags';
-import { Carousel } from '~/components/common/Carousel';
-import { LinkItem } from '~/components/common/LinkItem';
-import { Enum_Componentutilslink_Type } from '~/graphql/generated/client';
+import ProjectGallery from '~/components/projects/ProjectGallery.astro';
 import { Markdown } from '~/components/lib/Markdown';
-import { TagBadge } from '~/components/tags/TagBadge';
-import { Heading } from '~/components/ui/heading';
-import { Link } from '~/components/ui/link';
-import { Text } from '~/components/ui/text';
+import { Glyph } from '~/components/ui/glyph';
 import { graphQLSdk } from '~/graphql';
-import { withLastGood } from '~/utils/cms-cache';
 import type { ProjectFragment, TagFragment } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import { knownLinkLabelsFrom } from '~/utils/link-label';
 import MainLayout from '~/layouts/MainLayout.astro';
-import Eyebrow from '~/components/common/Eyebrow.astro';
-import SectionHeading from '~/components/common/SectionHeading.astro';
+import { withinLastGood, withQuickLastGood } from '~/utils/cms-cache';
+import { pickLocale } from '~/utils/fallbackLocale';
+import { knownLinkLabelsFrom } from '~/utils/link-label';
 import { projectMonogram } from '~/utils/monogram';
+import { groupProjectsByActivity, requireProjects } from '~/utils/project-groups';
+import { projectLinks } from '~/utils/project-links';
+import { tagSlug } from '~/utils/tags';
+import '~/styles/project-detail.css';
 
 export const prerender = false;
 
@@ -30,11 +25,19 @@ if (!validateLocale(locale)) {
   return Astro.redirect('/404');
 }
 
+const listRequest = withinLastGood(
+  'projects',
+  withQuickLastGood('projects', async () =>
+    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+  ),
+  2500
+).catch(() => null);
+
 let project: (ProjectFragment & { id: string }) | undefined;
 let projectUnavailable = false;
 try {
   const cmsLocale = locale === 'ja' ? 'ja' : 'en';
-  const data = await withLastGood(
+  const data = await withQuickLastGood(
     `project:${cmsLocale}:${slug}`,
     async () => {
       const res = await graphQLSdk.getProjectBySlug({ slug, locale: cmsLocale });
@@ -43,8 +46,7 @@ try {
     },
     (result) => !!result?.projects?.[0]
   );
-  const rawProject = data?.projects?.[0] as (ProjectFragment & { id: string }) | undefined;
-  project = rawProject;
+  project = data?.projects?.[0] as (ProjectFragment & { id: string }) | undefined;
 } catch {
   projectUnavailable = true;
 }
@@ -52,55 +54,52 @@ try {
 if (!projectUnavailable && !project) {
   return Astro.redirect(`/${locale}/404`);
 }
+
+const t = useTranslations(locale);
 const {
   content: rawContent,
   title,
+  description,
   banner,
-  links,
   media,
   category,
   date,
   finishedDate,
-  isActive,
-  tags
+  isActive
 } = project ?? {};
+const name = title ?? t('common.projects');
 const normalizeHeading = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
 const content = rawContent?.replace(/^\s*#{1,6}[ \t]+(.+?)[ \t]*(?:\n+|$)/, (match, heading) =>
   normalizeHeading(heading) === normalizeHeading(title ?? '') ? '' : match
 );
-const bannerUrl = resolveMedia(banner, 1110, import.meta.env.PUBLIC_API_URL)?.src;
-const galleryMedia = (media ?? [])
-  .filter((d): d is NonNullable<typeof d> => !!d)
-  .filter((d) => !banner?.url || d.url !== banner.url);
-const galleryImages = galleryMedia.flatMap((item) => {
-  const source = resolveMedia(item, 1110, import.meta.env.PUBLIC_API_URL)?.src;
-  return source ? [{ source, alt: item.alternativeText }] : [];
+
+const files = [banner, ...(media ?? []).filter((file) => file?.url !== banner?.url)];
+const pictures = files.flatMap((file, index) => {
+  const stage = resolveMedia(file, 1110, import.meta.env.PUBLIC_API_URL);
+  const full = resolveMedia(file, 2400, import.meta.env.PUBLIC_API_URL);
+  const thumb = resolveMedia(file, 160, import.meta.env.PUBLIC_API_URL);
+  if (!file || !stage || !full || !thumb) return [];
+  const numbered = t('project.image-alt').replace('{title}', name);
+  return [
+    {
+      src: stage.src,
+      full: full.src,
+      thumb: thumb.src,
+      alt: file.alternativeText?.trim() || (index ? `${numbered} ${index + 1}` : numbered),
+      width: file.width ?? 1600,
+      height: file.height ?? 900
+    }
+  ];
 });
-const images = galleryImages.map((item) => item.source);
-const galleryPortrait =
-  galleryMedia.length > 0 && galleryMedia.every((d) => (d.height ?? 0) > (d.width ?? 0));
-const nonNullTags = (items: Array<TagFragment | null>) =>
-  items.filter((t): t is TagFragment => !!t);
-const linkRank = (type?: Enum_Componentutilslink_Type | null) =>
-  type === Enum_Componentutilslink_Type.Web
-    ? 0
-    : type === Enum_Componentutilslink_Type.Github
-      ? 1
-      : 2;
-const nonNullLinks = (links ?? [])
-  .filter((l): l is NonNullable<typeof l> => !!l?.url)
-  .sort((a, b) => linkRank(a.type) - linkRank(b.type));
-const linkEyebrow = (link: (typeof nonNullLinks)[number]) =>
-  link.type === Enum_Componentutilslink_Type.Web
-    ? t('project.visit-site')
-    : link.type === Enum_Componentutilslink_Type.Github
-      ? t('project.source-code')
-      : link.title;
-const t = useTranslations(locale);
-const hasRail = !!content && nonNullLinks.length > 0;
-const hasBody = !!content || nonNullLinks.length > 0;
-const bannerPortrait = (banner?.height ?? 0) > (banner?.width ?? 0);
-const contentLang = project?.locale && project.locale !== locale ? project.locale : undefined;
+
+const links = projectLinks(project?.links);
+const mainLinks = links.filter(
+  (link, index) =>
+    link.kind !== 'other' && links.findIndex((other) => other.kind === link.kind) === index
+);
+const moreLinks = links.filter((link) => !mainLinks.includes(link));
+const tags = (project?.tags ?? []).filter((tag): tag is TagFragment => !!tag && !!tagSlug(tag));
+
 const startMonth = date ? formatMonthYear(parseDate(date as string), locale) : undefined;
 const endMonth = finishedDate
   ? formatMonthYear(parseDate(finishedDate as string), locale)
@@ -110,299 +109,174 @@ const dateRange =
   (endMonth === startMonth || (!endMonth && !isActive)
     ? startMonth
     : `${startMonth} – ${endMonth ?? t('common.present')}`);
-const chipTags = nonNullTags(tags ?? []).filter((tag) => tagSlug(tag));
-const pageTitle = `${title ?? t('common.projects')} | ${t('common.name')}`;
+
+const list = await listRequest;
+const { active, inactive } = groupProjectsByActivity(
+  (list?.projects ?? []).filter((entry) => !!entry) as any[]
+);
+const ordered = [...active, ...inactive];
+const position = ordered.findIndex((entry) => entry.slug === slug);
+const neighbours = (
+  position < 0
+    ? []
+    : [
+        { entry: ordered[position - 1], label: t('project.previous'), rel: 'prev' },
+        { entry: ordered[position + 1], label: t('project.next'), rel: 'next' }
+      ]
+).flatMap(({ entry, label, rel }) => {
+  const near = pickLocale(entry, locale) as any;
+  if (!near?.slug) return [];
+  return [
+    {
+      label,
+      rel,
+      title: near.title as string,
+      href: `/${locale}/projects/${near.slug}`,
+      lang: near.locale && near.locale !== locale ? near.locale : undefined,
+      picture: resolveMedia(near.media?.[0], 320, import.meta.env.PUBLIC_API_URL)
+    }
+  ];
+});
+
+const contentLang = project?.locale && project.locale !== locale ? project.locale : undefined;
+const pageTitle = `${name} | ${t('common.name')}`;
 
 if (projectUnavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=86400, must-revalidate');
+  Astro.response.headers.set(
+    'CDN-Cache-Control',
+    list ? 'public, max-age=300, must-revalidate' : 'public, max-age=60'
+  );
 }
 ---
 
-<MainLayout
-  title={pageTitle}
-  description={project?.description || project?.title || t('project.page-heading')}
->
-  <Container maxW="breakpoint-xl" py="8" w="full">
-    <Box
-      bg="var(--atelier-surface-low)"
-      p={{ base: '6', md: '10' }}
-      border="1px solid"
-      borderColor="var(--atelier-line)"
-    >
-      <Stack gap="8">
-        <Link
-          href={`/${locale}/projects`}
-          display="inline-flex"
-          alignItems="center"
-          alignSelf="start"
-          minH="44px"
-        >
-          <Wrap
-            fontFamily="var(--font-code)"
-            fontSize="xs"
-            alignItems="center"
-            color="var(--atelier-fg-muted)"
-            _hover={{ color: 'var(--atelier-accent-soft)' }}
-            transition="colors"
-          >
-            <FaArrowLeft />
-            <Text>{t('project.back-to-projects')}</Text>
-          </Wrap>
-        </Link>
-        {
-          project ? (
-            <>
-              <Stack gap="4">
-                <Stack gap="2">
-                  <Eyebrow label={t('common.projects')} />
-                  <Heading
-                    as="h1"
-                    fontSize={{ base: '5xl', md: '7xl' }}
-                    lineHeight="0.95"
-                    lang={contentLang}
-                  >
-                    {title}
-                  </Heading>
-                  <Wrap
-                    fontSize="sm"
-                    color="var(--atelier-outline)"
-                    fontFamily="var(--font-code)"
-                    flexDirection={{ base: 'column', sm: 'row' }}
-                    gap={{ base: '1', sm: '2' }}
-                  >
-                    {category?.name && (
-                      <Text color="var(--atelier-fg-muted)" lang={contentLang}>
-                        {category.name}
-                      </Text>
-                    )}
-                    {category?.name && dateRange && (
-                      <Text aria-hidden="true" display={{ base: 'none', sm: 'inline' }}>
-                        |
-                      </Text>
-                    )}
-                    {dateRange && <Text>{dateRange}</Text>}
-                  </Wrap>
-                </Stack>
-                {chipTags.length > 0 && (
-                  <HStack alignItems="start">
-                    <Text
-                      fontWeight="bold"
-                      fontSize="sm"
-                      color="var(--atelier-fg-muted)"
-                      display="flex"
-                      alignItems="center"
-                      minH="44px"
-                    >
-                      {t('common.tags')}
-                    </Text>
-                    <Wrap columnGap="2" rowGap="2" pt="2.5">
-                      {chipTags.map((tag) => (
-                        <Link
-                          href={`/${locale}/tags/${tagSlug(tag)}`}
-                          display="inline-flex"
-                          alignItems="center"
-                          justifyContent="center"
-                          minW="44px"
-                          position="relative"
-                          _before={{
-                            content: '""',
-                            position: 'absolute',
-                            insetBlock: '-10px',
-                            insetInline: '0'
-                          }}
-                        >
-                          <TagBadge tag={tag} size="sm" interactive />
-                        </Link>
-                      ))}
-                    </Wrap>
-                  </HStack>
-                )}
-              </Stack>
-              {bannerUrl && (
-                <Box
-                  position="relative"
-                  overflow="hidden"
-                  border="1px solid"
-                  borderColor="var(--atelier-line)"
-                >
-                  <img
-                    src={bannerUrl}
-                    alt={
-                      banner?.alternativeText?.trim() ||
-                      t('project.image-alt').replace('{title}', title ?? '')
-                    }
-                    onerror="this.style.visibility='hidden';this.nextElementSibling.style.display='grid'"
-                    style={{
-                      objectFit: bannerPortrait ? 'contain' : 'cover',
-                      objectPosition: bannerPortrait ? 'center' : 'top',
-                      width: '100%',
-                      aspectRatio: '16 / 9',
-                      backgroundColor: 'var(--atelier-surface-highest)',
-                      filter: 'var(--atelier-image-plate)'
-                    }}
-                  />
-                  <Box
-                    position="absolute"
-                    inset="0"
-                    className="fallback-grid-lines"
-                    display="none"
-                    placeItems="center"
-                    aria-hidden="true"
-                  >
-                    <Box
-                      fontFamily="var(--font-display)"
-                      fontStyle="italic"
-                      fontSize="96px"
-                      lineHeight="1"
-                      color="var(--atelier-outline)"
-                      opacity="0.3"
-                      userSelect="none"
-                    >
-                      {projectMonogram(title)}
-                    </Box>
-                  </Box>
-                </Box>
-              )}
+<MainLayout title={pageTitle} description={description || title || t('project.page-heading')}>
+  <div class="page project">
+    <a class="back-link" href={`/${locale}/projects`} data-back-to-list>
+      <Glyph name="arrow_back" />
+      {t('project.back-to-projects')}
+    </a>
 
-              {hasBody && <Divider borderColor="var(--atelier-line)" />}
-              {/* The prose is capped at 70ch for reading, but the links sat above it at full
-                  container width, so the article looked left-shoved inside a wider frame with
-                  a dead right third. In a rail the measure is deliberate and the column is
-                  occupied — the note detail page already reads this way. */}
-              {hasBody && (
-                <Grid
-                  gridTemplateColumns={
-                    hasRail
-                      ? { base: 'minmax(0, 70ch)', xl: 'minmax(0, 70ch) 280px' }
-                      : { base: 'minmax(0, 70ch)' }
-                  }
-                  gap={{ base: '8', xl: '12' }}
-                  justifyContent={{ xl: 'space-between' }}
-                  alignItems="start"
-                >
-                  {links && nonNullLinks.length > 0 && (
-                    <Stack
-                      gap="2"
-                      gridColumn={hasRail ? { xl: '2' } : undefined}
-                      gridRow={hasRail ? { xl: '1' } : undefined}
-                      position={hasRail ? { xl: 'sticky' } : undefined}
-                      top={{ xl: '24' }}
-                      minW="0"
+    {
+      project ? (
+        <>
+          <article class:list={['project-sheet', { 'project-sheet-bare': !pictures.length }]}>
+            {pictures.length > 0 ? (
+              <ProjectGallery title={name} pictures={pictures} />
+            ) : (
+              <div class="project-plate" aria-hidden="true">
+                {projectMonogram(title)}
+              </div>
+            )}
+
+            <header class="project-info">
+              <h1 lang={contentLang}>{title}</h1>
+              <p class="project-when">
+                {dateRange && <span>{dateRange}</span>}
+                {category?.name && <span lang={contentLang}>{category.name}</span>}
+              </p>
+              {description && (
+                <p class="project-lede" lang={contentLang}>
+                  {description}
+                </p>
+              )}
+              {links.length > 0 && (
+                <nav class="project-links" aria-label={t('project.links')}>
+                  {mainLinks.map((link, index) => (
+                    <a
+                      class:list={['action', { 'action-quiet': index > 0 }]}
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={t('project.open-host').replace('{host}', link.host)}
                     >
-                      <Text
-                        className="mono-label"
-                        fontFamily="var(--font-code)"
-                        fontSize="10px"
-                        textTransform="uppercase"
-                        letterSpacing="0.12em"
-                        color="var(--atelier-outline)"
-                        pb="2"
-                        borderBottom="1px solid var(--atelier-line)"
-                      >
-                        {t('project.links')}
-                      </Text>
-                      {nonNullLinks.map((l) => {
-                        return (
-                          <LinkItem
-                            data={l}
-                            eyebrow={linkEyebrow(l)}
-                            formatOpen={(host: string) =>
-                              t('project.open-host').replace('{host}', host)
-                            }
-                            newTabLabel={t('note.opens-new-tab')}
-                          />
-                        );
-                      })}
-                    </Stack>
-                  )}
-                  {content && (
-                    <Box gridColumn={{ xl: '1' }} gridRow={{ xl: '1' }} minW="0" lang={contentLang}>
-                      <Markdown
-                        content={content}
-                        assetsPrefix={import.meta.env.PUBLIC_API_URL}
-                        headingLevelOffset={1}
-                        newTabLabel={t('note.opens-new-tab')}
-                        linkLabels={knownLinkLabelsFrom(t)}
-                        codeLabel={t('common.code-block')}
-                        locale={locale}
+                      {link.kind === 'site' ? t('project.visit-site') : t('project.source-code')}
+                      <span class="shell-footer-sr">{t('note.opens-new-tab')}</span>
+                    </a>
+                  ))}
+                  {moreLinks.map((link) => (
+                    <a class="text-link" href={link.href} target="_blank" rel="noreferrer">
+                      {link.title ?? link.host}
+                      <span class="shell-footer-sr">{t('note.opens-new-tab')}</span>
+                    </a>
+                  ))}
+                </nav>
+              )}
+              {tags.length > 0 && (
+                <ul class="project-tags" aria-label={t('common.tags')}>
+                  {tags.map((tag) => (
+                    <li>
+                      <a class="chip" href={`/${locale}/tags/${tagSlug(tag)}`}>
+                        {tag.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </header>
+
+            {content && (
+              <div class="project-story" lang={contentLang}>
+                <Markdown
+                  content={content}
+                  assetsPrefix={import.meta.env.PUBLIC_API_URL}
+                  headingLevelOffset={1}
+                  newTabLabel={t('note.opens-new-tab')}
+                  linkLabels={knownLinkLabelsFrom(t)}
+                  codeLabel={t('common.code-block')}
+                  locale={locale}
+                />
+              </div>
+            )}
+          </article>
+
+          {neighbours.length > 0 && (
+            <nav class="project-near" aria-label={t('common.projects')}>
+              {neighbours.map(({ label, rel, title: nearTitle, href, lang, picture }) => (
+                <a class="project-near-link" data-rel={rel} rel={rel} href={href}>
+                  <span class="project-near-picture">
+                    <span aria-hidden="true">{projectMonogram(nearTitle)}</span>
+                    {picture && (
+                      <img
+                        src={picture.src}
+                        alt=""
+                        width={picture.width ?? 320}
+                        height={picture.height ?? 200}
+                        loading="lazy"
+                        onerror="this.remove()"
                       />
-                    </Box>
-                  )}
-                </Grid>
-              )}
-              {images.length > 0 && (
-                <Stack gap="6" pt={{ base: '8', md: '12' }}>
-                  <SectionHeading label={t('project.images')} />
-                  <Carousel
-                    client:visible
-                    images={images}
-                    imageAlts={galleryImages.map((item) => item.alt)}
-                    portrait={galleryPortrait}
-                    previousSlideLabel={t('common.carousel-previous')}
-                    nextSlideLabel={t('common.carousel-next')}
-                    gotoSlideLabel={t('common.carousel-goto')}
-                    slideLabel={t('project.image-alt').replace('{title}', title ?? '')}
-                    startRotationLabel={t('common.carousel-start')}
-                    stopRotationLabel={t('common.carousel-stop')}
-                  />
-                </Stack>
-              )}
-            </>
-          ) : (
-            <Box
-              border="1px solid"
-              borderColor="var(--atelier-line)"
-              p={{ base: '8', md: '12' }}
-              textAlign="center"
-            >
-              <Text
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                letterSpacing="0.2em"
-                color="var(--atelier-outline)"
-                mb="4"
-              >
-                {t('project.status-unavailable')}
-              </Text>
-              <Heading
-                as="h1"
-                fontFamily="var(--font-display)"
-                fontSize={{ base: '4xl', md: '5xl' }}
-                mb="4"
-              >
-                {t('project.detail-empty-title')}
-              </Heading>
-              <Text color="var(--atelier-fg-muted)" maxW="md" mx="auto">
-                {t('project.detail-empty-description')}
-              </Text>
-              <Wrap gap="6" justifyContent="center" mt="6">
-                <Link
-                  href={Astro.url.pathname}
-                  display="inline-flex"
-                  alignItems="center"
-                  minH="44px"
-                  className="amber-link"
-                >
-                  {t('project.reload')}
-                </Link>
-                <Link
-                  href={`/${locale}/about`}
-                  display="inline-flex"
-                  alignItems="center"
-                  minH="44px"
-                  className="amber-link"
-                >
-                  {t('common.about-me')}
-                </Link>
-              </Wrap>
-            </Box>
-          )
-        }
-      </Stack>
-    </Box>
-  </Container>
+                    )}
+                  </span>
+                  <span class="project-near-text">
+                    <small>{label}</small>
+                    <strong lang={lang}>{nearTitle}</strong>
+                  </span>
+                </a>
+              ))}
+            </nav>
+          )}
+        </>
+      ) : (
+        <div class="notice">
+          <h1>{t('project.detail-empty-title')}</h1>
+          <p>{t('project.detail-empty-description')}</p>
+          <div class="notice-actions">
+            <a class="action" href={Astro.url.pathname}>
+              {t('project.reload')}
+            </a>
+            <a class="action action-quiet" href={`/${locale}/about`}>
+              {t('common.about-me')}
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
 </MainLayout>
+
+<script>
+  import '~/scripts/gallery';
+  import '~/scripts/back-to-list';
+</script>

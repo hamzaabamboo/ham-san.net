@@ -11,14 +11,12 @@ This page gives an overview of Ham's skills and technologies, grouped by domain,
 ## Anatomy
 
 ```
-Tags                                          (h1, amber eyebrow chip above)
-Skills, domains, and recurring themes …
-FRONTEND ──────────────────────────────────────────────── (full width)
-[REACT (28)] [VUE (3)] [NEXT.JS (13)] …
-BACKEND ─────────────────────  PROGRAMMING LANGUAGES ─────
-[PHP (3)] …                    [TYPESCRIPT (29)] …
-DATABASE ────────────────────  DEVOPS ────────────────────
-OTHERS ──────────────────────
+Tags                                  (masthead over a room corner)
+[ search ]   n tags
+FRONTEND
+React 28   Vue 3   Next.js 13 …
+BACKEND
+…
 ```
 
 ## Data and caching
@@ -33,5 +31,5 @@ OTHERS ──────────────────────
 
 ## Rules
 
-- Only the largest group (Frontend) takes a full-width band. An odd trailing group spans both columns.
-- Tag pills are mono uppercase data labels. That is allowed here because they are data, not headings.
+- Typing narrows the list in place; Enter opens the first match.
+- Tags stay grouped by domain, and each name's size follows its real count.

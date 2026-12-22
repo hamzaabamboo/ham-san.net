@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { getPhotoSourceLinks } from '~/utils/hobby-links';
-import { hobbyStyles } from '../hobbyStyles';
+import { LinkRows } from './LinkRows';
 import { getHostLabel } from './source';
 import type { HobbyEmbedProps } from './types';
+import { useReady } from './use-ready';
 
 const maxVisibleImages = 6;
 
@@ -18,7 +19,10 @@ export const PhotoGalleryEmbed = ({
   const galleryImages = images.slice(0, maxVisibleImages);
   const hiddenCount = images.length - galleryImages.length;
   const getImageLabel = (index: number) => imageAlts[index] || `${imageLabel} ${index + 1}`;
-  const [activeImage, setActiveImage] = useState(0);
+  const ready = useReady();
+  const [chosen, setChosen] = useState(0);
+  const [shown, setShown] = useState(0);
+  const latest = useRef(0);
   const galleryLinks = getPhotoSourceLinks(links);
   const getDisplayLabel = (link: { href: string; label: string }) => {
     const host = getHostLabel(link.href);
@@ -31,51 +35,54 @@ export const PhotoGalleryEmbed = ({
     }
   };
 
-  return (
-    <div className={hobbyStyles.gallery} data-has-rail={galleryImages.length > 0}>
-      <div className={hobbyStyles.galleryStage}>
-        {galleryImages[activeImage] ? (
-          <img
-            src={galleryImages[activeImage]}
-            alt={getImageLabel(activeImage)}
-            width={1200}
-            height={900}
-            decoding="async"
-          />
-        ) : galleryLinks.length > 0 ? (
-          <div className={hobbyStyles.gallerySources}>
-            <strong>{linkedPhotoSourcesLabel}</strong>
-            <div>
-              {galleryLinks.map((link) => (
-                <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                  {getDisplayLabel(link)}
-                </a>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className={hobbyStyles.galleryFallback}>
-            <strong>{noImagesLabel}</strong>
-          </div>
-        )}
+  const choose = async (index: number) => {
+    latest.current = index;
+    setChosen(index);
+    const next = new Image();
+    next.src = galleryImages[index];
+    await next.decode().catch(() => undefined);
+    if (latest.current === index) setShown(index);
+  };
+
+  if (galleryImages.length === 0) {
+    return galleryLinks.length > 0 ? (
+      <div className="module-notes">
+        <p>
+          <strong>{linkedPhotoSourcesLabel}</strong>
+        </p>
+        <LinkRows links={galleryLinks.map((link) => ({ ...link, label: getDisplayLabel(link) }))} />
       </div>
-      {galleryImages.length > 0 && (
-        <div className={hobbyStyles.galleryRail}>
-          {galleryImages.map((image, index) => (
-            <button
-              key={image}
-              type="button"
-              data-active={index === activeImage}
-              aria-label={getImageLabel(index)}
-              aria-pressed={index === activeImage}
-              onClick={() => setActiveImage(index)}
-            >
-              <img src={image} alt="" width={320} height={240} loading="lazy" decoding="async" />
-            </button>
-          ))}
-          {hiddenCount > 0 && <p>{`+${hiddenCount} ${moreLabel}`}</p>}
-        </div>
-      )}
+    ) : (
+      <p className="module-empty">{noImagesLabel}</p>
+    );
+  }
+
+  return (
+    <div className="gallery" aria-busy={chosen !== shown}>
+      <div className="gallery-stage">
+        <img
+          src={galleryImages[shown]}
+          alt={getImageLabel(shown)}
+          width={1200}
+          height={900}
+          decoding="async"
+        />
+      </div>
+      <div className="gallery-rail">
+        {galleryImages.map((image, index) => (
+          <button
+            key={image}
+            type="button"
+            disabled={!ready}
+            aria-label={getImageLabel(index)}
+            aria-pressed={index === chosen}
+            onClick={() => void choose(index)}
+          >
+            <img src={image} alt="" width={320} height={240} loading="lazy" decoding="async" />
+          </button>
+        ))}
+        {hiddenCount > 0 && <p>{`+${hiddenCount} ${moreLabel}`}</p>}
+      </div>
     </div>
   );
 };

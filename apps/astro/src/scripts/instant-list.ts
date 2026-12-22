@@ -3,6 +3,7 @@ import { fold } from '~/utils/fold';
 type Entry = { element: HTMLElement; words: string; facets: Map<string, string[]> };
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 const connect = (root: HTMLElement) => {
   if (root.dataset.instantReady !== undefined) return;
@@ -76,7 +77,10 @@ const connect = (root: HTMLElement) => {
       counter.textContent = String(shown);
     });
     if (status)
-      status.textContent = (status.dataset.template ?? '{n}').replace('{n}', String(shown));
+      status.textContent =
+        shown === 1 && status.dataset.one
+          ? status.dataset.one
+          : (status.dataset.template ?? '{n}').replace('{n}', String(shown));
     if (empty) empty.hidden = shown > 0;
     const filtered = terms.length > 0 || chosen.size > 0;
     clears.forEach((clear) => {
@@ -146,7 +150,7 @@ const connect = (root: HTMLElement) => {
       chosen.clear();
       if (search) search.value = '';
       move();
-      search?.focus({ preventScroll: true });
+      if (fine.matches) search?.focus({ preventScroll: true });
     })
   );
   search?.addEventListener('input', () => {

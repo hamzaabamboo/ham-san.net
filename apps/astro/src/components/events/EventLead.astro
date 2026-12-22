@@ -1,0 +1,48 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { EventernoteReport } from '~/utils/eventernote-types';
+
+interface Props {
+  report: EventernoteReport;
+  format: EventFormat;
+}
+
+const { report, format: f } = Astro.props;
+const { t } = f;
+const next = report.nextEvents[0];
+const artist = report.topArtists[0];
+const start = report.dateRange?.slice(0, 7);
+---
+
+<div class="event-lead">
+  <p class="event-lead-total">
+    <strong>{f.number(report.totalEvents)}</strong>
+    <span>{t('events.lead-since').replace('{date}', f.month(start))}</span>
+  </p>
+  <div class="event-lead-next">
+    <h2>{t('events.lead-next')}</h2>
+    {
+      next ? (
+        <a href={next.url} target="_blank" rel="noreferrer">
+          <time datetime={next.dateKey}>{f.date(next.dateKey)}</time>
+          <strong lang={f.nameLang}>{next.title}</strong>
+          <span lang={f.nameLang}>{next.venue}</span>
+          <span class="shell-footer-sr">{t('events.opens-new-tab')}</span>
+        </a>
+      ) : (
+        <p>{t('common.events-report-empty-next')}</p>
+      )
+    }
+  </div>
+  {
+    artist && (
+      <div class="event-lead-artist">
+        <h2>{t('common.events-report-most-seen-artist')}</h2>
+        <strong lang={f.nameLang}>{artist.name}</strong>
+        <span>
+          {t('common.events-report-events-together').replace('{n}', f.number(artist.count))}
+        </span>
+      </div>
+    )
+  }
+</div>

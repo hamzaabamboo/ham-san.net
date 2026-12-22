@@ -14,7 +14,7 @@ Palette tokens, amber as the only signal colour, square corners, Newsreader for 
 
 The sidebar, amber label chips above headings, uppercase tracked labels, monospace for small data (keep it for code and chord sheets), boxes inside boxes, stat strips in bordered grids, hard offset shadows, greyed-out images that colour on hover, arrows appended to link text, metadata joined with dots.
 
-## Building blocks (`styles/interface.css`)
+## Building blocks (`styles/interface.css`, which imports `shell`, `controls` and `dialogs`)
 
 | Need | Use |
 | --- | --- |
@@ -38,6 +38,21 @@ The sidebar, amber label chips above headings, uppercase tracked labels, monospa
 4. Motion explains a change. Typing never animates. No entrance animation on scroll. Name the properties in a transition, never `all`.
 5. Reduced motion keeps the change and drops the movement.
 6. Space is reserved for images and late data, so nothing jumps.
+
+## Phones (`styles/phone.css`, up to 720px)
+
+1. Content starts on the first screen: the page header is about 250px and the room link sits on its picture.
+2. Lists are scanned, not scrolled past: projects are rows under one lead picture, hobbies two columns, photos three.
+3. The top bar slides away while scrolling down and returns on the way up. Anything sticky uses `--bar-top`, not `--bar`.
+4. The result count shows only while a filter is active. It is always announced.
+5. Clearing a filter never opens the keyboard.
+
+## Loading
+
+- Pages are answered from memory (`withQuickLastGood`) and refreshed behind the visitor. `server.mjs` fills that memory at boot.
+- A section that isn't ready says it is loading and retries. It says it failed only after the last retry. An incomplete page is never cacheable.
+- The room starts in small steps and shows its still picture until the first finished frame.
+- Latin fonts are served by the site with size-matched fallbacks. Japanese and Thai fonts load without blocking.
 
 ## Quality floor
 

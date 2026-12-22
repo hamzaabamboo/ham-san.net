@@ -1,0 +1,54 @@
+---
+import type { ChartBar } from '~/utils/eventernote-view';
+
+interface Props {
+  id: string;
+  title: string;
+  bars: ChartBar[];
+  tall?: boolean;
+}
+
+const { id, title, bars, tall = false } = Astro.props;
+const maximum = Math.max(1, ...bars.map(({ count }) => count));
+const peak = bars.reduce((best, bar) => (bar.count > best.count ? bar : best), bars[0]);
+const leads = (count: number) => count === maximum;
+---
+
+<figure
+  class:list={['bar-chart', { 'bar-chart-tall': tall, 'bar-chart-many': bars.length > 8 }]}
+  data-chart
+>
+  <figcaption>
+    <h3 id={id}>{title}</h3>
+    <p data-chart-reading data-default={peak?.reading}>{peak?.reading}</p>
+  </figcaption>
+  <p class="shell-footer-sr" id={`${id}-values`}>{bars.map(({ reading }) => reading).join('. ')}</p>
+  <div
+    class="bar-chart-plot"
+    role="group"
+    aria-labelledby={id}
+    aria-describedby={`${id}-values`}
+    style={`--bars: ${bars.length}`}
+    data-chart-plot
+  >
+    {
+      bars.map((bar) => (
+        <button
+          type="button"
+          tabindex={bar === peak ? 0 : -1}
+          aria-label={bar.reading}
+          data-mark
+          data-static
+          data-leader={leads(bar.count) || undefined}
+        >
+          <span class="bar-chart-column">
+            <strong>{bar.count}</strong>
+            <i style={`--part: ${(bar.count / maximum).toFixed(4)}`} />
+          </span>
+          <span class="bar-chart-label">{bar.label}</span>
+          {tall && <span class="bar-chart-note">{bar.note}</span>}
+        </button>
+      ))
+    }
+  </div>
+</figure>

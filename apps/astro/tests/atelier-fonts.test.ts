@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fontHref, namecardFontHref } from '../src/utils/fonts';
+import { localeFontHref, namecardFontHref } from '../src/utils/fonts';
 
 const read = async (path: string) => await Bun.file(path).text();
 
@@ -40,7 +40,7 @@ describe('locale font loading', () => {
       }
 
       expect(families.size).toBeGreaterThan(0);
-      const href = fontHref(locale);
+      const href = localeFontHref(locale)!;
       for (const family of families) {
         if (LOCAL_ONLY.has(family)) {
           // The script must have a platform face at all...
@@ -59,24 +59,22 @@ describe('locale font loading', () => {
     }
   });
 
-  test('english does not pay for CJK or Thai faces it never applies', () => {
-    const href = fontHref('en');
-    expect(href).not.toContain('Noto+Sans+JP');
-    expect(href).not.toContain('Noto+Serif+JP');
-    expect(href).not.toContain('Noto+Sans+Thai');
-    expect(href).not.toContain('Noto+Serif+Thai');
-    expect(href).toContain('Manrope');
-    expect(href).toContain('Newsreader');
+  test('only the locales that need a script request it', async () => {
+    expect(localeFontHref('en')).toBeUndefined();
+    expect(localeFontHref('xx')).toBeUndefined();
+    expect(localeFontHref('ja')).not.toContain('Thai');
+    expect(localeFontHref('th')).not.toContain('JP');
   });
 
-  test('an unknown locale falls back to exactly the english set', () => {
-    // Comparing the function to itself would pass even if it ignored `lang` entirely.
-    const href = fontHref('xx');
-    expect(href).toContain('Manrope');
-    expect(href).toContain('Newsreader');
-    expect(href).toContain('JetBrains+Mono');
-    expect(href).not.toContain('Noto');
-    expect(href).toBe(fontHref('en'));
+  test('the Latin faces are served by the site itself', async () => {
+    const css = await read(INDEX_CSS);
+    const files = [...css.matchAll(/url\('\.\/(assets\/fonts\/[\w-]+\.woff2)'\)/g)].map(
+      (m) => m[1]
+    );
+    expect(files).toHaveLength(8);
+    for (const file of files) expect(await Bun.file(`${SRC}/${file}`).exists()).toBe(true);
+    for (const locale of ['ja', 'th'])
+      expect(localeFontHref(locale)).not.toMatch(/Manrope|Newsreader|JetBrains/);
   });
 
   test('the namecard requests only the family it actually applies', () => {
@@ -89,23 +87,16 @@ describe('locale font loading', () => {
     }
   });
 
-  test('newsreader ships a real italic face, not a synthesised oblique', () => {
-    // Without the `ital` axis Google serves zero italic faces and every emphasis site
-    // silently falls back to a mechanically slanted roman, with nothing else going red.
-    const href = fontHref('en');
-    // Headings are semibold, so an italic pinned at 400 would be synthetically bolded.
-    // The italic axis must cover the same weight range as the roman.
-    // Assert the axes and the ranges, not one spelling of the axis list: the `opsz` axis
-    // was dropped for costing 293,624 B, and pinning it here failed a correctness guard
-    // for a payload change that preserves every face.
-    expect(href).toMatch(/Newsreader:ital,(?:opsz,)?wght@/);
-    const spec = href.match(/Newsreader:ital,(?:opsz,)?wght@([^&]+)/)![1];
-    const [roman, italic] = spec.split(';');
-    expect(roman).toMatch(/^0,(?:6\.\.72,)?400\.\.800$/);
-    // The italic must cover the same weight range, or emphasis at heading weight is
-    // synthetically bolded.
-    expect(italic).toMatch(/^1,(?:6\.\.72,)?400\.\.800$/);
-    expect(roman.replace(/^0,/, '')).toBe(italic.replace(/^1,/, ''));
+  test('newsreader ships a real italic face, not a synthesised oblique', async () => {
+    const css = await read(INDEX_CSS);
+    const faces = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => m[1]);
+    const newsreader = faces.filter((face) => face.includes("font-family: 'Newsreader';"));
+    for (const style of ['normal', 'italic'])
+      expect(
+        newsreader.filter(
+          (face) => face.includes(`font-style: ${style}`) && face.includes('font-weight: 400 800')
+        )
+      ).toHaveLength(2);
   });
 
   test('no icon webfont is loaded at all', async () => {
@@ -133,13 +124,11 @@ describe('locale font loading', () => {
     expect(offenders).toEqual([]);
   });
 
-  test('no font stylesheet is loaded via an inline onload swap', async () => {
-    // ClientRouter re-inserts <link> elements parsed by DOMParser, which never compiles
-    // inline event handlers, so a deferred sheet stays media="print" after a locale
-    // switch and its faces are never applied.
+  test('locale fonts never block the page and survive a page swap', async () => {
     const layout = await read('apps/astro/src/layouts/BaseLayout.astro');
-    expect(layout).not.toContain('onload="this.media=\'all\'"');
-    expect(layout).toContain('<link href={fontsHref} rel="stylesheet" />');
+    expect(layout).not.toContain('onload=');
+    expect(layout).toContain('media="print" data-late-fonts');
+    expect(layout).toContain("document.addEventListener('astro:after-swap', useLateFonts)");
   });
 });
 
@@ -386,18 +375,21 @@ describe('locale stacks keep a system fallback for every script they carry', () 
     // synthetically emboldened, while the suite stayed green.
     return (async () => {
       const fonts = await read('apps/astro/src/utils/fonts.ts');
+      const css = await read(INDEX_CSS);
       const discrete = (family: string) => {
         const list = fonts.match(new RegExp(`${family}:wght@([\\d;]+)`))?.[1];
         expect(list).toBeDefined();
         return new Set(list!.split(';').map(Number));
       };
       const ranged = (family: string) => {
-        const bounds = fonts.match(new RegExp(`${family}:[^&']*?(\\d{3})\\.\\.(\\d{3})`));
+        const bounds = css.match(
+          new RegExp(`font-family: '${family}';[^}]*?font-weight: (\\d{3}) (\\d{3})`)
+        );
         expect(bounds).not.toBeNull();
         return { low: Number(bounds![1]), high: Number(bounds![2]) };
       };
 
-      const jetbrains = discrete('JetBrains\\+Mono');
+      const jetbrains = ranged('JetBrains Mono');
       const notoSansJp = discrete('Noto\\+Sans\\+JP');
       const manrope = ranged('Manrope');
       const newsreader = ranged('Newsreader');
@@ -405,7 +397,7 @@ describe('locale stacks keep a system fallback for every script they carry', () 
       // `--font-body` and `--font-code` both fall to a Noto face on ja/th, so a weight is
       // only truly served if BOTH the Latin family and that fallback carry it.
       const served = (slot: string, weight: number) => {
-        if (slot === 'code') return jetbrains.has(weight);
+        if (slot === 'code') return weight >= jetbrains.low && weight <= jetbrains.high;
         if (slot === 'body')
           return weight >= manrope.low && weight <= manrope.high && notoSansJp.has(weight);
         // `--font-display` falls to a system serif on ja, which has no requested weight set.
@@ -461,7 +453,10 @@ describe('templated copy is interpolated', () => {
     const glob = new Bun.Glob('**/*.{ts,tsx,astro}');
     for await (const file of glob.scan({ cwd: 'apps/astro/src' })) {
       const source = await read(`apps/astro/src/${file}`);
-      for (const match of source.matchAll(/\bt\(\s*'([a-z0-9-]+)\.([a-z0-9.-]+)'\s*\)/g)) {
+      const handedToClient = /(?:data-[a-z-]+=\{|\b(?:one|other): )t\(\s*'[a-z0-9.-]+'\s*\)\}?/g;
+      for (const match of source
+        .replace(handedToClient, '')
+        .matchAll(/\bt\(\s*'([a-z0-9-]+)\.([a-z0-9.-]+)'\s*\)/g)) {
         const key = `${match[1]}.${match[2]}`;
         const placeholder = templated.get(key);
         if (!placeholder) continue;
@@ -540,7 +535,7 @@ describe('font families stay tokenised', () => {
     for (const required of [
       'src/styles/events-report.css',
       'src/theme/global-css.ts',
-      'src/components/hobbies/hobbyStyles.tsx'
+      'src/styles/hobbies.css'
     ]) {
       expect(seen.has(required)).toBe(true);
     }

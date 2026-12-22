@@ -12,16 +12,14 @@ This page shows everything connected to one technology: the jobs where Ham used 
 
 ```
 ← Tags
-[Tags]
-CSS
+CSS                                   (room corner behind the title)
 Frontend
+[Experience 3] [Projects 40]          (jump links)
 Experience ───────────────────────────────────────────
-┌ Arsaga Partners  Frontend Engineer | dates  tags ──┐
-│ description / sub-projects / bullets               │
-└────────────────────────────────────────────────────┘
-…
+dates        role, company, description
 Projects ─────────────────────────────────────────────
-[ProjectCard] [ProjectCard] [ProjectCard]
+[tile] [tile] [tile]                  current work
+row, row, row                         older work
 ```
 
 ## Data and caching
@@ -35,5 +33,5 @@ Projects ───────────────────────�
 
 ## Rules
 
-- Project cards use `ProjectCard`: an image only when one exists, and a sentence-case "View project" link with no arrow glyph.
-- The "Tags" eyebrow stays; it names the section on a detail page.
+- Jobs come first, then projects. Projects use `ProjectTile`: tiles for current work, rows for older work.
+- A picture only when one exists; otherwise the letter plate.

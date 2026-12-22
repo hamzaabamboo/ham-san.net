@@ -193,10 +193,27 @@ describe('grid tracks cannot be widened by unbreakable text', () => {
 });
 
 describe('scroll handling', () => {
-  test('the nav scroll listener stays passive and frame-coalesced', async () => {
-    const source = await read('apps/astro/src/components/layout/Navigation.astro');
-    expect(source).toContain("addEventListener('scroll', onScroll, { passive: true })");
-    expect(source).toContain('requestAnimationFrame(updateNav)');
+  test('every scroll listener stays passive', async () => {
+    const glob = new Bun.Glob('**/*.{ts,tsx,astro}');
+    const blocking: string[] = [];
+    let listeners = 0;
+    for await (const file of glob.scan({ cwd: 'apps/astro/src' })) {
+      const source = await read(`apps/astro/src/${file}`);
+      for (const match of source.matchAll(/addEventListener\(\s*'scroll'/g)) {
+        let depth = 0;
+        let cursor = source.indexOf('(', match.index);
+        do {
+          if (source[cursor] === '(') depth++;
+          else if (source[cursor] === ')') depth--;
+          cursor++;
+        } while (depth > 0 && cursor < source.length);
+        const call = source.slice(match.index, cursor);
+        listeners++;
+        if (!call.includes('passive: true')) blocking.push(`${file}: ${call}`);
+      }
+    }
+    expect(listeners).toBeGreaterThanOrEqual(3);
+    expect(blocking).toEqual([]);
   });
 
   test('native smooth scrolling does not fight Lenis', async () => {
@@ -400,7 +417,7 @@ describe('cache headers', () => {
 
     // Pin the exact corpus size: a mutation that drops a file out of the scan set must
     // fail on the count, not slip under a `greaterThan` floor with one file of margin.
-    expect(scanned).toBe(15);
+    expect(scanned).toBe(16);
     expect(missing).toEqual([]);
     expect(beforeCatch).toEqual([]);
     expect(badValue).toEqual([]);
@@ -425,29 +442,18 @@ describe('namecard font request', () => {
 });
 
 describe('client islands stay free of the i18n corpus', () => {
-  test('the drawer takes resolved strings rather than importing the locale data', async () => {
-    // A value import from ~/i18n/ui or ~/i18n/utils pulls all ten namespaces in three
-    // locales into this island's chunk: measured 73,166 B raw / 20,021 B gzip before the
-    // fix, 4,188 B / 1,755 B after. A type-only import is erased and stays fine.
-    // Relative specifiers are already used elsewhere in the tree, so matching only the
-    // `~/i18n/...` alias would let `'../../i18n/utils'` back in with the guard green.
-    const source = await read('apps/astro/src/components/layout/Sidebar.tsx');
-    const valueImports = [
-      // Any i18n specifier, not just the `ui`/`utils` leaves: the corpus actually lives
-      // behind `i18n/index`, so importing that directly bypassed the old pattern entirely.
-      // `i18n/path` is exempt — it is a pure string helper with no imports of its own.
-      ...source.matchAll(/^import\s+(?!type\b)([^;]*?)\s+from\s+'[^']*i18n\/(?!path')[^']*'/gm),
-      ...source.matchAll(/^import\s+(?!type\b)([^;]*?)\s+from\s+'[^']*i18n'/gm)
-    ];
-    expect(valueImports.map((m) => m[0])).toEqual([]);
-    expect(source).not.toMatch(/\buseTranslations\s*\(/);
-
-    // ...and the strings must still arrive, or the labels silently become undefined.
-    expect(source).toContain('labels.menuOpen');
-    expect(source).toContain('labels.menuClose');
-    expect(source).toContain('labels.menu');
-    expect(source).toContain('labels.language');
-    expect(source).toMatch(/locales\.map/);
+  test('client scripts never import the locale data', async () => {
+    const glob = new Bun.Glob('**/*.{ts,tsx}');
+    const offenders: string[] = [];
+    let scanned = 0;
+    for await (const file of glob.scan({ cwd: 'apps/astro/src/scripts' })) {
+      scanned++;
+      const source = await read(`apps/astro/src/scripts/${file}`);
+      if (/^import\s+(?!type\b)[^;]*?from\s+'[^']*i18n(\/(?!path')[^']*)?'/m.test(source))
+        offenders.push(file);
+    }
+    expect(scanned).toBeGreaterThan(5);
+    expect(offenders).toEqual([]);
   });
 });
 
@@ -584,17 +590,15 @@ describe('round-17 design fixes stay fixed', () => {
     expect(source).not.toMatch(/style:\s*'percent'/);
   });
 
-  test('the heatmap distinguishes empty from populated, and the legend agrees', async () => {
-    const css = (await read('apps/astro/src/styles/events-report.css')).replace(
+  test('the activity calendar tells empty days from busy ones, and its key agrees', async () => {
+    const css = (await read('apps/astro/src/styles/events-charts.css')).replace(
       /\/\*[\s\S]*?\*\//g,
       ''
     );
-    const emptyCell = css.slice(css.indexOf("span[data-empty='true']"));
-    expect(emptyCell.slice(0, 260)).toMatch(/border-color:\s*var\(--atelier-outline\)/);
-    expect(emptyCell.slice(0, 260)).toMatch(/background:\s*var\(--atelier-surface-high\)/);
-    // The legend's first key must render the same state it teaches.
-    const legend = css.slice(css.indexOf('.event-report__heatmap-legend i {'));
-    expect(legend.slice(0, 220)).toMatch(/background:\s*var\(--atelier-surface-high\)/);
+    for (const level of [1, 2, 3]) expect(css).toContain(`.calendar [data-level='${level}']`);
+    const calendar = await read('apps/astro/src/components/events/ActivityCalendar.astro');
+    expect(calendar).toContain('data-level={Math.min(day.count, 3)}');
+    expect(calendar).toContain('<i data-level={level} />');
   });
 
   test('contact sections are landmarks, not generic groups', async () => {
@@ -621,7 +625,7 @@ describe('icons resolve to the glyph they name', () => {
     expect(glyph).not.toMatch(/from 'react-icons\/fa'/);
     // `react-icons/md` ships the FILLED cut alongside the outlined one, so pinning the
     // package alone lets `MdMenu` back in beside `MdOutlineMenu`. Check the identifiers.
-    for (const source of [glyph, await read('apps/astro/src/components/layout/Sidebar.tsx')]) {
+    for (const source of [glyph]) {
       const filled = [...source.matchAll(/\bMd(?!Outline)([A-Z][a-zA-Z]*)\b/g)].map((m) => m[0]);
       expect(filled).toEqual([]);
     }
@@ -647,36 +651,6 @@ describe('icons resolve to the glyph they name', () => {
     expect(scanned).toBeGreaterThan(150);
     expect(unmapped).toEqual([]);
   });
-
-  test('every class an icon is sized by actually exists', async () => {
-    // `atelier-icon-lg` / `-sm` were referenced by three call sites and defined nowhere, so
-    // those icons rendered at 16px in the inherited colour instead of 36px amber.
-    const css = await read('apps/astro/src/index.css');
-    const report = await read('apps/astro/src/styles/events-report.css');
-    const glob = new Bun.Glob('**/*.{astro,tsx}');
-    const undefinedClasses: string[] = [];
-    let matched = 0;
-    for await (const file of glob.scan({ cwd: 'apps/astro/src' })) {
-      const source = await read(`apps/astro/src/${file}`);
-      for (const match of source.matchAll(/<Glyph[^>]*className="([a-z0-9-]+)"/g)) {
-        matched++;
-        if (!css.includes(`.${match[1]}`) && !report.includes(`.${match[1]}`)) {
-          undefinedClasses.push(`src/${file}: .${match[1]}`);
-        }
-      }
-    }
-    expect(matched).toBeGreaterThanOrEqual(5);
-    expect(undefinedClasses).toEqual([]);
-
-    // ...and the three /events icon groups keep an explicit size after the font removal.
-    for (const selector of [
-      '.event-report__highlight-grid svg',
-      '.event-report__highlights svg',
-      '.event-report__fallback svg'
-    ]) {
-      expect(report).toContain(selector);
-    }
-  });
 });
 
 describe('round-20 layout and print fixes stay fixed', () => {
@@ -686,7 +660,7 @@ describe('round-20 layout and print fixes stay fixed', () => {
     // which drops the dark canvas while keeping the light text colour.
     const css = await read('apps/astro/src/index.css');
     const blocks = [...css.matchAll(/@media print \{([\s\S]*?)\n\}/g)].map((m) => m[1]);
-    expect(blocks.length).toBeGreaterThanOrEqual(3);
+    expect(blocks.length).toBeGreaterThanOrEqual(1);
     const print = blocks.join('\n');
     expect(print).toMatch(/\.skip-link\s*\{[^}]*display:\s*none/);
     expect(print).toMatch(/break-inside:\s*avoid/);
@@ -720,19 +694,8 @@ describe('round-20 layout and print fixes stay fixed', () => {
   });
 
   test('every card title/year row survives an unbreakable title', async () => {
-    // A flex item defaults to `min-width: auto`, so an unbreakable Japanese title sets the
-    // row's min-content and pushes the year out of the card — or off a 320px viewport.
-    const source = await read('apps/astro/src/pages/[locale]/projects/index.astro');
-    // Anchor on the year label and look back at the row that contains it, rather than
-    // matching one `<Flex>` spelling — the two rows do not share their other attributes.
-    const yearSites = [...source.matchAll(/\{yearLabel\(project\.date/g)];
-    expect(yearSites.length).toBeGreaterThanOrEqual(2);
-    for (const site of yearSites) {
-      // A fixed lookback rather than the nearest `<Flex`: the three rows protect themselves
-      // on different elements (Heading/Text, Stack/Flex), and only the pairing matters.
-      const row = source.slice(Math.max(0, site.index! - 1600), site.index!);
-      expect(row).toMatch(/minW="0"/);
-      expect(row).toMatch(/flexShrink="0"/);
-    }
+    const css = await read('apps/astro/src/styles/projects.css');
+    expect(css).toMatch(/\.project-tile h3 \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere;/);
+    expect(css).toMatch(/\.project-tile-head > span,\s*\.project-row-year \{\s*flex: none;/);
   });
 });

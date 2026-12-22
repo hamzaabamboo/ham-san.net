@@ -1,0 +1,39 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { EventernoteEvent } from '~/utils/eventernote-types';
+
+interface Props {
+  title: string;
+  count?: string;
+  events: EventernoteEvent[];
+  empty?: string;
+  format: EventFormat;
+}
+
+const { title, count, events, empty, format: f } = Astro.props;
+---
+
+<div class="event-list">
+  <h3>
+    {title}
+    {count && <small>{count}</small>}
+  </h3>
+  {events.length === 0 && <p class="report-none">{empty}</p>}
+  {
+    events.length > 0 && (
+      <ul>
+        {events.map((event) => (
+          <li>
+            <a href={event.url} target="_blank" rel="noreferrer">
+              <time datetime={event.dateKey}>{f.date(event.dateKey)}</time>
+              <strong lang={f.nameLang}>{event.title}</strong>
+              <span lang={f.nameLang}>{event.venue}</span>
+              <span class="shell-footer-sr">{f.t('events.opens-new-tab')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <slot />
+</div>

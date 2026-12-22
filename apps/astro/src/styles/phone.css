@@ -1,0 +1,270 @@
+@media (max-width: 720px) {
+  html:root {
+    --bar: 3.5rem;
+  }
+
+  .shell-nav,
+  .report-bar,
+  .reader-jump,
+  .reader-progress {
+    transition:
+      background-color var(--steady) ease-out,
+      translate var(--steady) var(--ease),
+      top var(--steady) var(--ease);
+  }
+
+  html[data-bar-away]:not(:has(.shell-nav:focus-within)) {
+    --bar-top: 0rem;
+  }
+
+  html[data-bar-away]:not(:has(.shell-nav:focus-within)) .shell-nav {
+    translate: 0 -100%;
+  }
+
+  .masthead:not(.missing, .masthead-plain) {
+    min-height: 15.5rem;
+  }
+
+  .masthead:not(.missing, .masthead-plain) .masthead-inner {
+    position: relative;
+    padding-block: calc(var(--bar) + 3.25rem) 0.75rem;
+  }
+
+  .masthead:not(.missing) .masthead-title {
+    max-width: 18ch;
+    font-size: clamp(2.125rem, 10vw, 2.625rem);
+    line-height: 1.04;
+  }
+
+  .masthead:not(.missing) .masthead-lede {
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .masthead-inner > .masthead-room {
+    position: absolute;
+    inset: calc(var(--bar) + 0.25rem) var(--gutter) auto auto;
+    margin: 0;
+    padding-inline: 0.85rem;
+    color: var(--atelier-fg);
+    background: color-mix(in srgb, var(--atelier-bg) 78%, transparent);
+  }
+
+  .masthead-room-long {
+    display: none;
+  }
+
+  .masthead-inner > .masthead-room .masthead-room-short {
+    display: inline;
+  }
+
+  .page:is(.about, .contact) {
+    gap: 2.75rem;
+    padding-block: 1rem 3.5rem;
+  }
+
+  .page:is(.projects, .notes, .tags, .photos, .hobbies) {
+    gap: 1.75rem;
+    padding-block: 1rem 3.5rem;
+  }
+
+  .page:is(.projects, .notes, .tags, .photos)
+    :is(.projects-tools, .notes-tools, .tags-tools, .photos-tools) {
+    gap: 0.625rem;
+  }
+
+  .page :is(.projects-result, .notes-result, .tags-result, .photos-result) {
+    order: 1;
+  }
+
+  .page
+    :is(.projects-result, .notes-result, .tags-result, .photos-result):has(
+      [data-instant-clear][hidden]
+    ) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .page .field {
+    min-height: 48px;
+  }
+
+  .page .field input {
+    min-height: 46px;
+  }
+
+  .page .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 1rem;
+  }
+
+  .project-grid > .project-tile:first-child {
+    padding-bottom: 1.5rem;
+  }
+
+  .project-grid .project-tile:not(.project-grid > :first-child, [hidden]) {
+    display: grid;
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    gap: 0.2rem 1rem;
+    align-content: start;
+    padding-block: 0.9rem;
+    border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  }
+
+  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-picture {
+    grid-row: span 2;
+    align-self: start;
+    font-size: 1.75rem;
+  }
+
+  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-head {
+    margin-top: 0;
+  }
+
+  .project-grid .project-tile:not(.project-grid > :first-child) h3 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+
+  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-text {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-tech {
+    display: none;
+  }
+
+  .linked-project .project-tile-head {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  .page .project-row {
+    grid-template-columns: 6.75rem minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+  }
+
+  .page .project-row-text {
+    font-size: 0.9375rem;
+  }
+
+  .hobbies .hobby-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.875rem;
+  }
+
+  .hobbies .hobby-tiles .hobby-tile[data-span] .hobby-picture {
+    aspect-ratio: 5 / 4;
+  }
+
+  .hobbies .hobby-tiles .hobby-tile:last-child:nth-child(odd) .hobby-picture {
+    aspect-ratio: 16 / 9;
+  }
+
+  .hobbies .hobby-tiles .hobby-tile[data-span] h2 {
+    margin-top: 0.75rem;
+    font-size: 1.3125rem;
+  }
+
+  .hobbies .hobby-tile-text {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 0.2rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .hobbies .hobby-tile-facts {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  .page.reader {
+    padding-top: 0.5rem;
+  }
+
+  .page.hobby {
+    gap: 0;
+    padding-top: 0.5rem;
+  }
+
+  .hobby > .hobby-head {
+    display: contents;
+  }
+
+  .hobby .reader-back {
+    order: -2;
+  }
+
+  .hobby > .hobby-main {
+    margin-top: 2rem;
+  }
+
+  .photos .photo-wall {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .photos .photo-wall::after,
+  .photos .photo-words,
+  .photos .photo-event {
+    display: none;
+  }
+
+  .photos .photo a {
+    position: relative;
+  }
+
+  .photos .photo[data-starts-post] .photo-words {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    height: auto;
+    padding: 1.5rem 0.4rem 0.3rem;
+    line-height: 1.3;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--atelier-surface-lowest) 88%, transparent),
+      transparent
+    );
+  }
+
+  .photos .photo-name {
+    display: block;
+    font-size: 0.8125rem;
+  }
+
+  .photos .photo-picture {
+    aspect-ratio: 1;
+    padding: 0.5rem;
+  }
+
+  .photos .photo-picture img {
+    object-position: 50% 22%;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .shell-nav,
+  .report-bar,
+  .reader-jump,
+  .reader-progress {
+    transition: none;
+  }
+}

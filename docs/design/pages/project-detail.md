@@ -11,19 +11,18 @@ This page covers one project: what it is, why it exists, its features, screensho
 ## Anatomy
 
 ```
-← Back to projects
-┌ banner screenshot (true colour) ─────────────────────┐
-[Projects]
-Aibou
-Side Project | August 2022 – Present
-Tags: TYPESCRIPT REACT NEXT.JS WEB WORKER
-────────────────────────────────────────────────────────
-markdown content                         ┌ Open ────────┐
-                                         │ Web  …       │
-                                         │ GitHub …     │
-Screenshots                              └──────────────┘
-[carousel with thumbnails]
+← Back to projects                     (returns to the filtered list)
+┌ picture gallery ──────────────┐  Title
+│ banner and screenshots,       │  dates
+│ true colour                   │  description
+└───────────────────────────────┘  [Visit site] [Source code]
+  thumbnails, arrows, full view     tags
+markdown content
+screenshots gallery and features
+← Previous project                                     Next project →
 ```
+
+A project with no picture shows its letter plate in the gallery's place.
 
 ## Data and caching
 
@@ -36,10 +35,10 @@ Screenshots                              └────────────
 
 ## Interactions
 
-- The screenshot carousel is a `Carousel` island (`client:visible`).
-- Links in the rail open externally via `LinkItem`.
+- `ProjectGallery` with `scripts/gallery.ts`: arrows, thumbnails, keyboard, sideways scroll and a full-size viewer. No React island.
+- `scripts/back-to-list.ts` sends Back to the list with its filters.
 
 ## Rules
 
-- The banner shows at true colour (`--atelier-image-plate`); it is the page's main product image.
-- The "Projects" eyebrow stays; it names the section on a detail page.
+- The picture leads at true colour (`--atelier-image-plate`).
+- No "Projects" label above the title; the back link names the section.

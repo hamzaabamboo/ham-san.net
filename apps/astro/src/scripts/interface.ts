@@ -4,10 +4,16 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 const bar = () => document.getElementById('main-nav');
+const phone = window.matchMedia('(max-width: 720px)');
 let ticking = false;
+let lastY = 0;
 const updateBar = () => {
   ticking = false;
-  bar()?.classList.toggle('scrolled', window.scrollY > 24);
+  const y = Math.max(0, window.scrollY);
+  bar()?.classList.toggle('scrolled', y > 24);
+  if (y > 200 && Math.abs(y - lastY) < 8) return;
+  document.documentElement.toggleAttribute('data-bar-away', phone.matches && y > 200 && y > lastY);
+  lastY = y;
 };
 window.addEventListener(
   'scroll',
@@ -50,6 +56,16 @@ const showCorner = (menu: HTMLElement, corner: string) =>
   menu.querySelectorAll<HTMLElement>('[data-menu-view]').forEach((view) => {
     view.toggleAttribute('data-shown', view.dataset.menuView === corner);
   });
+
+document.addEventListener(
+  'click',
+  (event) => {
+    if (!(event.target instanceof Element)) return;
+    const language = event.target.closest<HTMLAnchorElement>('a[hreflang]');
+    if (language?.origin === location.origin) language.search = location.search;
+  },
+  { capture: true }
+);
 
 const dialog = (name: string) => document.querySelector<HTMLDialogElement>(`dialog[data-${name}]`);
 

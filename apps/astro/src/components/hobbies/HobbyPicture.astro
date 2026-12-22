@@ -1,0 +1,26 @@
+---
+import { hobbyPicture } from '~/utils/hobby-object';
+
+interface Props {
+  id: string;
+  object?: string;
+  banner?: string;
+  eager?: boolean;
+}
+
+const { id, object, banner, eager = false } = Astro.props;
+const picture = hobbyPicture(object);
+---
+
+<span class="hobby-picture" style={`view-transition-name: hobby-${id}`}>
+  <img
+    src={banner ?? picture}
+    alt=""
+    width="900"
+    height="563"
+    decoding="async"
+    loading={eager ? 'eager' : 'lazy'}
+    data-fallback={banner ? picture : undefined}
+    onerror="const next=this.dataset.fallback;delete this.dataset.fallback;if(next)this.src=next;else this.remove()"
+  />
+</span>

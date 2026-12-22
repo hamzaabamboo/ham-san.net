@@ -1,0 +1,85 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { activityDays } from '~/utils/eventernote-view';
+
+interface Props {
+  calendar: NonNullable<ReturnType<typeof activityDays>>;
+  format: EventFormat;
+}
+
+const { calendar, format: f } = Astro.props;
+const { t } = f;
+const { days, marks, peak, summary, weeks } = calendar;
+const levels = ['0', '1', '2', '3+'];
+---
+
+<div class="calendar" data-chart data-chart-grid>
+  <p class="calendar-summary" id="calendar-summary">{summary}</p>
+  <div class="calendar-frame">
+    <div class="calendar-scroll" data-calendar-scroll>
+      <div
+        class="calendar-grid"
+        role="group"
+        aria-label={t('events.aria-heatmap')}
+        aria-describedby="calendar-summary"
+        style={`--weeks: ${weeks}`}
+        data-chart-plot
+      >
+        <span class="calendar-corner" aria-hidden="true"></span>
+        {
+          marks.map(({ week, label }) => (
+            <span
+              class="calendar-month"
+              style={`grid-column: ${week + 2} / span 3`}
+              aria-hidden="true"
+            >
+              {label}
+            </span>
+          ))
+        }
+        {
+          [
+            ['Monday', 3],
+            ['Wednesday', 5],
+            ['Friday', 7]
+          ].map(([day, row]) => (
+            <span class="calendar-day" style={`grid-row: ${row}`} aria-hidden="true">
+              {f.weekdayShort(String(day))}
+            </span>
+          ))
+        }
+        {
+          days.map((day) => (
+            <button
+              type="button"
+              tabindex={day === peak ? 0 : -1}
+              aria-label={day.label}
+              style={`grid-area: ${day.weekday + 2} / ${day.week + 2}`}
+              data-mark
+              data-static
+              data-level={Math.min(day.count, 3)}
+              data-detail={day.titles || undefined}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div class="calendar-foot">
+    <p class="calendar-reading">
+      <strong data-chart-reading data-default={peak.label}>{peak.label}</strong>
+      <span lang={f.nameLang} data-chart-detail data-default={peak.titles}>{peak.titles}</span>
+    </p>
+    <p class="calendar-key" aria-hidden="true">
+      {t('events.per-day')}
+      {
+        levels.map((label, level) => (
+          <span>
+            <i data-level={level} />
+            {label}
+          </span>
+        ))
+      }
+    </p>
+  </div>
+</div>

@@ -1,6 +1,5 @@
 import { dedupeHobbyLinks } from '~/utils/hobby-links';
-import { HobbyTypeGlyph } from '../HobbyTypeGlyph';
-import { hobbyStyles } from '../hobbyStyles';
+import { LinkRows } from './LinkRows';
 import type { HobbyEmbedProps } from './types';
 
 export const FieldNotesEmbed = ({
@@ -22,30 +21,22 @@ export const FieldNotesEmbed = ({
   const sourceLinks = dedupeHobbyLinks(links);
 
   return (
-    <div className={hobbyStyles.fieldNotes}>
-      <HobbyTypeGlyph type="field-notes" size="hero" />
-      <div>
-        <p>{sourceState}</p>
-        <strong>{title ?? moduleTitle ?? 'Note links'}</strong>
-        {nestedPages.length > 0 && (
-          <nav>
-            {nestedPages.slice(0, 4).map((page) => (
-              <a key={page.href} href={page.href}>
-                {page.title}
+    <div className="module-notes">
+      <p>
+        <strong>{title ?? moduleTitle ?? 'Note links'}</strong> <span>{sourceState}</span>
+      </p>
+      {nestedPages.length > 0 && (
+        <ul className="module-links" role="list">
+          {nestedPages.slice(0, 4).map((page) => (
+            <li key={page.href}>
+              <a href={page.href}>
+                <span>{page.title}</span>
               </a>
-            ))}
-          </nav>
-        )}
-        {sourceLinks.length > 0 && (
-          <nav>
-            {sourceLinks.map((link) => (
-              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {sourceLinks.length > 0 && <LinkRows links={sourceLinks} />}
     </div>
   );
 };

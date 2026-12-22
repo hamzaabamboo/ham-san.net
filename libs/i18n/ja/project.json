@@ -1,7 +1,6 @@
 {
   "projects": "プロジェクト一覧",
   "screenshots": "スクリーンショット",
-  "images": "画像",
   "back-to-projects": "プロジェクト一覧へ",
   "active": "アクティブ",
   "inactive": "非アクティブ",
@@ -9,8 +8,6 @@
   "intro": "Webサイト、小さなツール、試しに作ったもの。",
   "card-archive": "非アクティブ",
   "open-project": "プロジェクトを見る",
-  "latest": "最新",
-  "status-unavailable": "ステータス: 利用不可",
   "visit-site": "サイトを見る",
   "open-host": "{host} を開く",
   "source-code": "ソースを見る",
@@ -21,7 +18,6 @@
   "tag-detail-empty-title": "タグを取得できません",
   "tag-detail-empty-description": "このタグを読み込めませんでした。少し時間をおいてから再読み込みしてください。",
   "reload": "再読み込み",
-  "earlier-work": "これまでの制作",
   "back-to-tags": "タグ一覧へ",
   "links": "リンク",
   "tag-empty": "このタグにはまだ何も紐づいていません。",
@@ -36,6 +32,10 @@
   "filter-tech": "技術",
   "filter-all": "すべて",
   "found": "{n}件のプロジェクト",
+  "found-one": "1件のプロジェクト",
   "none": "一致するプロジェクトはありません。",
-  "clear": "条件をクリア"
+  "clear": "絞り込みを解除",
+  "view-full": "画像を拡大",
+  "previous": "前のプロジェクト",
+  "next": "次のプロジェクト"
 }

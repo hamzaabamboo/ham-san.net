@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { getRubikResourceLinks } from '~/utils/hobby-links';
-import { hobbyStyles } from '../hobbyStyles';
+import { Algorithm } from './Algorithm';
+import { LinkRows } from './LinkRows';
 import { cleanSourceText, getLinkTileParts, getListItems, getMarkdownSection } from './source';
 import type { HobbyEmbedProps } from './types';
+import { useReady } from './use-ready';
 
 type AlgorithmSet = {
   name: string;
@@ -27,21 +29,23 @@ export const RubikAlgorithmsEmbed = ({
   links = [],
   noAlgorithmSetsLabel = 'No algorithm sets are listed yet.'
 }: HobbyEmbedProps) => {
+  const ready = useReady();
   const [activeAlgorithm, setActiveAlgorithm] = useState(0);
   const sourceSets = parseSourceAlgorithms(body);
   const resources = getRubikResourceLinks(links);
   const activeSet = sourceSets[activeAlgorithm] ?? sourceSets[0];
 
   return (
-    <div className={hobbyStyles.algorithmShell}>
-      {sourceSets.length > 0 ? (
-        <div className={hobbyStyles.algorithm}>
-          <div className={hobbyStyles.algorithmTabs}>
+    <div className="cube">
+      {activeSet ? (
+        <div className="cube-sets" data-single={sourceSets.length === 1 || undefined}>
+          <div className="cube-names">
             {sourceSets.map((algorithm, index) => (
               <button
                 key={algorithm.name}
+                className="chip"
                 type="button"
-                data-active={index === activeAlgorithm}
+                disabled={!ready}
                 aria-pressed={index === activeAlgorithm}
                 onClick={() => setActiveAlgorithm(index)}
               >
@@ -49,25 +53,15 @@ export const RubikAlgorithmsEmbed = ({
               </button>
             ))}
           </div>
-          <div className={hobbyStyles.algorithmViewer}>
-            <p>{activeSet?.notation}</p>
-          </div>
+          <Algorithm key={activeSet.name} notation={activeSet.notation} label={activeSet.name} />
         </div>
       ) : resources.length === 0 ? (
-        <p className={hobbyStyles.sourceEmpty}>{noAlgorithmSetsLabel}</p>
+        <p className="module-empty">{noAlgorithmSetsLabel}</p>
       ) : null}
       {resources.length > 0 && (
-        <div className={hobbyStyles.algorithmResources}>
-          {resources.map((link) => {
-            const parts = getLinkTileParts(link);
-            return (
-              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                <span>{parts.label}</span>
-                {parts.detail && <strong>{parts.detail}</strong>}
-              </a>
-            );
-          })}
-        </div>
+        <LinkRows
+          links={resources.map((link) => ({ href: link.href, ...getLinkTileParts(link) }))}
+        />
       )}
     </div>
   );

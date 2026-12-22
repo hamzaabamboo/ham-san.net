@@ -22,13 +22,7 @@ const draw = (name: string) => {
 describe('outlined icons are actually outlined', () => {
   test('no mapped MdOutline* icon is byte-identical to its solid twin', async () => {
     // Comments stripped first: an identifier named in an explanatory comment is not a use.
-    const files = [
-      'apps/astro/src/components/ui/glyph.tsx',
-      // Sidebar maps nine icons directly, for tree-shaking — they are "mapped" too.
-      'apps/astro/src/components/layout/Sidebar.tsx'
-    ];
-    const source = (await Promise.all(files.map((f) => Bun.file(f).text())))
-      .join('\n')
+    const source = (await Bun.file('apps/astro/src/components/ui/glyph.tsx').text())
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
     const used = [...source.matchAll(/\b(MdOutline[A-Za-z]+)\b/g)].map((m) => m[1]);

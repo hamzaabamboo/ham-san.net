@@ -1,0 +1,297 @@
+@media (min-width: 721px) {
+  body:has(:is(.tags, .tag-detail)) .masthead {
+    min-height: clamp(20rem, 46svh, 30rem);
+  }
+}
+
+.tags {
+  display: grid;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem);
+}
+
+.tags-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  gap: 0.75rem 1.5rem;
+}
+
+.tags-result {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  color: var(--atelier-fg-muted);
+}
+
+.tags-result button {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.tags-empty {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.tag-group {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  padding-block: 1.1rem 1.35rem;
+  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+}
+
+.tag-group[hidden] {
+  display: none;
+}
+
+.tag-group h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--atelier-fg-muted);
+}
+
+.tag-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 clamp(1.25rem, 2.4vw, 2.25rem);
+  padding: 0;
+  list-style: none;
+}
+
+.tag-group li[hidden] {
+  display: none;
+}
+
+.tag-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: calc(1.375rem + var(--weight) * var(--heaviest, 2.75rem));
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--atelier-fg) calc(70% + var(--weight) * 30%), var(--atelier-bg));
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition:
+    color var(--quick) ease-out,
+    text-decoration-color var(--quick) ease-out;
+}
+
+.tag-name small {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--atelier-outline);
+  transition: color var(--quick) ease-out;
+}
+
+.tag-name:focus-visible {
+  color: var(--atelier-accent-soft);
+}
+
+.tag-back {
+  margin-inline-end: 1rem;
+}
+
+.tag-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tag-ways .chip {
+  min-height: 44px;
+  background: color-mix(in srgb, var(--atelier-surface-lowest) 70%, transparent);
+}
+
+.tag-detail {
+  display: grid;
+  gap: clamp(3.5rem, 7vw, 6rem);
+  padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem);
+}
+
+.tag-jobs {
+  margin-top: 1.5rem;
+}
+
+.tag-job {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1rem clamp(2rem, 4vw, 4rem);
+  padding-block: 1.75rem 2.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+}
+
+.tag-job h3 {
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.tag-job header p {
+  margin-top: 0.4rem;
+  line-height: 1.5;
+}
+
+.tag-job header .tag-job-when {
+  font-size: 0.9375rem;
+  color: var(--atelier-fg-muted);
+}
+
+.tag-job-when span {
+  white-space: nowrap;
+}
+
+.tag-job-text {
+  max-width: 68ch;
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-chip-here {
+  border-color: var(--atelier-accent);
+  cursor: default;
+}
+
+.linked-project {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.linked-project-out {
+  display: flex;
+  margin-inline-start: -0.8rem;
+}
+
+.linked-project-out a {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.15rem;
+  color: var(--atelier-outline);
+  transition: color var(--quick) ease-out;
+}
+
+.linked-project-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+}
+
+.linked-project-row .project-row {
+  flex: 1;
+  border-top: 0;
+}
+
+.linked-project-row .project-row-year {
+  min-width: 9rem;
+  text-align: end;
+}
+
+.linked-project-row .linked-project-out {
+  flex: none;
+  justify-content: flex-end;
+  width: 88px;
+  margin-inline: 0 -0.8rem;
+}
+
+.tag-detail .project-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+
+.tag-older {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.tag-older > p {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.tag-older small {
+  margin-inline-start: 0.4em;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--atelier-fg-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tag-name:hover {
+    color: var(--atelier-accent-soft);
+    text-decoration-color: var(--atelier-accent);
+  }
+  .tag-name:hover small,
+  .linked-project-out a:hover {
+    color: var(--atelier-accent-soft);
+  }
+}
+
+@media (max-width: 900px) {
+  .tag-job {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  body:has(.tag-detail) .masthead-view::after {
+    background: linear-gradient(
+      to top,
+      var(--atelier-bg) 8%,
+      color-mix(in srgb, var(--atelier-bg) 84%, transparent) 45%,
+      color-mix(in srgb, var(--atelier-bg) 74%, transparent) 78%,
+      color-mix(in srgb, var(--atelier-surface-lowest) 60%, transparent)
+    );
+  }
+  .tag-ways .tag-back {
+    flex-basis: 100%;
+  }
+  .linked-project-row .project-row-year {
+    grid-column: 2 / -1;
+    min-width: 0;
+    text-align: start;
+  }
+  .tags-tools,
+  .tag-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tag-name {
+    --heaviest: 1.625rem;
+  }
+  .tag-chips .chip {
+    min-height: 44px;
+  }
+  .linked-project-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .linked-project-row .linked-project-out {
+    justify-content: flex-start;
+    width: auto;
+    margin: -0.6rem 0 0.4rem 5.7rem;
+  }
+}

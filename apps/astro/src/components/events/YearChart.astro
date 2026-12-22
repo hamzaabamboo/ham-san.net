@@ -1,0 +1,64 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { YearlyItem } from '~/utils/eventernote-types';
+
+interface Props {
+  years: YearlyItem[];
+  selected: string;
+  hrefFor: (year: string) => string;
+  format: EventFormat;
+}
+
+const { years, selected, hrefFor, format: f } = Astro.props;
+const { t } = f;
+const maximum = Math.max(1, ...years.map(({ count }) => count));
+const summary = years.map(({ year, count }) => `${f.year(year)}: ${f.number(count)}`).join(', ');
+const currentOf = (year: string) => (year === selected ? 'true' : 'false');
+---
+
+<section class="event-years" aria-labelledby="years-title" data-year-chart>
+  <div class="event-years-head">
+    <h2 class="section-title" id="years-title">{t('common.events-report-yearly')}</h2>
+    <a class="chip" href={hrefFor('all')} data-year="all" aria-current={currentOf('all')}>
+      {t('common.events-report-all-years')}
+    </a>
+    <p>{t('events.years-hint')}</p>
+  </div>
+  <p class="shell-footer-sr" id="years-summary">{summary}</p>
+  <nav aria-label={t('events.aria-year-filter')} aria-describedby="years-summary">
+    <ol class="event-years-bars">
+      {
+        years.map(({ year, count }) => {
+          const bar = (
+            <>
+              <span class="event-years-column">
+                <strong>{f.number(count)}</strong>
+                <i style={`--part: ${(count / maximum).toFixed(4)}`} />
+              </span>
+              <span class="event-years-label" aria-hidden="true">
+                <span>{f.year(year)}</span>
+                <span>{`’${year.slice(2)}`}</span>
+              </span>
+            </>
+          );
+          return (
+            <li>
+              {count ? (
+                <a
+                  href={hrefFor(year)}
+                  data-year={year}
+                  aria-current={currentOf(year)}
+                  aria-label={`${f.year(year)}: ${f.events(count)}`}
+                >
+                  {bar}
+                </a>
+              ) : (
+                <span>{bar}</span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </nav>
+</section>

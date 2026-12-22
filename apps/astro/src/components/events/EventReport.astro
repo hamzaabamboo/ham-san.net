@@ -1,0 +1,210 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { EventernoteReport } from '~/utils/eventernote-types';
+import { EVENTERNOTE_PROFILE_URL } from '~/utils/eventernote-report';
+import {
+  activityDays,
+  cumulativeArtists,
+  figureGroups,
+  headlineFigures,
+  monthBars,
+  reportRecords,
+  rhythmBars
+} from '~/utils/eventernote-view';
+import ActivityCalendar from './ActivityCalendar.astro';
+import ArtistLines from './ArtistLines.astro';
+import AttendanceTable from './AttendanceTable.astro';
+import BarChart from './BarChart.astro';
+import EventList from './EventList.astro';
+import RankList from './RankList.astro';
+
+interface Props {
+  report: EventernoteReport;
+  year?: string;
+  format: EventFormat;
+}
+
+const { report, year, format: f } = Astro.props;
+const { t } = f;
+const period = year ? f.year(year) : t('common.events-report-all-years');
+const months = monthBars(report, f);
+const lines = cumulativeArtists(report, f, year);
+const calendar = activityDays(report, f, Boolean(year));
+const share = (count: number, total: number) => (total ? (count / total) * 100 : 0);
+const busiest = [...report.monthlyBreakdown]
+  .filter(({ count }) => count > 0)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 12)
+  .map(({ month, count }) => ({ name: f.month(month), count }));
+const nextShown = 10;
+const upcoming = report.nextEvents.length;
+---
+
+<section aria-labelledby="overview" data-report-section>
+  <h2 class="section-title" id="overview" tabindex="-1">
+    {t('common.events-report-overview')}
+    <small>{period}</small>
+  </h2>
+  <dl class="report-headline">
+    {
+      headlineFigures(report, f).map(({ label, value, detail }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>
+            <strong>{value}</strong>
+            {detail && <small>{detail}</small>}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <div class="report-figures">
+    {
+      figureGroups(report, f, !year).map(({ title, figures }) => (
+        <section>
+          <h3>{title}</h3>
+          <dl>
+            {figures.map(({ label, value, detail }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>
+                  <strong>{value}</strong>
+                  {detail && <small>{detail}</small>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<section aria-labelledby="highlights" data-report-section>
+  <h2 class="section-title" id="highlights" tabindex="-1">
+    {t('common.events-report-highlights')}
+    <small>{period}</small>
+  </h2>
+  <dl class="report-records">
+    {
+      reportRecords(report, f).map(({ label, value, detail, name }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>
+            <strong lang={name ? f.nameLang : undefined}>{value}</strong>
+            <small>{detail}</small>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<section aria-labelledby="charts" data-report-section>
+  <h2 class="section-title" id="charts" tabindex="-1">
+    {t('common.events-report-charts')}
+    <small>
+      {year ? period : t('events.months-window').replace('{n}', f.number(months.length))}
+    </small>
+  </h2>
+  <BarChart id="chart-months" title={t('common.events-report-months')} bars={months} tall />
+  {lines.series.length > 0 && <ArtistLines lines={lines} format={f} />}
+</section>
+
+<section aria-labelledby="rhythm" data-report-section>
+  <h2 class="section-title" id="rhythm" tabindex="-1">
+    {t('common.events-report-rhythm')}
+    <small>{period}</small>
+  </h2>
+  <div class="report-rhythm">
+    <BarChart
+      id="chart-weekdays"
+      title={t('common.events-report-weekdays')}
+      bars={rhythmBars(report.weekdayBreakdown, report.totalEvents, f.weekdayShort, f.weekday, f)}
+    />
+    <BarChart
+      id="chart-months-of-year"
+      title={t('common.events-report-month-rhythm')}
+      bars={rhythmBars(
+        report.monthOfYearBreakdown,
+        report.totalEvents,
+        f.monthShort,
+        f.monthShort,
+        f
+      )}
+    />
+  </div>
+  <RankList title={t('events.busiest-months')} items={busiest} format={f} />
+</section>
+
+<section aria-labelledby="activity" data-report-section>
+  <h2 class="section-title" id="activity" tabindex="-1">{t('common.events-report-activity')}</h2>
+  {calendar && <ActivityCalendar calendar={calendar} format={f} />}
+</section>
+
+<section aria-labelledby="rankings" data-report-section>
+  <h2 class="section-title" id="rankings" tabindex="-1">
+    {t('common.events-report-rankings')}
+    <small>{period}</small>
+  </h2>
+  <div class="report-pair">
+    <RankList
+      title={t('common.events-report-top-artists')}
+      note={t('events.artist-share').replace('{n}', f.number(report.totalArtistAppearances))}
+      items={report.topArtists.map((artist) => ({
+        ...artist,
+        share: share(artist.count, report.totalArtistAppearances)
+      }))}
+      names
+      format={f}
+    />
+    <RankList
+      title={t('common.events-report-top-venues')}
+      note={t('events.venue-share').replace('{n}', f.number(report.totalEvents))}
+      items={report.topVenues.map((venue) => ({
+        ...venue,
+        share: share(venue.count, report.totalEvents)
+      }))}
+      names
+      format={f}
+    />
+  </div>
+  <AttendanceTable report={report} format={f} />
+</section>
+
+<section aria-labelledby="events" data-report-section>
+  <h2 class="section-title" id="events" tabindex="-1">{t('common.events-report-events')}</h2>
+  <div class="report-pair">
+    <EventList
+      title={t('common.events-report-next')}
+      count={upcoming > nextShown
+        ? t('events.showing-of')
+            .replace('{n}', f.number(nextShown))
+            .replace('{total}', f.number(upcoming))
+        : f.number(upcoming)}
+      events={report.nextEvents.slice(0, nextShown)}
+      empty={t('common.events-report-empty-next')}
+      format={f}
+    >
+      {
+        upcoming > nextShown && (
+          <a
+            class="text-link event-list-more"
+            href={`${EVENTERNOTE_PROFILE_URL}/events`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('events.all-on-eventernote')}
+            <span class="shell-footer-sr">{t('events.opens-new-tab')}</span>
+          </a>
+        )
+      }
+    </EventList>
+    <EventList
+      title={t('common.events-report-recent')}
+      events={report.recentEvents}
+      format={f}
+      empty={t('common.events-report-empty-year')}
+    />
+  </div>
+</section>

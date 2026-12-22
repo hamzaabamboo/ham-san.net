@@ -34,7 +34,7 @@ test('locale alternates preserve query state', async () => {
 });
 
 test('hobby list cache cannot leak localized fallbacks across locales', async () => {
-  const source = await Bun.file('apps/astro/src/pages/[locale]/hobbies/index.astro').text();
+  const source = await Bun.file('apps/astro/src/utils/hobby-list.ts').text();
   expect(source).toContain('`hobbies:list:${locale}`');
 });
 

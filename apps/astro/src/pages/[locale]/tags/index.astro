@@ -1,17 +1,15 @@
 ---
 import { toKebabCase } from 'utils/kebab-case';
-import { Box, Container, Flex, Grid, Stack, Wrap } from 'styled-system/jsx';
-import { TagBadge, tagLinkCount } from '~/components/tags/TagBadge';
-import { Heading } from '~/components/ui/heading';
-import { Link } from '~/components/ui/link';
-import { Text } from '~/components/ui/text';
+import PageMasthead from '~/components/common/PageMasthead.astro';
+import { tagLinkCount } from '~/components/tags/TagBadge';
+import { Glyph } from '~/components/ui/glyph';
 import { graphQLSdk } from '~/graphql';
-import { withLastGood } from '~/utils/cms-cache';
 import { Enum_Tag_Type } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
-import PageMasthead from '~/components/common/PageMasthead.astro';
+import { withQuickLastGood } from '~/utils/cms-cache';
 import { sortTags, tagSlug } from '~/utils/tags';
+import '~/styles/tags.css';
 
 export const prerender = false;
 
@@ -32,7 +30,7 @@ try {
   // against 33 with real counts on en and th — while /ja/tags/<slug> and /ja/projects
   // showed the real data, contradicting it. The inventory and its counts come from one
   // locale; only the group headings are translated.
-  const data = await withLastGood('about:en', () => graphQLSdk.fetchAboutMe({ locale: 'en' }));
+  const data = await withQuickLastGood('about:en', () => graphQLSdk.fetchAboutMe({ locale: 'en' }));
   tags = sortTags(
     (data.tags ?? []).filter(
       (tag: any): tag is NonNullable<(typeof data.tags)[number]> =>
@@ -47,191 +45,123 @@ if (tagsUnavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=86400, must-revalidate');
+  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 }
 
-// Only the one group large enough to need the full width. Programming languages is five
-// chips — spanning 1120px alone, it broke the pairing rhythm one row before it started.
-const PRIMARY_TYPES = [Enum_Tag_Type.Frontend];
+const groups = new Map<string, { tag: (typeof tags)[number]; count: number }[]>();
+for (const tag of tags) {
+  const type = String(tag.type ?? 'Others');
+  groups.set(type, [...(groups.get(type) ?? []), { tag, count: tagLinkCount(tag) }]);
+}
+groups.forEach((entries) => entries.sort((a, b) => b.count - a.count));
+const heaviest = Math.max(1, ...tags.map(tagLinkCount));
 
-const primaryTags = tags.filter((tag) => PRIMARY_TYPES.includes(tag.type as Enum_Tag_Type));
-const secondaryTags = tags.filter((tag) => !PRIMARY_TYPES.includes(tag.type as Enum_Tag_Type));
-
-const groupByType = (list: typeof tags) =>
-  list.reduce<Record<string, typeof tags>>((acc, tag) => {
-    const type = String(tag.type ?? 'Others');
-    if (!acc[type]) acc[type] = [];
-    acc[type].push(tag);
-    return acc;
-  }, {});
-
-const primaryGroups = groupByType(primaryTags);
-const secondaryGroups = groupByType(secondaryTags);
-
-const countLabel = (tag: (typeof tags)[number]) => {
-  const count = tagLinkCount(tag);
-  return count === 1
+const countLabel = (count: number) =>
+  count === 1
     ? t('project.linked-count-one').replace('{count}', String(count))
     : t('project.linked-count').replace('{count}', String(count));
-};
+const groupLabel = (type: string) => t(`common.${toKebabCase(type)}` as 'common.frontend');
 
 const pageTitle = `${t('common.tags')} | ${t('common.name')}`;
 ---
 
 <MainLayout title={pageTitle} description={t('common.tags-description')}>
-  <Container maxW="breakpoint-xl" py="8">
-    <Stack gap="12">
-      <PageMasthead
-        eyebrow={t('common.tags')}
-        heading={t('common.tags')}
-        lede={t('common.tags-description')}
-      />
+  <PageMasthead corner="tags" heading={t('common.tags')} lede={t('common.tags-description')} />
 
-      {
-        tags.length === 0 ? (
-          <Box
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            bg="var(--atelier-surface-low)"
-            borderRadius="0"
-            p={{ base: '8', md: '12' }}
-          >
-            <Stack gap="4" alignItems="center" textAlign="center" py="12">
-              <Text
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                letterSpacing="0.12em"
-                color="var(--atelier-outline)"
-              >
-                {tagsUnavailable ? t('note.status-unavailable') : t('common.tags-status-empty')}
-              </Text>
-              <Heading as="h2" fontSize={{ base: '3xl', md: '4xl' }}>
-                {tagsUnavailable ? t('common.tags-empty-title') : t('common.tags-empty-none-title')}
-              </Heading>
-              <Text color="var(--atelier-fg-muted)" maxW="md" lineHeight="1.7">
-                {tagsUnavailable
-                  ? t('common.tags-empty-description')
-                  : t('common.tags-empty-none-description')}
-              </Text>
-              {tagsUnavailable && (
-                <Wrap gap="6" justifyContent="center">
-                  <Link
-                    href={Astro.url.pathname}
-                    display="inline-flex"
-                    alignItems="center"
-                    minH="44px"
-                    className="amber-link"
-                  >
-                    {t('project.reload')}
-                  </Link>
-                  <Link
-                    href={`/${locale}/projects`}
-                    display="inline-flex"
-                    alignItems="center"
-                    minH="44px"
-                    className="amber-link"
-                  >
-                    {t('common.projects')}
-                  </Link>
-                </Wrap>
-              )}
-            </Stack>
-          </Box>
-        ) : (
-          <>
-            {Object.entries(primaryGroups).map(([type, groupTags]) => (
-              <Stack gap="6">
-                <Flex alignItems="center" gap="4">
-                  <Heading
-                    as="h2"
-                    className="mono-label"
-                    fontFamily="var(--font-code)"
-                    fontSize="10px"
-                    fontWeight="normal"
-                    fontStyle="normal"
-                    textTransform="uppercase"
-                    letterSpacing="0.12em"
-                    color="var(--atelier-outline)"
-                    flexShrink="0"
-                  >
-                    {t(`common.${toKebabCase(type)}` as 'common.frontend')}
-                  </Heading>
-                  <Box flex="1" h="1px" bg="var(--atelier-line)" />
-                </Flex>
-                <Wrap columnGap="2" rowGap="0">
-                  {groupTags.map((tag) => (
-                    <Link
-                      href={`/${locale}/tags/${tagSlug(tag)}`}
-                      className="group"
-                      display="flex"
-                      alignItems="center"
-                      minH="44px"
-                    >
-                      <TagBadge
-                        tag={tag}
-                        showCount
-                        countLabel={countLabel(tag)}
-                        size="md"
-                        interactive
-                      />
-                    </Link>
-                  ))}
-                </Wrap>
-              </Stack>
-            ))}
+  {
+    tags.length === 0 ? (
+      <div class="page notice">
+        <h2>
+          {tagsUnavailable ? t('common.tags-empty-title') : t('common.tags-empty-none-title')}
+        </h2>
+        <p>
+          {tagsUnavailable
+            ? t('common.tags-empty-description')
+            : t('common.tags-empty-none-description')}
+        </p>
+        <div class="notice-actions">
+          {tagsUnavailable && (
+            <a class="action" href={Astro.url.pathname}>
+              {t('project.reload')}
+            </a>
+          )}
+          <a class="action action-quiet" href={`/${locale}/projects`}>
+            {t('common.projects')}
+          </a>
+        </div>
+      </div>
+    ) : (
+      <div class="page tags" data-instant-list data-tags>
+        <div class="tags-tools">
+          <form role="search">
+            <label class="field">
+              <Glyph name="search" />
+              <span class="shell-footer-sr">{t('common.tags-search')}</span>
+              <input
+                type="search"
+                name="q"
+                autocomplete="off"
+                enterkeyhint="go"
+                placeholder={t('common.tags-search')}
+                data-instant-search
+              />
+            </label>
+          </form>
+          <p class="tags-result">
+            <span role="status" data-instant-status data-template={t('common.tags-found')}>
+              {t('common.tags-found').replace('{n}', String(tags.length))}
+            </span>
+            <button type="button" class="text-link" data-instant-clear hidden>
+              {t('project.clear')}
+            </button>
+          </p>
+        </div>
 
-            {/* The small categories used to claim a full-width band each: DATABASE with two
-                chips owned 1120px and ~55px of void, seven times down the page. Paired up,
-                the bands fill and the page gets a shape. */}
-            <Grid
-              gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }}
-              gap="10"
+        <p class="tags-empty" data-instant-empty hidden>
+          {t('common.tags-none')}
+        </p>
+
+        <div class="tag-groups">
+          {Array.from(groups).map(([type, entries]) => (
+            <section
+              class="tag-group"
+              aria-labelledby={`tags-${toKebabCase(type)}`}
+              data-instant-group
             >
-              {Object.entries(secondaryGroups).map(([type, groupTags]) => (
-                <Stack gap="6" css={{ '&:last-child:nth-child(odd)': { gridColumn: '1 / -1' } }}>
-                  <Flex alignItems="center" gap="4">
-                    <Heading
-                      as="h2"
-                      className="mono-label"
-                      fontFamily="var(--font-code)"
-                      fontSize="10px"
-                      fontWeight="normal"
-                      fontStyle="normal"
-                      textTransform="uppercase"
-                      letterSpacing="0.12em"
-                      color="var(--atelier-outline)"
-                      flexShrink="0"
+              <h2 id={`tags-${toKebabCase(type)}`}>{groupLabel(type)}</h2>
+              <ul>
+                {entries.map(({ tag, count }) => (
+                  <li data-item data-words={`${tag.title} ${groupLabel(type)}`}>
+                    <a
+                      class="tag-name"
+                      href={`/${locale}/tags/${tagSlug(tag)}`}
+                      style={`--weight:${Math.sqrt(count / heaviest).toFixed(3)}`}
                     >
-                      {t(`common.${toKebabCase(type)}` as 'common.frontend')}
-                    </Heading>
-                    <Box flex="1" h="1px" bg="var(--atelier-line)" />
-                  </Flex>
-                  <Wrap columnGap="2" rowGap="0">
-                    {groupTags.map((tag) => (
-                      <Link
-                        href={`/${locale}/tags/${tagSlug(tag)}`}
-                        className="group"
-                        display="flex"
-                        alignItems="center"
-                        minH="44px"
-                      >
-                        <TagBadge
-                          tag={tag}
-                          showCount
-                          countLabel={countLabel(tag)}
-                          size="md"
-                          interactive
-                        />
-                      </Link>
-                    ))}
-                  </Wrap>
-                </Stack>
-              ))}
-            </Grid>
-          </>
-        )
-      }
-    </Stack>
-  </Container>
+                      {tag.title}
+                      <small aria-hidden="true">{count}</small>
+                      <span class="shell-footer-sr">{countLabel(count)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    )
+  }
 </MainLayout>
+
+<script>
+  import '~/scripts/instant-list';
+
+  const connect = () => {
+    const root = document.querySelector<HTMLElement>('[data-tags]');
+    root?.querySelector('form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!root.querySelector<HTMLInputElement>('[data-instant-search]')?.value.trim()) return;
+      root.querySelector<HTMLAnchorElement>('[data-item]:not([hidden]) a')?.click();
+    });
+  };
+  document.addEventListener('astro:page-load', connect);
+</script>

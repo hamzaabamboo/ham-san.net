@@ -2,7 +2,7 @@
 import { formatMonthSpan, formatMonthYear, parseDate } from 'utils/date';
 import { toKebabCase } from 'utils/kebab-case';
 import { graphQLSdk } from '~/graphql';
-import { withLastGood } from '~/utils/cms-cache';
+import { withQuickLastGood } from '~/utils/cms-cache';
 import type { TagFragment } from '~/graphql/generated/client';
 import { Enum_Tag_Type } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
@@ -59,7 +59,7 @@ let tags: any[] | null = null;
 let aboutUnavailable = false;
 
 try {
-  const result = await withLastGood(`about:${cmsLocale}`, async () => {
+  const result = await withQuickLastGood(`about:${cmsLocale}`, async () => {
     const data = await graphQLSdk.fetchAboutMe({
       locale: cmsLocale,
       includeFallback: cmsLocale === 'ja'
@@ -182,7 +182,7 @@ const facts = [
 
 Astro.response.headers.set(
   'CDN-Cache-Control',
-  aboutUnavailable ? 'public, max-age=60, must-revalidate' : 'public, max-age=3600, must-revalidate'
+  aboutUnavailable ? 'public, max-age=60, must-revalidate' : 'public, max-age=300, must-revalidate'
 );
 ---
 

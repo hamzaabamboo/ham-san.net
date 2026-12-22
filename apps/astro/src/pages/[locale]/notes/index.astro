@@ -1,20 +1,15 @@
 ---
-import { Box, Container, Grid, Stack, Wrap, styled } from 'styled-system/jsx';
-import { Heading } from '~/components/ui/heading';
-import { Link } from '~/components/ui/link';
-import { Text } from '~/components/ui/text';
+import PageMasthead from '~/components/common/PageMasthead.astro';
+import ScriptText from '~/components/notes/ScriptText.astro';
+import { Glyph } from '~/components/ui/glyph';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
-import PageMasthead from '~/components/common/PageMasthead.astro';
-import { withFreshLastGoodState } from '~/utils/cms-cache';
+import { detectContentLang } from '~/utils/content-lang';
 import { makeExcerpt } from '~/utils/excerpt';
-import { outlineClient } from '~/utils/outline-api';
-import { requireOutlineOk } from '~/utils/outline-response';
-import { retryOnce } from '~/utils/retry';
+import { fetchNoteList, noteDateOf } from '~/utils/note-list';
+import '~/styles/notes.css';
 
 export const prerender = false;
-
-const PAGE_SIZE = 11;
 
 const { locale } = Astro.params;
 
@@ -22,437 +17,225 @@ if (!validateLocale(locale)) {
   return Astro.redirect('/404');
 }
 
-const rawPage = Astro.url.searchParams.get('page');
-const parsedPage = rawPage === null ? 1 : Number(rawPage);
-if (rawPage !== null && (!Number.isInteger(parsedPage) || parsedPage < 1)) {
-  return Astro.redirect(`/${locale}/notes`);
+if (Astro.url.searchParams.has('page')) {
+  const kept = new URLSearchParams(Astro.url.searchParams);
+  kept.delete('page');
+  return Astro.redirect(`/${locale}/notes${kept.size ? `?${kept}` : ''}`, 301);
 }
-const page = parsedPage;
 
-const headers = {
-  Authorization: undefined as unknown as 'Bearer hoge'
-};
 const t = useTranslations(locale);
+const pageTitle = `${t('common.note')} | ${t('common.name')}`;
 
-const fetchSharePage = async (offset: number, pageLimit: number) => {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-  try {
-    return await outlineClient.POST('/shares.list', {
-      body: {
-        sort: 'createdAt',
-        direction: 'DESC',
-        limit: pageLimit,
-        offset
-      },
-      headers,
-      signal: controller.signal
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
-};
-
-const fetchAllShares = async () => {
-  const shares: any[] = [];
-  const pageLimit = 100;
-  let offset = 0;
-  while (true) {
-    const shareRequest = await retryOnce(async () =>
-      requireOutlineOk(await fetchSharePage(offset, pageLimit), 'shares.list')
-    );
-    const rows = shareRequest.data?.data ?? [];
-    shares.push(...rows);
-    if (rows.length < (shareRequest.data?.pagination?.limit ?? pageLimit)) break;
-    offset += rows.length;
-  }
-  return shares;
-};
-
-let sharedArticlesList: any[] | undefined = undefined;
-let notesFromLastGood = false;
+let list: Awaited<ReturnType<typeof fetchNoteList>> | undefined;
 try {
-  const result = await withFreshLastGoodState('notes:list', fetchAllShares);
-  sharedArticlesList = result.value;
-  notesFromLastGood = result.fromCache;
+  list = await fetchNoteList();
 } catch {
-  sharedArticlesList = undefined;
+  list = undefined;
 }
-
-const noteDateOf = (article: { documentCreatedAt?: string; createdAt?: string }) =>
-  article.documentCreatedAt ?? article.createdAt;
-const noteTimeOf = (article: { documentCreatedAt?: string; createdAt?: string }) =>
-  Date.parse(noteDateOf(article) ?? '') || 0;
-const allArticles = (sharedArticlesList ?? [])
-  .filter(Boolean)
-  .sort((a, b) => noteTimeOf(b) - noteTimeOf(a));
-if (sharedArticlesList && allArticles.length > 0) {
-  const lastPage = Math.ceil(allArticles.length / PAGE_SIZE);
-  if (page > lastPage) {
-    return Astro.redirect(
-      lastPage === 1 ? `/${locale}/notes` : `/${locale}/notes?page=${lastPage}`
-    );
-  }
-}
-const visibleArticles = allArticles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-const hasNextPage = allArticles.length > page * PAGE_SIZE;
-const hasPrevPage = page > 1;
-const showHero = page === 1;
-const collectionCount = new Set(
-  allArticles.map((article) => article.collectionName).filter(Boolean)
-).size;
-const lastPageNumber = Math.max(1, Math.ceil(allArticles.length / PAGE_SIZE));
-const noteDateFormatter = new Intl.DateTimeFormat(locale, {
-  year: 'numeric',
-  month: 'long',
-  timeZone: 'Asia/Tokyo',
-  calendar: 'gregory'
-});
-const formatNoteDate = (value?: string) =>
-  value ? noteDateFormatter.format(new Date(value)) : null;
-const latestMonthParts = allArticles[0]?.documentCreatedAt ?? allArticles[0]?.createdAt;
-const latestNoteDate = latestMonthParts
-  ? new Intl.DateTimeFormat(locale, {
-      year: 'numeric',
-      month: '2-digit',
-      timeZone: 'Asia/Tokyo',
-      calendar: 'gregory'
-    })
-      .formatToParts(new Date(latestMonthParts))
-      .reduce<Record<string, string>>((acc, part) => ({ ...acc, [part.type]: part.value }), {})
-  : null;
-const latestNoteLabel = latestNoteDate ? `${latestNoteDate.year}/${latestNoteDate.month}` : '----';
-const pageOfLabel = t('note.page-of')
-  .replace('{n}', String(page))
-  .replace('{m}', String(lastPageNumber));
-const pageTitle =
-  page > 1
-    ? `${t('common.note')} · ${pageOfLabel} | ${t('common.name')}`
-    : `${t('common.note')} | ${t('common.name')}`;
-const pageOfAlign = hasPrevPage && hasNextPage ? 'center' : hasNextPage ? 'end' : 'start';
 
 Astro.response.headers.set(
   'CDN-Cache-Control',
-  sharedArticlesList && !notesFromLastGood
-    ? 'public, max-age=86400, must-revalidate'
-    : 'public, max-age=60, must-revalidate'
+  list ? 'public, max-age=300, must-revalidate' : 'public, max-age=60, must-revalidate'
 );
+
+const tokyo = { timeZone: 'Asia/Tokyo', calendar: 'gregory' } as const;
+const yearFormatter = new Intl.DateTimeFormat(locale, { year: 'numeric', ...tokyo });
+const monthFormatter = new Intl.DateTimeFormat(locale, { month: 'short', ...tokyo });
+const fullFormatter = new Intl.DateTimeFormat(locale, {
+  year: 'numeric',
+  month: 'long',
+  ...tokyo
+});
+const otherLang = (text?: string | null) => {
+  const lang = text ? detectContentLang(text) : undefined;
+  return lang === locale ? undefined : lang;
+};
+
+const notes = (list?.notes ?? []).map((note, index) => {
+  const value = noteDateOf(note);
+  const date = value ? new Date(value) : null;
+  const year = date
+    ? yearFormatter.formatToParts(date).find(({ type }) => type === 'year')?.value
+    : undefined;
+  const title: string = note.documentTitle || t('note.untitled');
+  const collection: string | undefined = note.collectionName ?? undefined;
+  const excerpt = makeExcerpt(note.documentSummary, index === 0 ? 220 : 130);
+  return {
+    href: `/${locale}/notes/${note.id}`,
+    value,
+    year: year ?? '',
+    month: date ? monthFormatter.format(date) : undefined,
+    full: date ? fullFormatter.format(date) : undefined,
+    title,
+    collection,
+    excerpt,
+    words: [title, collection, excerpt, date && fullFormatter.format(date), year]
+      .filter(Boolean)
+      .join(' ')
+  };
+});
+const [latest, ...earlier] = notes;
+const years = Array.from(new Set(earlier.map(({ year }) => year)));
+const collections = Array.from(
+  notes.reduce(
+    (counts, { collection }) =>
+      collection ? counts.set(collection, (counts.get(collection) ?? 0) + 1) : counts,
+    new Map<string, number>()
+  )
+).sort((a, b) => b[1] - a[1]);
 ---
 
 <MainLayout title={pageTitle} description={t('note.description')}>
-  <Container maxW="breakpoint-xl" w="full" className="page-shell">
-    <Stack py="8" gap="10">
-      <PageMasthead
-        eyebrow={t('common.note')}
-        heading={t('note.notes')}
-        lede={t('note.description')}
-      />
-      {
-        !sharedArticlesList || visibleArticles.length === 0 ? (
-          <Box
-            border="1px solid"
-            borderColor="var(--atelier-line)"
-            bg="var(--atelier-surface-low)"
-            p={{ base: '8', md: '12' }}
-          >
-            <Stack gap="4" alignItems="center" textAlign="center" py="12">
-              <Text
-                className="mono-label"
-                fontFamily="var(--font-code)"
-                fontSize="10px"
-                textTransform="uppercase"
-                letterSpacing="0.12em"
-                color="var(--atelier-outline)"
-              >
-                {sharedArticlesList ? t('note.status-empty') : t('note.status-unavailable')}
-              </Text>
-              <Heading as="h2" fontSize={{ base: '3xl', md: '4xl' }}>
-                {sharedArticlesList ? t('note.empty-none-title') : t('note.empty-title')}
-              </Heading>
-              <Text color="var(--atelier-fg-muted)" maxW="md" lineHeight="1.7">
-                {sharedArticlesList
-                  ? t('note.empty-none-description')
-                  : t('note.empty-description')}
-              </Text>
-              <Wrap gap="3" justify="center">
-                {!sharedArticlesList && (
-                  <a
-                    href={`${Astro.url.pathname}${Astro.url.search}`}
-                    class="notes-pagination-link card-hover-amber"
-                  >
-                    {t('note.reload')}
-                  </a>
-                )}
-                <a href={`/${locale}/projects`} class="notes-pagination-link card-hover-amber">
-                  {t('common.projects')}
-                </a>
-              </Wrap>
-            </Stack>
-          </Box>
-        ) : (
-          <>
-            <Grid
-              gridTemplateColumns={{ base: 'repeat(3, minmax(0, 1fr))' }}
-              gap="1px"
-              bg="var(--atelier-line)"
-              border="1px solid"
-              borderColor="var(--atelier-line)"
+  <PageMasthead corner="notes" heading={t('note.notes')} lede={t('note.description')} />
+
+  {
+    !latest ? (
+      <div class="page notice">
+        <h2>{list ? t('note.empty-none-title') : t('note.empty-title')}</h2>
+        <p>{list ? t('note.empty-none-description') : t('note.empty-description')}</p>
+        <div class="notice-actions">
+          {!list && (
+            <a class="action" href={`${Astro.url.pathname}${Astro.url.search}`}>
+              {t('note.reload')}
+            </a>
+          )}
+          <a class="action action-quiet" href={`/${locale}/projects`}>
+            {t('common.projects')}
+          </a>
+        </div>
+      </div>
+    ) : (
+      <div class="page notes" data-instant-list>
+        <div class="notes-tools">
+          <form class="notes-search" role="search">
+            <label class="field">
+              <Glyph name="search" />
+              <span class="shell-footer-sr">{t('note.search')}</span>
+              <input
+                type="search"
+                name="q"
+                autocomplete="off"
+                placeholder={t('note.search-placeholder')}
+                data-instant-search
+              />
+            </label>
+          </form>
+          <p class="notes-result">
+            <span
+              role="status"
+              data-instant-status
+              data-template={t('note.found')}
+              data-one={t('note.found-one')}
             >
-              <Stack bg="var(--atelier-bg)" p="5" gap="2">
-                <Text
-                  className="mono-label"
-                  fontFamily="var(--font-code)"
-                  fontSize="10px"
-                  textTransform="uppercase"
-                  color="var(--atelier-outline)"
-                >
-                  {t('note.total-notes')}
-                </Text>
-                <Text fontFamily="var(--font-code)" fontSize="3xl" color="var(--atelier-accent)">
-                  {allArticles.length}
-                </Text>
-              </Stack>
-              <Stack className="note-signal-card" p="5" gap="2">
-                <Text
-                  className="mono-label"
-                  fontFamily="var(--font-code)"
-                  fontSize="10px"
-                  textTransform="uppercase"
-                  color="var(--atelier-outline)"
-                >
-                  {t('note.collections')}
-                </Text>
-                <Text fontFamily="var(--font-code)" fontSize="3xl" color="var(--atelier-accent)">
-                  {collectionCount}
-                </Text>
-              </Stack>
-              <Stack bg="var(--atelier-bg)" p="5" gap="2">
-                <Text
-                  className="mono-label"
-                  fontFamily="var(--font-code)"
-                  fontSize="10px"
-                  textTransform="uppercase"
-                  color="var(--atelier-outline)"
-                >
-                  {t('note.latest')}
-                </Text>
-                <Text
-                  fontFamily="var(--font-code)"
-                  fontSize={{ base: 'lg', md: '3xl' }}
-                  color="var(--atelier-accent)"
-                  whiteSpace="nowrap"
-                >
-                  {latestNoteLabel}
-                </Text>
-              </Stack>
-            </Grid>
-            <Stack gap="4">
-              {page > 1 && (
-                <Text
-                  className="mono-label"
-                  fontFamily="var(--font-code)"
-                  fontSize="xs"
-                  color="var(--atelier-outline)"
-                >
-                  {pageOfLabel}
-                </Text>
-              )}
-              {showHero &&
-                visibleArticles.slice(0, 1).map((data) => {
-                  const { id, documentTitle, collectionName, documentSummary } =
-                    data as typeof data & {
-                      collectionName: string;
-                      documentSummary: string;
-                    };
-                  const noteDate = formatNoteDate(noteDateOf(data));
-                  const excerpt = makeExcerpt(documentSummary, 220);
-
-                  return (
-                    <Link
-                      href={`/${locale}/notes/${id}`}
-                      aria-labelledby={`note-title-${id}`}
-                      display="block"
-                      w="full"
-                      minW="0"
-                      textDecorationLine="none"
-                      className="group"
-                    >
-                      <Box
-                        border="1px solid"
-                        borderColor="var(--atelier-line)"
-                        p={{ base: '6', md: '10' }}
-                        w="full"
-                        _hover={{ transform: 'translate(-2px, -2px)' }}
-                        transition="transform 0.2s ease"
-                        className="card-hover-amber note-feature-card"
-                      >
-                        <Stack gap={4}>
-                          <Text
-                            className="mono-label"
-                            fontFamily="var(--font-code)"
-                            fontSize="10px"
-                            textTransform="uppercase"
-                            letterSpacing="0.12em"
-                            color="var(--atelier-accent)"
-                          >
-                            {t('note.latest-note')}
-                          </Text>
-                          <Heading
-                            as="h2"
-                            id={`note-title-${id}`}
-                            fontSize={{ base: '4xl', md: '5xl' }}
-                            lineHeight="0.95"
-                            overflowWrap="anywhere"
-                            className="group-hover-underline"
-                          >
-                            {documentTitle ?? t('note.untitled')}
-                          </Heading>
-                          <Wrap
-                            fontSize="sm"
-                            color="var(--atelier-outline)"
-                            fontFamily="var(--font-code)"
-                          >
-                            <Text>{collectionName}</Text>
-                            <span aria-hidden="true"> | </span>
-                            <Text>{noteDate}</Text>
-                          </Wrap>
-                          {excerpt && (
-                            <Text
-                              color="var(--atelier-fg-muted)"
-                              maxW="3xl"
-                              fontSize="md"
-                              lineHeight="1.7"
-                            >
-                              {excerpt}
-                            </Text>
-                          )}
-                        </Stack>
-                      </Box>
-                    </Link>
-                  );
-                })}
-              <Grid
-                gap="4"
-                gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }}
+              {notes.length === 1
+                ? t('note.found-one')
+                : t('note.found').replace('{n}', String(notes.length))}
+            </span>
+            <button type="button" class="text-link" data-instant-clear hidden>
+              {t('note.clear')}
+            </button>
+          </p>
+          {collections.length > 1 && (
+            <div class="chip-row" role="group" aria-label={t('note.collection')}>
+              <button
+                type="button"
+                class="chip"
+                data-facet="collection"
+                data-value=""
+                aria-pressed="true"
               >
-                {(showHero ? visibleArticles.slice(1) : visibleArticles).map(
-                  (data, index, cards) => {
-                    const { id, documentTitle, collectionName, documentSummary } =
-                      data as typeof data & {
-                        collectionName: string;
-                        documentSummary: string;
-                      };
-                    const noteDate = formatNoteDate(noteDateOf(data));
-                    const excerpt = makeExcerpt(documentSummary, 100);
-                    const spansRow = cards.length % 2 === 1 && index === cards.length - 1;
+                {t('note.filter-all')} <span data-facet-count>{notes.length}</span>
+              </button>
+              {collections.map(([collection, count]) => (
+                <button
+                  type="button"
+                  class="chip"
+                  data-facet="collection"
+                  data-value={collection}
+                  aria-pressed="false"
+                >
+                  <span lang={otherLang(collection)}>{collection}</span>{' '}
+                  <span data-facet-count>{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
-                    return (
-                      <Link
-                        href={`/${locale}/notes/${id}`}
-                        aria-labelledby={`note-title-${id}`}
-                        display="block"
-                        w="full"
-                        h="full"
-                        minW="0"
-                        style={spansRow ? { gridColumn: '1 / -1' } : undefined}
-                        textDecorationLine="none"
-                        className="group"
-                      >
-                        <Box
-                          border="1px solid"
-                          borderColor="var(--atelier-line)"
-                          p="6"
-                          h="full"
-                          _hover={{ transform: 'translate(-2px, -2px)' }}
-                          transition="transform 0.2s ease"
-                          className="card-hover-amber note-signal-card"
-                        >
-                          {/* Cards are height-matched per row but their content was not, so
-                              a card without an excerpt left 90-130px dead at the bottom while
-                              its row partner filled. The meta line anchors to the bottom, so
-                              every card in a row shares one baseline. */}
-                          <Stack gap={3} h="full">
-                            <Heading
-                              as="h2"
-                              id={`note-title-${id}`}
-                              fontSize={{ base: '2xl', md: '3xl' }}
-                              overflowWrap="anywhere"
-                              className="group-hover-underline"
-                            >
-                              {documentTitle ?? t('note.untitled')}
-                            </Heading>
-                            {excerpt && (
-                              <Text color="var(--atelier-fg-muted)" fontSize="sm">
-                                {excerpt}
-                              </Text>
-                            )}
-                            <Wrap
-                              fontSize="sm"
-                              color="var(--atelier-outline)"
-                              fontFamily="var(--font-code)"
-                              mt="auto"
-                            >
-                              <Text>{collectionName}</Text>
-                              <span aria-hidden="true"> | </span>
-                              <Text>{noteDate}</Text>
-                            </Wrap>
-                          </Stack>
-                        </Box>
-                      </Link>
-                    );
-                  }
-                )}
-              </Grid>
-            </Stack>
-            {(hasPrevPage || hasNextPage) && (
-              <styled.nav aria-label={t('note.pagination')} display="flex" flexDir="column" gap="3">
-                <Text
-                  fontFamily="var(--font-code)"
-                  fontSize="xs"
-                  color="var(--atelier-outline)"
-                  textAlign={pageOfAlign}
-                >
-                  {pageOfLabel}
-                </Text>
-                <Box
-                  className={
-                    hasPrevPage && hasNextPage
-                      ? 'notes-pagination notes-pagination-between'
-                      : hasNextPage
-                        ? 'notes-pagination notes-pagination-end'
-                        : 'notes-pagination notes-pagination-start'
-                  }
-                  display="flex"
-                  alignItems="center"
-                  pt="4"
-                  borderTopWidth="1px"
-                  borderTopStyle="solid"
-                  borderTopColor="var(--atelier-line)"
-                >
-                  {hasPrevPage && (
-                    <a
-                      href={page === 2 ? `/${locale}/notes` : `/${locale}/notes?page=${page - 1}`}
-                      rel="prev"
-                      class="notes-pagination-link card-hover-amber"
-                    >
-                      <span aria-hidden="true">←</span> {t('note.newer-notes')}
-                    </a>
-                  )}
-                  {hasNextPage && (
-                    <a
-                      href={`/${locale}/notes?page=${page + 1}`}
-                      rel="next"
-                      class="notes-pagination-link card-hover-amber"
-                    >
-                      {t('note.older-notes')} <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                </Box>
-              </styled.nav>
+        <p class="notes-none" data-instant-empty hidden>
+          {t('note.none')}
+        </p>
+
+        <div class="notes-latest" data-instant-group>
+          <a
+            href={latest.href}
+            data-item
+            data-words={latest.words}
+            data-collection={latest.collection}
+          >
+            <span class="notes-latest-label">{t('note.latest-note')}</span>
+            <h2>
+              <ScriptText text={latest.title} />
+            </h2>
+            {latest.excerpt && (
+              <span class="notes-latest-text" lang={otherLang(latest.excerpt)}>
+                {latest.excerpt}
+              </span>
             )}
-          </>
-        )
-      }
-    </Stack>
-  </Container>
+            <span class="notes-latest-facts">
+              <time datetime={latest.value}>{latest.full}</time>
+              {latest.collection && (
+                <span lang={otherLang(latest.collection)}>{latest.collection}</span>
+              )}
+            </span>
+          </a>
+        </div>
+
+        <div class="notes-years">
+          {years.map((year) => {
+            const group = earlier.filter((note) => note.year === year);
+            return (
+              <section class="notes-year" aria-labelledby={`notes-${year}`} data-instant-group>
+                <h2 class="section-title" id={`notes-${year}`}>
+                  {year || t('note.undated')} <small data-group-count>{group.length}</small>
+                </h2>
+                <div class="notes-rows">
+                  {group.map((note) => (
+                    <a
+                      class="note-row"
+                      href={note.href}
+                      data-item
+                      data-words={note.words}
+                      data-collection={note.collection}
+                    >
+                      <h3>
+                        <ScriptText text={note.title} />
+                      </h3>
+                      {note.excerpt && (
+                        <span class="note-row-text" lang={otherLang(note.excerpt)}>
+                          {note.excerpt}
+                        </span>
+                      )}
+                      {note.collection && (
+                        <span class="note-row-collection" lang={otherLang(note.collection)}>
+                          {note.collection}
+                        </span>
+                      )}
+                      <time class="note-row-month" datetime={note.value}>
+                        {note.month}
+                      </time>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    )
+  }
 </MainLayout>
+
+<script>
+  import '~/scripts/instant-list';
+</script>

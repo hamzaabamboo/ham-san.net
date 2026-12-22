@@ -1,54 +1,59 @@
-# Current task
-
-## State and authority
-
-- Handoff and push requested; stop after delivery. No further implementation, browser launch, model editing, CMS write, manual deploy, merge or external comment authorized.
-- Implementation pushed to main: 2860ec75271476d7bc8dcb32cf6ae7c454daa363. Origin: git@gh-personal:hamzaabamboo/ham-san.net.git. Local/remote implementation heads matched after push. This record and the full handoff form the documentation follow-up; verify the final head with git rev-parse HEAD origin/main rather than embedding a self-referential hash.
-- Canonical full handoff: docs/HANDOFF_2026-11-06_ROOM_TOUR.md. Read this index first, then only the handoff section and source needed for the next requested action. Historical handoffs and their process IDs, authority, test counts and architecture claims are not current evidence.
-- Next action: none without a new request. Owned browser and server stopped. Preserve unrelated local files listed below.
-- Handoff skill 1-167 EOF read; new handoff read through EOF after writing, then current evidence, Git state, port and browser state checked. No previous-session history read.
-
-## Product contract to preserve
-
-- Homepage is a scroll tour of the actual room, with persistent ambient motion, real data, native scrolling, usable navigation, mobile/tablet layouts, reduced motion and readable HTML fallback. First view contains no Kameko photo.
-- ADR 0008 supersedes ADR 0001. Existing design docs still describing a photo hero do not override this decision. Do not silently rewrite specifications to match implementation.
-- Title Frontend Engineer & Builder; Tokyo; availability supports freelance and full-time frontend work and links to Contact. English, Japanese and Thai remain supported.
-- Identity is an ensemble of actual activities. Darkroom/400 ISO, ribbon-only and penlight-only identities were rejected. No invented editorial content, metrics or dummy data.
-- Strapi owns projects, experience, profile, photo metadata and media; Outline owns notes and hobbies. Photo binaries stay on X. No paid provider requests or CMS writes were performed in this continuation.
-
-## Current implementation
-
-- apps/astro/src/pages/[locale]/index.astro wraps SSR HomeBody chapters in RoomHome tour mode. RoomHome.astro conducts scroll progress; room-runtime.ts supplies real GLB poses, lighting, ambient motion and free-roam/play behavior.
-- Eight chapter compositions: intro, career, projects, attendance, practice, notes, photos and outro. Phone uses scene above a separate reading area, chapter holds while reading, full projection on entry.
-- Phone scene height below 700px is clamp(14rem, 34svh, 20rem): 371 to 287px at 390x844. Tablet retains its own height.
-- Entry keeps camera, animation phase and merged geometry. Color/depth curtain sway matches. Duplicate rack light removed, penlight spill reduced, ceiling lights located from diffuser world bounds.
-- Four matching day/night desktop/mobile preview loops and posters bridge initial render to WebGL. Motion choice persists; otherwise OS preference applies. Off freezes shader/texture/fan phase and refreshes matching shadow once.
-- Native model source assets/room/room-v2.blend, export assets/room/export_room_v2.py. Blender edits require exposed native Blender Lab MCP; no Python MCP client or Blender CLI substitute.
-
-## Current verification
-
-- Final push gate: .scratch/rec/tests-push-handoff.log, 363 pass / 0 fail across 35 files; .scratch/rec/build-push-handoff.log, Node production build exit 0 and zero Astro errors. Chunk-size/Browserslist warnings remain. Earlier 388-test claims are historical, not current counts.
-- Viewport checks inspected EN390, Japanese phone, Thai320 and tablet768. Entry/exit, motion toggle, native wheel, drawer and Escape worked. Presets alone did not enable coarse pointer.
-- Actual touch proof: .scratch/rec/mobile-touch-cold-entry-proof.mp4 and JSON, plus mobile-touch-cold-entry-proof-sequence.png. 13.53 seconds, 708 frames, zero captured Runtime.exceptionThrown; final 390x844, coarse=true, touch=5, motion=on, entered=true, revealed=true. Preview/live/entry sequence and continuing curtain motion inspected.
-- All eight screenshots in .scratch/rec/mobile-touch-tour-proof.mp4.chapters/01.png through 08.png inspected individually. Native wheel, correct captions, width390, coarse=true and overflow=false for all eight. Video/JSON retained beside them.
-- Physical-device behavior, current production Lighthouse, final owner visual acceptance and complete model acceptance remain unverified. Legacy model record: 671688 triangles and 41 screening/name/count failures; not rerun or certified by this continuation.
-- Push-triggered workflows last observed in progress: CI 42055920989 and Deploy 42055920967. No manual workflow dispatch. Read their current state only if requested; do not call them passed from startup.
-
-## Runtime and capture traps
-
-- Use DO_NOT_TRACK=1, ASTRO_TELEMETRY_DISABLED=1 for Astro, RAYON_NUM_THREADS=1 and UV_THREADPOOL_SIZE=1. Tests --max-concurrency 1. Installed agent-browser is under mise exec node@24.22.1; repository default24.16.0 lacked it.
-- Existing ASTRO_ADAPTER=node path works. Netlify local Edge startup failed with unexpected --allow-scripts; do not blindly relaunch the same failing adapter.
-- No retained preview is running. Normal Node server, if newly needed: CWD apps/astro, HOST=0.0.0.0 PORT=4323 DO_NOT_TRACK=1 mise exec node@24.22.1 -- node dist/server/entry.mjs. Check port first and stop owned process when finished.
-- One isolated browser name ham-room-continuity. Every command: AGENT_BROWSER_HEADED=true and AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio". No user Chrome. Activate existing task tab when hidden; never open recovery tabs.
-- capture-session.mjs attaches to the current marked tab and supports --touch --enter or --touch --chapters. Read tools/room-harness/README.md capture section. Discover a fresh CDP endpoint; never reuse old socket URLs.
-- During CDP touch capture, do not issue agent-browser commands: CLI restores stored desktop viewport/touch settings. Screencast frame sizes vary; helper preserves aspect ratio and crops phone region. Scrolled screenshots use viewport capture without a document-origin clip.
-- CLI record creates a fresh context and can drop motion/media/storage. It is not equivalent to recording the owned tab. Always inspect actual motion state and temporal sequence.
-- Source photos immutable; no system/audio/GUI automation. Never navigate mailto/tel/non-http links during browser checks. No telemetry, cloud rendering or paid generation without current authority.
-
-## Preserved local work and cleanup
-
-- Modified generated reports left untouched and uncommitted: tools/room-harness/build/audit-latest.json and physics-latest.json.
-- Local research not published: .taste-skill/direction.json, conductor/brand-notes/, conductor/home-brand-inventory.md. Untracked older materials retained: conductor/unslop-round2-deduped.json, conductor/unslop-round2-raw-findings.json, docs/HANDOFF_2026-10-22.md, docs/HANDOFF_2026-10-28_HOBBIES_RECOVERY.md, docs/HANDOFF_2026-10-28_UI_AUDIT.md, docs/HANDOFF_2026-11-05_HOME.md, docs/HANDOFF_2026-11-05_ROOM_TOUR.md.
-- Whole tree intentionally not clean; task delivery must not delete or publish these to manufacture cleanliness. Scope/ownership documented in full handoff.
-- Task browser session info active=false, pid/runtime null; port4323 has no listener. Unrelated inkless-setlist preserved.
-- Removed 10.8MiB invalid continuation captures, plus earlier 141.6MiB superseded task outputs. Retain final proof, editable Blender source and .scratch/rec/scene-repair/room-v2-before.blend. Earlier mo clean dry-run requested sudo and was aborted.
+# ホーム再設計
+## 現行の方針 2026-12-22（以下の旧記録より優先）
+- ブランチ `home-studio-polish`。`main` への push は本番公開になるため行わない。
+- 形状・色・質感の基準は実写のみ：`~/Downloads/Photos-1-001 (1).zip` の18枚と `~/Downloads/PXL_20261127_101519129.mp4`。旧 `.blend`、`room.glb`、旧ライトマップ、旧レンダー、`docs/ref` の画面は参照にも素材にも使わない。
+- 配置は owner-floorplan-v2。濃紺・ガンメタル・真鍮・LED帯の架空スタジオ調は廃止。
+- 実室の色：白い織り目の壁紙と天井、蜂蜜色のオーク床、黄土オリーブのカーテンと白いレース、青灰の奥カーテン、白い棚と青緑の背板、コニャック色のシェル椅子、茶の毛足マット、濃灰のダーツマットと青緑のキリム、白いワイヤーネット、木の折れ戸。
+- 全面作り直し。残すのは「Hキーから実際の部屋へスクロールで入る」という発想と、実コンテンツ・3言語・リンク・遊べる趣味のみ。旧モデル・旧小物・旧ポスターは代替表示にも使わない。`home-objects.glb` の読込と `/room` の旧静止画は撤去済み。
+- 小物の工程：実写の切抜き→製品画像で角度確認→GPT画像で単体の清浄な参照→検査→TRELLIS.2（Colab）→実写と同角度で検査→配置。不合格の入力や出力は使わない。人物の写った切抜きは外部へ送らない。
+- 作業場所 `.scratch/recook`。`items.txt` 対象、`gates.json` 合否、`refs/` 参照、`models/` 生成物、`colab/` 実行スクリプト、`gpu.sh` 割当の再試行。進捗画面は `viewer/server.ts`、http://127.0.0.1:4330/ 。
+- 2026-12-22 訂正：GPTで生成した印刷物10点は全て不採用。旧ポスター等の平面的で単純な絵柄（`assets/room/art/gen`）が正式な作風で、旧モデル禁止の例外として使う。小物は所有者指定で「単純化、ただし特徴は全て残す」。必須特徴は `keep.txt`、合格した単純化参照12件は `simple/`、切抜きは `inputs/`。写実版は `realistic/` に保管し使わない。L4/A100/G4は容量不足で503、T4は即時割当。Colab `ham-room-items`（T4 High-RAM、約1.3 CU/時、15:56開始）でTRELLIS.2を導入中。終了時は必ず停止し残高を記録する。
+- 確定した見た目の基準は `.scratch/recook/baseline/w3.jpg`（明るい実室と窓外の街並み）。以後の変更は同じ構図で比較し、ここから外れたら戻す。
+- 参照12件は全合格。黄色い犬の耳だけは写真に写らず推定。モデル0件。L4/A100はHTTP 503で未割当、残高386.63 CU。
+- DINOv3は非ゲートのtimm版を変換し、公式timmモデルと数値照合してから使う。トークンは求めない。
+- 遊び道具は委任先が `studio/toys.ts` のみを担当。印刷物と窓外背景は `prints.txt` から生成。
+- 検証用ブラウザーは窓が隠れると描画が止まる。`--disable-backgrounding-occluded-windows` を付けて起動する。
+- 椅子は生成・検査・配置済み（T4、512、259秒）。TRELLIS出力の色は線形値なので `tools/room-harness/build-room-items.mjs` でsRGBへ変換する。配置は `studio/items.ts`。
+- 所有者指定：3D側に推測させない。全品目で正面・左・右・背面（上から見える物は上面も）を実写付きで先に作画する。手順は `run_views.sh`→`feed.sh`→Colab `conveyor.py`（四面条件で形状生成）→`project4.py`（顔は図から直接、他は部位別に着色）→`painted/` と `checks/`。顔の範囲は `colab/faces.json`。検査合格後に `models/` へ移し、`build-room-items.mjs` で梱包、`studio/items.ts` で配置。
+- 合格・配置済み：椅子、クッション、桃色ぬいぐるみ。全10ゲームの起動と夜間表示は実画面で確認済み。
+- Colabは同時1台のみ。椅子とクッションの形状は合格。第2群 `keep2.txt` 19件と第3群 `keep3.txt` 20件の参照は `simple/`。作画は同時1件。
+- サイト文言は3言語とも平易な表現へ変更済み。募集状況は所有者指定で「Open to opportunities」に統一。
+- 開発サーバーは `serve.sh` で撮影中だけ起動する。ブラウザーは非表示の単一セッション（`browser.env`）。
+- 次：残りの生成と配置、仮のクッションとカメラの置換、夜間表示、全ミニゲーム、性能、第三者レビュー、Colab停止と残高記録。
+- 小物は全て配置・コミット済み（42d910c）。生成物は `rebake-room-item.py` で焼き直してから `build-room-items.mjs`。GPU環境は停止済み。T4では `fastline.py`（fp16）を使い、`stream.py` の定期接続を維持する。
+- 所有者要求の①キーボード ②棚とアクリル ③痛バッグ ④全ページUI刷新は実装済み。追加要求：性能最優先、3言語の訳の正確さ、モバイルの使いにくさ解消。
+- 2026-12-23 実施：スマホ用の共通層 `styles/phone.css`（規則は `docs/design/interface.md` の Phones と Loading）、CMS応答は常にメモリから返し裏で更新（`withQuickLastGood`）、起動時に `apps/astro/server.mjs` が全ページを読み込む、部屋の起動を小分け化、ラテン書体は自サイト配信、部屋の角の写真20枚を撮り直し。独立レビュー14件は全て修正。
+- 本番の事実（2026-12-23計測）：`https://ham-san.net/en/projects` は7.9秒、Cloudflareは `DYNAMIC` でHTMLを保存していない。
+- 検証手順：`apps/astro` で `ASTRO_ADAPTER=node bunx astro build` → `.scratch/recook/prod.sh wait` → `phone.sh`（画面）、`act.sh`（操作と320px×3言語×12ページ）、`lh.sh`（採点）、`reveal.sh`（部屋の表示時間）。`prod.sh stop` で終了。
+- 残り：実機での確認、未使用になった `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx` の整理。main への push は本番公開のため未許可。
+## 以前の記録
+- 2026-12-17 容量整理：3日以上更新なし・Git管理外・開放中でないNetlifyビルド出力、Astro生成型、HF取得メタデータ4対象を削除（実割当19,091,456B）。Data空き32,535,464→32,635,844KiB。元シーン・チェックポイント・媒体・証拠・履歴・ログは保持。再生成コマンドと保留候補は `.scratch/housekeeping-2026-12-17.json`。ホーム制作の状態・承認は変更しない。
+- 全コンテンツ・雰囲気・体験を保つ。対象のみローカルコミット済み。公開なし。既存の変更は保持。
+- https://ham-san.net/en/ の現行HTML、apps/astro/src/pages/[locale]/index.astro、ADR 0008 が基準。旧ホーム仕様より部屋のスクロールツアー優先。
+- 導入、職歴、制作、参戦、趣味、ノート、写真、入室の8章。自由移動、通常導線、言語、昼夜、動き設定、静止画とSSRを維持。
+- look-at-the-screen 1–60、agent-browser 1–51/core 1–272。公開版 .scratch/home-desktop.png 1320×800 で棚を覆うパネル、home-phone.png 390×844 でラベルに重なる部屋を確認。ブラウザ終了済。
+- ui-radar 1–98。interactive portfolio tour と enter the room はアプリ情報のみ、画面資料なし。実景4枚を確認。grilling 1–30、没入優先。従来の外観を踏襲した2案は撤回。全画面でシネマティックな光、素材と奥行き、カメラを中心に作り直す。3Dも再設計・最適化可能。旧制作の重い生成は別。
+- 提供画像2/2確認。0:21 ピアノと透明な手の斜俯瞰、暖色と寒色の縁光。0:09 赤い車の低い3/4視点、反射と被写界深度。プレーヤー操作部は対象外。構図と立体感を本人の部屋に適用。get-your-shit-together、what-did-i-say、stop-inventing、trash で方針再確認。
+- UI調査の追加検索 cinematic 3D product scroll、interactive keyboard showcase も画面資料なし。https://threejs.org/manual/pages/responsive.html 描画画素数制限、https://archive.threejs.org/docs/api/en/materials/MeshPhysicalMaterial.html 環境反射の負荷。動画の焼き込みは自由移動と連動しないため、同一のWebGL描画と静止フォールバックを使用。
+- 確定範囲は全画面3Dと従来の機能維持。BrandMarkのHと実机のキーボードを立体の導入に使い、見本の暖寒の縁光と浅い焦点で本人の物を目立たせる。スクロールで引いて各章へ。現在は右の箱が棚を隠すため、左側の明暗と大きな名前で階層をつくり、狭幅では上に被写体、下に本文。下端に操作可能な章移動と動き設定。意図は実画面で検証。
+- 全文 1–EOF。frontend-design 71、antislop 708/UI 361/mobile 170 (during/global)、get-your-shit-together 27、what-did-i-say 98、stop-inventing 79、trash 46。参照再確認、旧案の撤回、機能同等性、画面比較が対象。
+- 全文 1–EOF。agent-usage 44/222、dispatching-parallel-agents 167、real-testing-evidence 70、the-council 59。調査2件返却、検証後に第三者レビュー。three-best-practices 334/228/78/211/157、motion-design 332/83/93/67/106、safe-refactor 16、redesign-existing-projects 178、ui 126/21/23/243。既存実装と同じAstroとThree.js、既存トークン。動画生成や別UIキットは対象外。
+- ローカル main 54f3177（実装 a401148、可読性 4ca14d8、プロジェクト取得 54f3177、元 57f2b68）。既存の素材やruntime差分は破棄せず、旧室への依存を明示的に区別。ブラウザ ham-home-sketch の t1 が閉じた後は同じセッションの t3、localhost:4321/en/ を使用。検証後セッションとサーバーを停止。旧画面 .scratch/panorama-before-entry.png、1200×943、冒頭1295 draw、末尾1173 draw。検証内容は下記。導入のガラスキー .scratch/panorama-keyboard-01.png の質感、被写界深度、暖寒の照明が全8章と自由移動の基準。既存の主室の調整ではなく新しい主室を作る。一つの新しいシーン内の実物のHキーから部屋へ連続移動。旧室との切替なし。保持対象はコンテンツ、私物、アート、体験。旧室の描画物・プレビュー・旧レイアウト自体に縛られず、空間を作り直す。旧runtimeの分割依頼を停止。自由移動と全章で床、壁、開口、机、ピアノ、棚、展示、ソファ、ダーツ、収納、照明も実際に見て改善対象にする。Blender MCPはpath-infoとdatablocksがlocalhost:9876接続不可。出力済みroom.glbからtools/room-harness/export-home-objects.mjsで新室に必要な所持品を抽出。home-objects.glb 795ノード、旧建築・室内照明・家具は別制作。主室5.05m、開口と操作位置はconductor/room-reference-map.mdとGLBのroomNavigation参照。旧写真は .scratch/panorama-original-* と panorama-source-room-current.png、ガラスキー更新は panorama-hero-v3.png。実UIで514件・208会場・22予定を確認。https://threejs.org/docs/pages/PMREMGenerator.html、https://threejs.org/docs/pages/RoundedBoxGeometry.html と InstancedMesh の3D手法を使用。
+- 旧制作の停止記録は docs/HANDOFF_2026-11-28_ROOM_COORDINATOR.md と docs/HANDOFF_2026-11-28_ROOM_MODEL_OWNER.md を参照。
+## 修正確認 get-your-shit-together 1–27 (EOF)
+- 訂正：従来の室内モデルをホームのどの状態にも出さず、Hから新室へ連続描画。
+- 誤認：従来の間取りまで必須とした。初期化失敗時にフォールバックから旧室を表示していた。
+- 根拠：.scratch/panorama-latest-correction.png と console のmergeGeometries属性不一致。
+- 適用：旧制作資料は内容と機能の参照のみ。全画面、待機、エラー、各言語を新室の出力で統一。
+- 修正：キーUV、バッチ、型エラー、旧室ポスター依存を解消。6枚を現行WebGLで再描画。
+- 証拠：.scratch/panorama-final-intro.png, panorama-final-1〜7.png, panorama-verified-phone-0〜7.png, atelier-plates.jpg。8章をPCと390幅で確認。旧GLBや旧画像の読込なし。入室前の縦ホイール0→840、入室時wheel前後840→840、手動昼夜・自動復帰、カーテン、収納、休憩、退出を実行。完了処理はフォールバック切替、ビルド、レビュー、コミットと後片付け。https://threejs.org/manual/pages/tips.html に従い表示フレームを取得。
+- break-ui 1–177, CATALOG 1–135, design-data-stress 1–9。氏名、職歴（最大4）、制作（3）、参戦数と次回公演名、ノート（3）、写真（4）とラベルは実データ。長文に対応、狭幅で写真は横送り。sr-onlyの位置による96pxのはみ出しを修正し、390幅で文書幅386を確認。架空データ非導入。
+- Astro build (node, 412ファイル、エラー0、ヒント2、500kB以上のチャンク警告)、tsc、eslint、Prettier、Bun 6ファイル31件87アサーション通過。新規変更は3コミット。既存の変更・記録・別作業はそのまま。
+- 390pxの3言語全24章、英語320pxとデスクトップ、入退室と /en/room 再入室、タイムアウトからの回復を検証。第三者再確認は指摘3件解消。写真見出し・年・横はみ出し修正済み。実ブラウザーの直接クリックでpointerlockchange(CANVAS)、Wとマウスの移動、Esc解除を確認。Chromeのタッチエミュレーションで入室・ドラッグ・床のタップによる接近を実画面で確認。
+- .scratch/atelier-walkthrough.mp4 と .json は同じタブのmotion on、610フレーム11.97秒。縦ホイール7回、0から5880px。capture-session.mjsの接続先に今回の4321ポートを実行時のみ追加。新しい実画面は .scratch/panorama-verified-{1,6}.png、panorama-ja-*、panorama-th-*、panorama-explore-final.png。
+- Projects 埋込は旧入れ子クエリで503。apps/astro/src/graphql/project-reader.tsが翻訳を文書IDでまとめて取得し、.scratch/panorama-projects-resolved.png で200と全57件（31/26）を確認。初回単体11.2秒。グローバルなタイムアウトは変更なし。独自の章テスト・新規公開・プッシュなし。追試完了。.scratch/atelier-touch.mp4 は390×844タッチ入室、726フレーム。ドラッグと床のタップは .scratch/atelier-touch-{initial,drag,move}.jpg。Vite再起動で開発ツールの古い依存関係による504解消、関係リソース200、ページエラー0。最終画面 .scratch/panorama-wrap-final.png。専用ブラウザーとポート4322を停止。https://developer.mozilla.org/en-US/docs/Web/API/Element/requestPointerLock
+## 旧制作の停止記録（現行要件ではない）
+- Full room remake remains incomplete. Zero generated assets accepted or integrated. Both beanbag candidates rejected; massage-gun process completed, quality not yet reviewed.
+- Source walkthrough: `/Users/vittayapalotai.tanyawat/Downloads/PXL_20261127_101519129.mp4`,2160x3840,60fps,159.529s. Inventory `.scratch/room-item-inventory/inventory.json`:117entries,244crops,17initialinputs;320/9594thumbnailframes plus128closeframes, not full-frame coverage. Further beanbag search112frames found no second complete viewpoint.
+- Specs: `conductor/room-spec.md`, `room-model-design-spec.md`, `room-reference-map.md`; source `.blend` `assets/room/room-v2.blend`, working `.scratch/antigravity-room/room-v3.blend`.
+- Preserve approved5.05m main-room floorplan,2same-wall openings/central darts, layout/navigation/motion/day-night/126uniqueACRYLIC_ARTWORK. No kitchen/hangers or generated faces/text/logos on prints. No new lighting/rebake before accepted generated assets integrated.

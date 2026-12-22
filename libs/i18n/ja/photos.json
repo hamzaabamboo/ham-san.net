@@ -21,12 +21,14 @@
   "viewer-next": "次の写真",
   "view-photo": "写真を見る",
   "search-submit": "検索",
-  "clear-search": "検索をクリア",
   "back-to-top": "ページの先頭へ",
   "photos-one": "{n}枚",
   "photos-other": "{n}枚",
   "posts-one": "投稿{n}件",
   "posts-other": "投稿{n}件",
   "viewer-error": "この写真を読み込めませんでした。Xの元の投稿を開いてください。",
-  "unavailable": "写真一覧を一時的に読み込めません。しばらくしてからもう一度お試しください。"
+  "unavailable": "写真一覧を一時的に読み込めません。しばらくしてからもう一度お試しください。",
+  "viewer-position": "{total}枚中{n}枚目",
+  "tile-error": "写真を読み込めませんでした",
+  "unavailable-title": "写真を表示できません"
 }

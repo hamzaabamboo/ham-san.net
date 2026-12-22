@@ -1,7 +1,6 @@
 {
   "projects": "Projects",
   "screenshots": "Screenshots",
-  "images": "Images",
   "back-to-projects": "Back to projects",
   "active": "Active",
   "inactive": "Inactive",
@@ -9,8 +8,6 @@
   "intro": "Websites, small tools and experiments.",
   "card-archive": "Inactive",
   "open-project": "View project",
-  "latest": "Latest",
-  "status-unavailable": "Status: unavailable",
   "visit-site": "Visit site",
   "open-host": "Open {host}",
   "source-code": "Source code",
@@ -21,7 +18,6 @@
   "tag-detail-empty-title": "Tag unavailable",
   "tag-detail-empty-description": "Couldn't load this tag. Try again in a minute.",
   "reload": "Reload page",
-  "earlier-work": "Earlier work",
   "back-to-tags": "Back to tags",
   "links": "Links",
   "tag-empty": "Nothing is linked to this tag yet.",
@@ -36,6 +32,10 @@
   "filter-tech": "Technology",
   "filter-all": "All",
   "found": "{n} projects",
+  "found-one": "1 project",
   "none": "No projects match.",
-  "clear": "Clear filters"
+  "clear": "Clear filters",
+  "view-full": "View full size",
+  "previous": "Previous project",
+  "next": "Next project"
 }

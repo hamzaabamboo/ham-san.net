@@ -1,0 +1,84 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { cumulativeArtists } from '~/utils/eventernote-view';
+
+interface Props {
+  lines: ReturnType<typeof cumulativeArtists>;
+  format: EventFormat;
+}
+
+const { lines, format: f } = Astro.props;
+const { t } = f;
+const title = t('common.events-report-cumulative-artist-attendance');
+const strokes = [
+  { color: 'var(--atelier-accent)', dash: 'none' },
+  { color: 'var(--atelier-fg)', dash: '7 4' },
+  { color: 'var(--atelier-accent-soft)', dash: '2 4' },
+  { color: 'var(--atelier-outline)', dash: '12 4 2 4' },
+  { color: 'var(--atelier-fg-muted)', dash: 'none' }
+];
+const strokeOf = (index: number) => {
+  const { color, dash } = strokes[index % strokes.length];
+  return `--line: ${color}; --dash: ${dash}`;
+};
+const last = lines.months.length - 1;
+const latest = lines.series.map(({ name, counts }) => `${name} ${f.number(counts[last])}`);
+const data = {
+  months: lines.months,
+  series: lines.series.map(({ name, counts }) => ({ name, counts }))
+};
+---
+
+<figure class="artist-lines" data-lines={JSON.stringify(data)}>
+  <figcaption>
+    <h3 id="chart-artists">{title}</h3>
+    <p data-lines-month>{lines.months[last]}</p>
+  </figcaption>
+  <div class="artist-lines-plot">
+    <span class="artist-lines-top">{f.number(lines.maximum)}</span>
+    <span class="artist-lines-zero">0</span>
+    <div
+      class="artist-lines-area"
+      role="slider"
+      tabindex="0"
+      aria-labelledby="chart-artists"
+      aria-valuemin={0}
+      aria-valuemax={last}
+      aria-valuenow={last}
+      aria-valuetext={`${lines.months[last]}: ${latest.join(', ')}`}
+      style="--at: 100%"
+      data-lines-area
+    >
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {
+          lines.series
+            .map(({ points }, index) => (
+              <polyline
+                points={points}
+                style={strokeOf(index)}
+                vector-effect="non-scaling-stroke"
+              />
+            ))
+            .reverse()
+        }
+      </svg>
+      <i></i>
+    </div>
+    <div class="artist-lines-marks" aria-hidden="true">
+      {lines.marks.map(({ at, label }) => <span style={`--mark: ${at.toFixed(2)}%`}>{label}</span>)}
+    </div>
+  </div>
+  <ul>
+    {
+      lines.series.map(({ name, counts }, index) => (
+        <li style={strokeOf(index)}>
+          <svg viewBox="0 0 28 4" aria-hidden="true">
+            <line x1="0" y1="2" x2="28" y2="2" />
+          </svg>
+          <span lang={f.nameLang}>{name}</span>
+          <strong data-lines-value>{f.number(counts[last])}</strong>
+        </li>
+      ))
+    }
+  </ul>
+</figure>

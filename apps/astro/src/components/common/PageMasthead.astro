@@ -32,7 +32,8 @@ const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
       !embedded && (
         <a class="masthead-room" href={`/${locale}/room`}>
           <Glyph name="weekend" />
-          {t('common.see-in-room')}
+          <span class="masthead-room-long">{t('common.see-in-room')}</span>
+          <span class="masthead-room-short">{t('common.room')}</span>
         </a>
       )
     }

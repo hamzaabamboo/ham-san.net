@@ -1,1386 +1,441 @@
-.event-report {
+.report {
+  --report-bar: 3.5rem;
   display: grid;
-  gap: 1.5rem;
-  color: var(--atelier-fg);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(4rem, 8vw, 7rem);
 }
 
-.event-report__hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
-  gap: 1.5rem;
-  align-items: stretch;
-  /* Hangs in the gutter so the h1 starts on the content edge, like every other route. */
-  border-left: 2px solid var(--atelier-line);
-  padding-left: 1.5rem;
-  margin-left: calc(-1.5rem - 2px);
+.report [hidden] {
+  display: none;
 }
 
-@media (min-width: 1024px) {
-  .event-report__hero {
-    border-left-color: transparent;
-  }
-}
-
-/* Bottom-anchoring the copy inside a 19rem column left a ~700x220px hole above the page
-   title, so the eye landed on the identity card before the page name. */
-.event-report__hero-copy {
-  display: grid;
-  gap: 1rem;
-  align-content: start;
-}
-
-.event-report__hero h1 {
-  max-width: 11ch;
-  /* The site's page-name h1 scale. This was clamped to 7.5rem and set in caps, so `/events`
-     was both the largest heading and the only uppercase one on the site. */
-  font-size: clamp(3.25rem, 8vw, 4.5rem);
-  line-height: 0.88;
-  letter-spacing: 0;
-}
-
-.event-report__hero-copy > p:last-child {
-  max-width: 44rem;
-  color: var(--atelier-fg-muted);
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  line-height: 1.7;
-}
-
-.event-report__identity,
-.event-report__fallback,
-.event-report__status,
-.event-report__jump-nav,
-.event-report__stats article,
-.event-report__panel,
-.event-report__highlights article {
-  border: 1px solid var(--atelier-line);
-  background: var(--atelier-surface-low);
-}
-
-.event-report__identity {
-  display: grid;
-  gap: 1rem;
-  align-content: space-between;
-  padding: clamp(1.25rem, 3vw, 2rem);
-}
-
-.event-report__identity p {
-  color: var(--atelier-accent);
-  font-family: var(--font-code);
-  font-size: clamp(1.25rem, 4vw, 2rem);
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.event-report__identity span {
-  color: var(--atelier-outline);
-  line-height: 1.6;
-}
-
-.event-report__bio {
-  display: block;
-  margin-top: 0.5rem;
-  color: var(--atelier-fg-muted);
-  font-size: 0.875rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.event-report__hero-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.event-report__hero-stats article {
-  display: grid;
-  gap: 0.35rem;
-  min-height: 4.75rem;
-  align-content: end;
-  border: 1px solid color-mix(in srgb, var(--atelier-line) 65%, transparent);
-  background: var(--atelier-bg);
-  padding: 0.65rem;
-}
-
-.event-report__hero-stats span {
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.6875rem;
+.report h3 {
+  font-size: 1.375rem;
+  font-weight: 400;
   line-height: 1.25;
-  text-transform: uppercase;
 }
 
-.event-report__hero-stats strong {
-  color: var(--atelier-fg);
-  font-family: var(--font-code);
-  font-size: clamp(0.85rem, 2vw, 1.1rem);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.event-report__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.event-report__actions a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 1px solid var(--atelier-line);
-  padding: 0.6rem 0.9rem;
-  color: var(--atelier-accent-soft);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
-}
-
-.event-report__actions a:hover,
-.event-report__actions a:focus-visible {
-  border-color: var(--atelier-accent);
-  background: var(--atelier-accent);
-  color: var(--atelier-bg);
-}
-
-.event-report__status {
+.event-lead {
   display: grid;
-  gap: 0.55rem;
-  padding: 1rem;
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-}
-
-.event-report__status span {
-  overflow-wrap: anywhere;
-}
-
-.event-report__workspace {
-  display: grid;
-  grid-template-columns: minmax(14rem, 0.26fr) minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 5vw, 5rem);
   align-items: start;
 }
 
-.event-report__rail {
-  position: sticky;
-  top: calc(4rem + 1rem);
-  display: grid;
-  gap: 1rem;
-  max-height: calc(100vh - 4rem - 2rem);
-  overflow-y: auto;
-}
-
-.event-report__rail-fold {
-  display: grid;
-  gap: 1rem;
-}
-
-.event-report__rail-fold > summary {
-  display: none;
-  min-height: 44px;
-  align-items: center;
-  border: 1px solid var(--atelier-line);
-  background: var(--atelier-surface-low);
-  padding: 0 1rem;
-  color: var(--atelier-accent-soft);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.event-report__rail-fold > summary:focus-visible {
-  outline: 2px solid var(--atelier-accent);
-  outline-offset: 2px;
-}
-
-.event-report__rail-fold[open] > summary {
-  margin-bottom: 1rem;
-}
-
-.event-report__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.event-report__chart-scroll {
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--atelier-accent) var(--atelier-surface);
-}
-
-.event-report__more-link {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--atelier-line);
-  color: var(--atelier-accent-soft);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.event-report__more-link:hover,
-.event-report__more-link:focus-visible {
-  border-color: var(--atelier-accent);
-  color: var(--atelier-accent);
-}
-
-.event-report__content {
-  display: grid;
-  gap: 1.5rem;
-  min-width: 0;
-}
-
-.event-report__section {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-  /* Clears the 64px fixed nav — at 1rem every rail anchor landed its h2 behind it. */
-  scroll-margin-top: 5.5rem;
-}
-
-.event-report__section > * {
-  min-width: 0;
-}
-
-#highlights.event-report__section {
-  gap: 0;
-}
-
-.event-report__section--controls {
-  border: 1px solid var(--atelier-line);
-  background: var(--atelier-bg);
-  padding: 1rem;
-}
-
-.event-report__jump-nav {
-  display: grid;
-  padding: 0.5rem;
-}
-
-.event-report__jump-nav a {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  border-bottom: 1px solid color-mix(in srgb, var(--atelier-line) 55%, transparent);
-  padding: 0.65rem 0.75rem;
+.event-lead h2 {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
   color: var(--atelier-fg-muted);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
 }
 
-.event-report__jump-nav a:last-child {
-  border-bottom: 0;
-}
-
-.event-report__jump-nav a:hover,
-.event-report__jump-nav a:focus-visible {
-  background: color-mix(in srgb, var(--atelier-accent) 10%, transparent);
-  color: var(--atelier-accent-soft);
-}
-
-.event-report__year-filter {
+.event-lead-total {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.event-report__year-filter a:first-child {
-  grid-column: 1 / -1;
-}
-
-.event-report__year-filter a {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  white-space: nowrap;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--atelier-line);
-  padding: 0.55rem 0.85rem;
-  color: var(--atelier-fg-muted);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
-}
-
-.event-report__year-filter /* The selected chip carried the same solid amber fill the sidebar's active row was demoted
-   from in round 22, making a passive selection the loudest element on the page. The rule
-   marks it; the fill stays for the interactive states. */
-a[data-active='true'] {
-  border-color: var(--atelier-accent);
-  border-left: 2px solid var(--atelier-accent);
-  background: var(--atelier-surface-low);
-  color: var(--atelier-fg);
-}
-
-.event-report__year-filter a:hover,
-.event-report__year-filter a:focus-visible {
-  border-color: var(--atelier-accent);
-  background: var(--atelier-accent);
-  color: var(--atelier-bg);
-}
-
-.event-report__preset-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
-.event-report__preset-grid article {
+.event-lead-total strong {
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 11vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.75;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
+}
+
+.event-lead-total span,
+.event-lead-artist > span {
+  color: var(--atelier-fg-muted);
+}
+
+.event-lead-next a {
   display: grid;
-  gap: 0.4rem;
-  min-height: 5.75rem;
-  align-content: center;
-  border: 1px solid var(--atelier-line);
-  background: var(--atelier-bg);
-  padding: 0.8rem;
-}
-
-.event-report__preset-grid p {
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-}
-
-.event-report__preset-grid strong {
+  justify-items: start;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
   color: var(--atelier-fg);
-  font-family: var(--font-code);
-  font-size: 1.5rem;
-  line-height: 1;
+  text-decoration: none;
 }
 
-.event-report__overview-card {
+.event-lead-next time {
+  color: var(--atelier-accent);
+}
+
+.event-lead-next strong,
+.event-lead-artist strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.event-lead-next strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  transition: color var(--quick) ease-out;
+}
+
+.event-lead-next a > span:not(.shell-footer-sr) {
+  color: var(--atelier-fg-muted);
+}
+
+.event-lead-artist {
   display: grid;
-  gap: 2rem;
-  border: 1px solid var(--atelier-line);
-  background: var(--atelier-surface-low);
-  padding: clamp(1rem, 3vw, 1.75rem);
+  gap: 0.35rem;
 }
 
-.event-report__overview-card section {
-  display: grid;
-  gap: 1rem;
-}
-
-.event-report__overview-card h3 {
-  color: var(--atelier-fg);
-  /* Same rank as `.event-report__panel h3` on the same page, so the same ramp. */
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
+.event-lead-artist strong {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   line-height: 1.2;
 }
 
-/* `subgrid` rather than a reserved label height: the articles share the parent's row tracks,
-   so the label row is as tall as the tallest label in the row and every value starts on the
-   same line by construction. A `min-height` guess only holds until a label wraps to one more
-   line than the guess — at 1180 a two-line reservation still broke by 22px. */
-.event-report__overview-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: auto;
-  gap: clamp(0.85rem, 2vw, 2rem);
-}
-
-.event-report__overview-grid article {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  gap: 0.45rem;
-  min-height: 5.25rem;
-  align-content: start;
-}
-
-/* Reserves two label lines so every value in a row starts on the same track. With
-   `align-content: start` the value row begins wherever the label ends, so the one label that
-   wrapped dropped its number 21px below its neighbours — the same failure the project cards
-   had when their icon row collapsed. */
-.event-report__overview-grid p {
-  color: var(--atelier-outline);
-  font-weight: 700;
-  line-height: 1.35;
-  min-height: 2.7em;
-  overflow-wrap: anywhere;
-}
-
-.event-report__overview-grid strong[data-kind='context'] {
-  color: var(--atelier-fg-muted);
-}
-
-.event-report__overview-grid strong {
-  color: var(--atelier-fg);
-  font-family: var(--font-code);
-  font-size: clamp(1.2rem, 2vw, 1.65rem);
-  line-height: 1;
-  overflow-wrap: break-word;
-  word-break: normal;
-}
-
-.event-report__overview-grid span {
-  color: var(--atelier-fg-muted);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.event-report__highlight-head {
+.report-bar {
+  position: sticky;
+  top: var(--bar-top);
+  z-index: 10;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid var(--atelier-line);
-  border-bottom: 0;
-  background: var(--atelier-surface-low);
-  padding: clamp(1rem, 2vw, 1.35rem);
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  min-height: var(--report-bar);
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  background: var(--atelier-bg);
+  border-bottom: 1px solid var(--atelier-line);
 }
 
-/* A panel header keeps its own frame — no stretching rule, because the panel's border draws
-   that line — but it sits on the same type step as every other section heading. */
-.event-report__highlight-head h2 {
+.report-bar form {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.report-bar select {
+  min-height: 44px;
+  padding-inline: 0.85rem 2.2rem;
   color: var(--atelier-fg);
-  font-size: clamp(1.875rem, 3vw, 2.25rem);
-  line-height: 1.1;
+  appearance: none;
+  background: var(--atelier-surface-low);
+  border: 1px solid var(--atelier-line);
+  cursor: pointer;
+  transition: border-color var(--quick) ease-out;
 }
 
-.event-report__highlight-head p,
-.event-report__panel-head p {
-  color: var(--atelier-outline);
-  line-height: 1.5;
+.report-bar form > svg {
+  position: absolute;
+  right: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
 }
 
-.event-report__highlight-grid {
+.report-bar form:has(noscript button) > svg {
+  display: none;
+}
+
+.report-bar form[data-pending] select,
+.event-years .chip[data-pending],
+.event-years-bars a[data-pending] {
+  animation: waiting 500ms ease-in-out infinite alternate;
+}
+
+.report-bar nav {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.report-bar nav a {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  color: var(--atelier-fg-muted);
+  text-decoration: none;
+  transition: color var(--quick) ease-out;
+}
+
+.report-bar nav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.75rem 0.35rem;
+  height: 2px;
+  background: var(--atelier-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--steady) var(--ease);
+}
+
+.report-bar nav a:focus-visible {
+  outline-offset: -3px;
+}
+
+.report-bar nav a[aria-current] {
+  color: var(--atelier-fg);
+}
+
+.report-bar nav a[aria-current]::after {
+  transform: none;
+}
+
+.report-bar-error {
+  position: absolute;
+  inset: 100% auto auto var(--gutter);
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: 0.75rem 1rem;
+  background: var(--atelier-surface-high);
+  border: 1px solid var(--atelier-danger);
+}
+
+.report-bar-error:empty {
+  display: none;
+}
+
+.report-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(4rem, 8vw, 7rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.report-view .section-title {
+  scroll-margin-top: calc(var(--bar) + var(--report-bar) + 1.5rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  outline: 0;
+}
+
+.report-headline {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  border: 1px solid var(--atelier-line);
-  border-top: 0;
-  background: var(--atelier-surface-low);
-  padding: clamp(1rem, 2vw, 1.35rem);
+  gap: 2rem clamp(1rem, 3vw, 3rem);
 }
 
-@media (min-width: 1081px) {
-  .event-report__highlight-grid:has(> article:nth-child(5)) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+.report dt {
+  line-height: 1.45;
+  color: var(--atelier-fg-muted);
+}
 
-  .event-report__highlight-grid:has(> article:nth-child(5)) > article {
-    grid-column: span 2;
-  }
+.report dd {
+  margin: 0;
+}
 
-  .event-report__highlight-grid:has(> article:nth-child(5)) > article:nth-child(n + 4) {
+.report-headline > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.report-headline dd {
+  display: contents;
+}
+
+.report-headline dt {
+  order: 1;
+}
+
+.report-headline strong {
+  order: 2;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: lining-nums;
+}
+
+.report-headline small,
+.report-figures small,
+.report-records small {
+  font-size: 0.9375rem;
+  color: var(--atelier-fg-muted);
+}
+
+.report-headline small {
+  order: 0;
+  margin-top: 0.15rem;
+}
+
+.report-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.25rem, 4vw, 3.25rem) clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.report-figures dl {
+  margin-top: 0.75rem;
+}
+
+.report-figures dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.7rem;
+  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+}
+
+.report-figures dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 0.75rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-figures dd small {
+  order: -1;
+}
+
+.report-figures strong {
+  min-width: 3.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.report-records {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 4vw, 4rem);
+}
+
+.report-records > div {
+  grid-column: span 2;
+}
+
+.report-records > div:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.report-records dd {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.report-records strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.report-records > div:nth-child(-n + 2) strong {
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+}
+
+.report-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.report-none {
+  padding-block: 1rem;
+  line-height: 1.6;
+  color: var(--atelier-fg-muted);
+}
+
+.report-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  line-height: 1.7;
+  color: var(--atelier-fg-muted);
+  border-top: 1px solid var(--atelier-line);
+}
+
+.report-source strong {
+  margin-inline-end: 0.5rem;
+  color: var(--atelier-fg);
+}
+
+.report-freshness {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .event-lead-next a:hover strong,
+  .event-list a:hover strong {
+    color: var(--atelier-accent-soft);
+  }
+  .report-bar nav a:hover {
+    color: var(--atelier-accent-soft);
+  }
+  .report-bar select:hover {
+    border-color: var(--atelier-accent);
+  }
+}
+
+@media (max-width: 960px) {
+  .event-lead {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .event-lead-total {
+    grid-column: 1 / -1;
+  }
+  .report-headline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-records > div:nth-child(n) {
     grid-column: span 3;
   }
 }
 
-.event-report__highlight-grid article {
-  display: grid;
-  gap: 0.45rem;
-  min-height: 9rem;
-  align-content: start;
-  border: 1px solid color-mix(in srgb, var(--atelier-outline) 38%, transparent);
-  padding: 1rem;
-}
-
-.event-report__highlight-grid p {
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.event-report__highlight-grid strong {
-  color: var(--atelier-fg);
-  font-size: clamp(0.95rem, 1.45vw, 1.1rem);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.event-report__highlight-grid small {
-  color: var(--atelier-fg-muted);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.event-report__stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.event-report__stats article {
-  display: grid;
-  gap: 0.55rem;
-  min-height: 10rem;
-  padding: 1rem;
-}
-
-.event-report__stats p,
-.event-report__highlights p {
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-}
-
-.event-report__stats strong {
-  color: var(--atelier-fg);
-  font-family: var(--font-code);
-  font-size: clamp(1.9rem, 4vw, 3rem);
-  line-height: 1;
-}
-
-.event-report__stats span {
-  color: var(--atelier-fg-muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.event-report__grid {
-  display: grid;
-  align-items: stretch;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.event-report__analytics {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 1rem;
-}
-
-.event-report__chart-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.event-report__chart-grid .event-report__panel--wide {
-  grid-column: 1 / -1;
-}
-
-.event-report__analytics .event-report__panel--wide {
-  grid-row: span 2;
-}
-
-.event-report__grid--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.event-report__panel {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-  min-width: 0;
-  padding: clamp(1rem, 2vw, 1.35rem);
-}
-
-.event-report__panel > *,
-.event-report__panel-head {
-  min-width: 0;
-}
-
-.event-report__panel-head {
-  display: flex;
-  min-height: 2.75rem;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.event-report__panel h3 {
-  color: var(--atelier-fg);
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
-  line-height: 1.05;
-}
-
-.event-report__panel-head > span {
-  color: var(--atelier-accent);
-  font-family: var(--font-code);
-  font-size: 1.5rem;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.event-report__panel-head h3 {
-  min-width: 0;
-}
-
-.event-report__svg-chart {
-  width: 100%;
-  min-width: 33rem;
-  height: auto;
-  border: 1px solid color-mix(in srgb, var(--atelier-line) 55%, transparent);
-  background: var(--atelier-bg);
-}
-
-/* The 16rem floor is right once there is width for it; at 390, against a fixed viewBox, it
-   letterboxed 70px of dead band above and below 117px of drawn chart. */
-@media (min-width: 45rem) {
-  .event-report__svg-chart {
-    min-height: 16rem;
-  }
-}
-
-.event-report__svg-chart line {
-  stroke: var(--atelier-line);
-  stroke-width: 2;
-}
-
-.event-report__svg-chart rect {
-  fill: var(--atelier-outline);
-}
-
-.event-report__svg-chart polyline {
-  fill: none;
-  stroke: var(--atelier-accent-soft);
-  stroke-width: 4;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.event-report__svg-chart--line polyline {
-  stroke: var(--line-color, var(--atelier-accent-soft));
-  stroke-dasharray: var(--line-dash, none);
-}
-
-.event-report__svg-chart text {
-  fill: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 1rem;
-  text-anchor: middle;
-}
-
-.event-report__svg-chart .event-report__svg-tick {
-  text-anchor: end;
-}
-
-.event-report__svg-chart .event-report__svg-grid {
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-}
-
-.event-report__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 1rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.event-report__legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--atelier-fg-muted);
-  line-height: 1.4;
-}
-
-.event-report__legend span::before {
-  width: 0.65rem;
-  height: 0.65rem;
-  background: var(--legend-color);
-  content: '';
-}
-
-.event-report__event-list,
-.event-report__rank-list {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.event-report__event {
-  display: grid;
-  grid-template-columns: 6.25rem minmax(0, 1fr);
-  gap: 0.3rem 1rem;
-  min-height: 74px;
-  border: 1px solid color-mix(in srgb, var(--atelier-line) 65%, transparent);
-  padding: 0.85rem;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
-}
-
-.event-report__event:hover,
-.event-report__event:focus-visible {
-  border-color: var(--atelier-accent);
-  background: color-mix(in srgb, var(--atelier-accent) 8%, transparent);
-  transform: translateY(-1px);
-}
-
-.event-report__event time {
-  grid-row: span 2;
-  color: var(--atelier-accent);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  line-height: 1.35;
-}
-
-.event-report__event span {
-  color: var(--atelier-fg);
-  font-weight: 700;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.event-report__event small {
-  color: var(--atelier-outline);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.event-report__event--next {
-  border-color: var(--atelier-line);
-  background: color-mix(in srgb, var(--atelier-accent) 4.5%, transparent);
-}
-
-.event-report__rank-list {
-  padding: 0;
-  list-style: none;
-}
-
-.event-report__rank-more summary {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--atelier-accent-soft);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.event-report__rank-more summary:hover,
-.event-report__rank-more summary:focus-visible {
-  color: var(--atelier-accent);
-}
-
-.event-report__rail-fold > summary,
-.event-report__rank-more > summary {
-  gap: 1rem;
-  list-style: none;
-}
-
-.event-report__rail-fold > summary::-webkit-details-marker,
-.event-report__rank-more > summary::-webkit-details-marker {
-  display: none;
-}
-
-.event-report__rail-fold > summary::after,
-.event-report__rank-more > summary::after {
-  content: '';
-  width: 0.45rem;
-  height: 0.45rem;
-  flex-shrink: 0;
-  margin-left: auto;
-  margin-right: 0.15rem;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: rotate(45deg);
-}
-
-.event-report__rail-fold[open] > summary::after,
-.event-report__rank-more[open] > summary::after {
-  transform: rotate(225deg);
-}
-
-.event-report__rank-more[open] > .event-report__rank-list {
-  margin-top: 0.75rem;
-}
-
-.event-report__rank-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(4rem, 0.7fr) 4rem;
-  gap: 1rem;
-  align-items: center;
-  min-height: 44px;
-  border-bottom: 1px solid color-mix(in srgb, var(--atelier-line) 55%, transparent);
-}
-
-/* The bar fills a full-width track rather than floating at its own length: without the
-   unfilled remainder there is no scale on screen, so a square-root-compressed bar reads as
-   a linear one and understates the leader. */
-.event-report__rank-list i {
-  display: block;
-  width: 100%;
-  height: 0.45rem;
-  background: linear-gradient(
-    to right,
-    var(--atelier-outline) 0 max(var(--size, 0%), 3px),
-    var(--atelier-surface-high) max(var(--size, 0%), 3px) 100%
-  );
-}
-
-.event-report__rank-list span {
-  color: var(--atelier-fg-muted);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.event-report__rank-list strong {
-  color: var(--atelier-fg);
-  font-family: var(--font-code);
-  text-align: right;
-}
-
-.event-report__compact-chart,
-.event-report__spark-grid {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.event-report__compact-bar span,
-.event-report__spark span {
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-}
-
-.event-report__compact-bar strong,
-.event-report__spark strong {
-  color: var(--atelier-fg);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-align: right;
-}
-
-.event-report__compact-bar {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) 3rem;
-  gap: 0.75rem;
-  align-items: center;
-  min-height: 44px;
-}
-
-.event-report__compact-bar i {
-  display: block;
-  width: var(--size);
-  min-width: 0.5rem;
-  height: 0.65rem;
-  background: var(--atelier-outline);
-}
-
-.event-report__spark-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.event-report__spark {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 0.4rem;
-  min-height: 8rem;
-  align-content: stretch;
-  border: 1px solid color-mix(in srgb, var(--atelier-line) 65%, transparent);
-  padding: 0.65rem;
-}
-
-.event-report__spark i {
-  display: block;
-  align-self: end;
-  width: 100%;
-  height: max(0.25rem, calc(var(--size) / 100 * 3.5rem));
-  background: var(--atelier-outline);
-}
-
-.event-report__heatmap-shell {
-  display: grid;
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-}
-
-.event-report__heatmap-months {
-  display: grid;
-  grid-template-columns: 2.92rem repeat(var(--weeks, 30), 0.65rem);
-  gap: 0.18rem;
-  min-height: 1rem;
-  color: var(--atelier-fg-muted);
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-}
-
-.event-report__heatmap-months::before {
-  content: '';
-  position: sticky;
-  z-index: 1;
-  left: 0;
-  grid-row: 1;
-  grid-column: 1;
-  background: var(--atelier-surface-low);
-}
-
-.event-report__heatmap-months span {
-  grid-row: 1;
-  grid-column-start: var(--week, 2);
-  white-space: nowrap;
-}
-
-.event-report__panel-head > .event-report__heatmap-window {
-  align-self: center;
-  color: var(--atelier-outline);
-  font-family: var(--font-code);
-  font-size: 0.75rem;
-  text-transform: none;
-}
-
-.event-report__heatmap-body {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.6rem;
-  align-items: start;
-}
-
-.event-report__heatmap-days {
-  position: sticky;
-  left: 0;
-  display: grid;
-  grid-template-rows: repeat(7, 0.65rem);
-  gap: 0.18rem;
-  color: var(--atelier-fg-muted);
-  font-family: var(--font-code);
-  font-size: 0.6875rem;
-  line-height: 0.65rem;
-  background: var(--atelier-surface-low);
-}
-
-.event-report__heatmap-days span:nth-of-type(1) {
-  grid-row: 2;
-}
-
-.event-report__heatmap-days span:nth-of-type(2) {
-  grid-row: 4;
-}
-
-.event-report__heatmap-days span:nth-of-type(3) {
-  grid-row: 6;
-}
-
-.event-report__heatmap {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(7, 0.65rem);
-  grid-auto-columns: 0.65rem;
-  gap: 0.18rem;
-  justify-content: start;
-}
-
-.event-report__heatmap span {
-  aspect-ratio: 1;
-  grid-row: calc(var(--weekday) + 1);
-  /* A full-strength outline is 35% of a ~10px cell and brighter than bucket 1, which
-     flattens the very density signal the fill carries. The legend swatches are large
-     enough to keep the stronger border. */
-  border: 1px solid var(--atelier-line);
-  background: color-mix(
-    in srgb,
-    var(--atelier-accent) calc(55% + var(--level) * 45%),
-    var(--atelier-surface)
-  );
-}
-
-.event-report__heatmap span[data-empty='true'] {
-  /* An empty cell has no fill to carry meaning, so its border is the only mark that the day
-     exists — it takes the strong outline. Populated cells keep the soft hairline, because
-     there a bright 1px border on a ~10px cell out-reads the bucket fill it frames. */
-  border-color: var(--atelier-outline);
-  background: var(--atelier-surface-high);
-}
-
-.event-report__heatmap-legend {
-  display: flex;
-  gap: 0.35rem;
-  align-items: center;
-  justify-content: flex-end;
-  color: var(--atelier-outline);
-  font-size: 0.75rem;
-}
-
-.event-report__heatmap-legend i {
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1px solid var(--atelier-outline);
-  /* Must match `span[data-empty='true']`, or the key teaches a state the grid never shows. */
-  background: var(--atelier-surface-high);
-}
-
-.event-report__heatmap-legend i:nth-of-type(2) {
-  background: color-mix(in srgb, var(--atelier-accent) 55%, var(--atelier-surface));
-}
-
-.event-report__heatmap-legend i:nth-of-type(3) {
-  background: color-mix(in srgb, var(--atelier-accent) 77.5%, var(--atelier-surface));
-}
-
-.event-report__heatmap-legend i:nth-of-type(4) {
-  background: var(--atelier-accent);
-}
-
-.event-report__panel--heatmap,
-.event-report__panel--attendance {
-  grid-column: 1 / -1;
-}
-
-.event-report__attendance-table {
-  display: grid;
-  gap: 0.4rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--atelier-accent) var(--atelier-surface);
-  background:
-    linear-gradient(to right, var(--atelier-surface-low) 30%, transparent) left/2.5rem 100%
-      no-repeat local,
-    linear-gradient(to left, var(--atelier-surface-low) 30%, transparent) right/2.5rem 100%
-      no-repeat local,
-    linear-gradient(
-        to right,
-        color-mix(in srgb, var(--atelier-accent) 35%, transparent),
-        transparent
-      )
-      left/1rem 100% no-repeat scroll,
-    linear-gradient(
-        to left,
-        color-mix(in srgb, var(--atelier-accent) 35%, transparent),
-        transparent
-      )
-      right/1rem 100% no-repeat scroll;
-}
-
-.event-report__attendance-table table {
-  width: 100%;
-  min-width: 42rem;
-  border-collapse: collapse;
-  color: var(--atelier-fg-muted);
-  text-align: right;
-}
-
-.event-report__attendance-table th,
-.event-report__attendance-table td {
-  border-bottom: 1px solid color-mix(in srgb, var(--atelier-line) 55%, transparent);
-  padding: 0.6rem 0.5rem;
-  font-weight: 400;
-}
-
-.event-report__attendance-table thead th,
-.event-report__attendance-table tfoot th,
-.event-report__attendance-table tfoot td {
-  color: var(--atelier-fg);
-  font-weight: 700;
-}
-
-.event-report__attendance-table th[scope='row'] {
-  min-width: 14rem;
-  color: var(--atelier-fg-muted);
-  text-align: left;
-}
-
-.event-report__artist-cell {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.event-report__attendance-table thead th:first-child {
-  text-align: left;
-}
-
-.event-report__attendance-table i {
-  display: block;
-  width: var(--size);
-  max-width: 100%;
-  height: 0.25rem;
-  background: var(--atelier-outline);
-}
-
-.event-report__attendance-table strong {
-  color: var(--atelier-fg);
-  font-family: var(--font-code);
-}
-
-.event-report__attendance-table tfoot th,
-.event-report__attendance-table tfoot td {
-  border-bottom: 0;
-  background: color-mix(in srgb, var(--atelier-fg) 4%, transparent);
-}
-
-.event-report__highlights {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.event-report__highlights article {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
-  min-height: 7rem;
-  padding: 1rem;
-}
-
-.event-report__highlights strong {
-  color: var(--atelier-fg);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.event-report__fallback {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
-  min-height: 13rem;
-  padding: clamp(1.25rem, 3vw, 2rem);
-}
-
-.event-report__fallback h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-}
-
-.event-report__fallback p,
-.event-report__empty {
-  color: var(--atelier-fg-muted);
-  line-height: 1.7;
-}
-
-.event-report__fallback .event-report__year-filter {
-  margin-top: 0.75rem;
-}
-
-html:lang(ja) .event-report__hero-stats span,
-html:lang(th) .event-report__hero-stats span {
-  font-size: 0.75rem;
-}
-
-html:lang(ja) .event-report__hero-stats span,
-html:lang(ja) .event-report__actions a,
-html:lang(ja) .event-report__more-link,
-html:lang(ja) .event-report__jump-nav a,
-html:lang(ja) .event-report__rail-fold > summary,
-html:lang(ja) .event-report__preset-grid p,
-html:lang(ja) .event-report__rank-more summary,
-html:lang(th) .event-report__hero-stats span,
-html:lang(th) .event-report__actions a,
-html:lang(th) .event-report__more-link,
-html:lang(th) .event-report__jump-nav a,
-html:lang(th) .event-report__rail-fold > summary,
-html:lang(th) .event-report__preset-grid p,
-html:lang(th) .event-report__rank-more summary {
-  text-transform: none;
-}
-
-@media (max-width: 1080px) {
-  .event-report__workspace {
+@media (max-width: 760px) {
+  .event-lead,
+  .report-figures,
+  .report-pair {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .event-report__rail {
-    position: static;
-    max-height: none;
-    overflow-y: visible;
-  }
-
-  .event-report__rail-fold > summary {
-    display: flex;
-  }
-
-  .event-report__jump-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .event-report__stats,
-  .event-report__overview-grid,
-  .event-report__preset-grid,
-  .event-report__grid--three,
-  .event-report__highlight-grid,
-  .event-report__highlights,
-  .event-report__analytics,
-  .event-report__chart-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .event-report__highlight-grid article:last-child:nth-child(odd) {
+  .report-records > div:nth-child(n) {
     grid-column: 1 / -1;
   }
-
-  .event-report__analytics .event-report__panel--wide {
-    grid-column: 1 / -1;
-    grid-row: auto;
+  .report-figures dl > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 1rem;
+  }
+  .report-figures dd {
+    display: contents;
+  }
+  .report-figures strong {
+    text-align: end;
+  }
+  .report-figures dd small {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: start;
+  }
+  .report-bar {
+    padding-inline-end: 0;
   }
 }
 
-@media (max-width: 780px) {
-  .event-report__hero,
-  .event-report__grid,
-  .event-report__grid--three,
-  .event-report__highlight-grid,
-  .event-report__highlights,
-  .event-report__analytics,
-  .event-report__chart-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .event-report__highlight-head {
-    display: grid;
-  }
-
-  .event-report__jump-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .event-report__year-filter {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .event-report__stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .event-report__overview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .event-report__preset-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .event-report__preset-grid article:last-child:nth-child(3n + 1) {
-    grid-column: 1 / -1;
-  }
-
-  .event-report__attendance-table table {
-    min-width: 30rem;
-  }
-}
-
-@media (max-width: 520px) {
-  /* A 30rem row inside a 324px card scrolled, so the "Missed" header read as "Mis" and the
-     values were sliced mid-glyph at the card edge — it looked broken rather than scrollable.
-     Went and Rate carry the point; Missed and Total are derivable from them. */
-  .event-report__attendance-table table {
-    min-width: 0;
-  }
-
-  .event-report__attendance-table th[scope='row'] {
-    min-width: 0;
-  }
-
-  .event-report__attendance-table :is(th, td):nth-child(3),
-  .event-report__attendance-table :is(th, td):nth-child(4) {
+@media print {
+  .report-bar {
     display: none;
   }
-
-  .event-report__actions {
-    display: grid;
-  }
-
-  .event-report__preset-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .event-report__preset-grid article:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .event-report__year-filter {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .event-report__rank-list li {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  /* Name and value share row 1, the bar spans row 2. Without pinning the value the second
-     column resolved to 0px and the percentage fell to a third row under the bar, taking
-     every row from 47px to 87px. */
-  .event-report__rank-list li > strong {
-    grid-area: 1 / 2;
-  }
-
-  .event-report__rank-list i {
-    grid-area: 2 / 1 / 3 / -1;
-  }
-
-  .event-report__spark-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .event-report__event {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .event-report__event time {
-    grid-row: auto;
-  }
-
-  .event-report__status {
-    display: grid;
-  }
-}
-
-.event-report__highlight-grid svg {
-  color: var(--atelier-accent);
-  font-size: 1.5rem;
-}
-
-.event-report__highlights svg {
-  color: var(--atelier-accent);
-  font-size: 1.5rem;
-}
-
-.event-report__fallback svg {
-  color: var(--atelier-accent);
-  font-size: 1.5rem;
-}
-
-/* One amber mark per chart: the leading value. Every other bar is graphite, so the eye
-   goes to the datum that matters instead of to the whole chart.
-   Marked in the template, not by `:first-of-type` — DOM position is the leader only in a
-   list sorted descending. The weekday and month-of-year charts are in calendar order, so
-   position 1 was Monday and January; the attendance table's first row is its header, which
-   has no bar at all. */
-[data-leader] i {
-  background: linear-gradient(
-    to right,
-    var(--atelier-accent) 0 var(--size, 100%),
-    var(--atelier-surface-high) var(--size, 100%) 100%
-  );
-}
-
-/* A spark encodes its value as HEIGHT, so it has no horizontal track to fill — and it emits
-   `--size` unitless for the height calc, which made the gradient above an invalid value.
-   An invalid `background` falls back to the initial value, not to the graphite rule, so the
-   one bar meant to be amber was the only invisible bar on the page. */
-.event-report__spark[data-leader] i {
-  background: var(--atelier-accent);
 }

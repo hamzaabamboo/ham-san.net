@@ -3,7 +3,7 @@ import { resolveMedia } from 'utils/media';
 import { Glyph } from '~/components/ui/glyph';
 import { graphQLSdk } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import { withLastGood } from '~/utils/cms-cache';
+import { withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { projectMonogram } from '~/utils/monogram';
 import { groupProjectsByActivity, requireProjects } from '~/utils/project-groups';
@@ -23,7 +23,7 @@ let projects: any[] = [];
 let projectsUnavailable = false;
 
 try {
-  const data = await withLastGood('projects', async () =>
+  const data = await withQuickLastGood('projects', async () =>
     requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
   );
   projects = (data?.projects ?? []).map((p) => pickLocale(p, locale)).filter((p: any) => !!p);
@@ -73,7 +73,7 @@ if (projectsUnavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=86400, must-revalidate');
+  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 }
 ---
 
@@ -127,8 +127,15 @@ if (projectsUnavailable) {
             ))}
           </div>
           <p class="projects-result">
-            <span role="status" data-instant-status data-template={t('project.found')}>
-              {t('project.found').replace('{n}', String(projects.length))}
+            <span
+              role="status"
+              data-instant-status
+              data-template={t('project.found')}
+              data-one={t('project.found-one')}
+            >
+              {projects.length === 1
+                ? t('project.found-one')
+                : t('project.found').replace('{n}', String(projects.length))}
             </span>
             <button type="button" class="text-link" data-instant-clear hidden>
               {t('project.clear')}
@@ -149,7 +156,9 @@ if (projectsUnavailable) {
               {activeProjects.map((project, index) => {
                 const picture =
                   project.media?.[0]?.url &&
-                  resolveMedia(project.media[0], 1000, import.meta.env.PUBLIC_API_URL);
+                  resolveMedia(project.media[0], 640, import.meta.env.PUBLIC_API_URL);
+                const small =
+                  picture && resolveMedia(project.media[0], 160, import.meta.env.PUBLIC_API_URL);
                 return (
                   <a
                     class="project-tile"
@@ -163,6 +172,16 @@ if (projectsUnavailable) {
                       {picture && (
                         <img
                           src={picture.src}
+                          srcset={
+                            small?.width && picture.width && small.width < picture.width
+                              ? `${small.src} ${small.width}w, ${picture.src} ${picture.width}w`
+                              : undefined
+                          }
+                          sizes={
+                            index === 0
+                              ? '(max-width: 720px) 92vw, 40rem'
+                              : '(max-width: 720px) 7rem, 40rem'
+                          }
                           alt=""
                           width={picture.width ?? 960}
                           height={picture.height ?? 540}
