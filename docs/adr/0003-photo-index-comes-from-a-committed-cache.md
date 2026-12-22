@@ -9,3 +9,7 @@ Photo posts are found with twitterapi.io's advanced search (the same provider Ha
 - **Walking the full timeline:** rejected; about 1,500 requests to reach 2024.
 
 X's search index silently misses posts in "Latest" mode, so the deep sweep queries "Top" as well.
+
+## Update, 23 December 2026
+
+The index now lives in Strapi, and the daily refresh reads FxTwitter instead of twitterapi.io: it is free, needs no key and returns the account's media timeline completely, so only posts newer than the watermark are walked. twitterapi.io stays as the paid fallback for full sweeps. The page still never calls either one.

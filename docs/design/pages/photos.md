@@ -1,12 +1,12 @@
 # Photos
 
 - **URL:** `/{locale}/photos`, with `?person=`, `?event=`, `?tag=` and `?q=` filters (combinable, shareable)
-- **Source:** `apps/astro/src/pages/[locale]/photos/index.astro`, parser in `src/utils/kameko.ts`, styles in `src/styles/photos.css`, fetcher in `apps/astro/scripts/fetch-kameko.mjs`
+- **Source:** `apps/astro/src/pages/[locale]/photos/index.astro`, parser in `src/utils/kameko.ts`, styles in `src/styles/photos.css`, daily sync in `apps/astro/scripts/sync-photos.mjs`
 - **Layout:** `MainLayout`
 
 ## Purpose
 
-This is Ham's event portrait gallery: posts on X by @HamP_punipuni tagged `#カメコしてみた` or `#百瀬安由未`, or legacy posts tagged `#蓮ノ空` together with `#zweigen`/`#ツェーゲン`. Only posts that name at least one person are included. Every photo stays on X and links to its post.
+This is Ham's event portrait gallery: posts on X by @HamP_punipuni tagged `#カメコしてみた`, plus match-day portraits from 2024 to 2026 that were imported by hand. Only posts that name at least one person are included. Every photo stays on X and links to its post.
 
 ## Anatomy
 
@@ -36,14 +36,19 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
   - Legacy date formats `M月D日（曜）` and `YYYY-MM-DD` are supported.
   - Names come from `name @handle` lines, known names (subsequence match for typos and nicknames), and performer hashtags (the `performerTags` map).
   - Handles are canonicalised per name, and event spellings that differ only in spacing are merged.
+  - Without a handle, a name is read from 「○○役　名前さん」, 「姓 名」 or 「名前さん」. A short line with an emoji is a caption, never a name.
   - Entries without a name are dropped.
 - CMS 読み込みは同時リクエストを共有し、60 秒間キャッシュする。取得に失敗した場合は過去に取得できた CMS データを使用する。初回取得も失敗した場合は 503 と `no-store` を返し、検索結果が空であるかのように表示しない。
 - `CDN-Cache-Control: public, max-age=60, must-revalidate`。
-- **Refresh:** `cd apps/astro && bun run fetch:kameko`。`STRAPI_API_TOKEN`、`PRIVATE_BACKEND_API_URL` または `PUBLIC_API_URL`、`TWEETAPI_IO_API_KEY` を実行環境で設定する。
-  - A catalog refresh requires running the fetcher, checking the metadata diff, and verifying the refreshed entries in the gallery. Viewer or layout changes alone do not refresh the catalog.
-  - アカウント、検索条件、確定済みウォーターマークは CMS から取得する。全ページの取得後に投稿を upsert し、読み戻して照合してからウォーターマークを更新する。途中失敗時は既存投稿の最大日付で検索範囲を進めない。
-  - `KAMEKO_DEEP=1` runs a full Latest+Top sweep. It is paid, so use it only with the owner's approval and a credit estimate.
-  - The key lives in `with-meets-reminder/.env`. It is read at runtime only and never written to this repo.
+- **Refresh:** `cd apps/astro && bun run sync:photos --workflow`. A daily T3 task runs it. It needs no key of its own, only `gh` signed in as `hamzaabamboo`.
+  - New posts come from FxTwitter (free, no key): the account's media timeline, from 24 hours before the catalog watermark to now. Known posts, reposts, replies to others, posts without a photo and posts without `#カメコしてみた` are skipped. A performer's tag alone never qualifies, because personal posts carry it too.
+  - `--dry-run` lists what would be written. Without a flag the script writes through the CMS API and needs `STRAPI_API_TOKEN`.
+  - `--workflow` sends only the new posts to the "Import photo catalog" workflow, which writes them inside the server. The CMS is offline for about 40 seconds. With nothing new, no workflow runs.
+  - Every new post is read back and compared field by field. The watermark moves only after that. A copy of the catalog from before the write is kept in `.scratch/photo-catalog-backups/`.
+  - **Held posts:** a post that names a person the catalog does not know, without a handle, is held, and the watermark stays behind it. Read the caption, then add `--accept=<post id>` when it is a real name. `--hold=<post id>` holds a post by hand.
+  - **Personal posts stay out:** no instant photos, two-shots, selfies, merchandise, signed goods or tickets, whatever the tags. Look at the pictures of every new post before writing.
+  - `--workflow --remove=<post id>` takes a post off the page: it empties the record (photos, text, tags, names) and keeps the ID, so the post is never taken in again.
+- **Paid fallback:** `bun run fetch:kameko` uses twitterapi.io and bills per returned post. `KAMEKO_DEEP=1` runs a full sweep. Both need the owner's approval and a credit estimate. The key lives in `with-meets-reminder/.env`, is read at runtime only and is never written to this repo.
 
 ## Interactions
 

@@ -137,7 +137,21 @@ const looksLikeName = (line: string) =>
   line.length <= 12 &&
   !/[、。！!？?〜～ーw…]$/.test(line) &&
   !line.includes('#') &&
+  !/\p{Extended_Pictographic}/u.test(line) &&
   !/\s/.test(line);
+
+const nameLetters = '\\p{sc=Han}\\p{sc=Hira}\\p{sc=Kana}々ー';
+const politeName = new RegExp(
+  `^(?:[^\\s、。]{1,12}役[\\s　]+)?([${nameLetters}]{1,6}(?:[\\s　][${nameLetters}]{1,6})?)(?:さん|様)$`,
+  'u'
+);
+const spacedName = new RegExp(`^(\\p{sc=Han}{1,4}[\\s　][${nameLetters}]{1,5})$`, 'u');
+
+const nameOn = (line: string) => {
+  const words = line.replace(/#\S+/g, '').trim();
+  const found = words.match(politeName)?.[1] ?? words.match(spacedName)?.[1];
+  return found?.replace(/[\s　]/g, '');
+};
 
 export const parseKamekoPosts = (posts: KamekoPost[]): KamekoEntry[] => {
   const { byHandle, canonicalHandle } = knownNames(posts);
@@ -212,6 +226,12 @@ export const parseKamekoPosts = (posts: KamekoPost[]): KamekoEntry[] => {
             consumed.add(line);
             return;
           }
+          const written = template && hasDate && subjects.size === 0 ? nameOn(line) : undefined;
+          if (written) {
+            addSubject({ name: written, handle: null });
+            consumed.add(line);
+            return;
+          }
           if (template && hasDate && index === 0 && subjects.size === 0 && looksLikeName(line)) {
             addSubject({ name: plainName(line), handle: null });
             consumed.add(line);
@@ -242,7 +262,7 @@ export const parseKamekoPosts = (posts: KamekoPost[]): KamekoEntry[] => {
           : new Date(Date.parse(post.createdAt) + 9 * 3_600_000).toISOString().slice(0, 10),
         event: eventLines
           .join(' ')
-          .replace(/#/g, '')
+          .replace(/(?<!\S)#|#(?!\d{1,3}(?:[^\d\p{L}]|$))/gu, '')
           .replace(handlePattern, (match, handle: string) =>
             byHandle.has(handle.toLowerCase()) ? '' : match
           )

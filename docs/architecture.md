@@ -34,6 +34,7 @@ The workspace is Bun (runtime and test runner) with Nx orchestrating `lint`, `co
 | Strapi GraphQL | `src/graphql/index.ts` (typed SDK generated from `libs/graphql/**/*.gql` by `codegen.yml` / `codegen.prod.yml`) | `PRIVATE_BACKEND_API_URL`, `PUBLIC_API_URL` |
 | Outline | `src/utils/outline-api.ts` (client from `libs/outline`); settings document parsed by `outline-settings.ts`; attachments proxied by `/api/outline-asset` | `PRIVATE_OUTLINE_SERVER`, `PRIVATE_OUTLINE_API_TOKEN`, `PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID` |
 | Eventernote | `src/utils/eventernote-report.ts`: HTML scrape of the public profile with a 24 h in-module cache; no key | none |
+| FxTwitter | `scripts/sync-photos.mjs`, once a day from a T3 task; new posts are written to Strapi by the `import-photos.yml` workflow. Never called at runtime | none (`gh` signed in as the owner) |
 | twitterapi.io | 明示承認した `scripts/fetch-kameko.mjs` のみ。投稿メタデータは Strapi に保存し、実行時には呼び出さない | `TWEETAPI_IO_API_KEY`、`STRAPI_API_TOKEN`（実行環境のみ） |
 | X image host | the browser loads `pbs.twimg.com` directly (ADR 0002) | none |
 | Strapi メディア | S3 互換ストレージ `https://s3.ham-san.net/personal/ham-san-net/media/`。CMS にメタデータと関連を保持し、画像本体は Git に保存しない | プロジェクトのプレフィックスに限定した `S3_*` デプロイ設定。リージョンは `local` |
@@ -42,7 +43,7 @@ All upstream calls have short timeouts: 7 s for GraphQL and Outline, 12 s for Ev
 
 ## The photos data flow
 
-1. `scripts/fetch-kameko.mjs` は CMS の確定済みウォーターマークから対象投稿を取得する。全ページ取得後に Strapi へ投稿を upsert し、全フィールドの読み戻し照合後にカタログ情報を更新する。Git に投稿データを保存しない。
+1. `scripts/sync-photos.mjs` reads the account's media timeline through FxTwitter from the CMS watermark onward, writes only new posts to Strapi, reads every field back, then moves the watermark. No post data is stored in Git. The paid `scripts/fetch-kameko.mjs` remains for full sweeps.
 2. `src/utils/kameko.ts` parses each post's text into a photo entry: shoot date, event, the named people, caption and tags. It drops any post that names nobody (ADR 0004).
 3. `/photos` とホームは `src/utils/photo-catalog.ts` から CMS の投稿・カタログを取得する。同時リクエストを共有し、60 秒後から 5 分以内は最終正常データを即座に返しながら再取得する。5 分以降は再取得を待つ。取得失敗時は過去の CMS データのみを使用し、初回取得も失敗したギャラリーは 503 を返す。有料の取得元や Git データにはフォールバックしない。
 

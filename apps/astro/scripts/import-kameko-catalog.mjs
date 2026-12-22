@@ -6,6 +6,7 @@ import {
   createKamekoCms,
   postFields
 } from './kameko-cms.mjs';
+import { isDate, mismatchedFields } from './kameko-records.mjs';
 
 const usage =
   'Usage: bun scripts/import-kameko-catalog.mjs --input <snapshot.json> [--write]\n' +
@@ -41,8 +42,6 @@ const parseArgs = (args) => {
   if (!inputPath) throw new Error('An explicit --input file is required.');
   return { inputPath, write };
 };
-
-const isDate = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
 const normalizeSnapshot = (snapshot) => {
   if (!snapshot || typeof snapshot !== 'object' || !Array.isArray(snapshot.posts)) {
@@ -119,25 +118,6 @@ const normalizeSnapshot = (snapshot) => {
     }
   };
 };
-
-const normalizeJson = (value) => {
-  if (Array.isArray(value)) return value.map(normalizeJson);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .map((key) => [key, normalizeJson(value[key])])
-    );
-  }
-  return value;
-};
-
-const mismatchedFields = (expected, actual, fields) =>
-  fields.filter(
-    (field) =>
-      JSON.stringify(normalizeJson(expected[field])) !==
-      JSON.stringify(normalizeJson(actual?.[field]))
-  );
 
 const indexExistingPosts = (records) => {
   const indexed = new Map();

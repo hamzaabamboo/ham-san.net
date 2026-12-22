@@ -20,7 +20,8 @@
     "format": "prettier -c --ignore-path .prettierignore '{src,tests}/**/*.{ts,tsx,astro,css}'",
     "format:fix": "prettier -w --ignore-path .prettierignore '{src,tests}/**/*.{ts,tsx,astro,css}'",
     "fix:all": "bun lint:fix && bun format:fix",
-    "fetch:kameko": "node scripts/fetch-kameko.mjs"
+    "fetch:kameko": "node scripts/fetch-kameko.mjs",
+    "sync:photos": "bun scripts/sync-photos.mjs"
   },
   "dependencies": {
     "@ark-ui/react": "5.34.1",
