@@ -71,7 +71,13 @@
   inset: 0;
   z-index: 1;
   touch-action: none;
-  transition: filter var(--steady) ease-out;
+  transition:
+    filter var(--steady) ease-out,
+    opacity 220ms ease;
+}
+
+[data-tour-cut] .room-stage {
+  opacity: 0;
 }
 
 .room-stage canvas {

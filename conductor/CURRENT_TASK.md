@@ -9,24 +9,20 @@
 - 作業場所 `.scratch/recook`。`items.txt` 対象、`gates.json` 合否、`refs/` 参照、`models/` 生成物、`colab/` 実行スクリプト、`gpu.sh` 割当の再試行。進捗画面は `viewer/server.ts`、http://127.0.0.1:4330/ 。
 - 2026-12-22 訂正：GPTで生成した印刷物10点は全て不採用。旧ポスター等の平面的で単純な絵柄（`assets/room/art/gen`）が正式な作風で、旧モデル禁止の例外として使う。小物は所有者指定で「単純化、ただし特徴は全て残す」。必須特徴は `keep.txt`、合格した単純化参照12件は `simple/`、切抜きは `inputs/`。写実版は `realistic/` に保管し使わない。L4/A100/G4は容量不足で503、T4は即時割当。Colab `ham-room-items`（T4 High-RAM、約1.3 CU/時、15:56開始）でTRELLIS.2を導入中。終了時は必ず停止し残高を記録する。
 - 確定した見た目の基準は `.scratch/recook/baseline/w3.jpg`（明るい実室と窓外の街並み）。以後の変更は同じ構図で比較し、ここから外れたら戻す。
-- 参照12件は全合格。黄色い犬の耳だけは写真に写らず推定。モデル0件。L4/A100はHTTP 503で未割当、残高386.63 CU。
 - DINOv3は非ゲートのtimm版を変換し、公式timmモデルと数値照合してから使う。トークンは求めない。
-- 遊び道具は委任先が `studio/toys.ts` のみを担当。印刷物と窓外背景は `prints.txt` から生成。
-- 椅子は生成・検査・配置済み（T4、512、259秒）。TRELLIS出力の色は線形値なので `tools/room-harness/build-room-items.mjs` でsRGBへ変換する。配置は `studio/items.ts`。
 - 所有者指定：3D側に推測させない。全品目で正面・左・右・背面（上から見える物は上面も）を実写付きで先に作画する。手順は `run_views.sh`→`feed.sh`→Colab `conveyor.py`（四面条件で形状生成）→`project4.py`（顔は図から直接、他は部位別に着色）→`painted/` と `checks/`。顔の範囲は `colab/faces.json`。検査合格後に `models/` へ移し、`build-room-items.mjs` で梱包、`studio/items.ts` で配置。
-- 合格・配置済み：椅子、クッション、桃色ぬいぐるみ。全10ゲームの起動と夜間表示は実画面で確認済み。
-- Colabは同時1台のみ。椅子とクッションの形状は合格。第2群 `keep2.txt` 19件と第3群 `keep3.txt` 20件の参照は `simple/`。作画は同時1件。
 - サイト文言は3言語とも平易な表現へ変更済み。募集状況は所有者指定で「Open to opportunities」に統一。
-- 開発サーバーは `serve.sh` で撮影中だけ起動する。ブラウザーは非表示の単一セッション（`browser.env`）。
-- 次：残りの生成と配置、仮のクッションとカメラの置換、夜間表示、全ミニゲーム、性能、第三者レビュー、Colab停止と残高記録。
 - 小物は全て配置・コミット済み（42d910c）。生成物は `rebake-room-item.py` で焼き直してから `build-room-items.mjs`。GPU環境は停止済み。T4では `fastline.py`（fp16）を使い、`stream.py` の定期接続を維持する。
 - 所有者要求の①キーボード ②棚とアクリル ③痛バッグ ④全ページUI刷新は実装済み。追加要求：性能最優先、3言語の訳の正確さ、モバイルの使いにくさ解消。
 - 2026-12-23 実施：スマホ用の共通層 `styles/phone.css`（規則は `docs/design/interface.md` の Phones と Loading）、CMS応答は常にメモリから返し裏で更新（`withQuickLastGood`）、起動時に `apps/astro/server.mjs` が全ページを読み込む、部屋の起動を小分け化、ラテン書体は自サイト配信、部屋の角の写真20枚を撮り直し。独立レビュー14件は全て修正。
 - 本番の事実（2026-12-23計測）：`https://ham-san.net/en/projects` は7.9秒、Cloudflareは `DYNAMIC` でHTMLを保存していない。
 - 検証手順：`apps/astro` で `ASTRO_ADAPTER=node bunx astro build` → `.scratch/recook/prod.sh wait` → `phone.sh`（画面）、`act.sh`（操作と320px×3言語×12ページ）、`lh.sh`（採点）、`reveal.sh`（部屋の表示時間）。`prod.sh stop` で終了。
 - ノートの象徴は低い白机の上の開いたノートとペン（`studio/notebook.ts`）。ホームのNotes章、ページ見出しの写真、部屋内のタップ先を共通化。
-- 採点（Lighthouse、負荷の高いMac上）：ホームはPC 87・スマホ66、他の計測ページは95〜100。スマホのホームは3D構築の処理時間が上限。
-- 残り：実機での確認、未使用になった `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx` の整理。main への push は本番公開のため未許可。
+- 2026-12-23 後半（f804cb7、ローカルのみ）：Hキーは独立した先行スクリプトで即描画し、部屋は `studio/fit-out.ts` が背後で2段階に組む。実測（本番ビルド）は最初の動きまで1.5秒→0.15〜0.3秒。反射光は `scripts/room-light/bake.sh` で焼いた `light-*.bin`。広い面・窓・照明を変えたら焼き直す。
+- ツアーは水平固定・一方向・章ごとに静止。遠い移動は暗転。規則は `docs/design/pages/home.md`。
+- 追加済み：実景の街と空、歩いて出られるベランダ、服の入ったクローゼット、カメラの作り直しと撮影モード（`play/photo.ts`）、けん玉・ジャグリング・ダーツ・キューブの作り直し、小物の反応（`studio/pokes.ts`）、ほこり（`studio/motes.ts`）、配置の整頓。
+- 写真：毎日12:30のT3定期タスクが `bun run sync:photos --workflow` を実行（鍵不要、GitHubの Import photo catalog を使用）。掲載は `#カメコしてみた` のみ。推し活の私物・ツーショット・チェキは不可。書込み前に必ず画像を見る。2026-12-23 に35件を追加、私的な6件を空にした。`2123105301801115730` は新サイト公開まで保留。
+- 検証：全画面・全操作の第三者レビュー（2回まで）→ 修正 → `BIND=0.0.0.0 prod.sh wait` で 4390 を更新。残り：実機、`main` への push（本番公開のため未許可）、未使用の `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx`。
 ## 以前の記録
 - 2026-12-17 容量整理：3日以上更新なし・Git管理外・開放中でないNetlifyビルド出力、Astro生成型、HF取得メタデータ4対象を削除（実割当19,091,456B）。Data空き32,535,464→32,635,844KiB。元シーン・チェックポイント・媒体・証拠・履歴・ログは保持。再生成コマンドと保留候補は `.scratch/housekeeping-2026-12-17.json`。ホーム制作の状態・承認は変更しない。
 - 全コンテンツ・雰囲気・体験を保つ。対象のみローカルコミット済み。公開なし。既存の変更は保持。
@@ -35,7 +31,6 @@
 - look-at-the-screen 1–60、agent-browser 1–51/core 1–272。公開版 .scratch/home-desktop.png 1320×800 で棚を覆うパネル、home-phone.png 390×844 でラベルに重なる部屋を確認。ブラウザ終了済。
 - ui-radar 1–98。interactive portfolio tour と enter the room はアプリ情報のみ、画面資料なし。実景4枚を確認。grilling 1–30、没入優先。従来の外観を踏襲した2案は撤回。全画面でシネマティックな光、素材と奥行き、カメラを中心に作り直す。3Dも再設計・最適化可能。旧制作の重い生成は別。
 - 提供画像2/2確認。0:21 ピアノと透明な手の斜俯瞰、暖色と寒色の縁光。0:09 赤い車の低い3/4視点、反射と被写界深度。プレーヤー操作部は対象外。構図と立体感を本人の部屋に適用。get-your-shit-together、what-did-i-say、stop-inventing、trash で方針再確認。
-- UI調査の追加検索 cinematic 3D product scroll、interactive keyboard showcase も画面資料なし。https://threejs.org/manual/pages/responsive.html 描画画素数制限、https://archive.threejs.org/docs/api/en/materials/MeshPhysicalMaterial.html 環境反射の負荷。動画の焼き込みは自由移動と連動しないため、同一のWebGL描画と静止フォールバックを使用。
 - 確定範囲は全画面3Dと従来の機能維持。BrandMarkのHと実机のキーボードを立体の導入に使い、見本の暖寒の縁光と浅い焦点で本人の物を目立たせる。スクロールで引いて各章へ。現在は右の箱が棚を隠すため、左側の明暗と大きな名前で階層をつくり、狭幅では上に被写体、下に本文。下端に操作可能な章移動と動き設定。意図は実画面で検証。
 - 全文 1–EOF。frontend-design 71、antislop 708/UI 361/mobile 170 (during/global)、get-your-shit-together 27、what-did-i-say 98、stop-inventing 79、trash 46。参照再確認、旧案の撤回、機能同等性、画面比較が対象。
 - 全文 1–EOF。agent-usage 44/222、dispatching-parallel-agents 167、real-testing-evidence 70、the-council 59。調査2件返却、検証後に第三者レビュー。three-best-practices 334/228/78/211/157、motion-design 332/83/93/67/106、safe-refactor 16、redesign-existing-projects 178、ui 126/21/23/243。既存実装と同じAstroとThree.js、既存トークン。動画生成や別UIキットは対象外。

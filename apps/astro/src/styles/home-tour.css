@@ -75,14 +75,6 @@ body:has(.home-experience) .shell-footer {
   filter: none;
 }
 
-.room-tour .room-stage {
-  transition: opacity 220ms ease;
-}
-
-.room-tour[data-tour-cut] .room-stage {
-  opacity: 0;
-}
-
 .room-tour .room-static-preview {
   z-index: 1;
   transition: opacity 380ms ease;
