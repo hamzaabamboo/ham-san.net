@@ -1,7 +1,9 @@
 ---
 import { languages } from '../i18n/ui';
 import { getLangFromUrl } from '../i18n/utils';
-import { fontHref } from '../utils/fonts';
+import bodyFont from '../assets/fonts/manrope-latin.woff2?url';
+import displayFont from '../assets/fonts/newsreader-latin.woff2?url';
+import { localeFontHref } from '../utils/fonts';
 import '../index.css';
 
 const lang = getLangFromUrl(Astro.url);
@@ -14,7 +16,7 @@ const alternateLocales = Object.keys(languages);
 const alternateUrl = (code: string) =>
   new URL(`/${code}${localePath}${Astro.url.search}`, Astro.url).href;
 
-const fontsHref = fontHref(lang);
+const localeFonts = localeFontHref(lang);
 ---
 
 <html lang={lang} class="dark">
@@ -44,9 +46,20 @@ const fontsHref = fontHref(lang);
     <meta name="twitter:title" content={title} />
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={socialImage} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={fontsHref} rel="stylesheet" />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    {
+      localeFonts && (
+        <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+          <link rel="stylesheet" href={localeFonts} media="print" data-late-fonts />
+          <noscript>
+            <link rel="stylesheet" href={localeFonts} />
+          </noscript>
+        </>
+      )
+    }
     <title>{title}</title>
     <slot name="head" />
   </head>
@@ -54,6 +67,21 @@ const fontsHref = fontHref(lang);
     <slot />
   </body>
 </html>
+
+<script>
+  const useLateFonts = () =>
+    document
+      .querySelectorAll<HTMLLinkElement>('link[data-late-fonts][media="print"]')
+      .forEach((link) => {
+        const show = () => {
+          link.media = 'all';
+        };
+        if (link.sheet) show();
+        else link.addEventListener('load', show, { once: true });
+      });
+  document.addEventListener('astro:after-swap', useLateFonts);
+  useLateFonts();
+</script>
 
 <style is:global>
   @media print {

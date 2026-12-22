@@ -2,12 +2,12 @@ import { Center, Grid, GridItem, HStack, Stack, styled } from 'styled-system/jsx
 import akarinLogo from '../../assets/namecard/akarin-logo.png';
 import ashPng from '../../assets/namecard/ash.png';
 import hasuMember01Icon from '../../assets/namecard/hasu-member-01-icon.png';
-import honoshi from '../../assets/namecard/honoshi.png';
+import honoshi from '../../assets/namecard/honoshi.webp';
 import polkaKoushou from '../../assets/namecard/polka-koushou.png';
 import polkaLogo3 from '../../assets/namecard/polka-logo3.png';
 import polkaMember01 from '../../assets/namecard/polka-member-01.png';
 import polkaQr from '../../assets/namecard/polka-qr.png';
-import polka from '../../assets/namecard/polka.png';
+import polka from '../../assets/namecard/polka.webp';
 import { ProfileText } from './text-primitives';
 import type { ProfileNamecardData } from './types';
 
