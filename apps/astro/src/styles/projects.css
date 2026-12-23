@@ -188,7 +188,7 @@
   }
   .projects .project-row {
     grid-template-columns: 12rem minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     align-items: start;
   }
   .projects .project-row-picture {
