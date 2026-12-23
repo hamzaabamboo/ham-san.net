@@ -13,12 +13,12 @@ This is the catalogue of Ham's projects, ordered by how much work each one took.
 ```
 Things I've built                            (h1)
 [search]
-[Any effort 93] [Long-running 22] [Sprints 29] [Ad-hoc 13] [One-shots 29]
+[All 93] [Long-running 21] [Sprints 30] [Ad-hoc 13] [One-shots 29]
 [All] [TypeScript] [React] ...
-Long-running 22 ────────────────────────────────────
-Services and apps I keep coming back to, some for years.
+Long-running 21 ────────────────────────────────────
+The ones I keep coming back to.
 [screenshot tile] [screenshot tile]
-Sprints 29 ─────────────────────────────────────────
+Sprints 30 ─────────────────────────────────────────
 [screenshot tile] [screenshot tile]
 Ad-hoc 13 / One-shots 29 ───────────────────────────
 two columns of rows: picture left, name and text right
@@ -44,6 +44,8 @@ Each project shows its cover picture, else its first picture, else a letter plat
 
 ## Rules
 
+- Copy stays short. The card is one line of about ten words, and the body does not repeat it. Most bodies are a sentence or two plus at most six bullets, without headings.
+- Notes about sample data, credits and unfinished work stay, however short the rest is.
 - Pictures wider than the frame are cut on the right, never on the left, so app titles stay readable.
 - A project without a screenshot renders a grid-line plate with its display-face monogram (spec 03 fallback art).
 - A screenshot that fails to load removes its frame (`onerror`).
