@@ -21,7 +21,7 @@ Services and apps I keep coming back to, some for years.
 Sprints 29 ─────────────────────────────────────────
 [screenshot tile] [screenshot tile]
 Ad-hoc 13 / One-shots 29 ───────────────────────────
-rows with a small picture
+two columns of rows: picture left, name and text right
 ```
 
 Each project shows its cover picture, else its first picture, else a letter plate, with its title, work days, Inactive when it applies, year and description.
@@ -44,6 +44,7 @@ Each project shows its cover picture, else its first picture, else a letter plat
 
 ## Rules
 
+- Pictures wider than the frame are cut on the right, never on the left, so app titles stay readable.
 - A project without a screenshot renders a grid-line plate with its display-face monogram (spec 03 fallback art).
 - A screenshot that fails to load removes its frame (`onerror`).
 - Screenshots sit in the graphite rest treatment and come to colour on hover (`--atelier-image-rest` and `--atelier-image-hover`).

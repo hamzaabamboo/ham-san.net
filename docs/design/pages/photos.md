@@ -1,7 +1,7 @@
 # Photos
 
 - **URL:** `/{locale}/photos`, with `?person=`, `?event=`, `?tag=` and `?q=` filters (combinable, shareable)
-- **Source:** `apps/astro/src/pages/[locale]/photos/index.astro`, parser in `src/utils/kameko.ts`, styles in `src/styles/photos.css`, daily sync in `apps/astro/scripts/sync-photos.mjs`
+- **Source:** `apps/astro/src/pages/[locale]/photos/index.astro`, parser in `src/utils/kameko.ts`, styles in `src/styles/photos.css`, sync in `apps/astro/scripts/sync-photos.mjs`
 - **Layout:** `MainLayout`
 
 ## Purpose
@@ -40,7 +40,7 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
   - Entries without a name are dropped.
 - CMS 読み込みは同時リクエストを共有し、60 秒間キャッシュする。取得に失敗した場合は過去に取得できた CMS データを使用する。初回取得も失敗した場合は 503 と `no-store` を返し、検索結果が空であるかのように表示しない。
 - `CDN-Cache-Control: public, max-age=60, must-revalidate`。
-- **Refresh:** `cd apps/astro && bun run sync:photos --workflow`. A daily T3 task runs it. It needs no key of its own, only `gh` signed in as `hamzaabamboo`.
+- **Refresh:** `cd apps/astro && bun run sync:photos --workflow`. A T3 task runs it every two weeks. It needs no key of its own, only `gh` signed in as `hamzaabamboo`.
   - New posts come from FxTwitter (free, no key): the account's media timeline, from 24 hours before the catalog watermark to now. Known posts, reposts, replies to others, posts without a photo and posts without `#カメコしてみた` are skipped. A performer's tag alone never qualifies, because personal posts carry it too.
   - **Nothing is written on its own.** A new post is written only when its ID is passed with `--accept=<post id>`. Every other new post stays held, and the watermark waits behind it.
   - `--dry-run` lists the new posts with their picture addresses. Without a flag the script writes through the CMS API and needs `STRAPI_API_TOKEN`.
