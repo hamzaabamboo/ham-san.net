@@ -48,7 +48,7 @@ const connectSections = (root: HTMLElement, signal: AbortSignal) => {
     event.preventDefault();
     history.replaceState(history.state, '', link.hash);
     heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start', behavior: still.matches ? 'instant' : 'smooth' });
+    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   locate();
   return locate;

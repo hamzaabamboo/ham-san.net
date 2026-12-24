@@ -15,7 +15,7 @@ const shown = current?.corner ?? 'room';
 const light = daylightAt();
 ---
 
-<dialog class="site-menu" data-site-menu data-lenis-prevent aria-label={t('common.menu')}>
+<dialog class="site-menu" data-site-menu aria-label={t('common.menu')}>
   <div class="site-menu-views" aria-hidden="true">
     {
       siteLinks.map(({ corner }) => {

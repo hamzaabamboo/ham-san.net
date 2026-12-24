@@ -11,63 +11,17 @@ import '~/styles/interface.css';
 import '~/styles/home-tour.css';
 import '~/styles/phone.css';
 
-const { title, description, image, firstPicture } = Astro.props;
+const { title, description, image } = Astro.props;
 const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
 const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
 ---
 
-<BaseLayout title={title} description={description} image={image} firstPicture={firstPicture}>
+<BaseLayout title={title} description={description} image={image}>
   <Fragment slot="head">
     <ClientRouter />
     <slot name="head" />
   </Fragment>
-  <script>
-    // Lenis needs no framework; shipping it as a React island pulled react + react-dom
-    // onto the critical path of every page for a component that rendered null.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const { default: Lenis } = await import('lenis');
-      let nativeHome = !!document.querySelector('.home-experience');
-      const lenis = new Lenis({
-        lerp: 0.1,
-        duration: 1.2,
-        smoothWheel: true,
-        virtualScroll: () => !nativeHome,
-        wheelMultiplier: 1.0,
-        touchMultiplier: 2.0
-      });
-      const syncDialogScroll = () => {
-        if (document.querySelector('dialog[data-lenis-prevent][open]')) lenis.stop();
-        else lenis.start();
-      };
-      const dialogObserver = new MutationObserver((mutations) => {
-        if (
-          mutations.some(
-            ({ target }) =>
-              target instanceof HTMLDialogElement && target.hasAttribute('data-lenis-prevent')
-          )
-        ) {
-          syncDialogScroll();
-        }
-      });
-      dialogObserver.observe(document, {
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['open']
-      });
-      document.addEventListener('astro:after-swap', () => {
-        nativeHome = !!document.querySelector('.home-experience');
-        lenis.stop();
-        syncDialogScroll();
-      });
-      syncDialogScroll();
-      const raf = (time: number) => {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-      };
-      requestAnimationFrame(raf);
-    }
-  </script>
   <a href="#main" class="skip-link">{t('common.skip-to-content')}</a>
   <div id="nav-progress" aria-hidden="true"></div>
   <Navigation />

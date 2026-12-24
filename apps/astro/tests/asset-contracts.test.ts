@@ -215,26 +215,6 @@ describe('scroll handling', () => {
     expect(listeners).toBeGreaterThanOrEqual(3);
     expect(blocking).toEqual([]);
   });
-
-  test('native smooth scrolling does not fight Lenis', async () => {
-    const css = await read('apps/astro/src/index.css');
-    // Lenis drives the scroller; a native `scroll-behavior: smooth` on html double-drives it.
-    // Balance braces from the `@media` opener: a non-greedy strip to the first nested `}`
-    // left later rules in the block visible to the assertion below.
-    const outsideReducedMotion = (() => {
-      const start = css.indexOf('@media (prefers-reduced-motion');
-      if (start === -1) return css;
-      let depth = 0;
-      let cursor = css.indexOf('{', start);
-      do {
-        if (css[cursor] === '{') depth++;
-        else if (css[cursor] === '}') depth--;
-        cursor++;
-      } while (depth > 0 && cursor < css.length);
-      return css.slice(0, start) + css.slice(cursor);
-    })();
-    expect(outsideReducedMotion).not.toMatch(/scroll-behavior\s*:\s*smooth/);
-  });
 });
 
 describe('single signal colour', () => {

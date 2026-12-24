@@ -106,7 +106,7 @@ const bindForm = (form: HTMLFormElement) => {
     if (!sent) return;
     sent.hidden = false;
     sent.focus({ preventScroll: true });
-    sent.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+    sent.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   });
   form.querySelector<HTMLElement>('[data-copy-letter]')?.addEventListener('click', (event) => {
     void copy(event.currentTarget as HTMLElement, compose().text);

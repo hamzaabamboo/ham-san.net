@@ -7,28 +7,13 @@ test('the menu closes through a labeled button', async () => {
   );
 });
 
-test('reduced motion disables CSS and Lenis smooth scrolling', async () => {
+test('no page takes over scrolling', async () => {
   const css = await Bun.file('apps/astro/src/index.css').text();
-  // Lenis moved out of a React island into MainLayout's deferred module script.
-  const layout = await Bun.file('apps/astro/src/layouts/MainLayout.astro').text();
+  const { dependencies } = await Bun.file('apps/astro/package.json').json();
 
-  expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*?scroll-behavior: auto/);
-  expect(layout).toContain("matchMedia('(prefers-reduced-motion: reduce)').matches");
-  // The import must sit INSIDE the guard block, not merely after it, so reduced-motion
-  // users never download Lenis. Ordering alone would pass if the import were hoisted out.
-  const guardStart = layout.indexOf(
-    "if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {"
-  );
-  expect(guardStart).toBeGreaterThan(-1);
-  let depth = 0;
-  let cursor = layout.indexOf('{', guardStart);
-  const blockStart = cursor;
-  do {
-    if (layout[cursor] === '{') depth++;
-    else if (layout[cursor] === '}') depth--;
-    cursor++;
-  } while (depth > 0 && cursor < layout.length);
-  expect(layout.slice(blockStart, cursor)).toContain("await import('lenis')");
+  expect(css).not.toMatch(/scroll-behavior\s*:\s*smooth/);
+  for (const name of ['lenis', 'locomotive-scroll', 'smooth-scrollbar'])
+    expect(dependencies).not.toHaveProperty(name);
 });
 
 test('contact identity fields expose autocomplete and email spellcheck metadata', async () => {
