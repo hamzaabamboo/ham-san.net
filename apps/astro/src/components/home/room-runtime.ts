@@ -244,18 +244,37 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     frame = requestAnimationFrame(draw);
   };
   document.addEventListener('visibilitychange', resume, { signal });
+  const loss = renderer.getContext().getExtension('WEBGL_lose_context');
+  let parked = false;
+  const wake = () => {
+    if (!parked || document.hidden || !renderer.getContext().isContextLost()) return;
+    window.setTimeout(() => loss?.restoreContext());
+  };
   canvas.addEventListener(
     'webglcontextlost',
     (event) => {
       event.preventDefault();
       cancelAnimationFrame(frame);
-      fail();
+      if (parked) wake();
+      else fail();
     },
     { signal }
   );
+  window.addEventListener(
+    'pagehide',
+    ({ persisted }) => {
+      if (!persisted || !loss) return;
+      parked = true;
+      cancelAnimationFrame(frame);
+      loss.loseContext();
+    },
+    { signal }
+  );
+  window.addEventListener('pageshow', ({ persisted }) => persisted && wake(), { signal });
   canvas.addEventListener(
     'webglcontextrestored',
     () => {
+      parked = false;
       stage.hidden = false;
       delete status.dataset.roomStatusError;
       status.textContent = '';
