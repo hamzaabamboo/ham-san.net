@@ -1,0 +1,52 @@
+.print-card {
+  display: block;
+  width: 91mm;
+  height: 55mm;
+  overflow: hidden;
+  background: #fff;
+  font-family:
+    'M PLUS 1p', 'Yu Gothic Medium', '游ゴシック Medium', YuGothic, '游ゴシック体',
+    'ヒラギノ角ゴ Pro', 'Hiragino Kaku Gothic Pro', 'メイリオ', Meiryo, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: start;
+  text-rendering: auto;
+}
+
+.print-card :is(p, blockquote) {
+  word-break: normal;
+  line-break: auto;
+}
+
+@media print {
+  html:has(.print-card),
+  html:has(.print-card) body {
+    min-height: 0;
+    margin: 0;
+    background: #fff !important;
+  }
+  html:has(.print-card) body *:not(.print-card, .print-card *, :has(.print-card)) {
+    display: none !important;
+  }
+  html:has(.print-card) body :has(.print-card) {
+    display: contents !important;
+  }
+  .print-card {
+    position: relative !important;
+    zoom: 1 !important;
+    margin: 0 !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    break-before: page;
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  .print-card > * {
+    break-before: auto !important;
+  }
+  .print-card,
+  .print-card * {
+    print-color-adjust: exact;
+  }
+}

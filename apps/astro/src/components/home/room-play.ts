@@ -3,6 +3,7 @@ import { darts } from './play/darts';
 import { dog } from './play/dog';
 import { juggling } from './play/juggling';
 import { kendama } from './play/kendama';
+import { namecards } from './play/namecards';
 import { penlight } from './play/penlight';
 import { penspinning } from './play/penspinning';
 import { photo } from './play/photo';
@@ -30,7 +31,8 @@ const sessions: Record<PlayId, (context: PlayContext) => PlaySession> = {
   kendama,
   juggling,
   photos: photo,
-  dog
+  dog,
+  namecard: namecards
 };
 
 export const startPlay = (id: PlayId, context: PlayContext) => {

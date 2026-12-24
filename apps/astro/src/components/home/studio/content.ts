@@ -98,7 +98,10 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
     trombone: 'Trombone',
     transcriptions: 'Transcriptions'
   };
+  const chosenPaths = new Map<ContentId, string>();
   const pathFor = (id: ContentId) => {
+    const chosen = chosenPaths.get(id);
+    if (chosen) return chosen;
     if (id === 'about') return 'about';
     if (id === 'contact') return 'contact';
     if (isHobbyTarget(id)) return hobbyPaths[id];
@@ -310,7 +313,8 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
     }
   };
 
-  const loadContent = async (id: ContentId) => {
+  const loadContent = async (id: ContentId, page?: string) => {
+    if (page) chosenPaths.set(id, page);
     const request = ++contentRequest;
     if (id === 'hobbies' || isHobbyTarget(id) || isMusicChild(id))
       await (hobbyRoutesReady ??= loadHobbyRoutes());

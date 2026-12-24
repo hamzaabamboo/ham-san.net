@@ -1,0 +1,28 @@
+---
+import { Namecard } from './Namecard';
+import type { NamecardData } from '~/constants/namecard';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+
+interface Props {
+  card: NamecardData;
+  side: 'front' | 'back';
+  class?: string;
+}
+
+const { card, side, class: extra } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+const stripes = card.theme === 'profile' ? card.profile.cornerStripeColors?.join(' ') : undefined;
+---
+
+<div
+  class:list={['print-card', extra]}
+  role="group"
+  aria-label={`${card.label} ${side === 'front' ? t('name-card.front-namecard') : t('name-card.back-namecard')}`}
+  data-variant={card.variant}
+  data-side={side}
+  data-label={card.label}
+  data-colour={card.color}
+  data-stripes={stripes}
+>
+  <Namecard side={side} data={card} />
+</div>

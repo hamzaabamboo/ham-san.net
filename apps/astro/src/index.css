@@ -484,14 +484,14 @@ html:lang(th) a {
      keeping the explicit light text colour. Forcing `body` alone is not enough: every card
      and section paints its own dark surface through a utility class that `body` cannot
      override, so headings printed black-on-black. Invert at the surface, not the root. */
-  html:not(.namecard-document) {
+  html:not(:has(.print-card)) {
     --atelier-fg: #111;
     --atelier-fg-muted: #111;
     color-scheme: light;
   }
 
-  html:not(.namecard-document),
-  html:not(.namecard-document)
+  html:not(:has(.print-card)),
+  html:not(:has(.print-card))
     :is(
       body,
       .shell-content,
@@ -507,19 +507,19 @@ html:lang(th) a {
     box-shadow: none !important;
   }
 
-  html:not(.namecard-document)
+  html:not(:has(.print-card))
     :is(h1, h2, h3, h4, h5, h6, p, li, td, th, a, span, strong, em, small, figcaption, blockquote) {
     color: #111 !important;
     background: transparent !important;
   }
 
   /* Structural rules must stay visible as ink, not disappear with the dark palette. */
-  html:not(.namecard-document) * {
+  html:not(:has(.print-card)) * {
     border-color: #999 !important;
   }
   /* `position: fixed` elements repeat on every printed page — this printed over the
      content twice on /about. The same block already hides nav, sidebar and footer. */
-  html:not(.namecard-document) .skip-link {
+  html:not(:has(.print-card)) .skip-link {
     display: none;
   }
 

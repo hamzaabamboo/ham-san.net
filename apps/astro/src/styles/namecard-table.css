@@ -1,0 +1,89 @@
+.namecard-all {
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(3rem, 7vw, 6rem);
+}
+
+.namecard-all-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.namecard-all-head h1 {
+  flex-basis: 100%;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 1;
+}
+
+.namecard-all-head p {
+  margin-inline-end: auto;
+  color: var(--atelier-fg-muted);
+}
+
+.namecard-table {
+  --size: 0.88;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 37rem), 1fr));
+  gap: clamp(2.5rem, 4vw, 3.5rem) 2rem;
+  justify-items: center;
+  margin-top: clamp(2rem, 5vw, 4rem);
+  list-style: none;
+}
+
+.namecard-table a {
+  display: grid;
+  width: calc(91mm * var(--size) * 1.98);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.namecard-table .laid {
+  zoom: var(--size);
+  grid-area: 1 / 1;
+  box-shadow: 0 0.35rem 1.1rem rgb(63 36 12 / 0.34);
+  transform: rotate(-3deg);
+  transition: transform var(--slow) var(--ease);
+}
+
+.namecard-table .laid-back {
+  justify-self: end;
+  margin-top: 7mm;
+  transform: rotate(2.5deg);
+}
+
+.namecard-table li:nth-child(3n + 2) a:not(:hover) .laid {
+  transform: rotate(1.5deg);
+}
+
+.namecard-table li:nth-child(3n + 2) a:not(:hover) .laid-back {
+  transform: rotate(-3.5deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .namecard-table a:hover .laid {
+    transform: translateY(-1.5mm) rotate(-1deg);
+  }
+  .namecard-table a:hover .laid-back {
+    transform: translateY(-1.5mm) rotate(1deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .namecard-table a {
+    width: calc(91mm * var(--size) * 1.04);
+  }
+  .namecard-table .laid-back {
+    margin-top: 49mm;
+  }
+}
+
+@media (max-width: 380px) {
+  .namecard-table {
+    --size: 0.76;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .namecard-table .laid {
+    transition: none;
+  }
+}

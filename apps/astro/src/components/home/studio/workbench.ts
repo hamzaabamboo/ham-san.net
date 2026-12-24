@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { layNamecards } from './namecards';
 import type { Parts } from './parts';
 import { piano } from './piano';
 import { outline, slab } from './sculpt';
@@ -81,11 +82,7 @@ export const workbench = (room: Parts) => {
     for (const x of [-1.72, -1.18]) desk.drum('rubber', [x, 0.004, z], 0.022, 0.008, 'y', 24);
   }
   desk.box('enamel', [-1.45, 0.12, -0.785], [0.03, 0.06, 1.1], 0.006);
-  const card = desk.group('Name card', 'namecard');
-  card.box('paper', [-1.17, 0.7235, -0.234], [0.055, 0.004, 0.091], 0.0008);
-  card.box('amber', [-1.187, 0.7258, -0.256], [0.008, 0.0004, 0.02]);
-  for (let i = 0; i < 4; i++)
-    card.box('rubber', [-1.176 + i * 0.008, 0.7258, -0.225], [0.0018, 0.0004, 0.042 - i * 0.006]);
+  layNamecards(desk);
   monitor(desk);
   mats(room);
   airConditioner(room);

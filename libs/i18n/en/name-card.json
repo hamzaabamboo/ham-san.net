@@ -10,5 +10,10 @@
   "home": "Homepage",
   "all-namecards": "All namecards",
   "back-to-namecard": "Back to namecard",
-  "scroll-hint": "Swipe sideways to see the full cards."
+  "turn-over": "Turn over",
+  "print": "Print this card",
+  "print-all": "Print all cards",
+  "size": "91 × 55 mm, front and back",
+  "pick": "Pick another card",
+  "table": "Namecards, front and back"
 }

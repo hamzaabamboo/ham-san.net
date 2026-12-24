@@ -13,7 +13,8 @@ export const playIds = [
   'kendama',
   'juggling',
   'photos',
-  'dog'
+  'dog',
+  'namecard'
 ] as const;
 
 export type PlayId = (typeof playIds)[number];
@@ -41,6 +42,7 @@ export type PlaySession = {
   readonly cursor?: string;
   readonly casts?: boolean;
   readonly eager?: boolean;
+  readonly page?: string;
   intro: string;
   update: (dt: number) => void;
   pointerDown: (ndc: THREE.Vector2) => void;

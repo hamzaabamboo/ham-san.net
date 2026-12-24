@@ -14,6 +14,16 @@ export const playCopy = {
       lift: 'Pick up',
       pats: 'Pats {n}'
     },
+    namecard: {
+      intro:
+        'Drag to turn it, Space or a double click flips it. Left and right arrows change the card. Scroll to read the small print.',
+      touchIntro:
+        'Drag the card to turn it, double tap to flip it. Swipe beside it for the next one, pinch to read the small print.',
+      previous: 'Previous',
+      turn: 'Turn over',
+      next: 'Next',
+      count: '{n} / {total} · {name}'
+    },
     photos: {
       title: 'Camera',
       intro:
@@ -165,6 +175,16 @@ export const playCopy = {
       lift: '持ち上げる',
       pats: 'なでた回数 {n}'
     },
+    namecard: {
+      intro:
+        'ドラッグで傾け、Spaceかダブルクリックで裏返します。左右の矢印キーで別の名刺へ。スクロールで近づくと小さな文字も読めます。',
+      touchIntro:
+        '名刺をドラッグで傾け、ダブルタップで裏返します。名刺の外側をスワイプすると次へ、ピンチで近づけます。',
+      previous: '前へ',
+      turn: '裏返す',
+      next: '次へ',
+      count: '{n} / {total} · {name}'
+    },
     photos: {
       title: 'カメラ',
       intro:
@@ -315,6 +335,16 @@ export const playCopy = {
       drop: 'ปล่อย',
       lift: 'หยิบขึ้นมา',
       pats: 'ลูบแล้ว {n} ครั้ง'
+    },
+    namecard: {
+      intro:
+        'ลากเพื่อหมุนบัตร กด Space หรือดับเบิลคลิกเพื่อพลิก ปุ่มลูกศรซ้ายขวาเปลี่ยนใบ เลื่อนล้อเมาส์เพื่ออ่านตัวหนังสือเล็ก',
+      touchIntro:
+        'ลากบัตรเพื่อหมุน แตะสองครั้งเพื่อพลิก ปัดข้าง ๆ บัตรเพื่อดูใบถัดไป จีบนิ้วเพื่อซูมอ่านตัวหนังสือเล็ก',
+      previous: 'ก่อนหน้า',
+      turn: 'พลิกบัตร',
+      next: 'ถัดไป',
+      count: '{n} / {total} · {name}'
     },
     photos: {
       title: 'กล้อง',

@@ -1,0 +1,48 @@
+[
+  {
+    "variant": "default",
+    "label": "Default",
+    "colour": "#1F1F5A",
+    "stripes": []
+  },
+  {
+    "variant": "kaho",
+    "label": "Kaho",
+    "colour": "#f8b500",
+    "stripes": []
+  },
+  {
+    "variant": "ktk",
+    "label": "KTK",
+    "colour": "#6a6c6d",
+    "stripes": []
+  },
+  {
+    "variant": "polka",
+    "label": "Polka",
+    "colour": "#fbe67c",
+    "stripes": []
+  },
+  {
+    "variant": "polka-new",
+    "label": "Polka (new)",
+    "colour": "#305483",
+    "stripes": [
+      "#fbe67c",
+      "#ef701c",
+      "#ba2635",
+      "#f8b500"
+    ]
+  },
+  {
+    "variant": "Honoshi",
+    "label": "Honoshi",
+    "colour": "#305483",
+    "stripes": [
+      "#79aedd",
+      "#9ad68b",
+      "#f1b167",
+      "#79aedd"
+    ]
+  }
+]

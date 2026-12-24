@@ -12,10 +12,7 @@ export const localeFontHref = (lang: string) => {
   return families && `https://fonts.googleapis.com/css2?${families}&display=swap`;
 };
 
-// Verified in a browser: NamecardLayout's unlayered `<style is:global>` sets
-// `html.namecard-document body { font-family: 'M PLUS 1p', … }`, and an unlayered rule
-// beats index.css's `@layer base` rules regardless of specificity. The computed
-// font-family on /ja/namecard/default contains no Manrope and no Noto, so requesting
-// them would be dead weight.
+// Only the printed faces use this family (`.print-card` in namecard-print.css); the page around
+// them uses the site's own fonts.
 export const namecardFontHref = () =>
   'https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700&display=swap';

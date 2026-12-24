@@ -26,6 +26,7 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 - **Games:** darts, Rubik's Cube, piano, typing, yo-yo, penlights, cardistry, pen spinning, kendama and juggling. Each opens with its own view, has separate instructions for touch, and leaves every object where it was. One Sound button mutes all of them and is remembered.
 - **Camera:** clicking the camera picks it up. The visitor looks through a viewfinder, zooms from 24 to 200 mm, and takes photos that can be saved. It focuses on whatever is in the middle of the frame.
 - **The dog plush:** clicking the dog in its bed picks it up. The room behind it goes dark and out of focus, and it can be turned, brought closer, petted (the pile keeps the stroke marks for a while) and squeezed. Let go, it falls and tumbles over the real furniture; on the floor any part of it can be grabbed and thrown. Put back while it is held, it returns to its bed; left on the floor, it stays there until the page is reloaded. Details below.
+- **The namecards:** a small fan of Ham's real cards lies on the desk. Touching it lifts one up in front of the camera while the room goes dim. Drag turns it, Space, a double tap or the button flips it, arrow keys, buttons or a swipe beside it change the design, and scrolling or pinching comes close enough to read the small print. "Open page" opens that card's page. Details below.
 - **Balcony:** clicking the glass door opens it. The visitor can walk out to the rail, look over the street and come back.
 - **Closet:** the folding doors open on Ham's clothes.
 - **Small objects:** plushies, cushions, the chair, bottles and other loose things react to a click with a small movement and a sound. They have no label.
@@ -40,6 +41,12 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 - `play/plush-coat.ts` drapes the detailed model over those points and tints the stroked pile. `play/kennel.ts` loads the model once, a moment after someone enters the room, and knows the furniture. `play/dog.ts` is the interaction.
 - The model comes from the generated original: `tools/room-harness/make-dog.py` cuts it into its parts, closes them, repaints them and places the points (`src/assets/room/dog.json`). `tools/room-harness/pack-dog.mjs` packs `dog.bin` and puts the light version into `soft.bin`.
 - A new thing to pick up needs its own plan and model. The body, the coat and the interaction do not depend on the dog's shape.
+
+## The namecards
+
+- `studio/namecards.ts` lays the fan and draws simple stand-ins in the cards' colours. `play/card-art.ts` loads the photographed faces, `play/namecards.ts` is the interaction, and `utils/card-turn.ts` the turning, shared with the card pages.
+- Nothing is downloaded until someone points at or touches the cards. Then the sheet with all sides comes first, the held card's two faces after it, and on computers the faces of the two neighbours. Faces that are no longer near are given back.
+- The faces are made by `scripts/namecards/make.sh`, see [namecard](namecard.md).
 
 ## Rules
 

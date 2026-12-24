@@ -1,0 +1,455 @@
+.namecard-page {
+  --size: 1;
+  --card-edge: #ece6da;
+  --fine: 2;
+}
+
+@media (min-resolution: 2.5dppx) {
+  .namecard-page {
+    --fine: 3;
+  }
+}
+
+.namecard-stage {
+  --band: color-mix(in oklab, var(--card) 88%, white);
+  --ground: color-mix(in oklab, var(--card) 46%, white);
+  --around: 1.5rem;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: min(calc(100svh - var(--bar)), 62rem);
+  overflow: clip;
+  isolation: isolate;
+  background: linear-gradient(90deg, var(--band) 0 max(5vw, 1.25rem), var(--ground) 0);
+}
+
+@supports (zoom: tan(atan2(1px, 1px))) {
+  .namecard-stage {
+    --size: tan(atan2(min(100vw - 2 * var(--around), 44rem, 82svh), 91mm));
+  }
+}
+
+.namecard-stage[style*='--stripe'] {
+  --a: clamp(5rem, 15vw, 15rem);
+  --b: calc(var(--a) * 1.64);
+  --c: calc(var(--a) * 2.28);
+  --d: calc(var(--a) * 2.92);
+  background:
+    linear-gradient(
+      135deg,
+      var(--stripe-1) 0 calc(var(--a) * 0.71),
+      var(--stripe-2) 0 calc(var(--b) * 0.71),
+      var(--stripe-3) 0 calc(var(--c) * 0.71),
+      var(--stripe-4) 0 calc(var(--d) * 0.71),
+      transparent 0
+    ),
+    linear-gradient(
+      -45deg,
+      var(--stripe-1) 0 calc(var(--a) * 0.71),
+      var(--stripe-2) 0 calc(var(--b) * 0.71),
+      var(--stripe-3) 0 calc(var(--c) * 0.71),
+      var(--stripe-4) 0 calc(var(--d) * 0.71),
+      transparent 0
+    ),
+    color-mix(in oklab, var(--stripe-1) 26%, white);
+}
+
+.namecard-show {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 1.25rem var(--around) 1rem;
+}
+
+.namecard-name {
+  grid-area: 1 / 1;
+  align-self: start;
+  font-size: min(21vw, 30svh, 17rem);
+  line-height: 0.95;
+  white-space: nowrap;
+  color: var(--atelier-ink);
+}
+
+.held {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  width: calc(91mm * var(--size));
+  height: calc(55mm * var(--size));
+  margin-top: min(13vw, 19svh, 10.5rem);
+  perspective: calc(91mm * var(--size) * 2.6);
+  view-transition-class: namecard;
+}
+
+.held-card {
+  --thick: calc(0.9mm * var(--size));
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--ease);
+}
+
+.held:has(~ .namecard-tools .held-switch:checked) .held-card,
+.namecard-stage:has(.held-switch:checked) .held-card:not([data-live]) {
+  transform: rotateY(180deg);
+}
+
+.held-card[data-live] {
+  transition: none;
+}
+
+.held-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  zoom: calc(var(--size) * var(--fine));
+  backface-visibility: hidden;
+  transform: translateZ(calc(0.45mm / var(--fine))) scale(calc(1 / var(--fine)));
+  transform-origin: 0 0;
+}
+
+.held-face.held-back {
+  transform: translateX(calc(91mm / var(--fine))) rotateY(180deg)
+    translateZ(calc(0.45mm / var(--fine))) scale(calc(1 / var(--fine)));
+}
+
+.held-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(calc(var(--thick) / 2 + 0.3px));
+  pointer-events: none;
+}
+
+.held-sheen.held-back {
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2 + 0.3px));
+}
+
+.held-sheen i {
+  position: absolute;
+  inset: -20% 0;
+  background: linear-gradient(
+    102deg,
+    transparent 22%,
+    rgb(255 255 255 / 0.5) 44%,
+    rgb(255 255 255 / 0.62) 50%,
+    rgb(255 255 255 / 0.5) 56%,
+    transparent 78%
+  );
+  opacity: 0;
+}
+
+.held-edge {
+  position: absolute;
+  background: var(--card-edge);
+}
+
+.held-left,
+.held-right {
+  inset-block: 0;
+  left: calc(50% - var(--thick) / 2);
+  width: var(--thick);
+}
+
+.held-top,
+.held-bottom {
+  inset-inline: 0;
+  top: calc(50% - var(--thick) / 2);
+  height: var(--thick);
+}
+
+.held-left {
+  transform: rotateY(-90deg) translateZ(calc(45.5mm * var(--size)));
+}
+
+.held-right {
+  transform: rotateY(90deg) translateZ(calc(45.5mm * var(--size)));
+}
+
+.held-top {
+  transform: rotateX(90deg) translateZ(calc(27.5mm * var(--size)));
+}
+
+.held-bottom {
+  transform: rotateX(-90deg) translateZ(calc(27.5mm * var(--size)));
+}
+
+.held-shadow {
+  position: absolute;
+  inset: 6% 2% -7%;
+  border-radius: 1rem;
+  background: rgb(23 19 10 / 0.34);
+  filter: blur(1.5rem);
+}
+
+.held-touch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.held-touch[data-grabbed] {
+  cursor: grabbing;
+}
+
+.namecard-tools {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.5rem var(--around) 1.25rem;
+}
+
+.namecard-tools .action-quiet {
+  background: var(--atelier-paper);
+  border-color: var(--atelier-ink);
+}
+
+.held-switch {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.held-switch:focus-visible + label {
+  outline: 3px solid var(--atelier-ink);
+  outline-offset: 3px;
+}
+
+.hand {
+  --wide: clamp(7.5rem, 15vw, 13rem);
+  height: calc(var(--wide) * 0.5);
+}
+
+.hand ul {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+}
+
+.hand li {
+  --from: calc(var(--i) - var(--middle));
+  width: var(--wide);
+  margin-inline: calc(var(--wide) * -0.18);
+  transform: translateY(calc(var(--from) * var(--from) * var(--wide) * 0.035))
+    rotate(calc(var(--from) * 6deg));
+}
+
+.hand a {
+  display: block;
+  transition: transform var(--steady) var(--ease);
+}
+
+.hand a > span {
+  display: block;
+  aspect-ratio: 91 / 55;
+  background: #fff var(--sheet) calc(var(--column) * 100% / 3) calc(var(--row) * 100% / 2) / 400%
+    300% no-repeat;
+  border-inline-start: 1px solid var(--card);
+  box-shadow: 0 0.2rem 0.9rem rgb(23 19 10 / 0.32);
+  view-transition-class: namecard;
+}
+
+.hand a:focus-visible {
+  outline-offset: 4px;
+}
+
+.hand :is(a:focus-visible, a[data-pending]) {
+  transform: translateY(-26%);
+}
+
+.namecard-about {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.namecard-words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.namecard-words p {
+  line-height: 1.6;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+.namecard-words .namecard-hello {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+:is(html:lang(ja), html:lang(th)) .namecard-hello {
+  letter-spacing: 0;
+}
+
+.namecard-words .text-link,
+.namecard-all-head .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.namecard-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+  align-content: start;
+  list-style: none;
+}
+
+.namecard-links a {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 4.25rem;
+  padding-block: 0.7rem;
+  color: var(--atelier-fg);
+  text-decoration: none;
+  border-top: 1px solid var(--atelier-line);
+}
+
+.namecard-links svg {
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--atelier-signal);
+}
+
+.namecard-links b {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.namecard-links span {
+  font-size: 0.9375rem;
+  color: var(--atelier-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.namecard-links b:last-child {
+  grid-row: span 2;
+}
+
+.namecard-friends {
+  position: relative;
+  height: clamp(9rem, 20vw, 17rem);
+  margin-top: clamp(-6rem, -5vw, -1rem);
+  overflow: clip;
+  pointer-events: none;
+}
+
+.namecard-friends img {
+  position: absolute;
+  pointer-events: auto;
+  transition: translate var(--slow) var(--ease);
+}
+
+.namecard-friends img:first-child {
+  bottom: 0;
+  left: 0;
+  width: clamp(7rem, 14vw, 12rem);
+  scale: -1 1;
+  translate: 0 22%;
+}
+
+.namecard-friends img:last-child {
+  top: 4%;
+  right: max(var(--gutter), 8vw);
+  width: clamp(9rem, 19vw, 17rem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hand a:hover {
+    transform: translateY(-26%);
+  }
+  .namecard-links a:hover {
+    border-color: var(--atelier-accent);
+  }
+  .namecard-links a:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--atelier-signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.25em;
+  }
+  .namecard-friends img:first-child:hover {
+    translate: 0 0;
+  }
+  .namecard-friends img:last-child:hover {
+    translate: 0 -4%;
+  }
+}
+
+@media (max-width: 720px) {
+  .namecard-stage {
+    --around: 1rem;
+    min-height: min(calc(100svh - var(--bar)), 40rem);
+  }
+  .namecard-name {
+    font-size: min(29vw, 24svh);
+  }
+  .held {
+    margin-top: min(21vw, 17svh);
+  }
+  .namecard-tools .action {
+    flex: 1 1 auto;
+    padding-inline: 0.9rem;
+  }
+  .hand {
+    --wide: 34vw;
+    height: calc(var(--wide) * 0.56);
+  }
+  .hand li {
+    margin-inline: calc(var(--wide) * -0.24);
+  }
+  .namecard-about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (scripting: none) {
+  [data-print] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .held-card,
+  .hand a,
+  .namecard-friends img {
+    transition: none;
+  }
+}
+
+::view-transition-group(*.namecard) {
+  z-index: 5;
+  animation-duration: 620ms;
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-old(*.namecard) {
+  display: none;
+}
+
+::view-transition-new(*.namecard) {
+  animation: none;
+}

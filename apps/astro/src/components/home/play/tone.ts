@@ -19,6 +19,8 @@ export const setMuted = (value: boolean) => {
   } catch {}
 };
 
+export const audioReady = () => Boolean(audio);
+
 export const audioContext = () => {
   audio ??= new AudioContext();
   if (audio.state === 'suspended') void audio.resume();
