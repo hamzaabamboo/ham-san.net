@@ -10,10 +10,15 @@ ab() { agent-browser "$@" 2>/dev/null; }
 trap 'ab close >/dev/null || true; rm -rf "$out"' EXIT
 curl -sf -o /dev/null "$site/en" || { echo "Start the dev server first: $site does not answer."; exit 1; }
 for _ in 1 2 3; do ab open "$site/en/contact?roomEmbed=1" >/dev/null && break; done
-ab eval 'import("/scripts/room-models/stills.ts").catch((error) => (window.failed = String(error))); 1' >/dev/null
-state() { ab eval 'window.failed ?? (window.take ? "ready" : "")'; }
+begin() { ab eval 'window.making = true; import("/scripts/room-models/stills.ts").catch((error) => (window.failed = String(error))); 1' >/dev/null; }
+state() { ab eval 'window.failed ?? (window.take ? "ready" : window.making ? "" : "reloaded")'; }
+begin
 for _ in $(seq 1 240); do
-  [ "$(state)" = '""' ] || break
+  case $(state) in
+    '""') ;;
+    '"reloaded"') begin ;;
+    *) break ;;
+  esac
   sleep 0.5
 done
 [ "$(state)" = '"ready"' ] || { echo "The room did not open: $(state)"; exit 1; }
