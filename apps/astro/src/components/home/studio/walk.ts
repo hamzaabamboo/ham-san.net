@@ -86,7 +86,7 @@ export const bindWalk = (
   };
   const move = (x: number, z: number) => {
     const { bounds, colliders } = world.navigation;
-    const radius = 0.2;
+    const radius = 0.14;
     const blocked = (a: number, b: number) =>
       colliders.some(
         (rect) =>

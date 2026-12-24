@@ -178,7 +178,8 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       if (target.model && !dirty && !busy) return;
     }
     const pose =
-      (import.meta.env.DEV && freeView()) || (room?.pose(now, dt, base, reduced) ?? base);
+      ((import.meta.env.DEV || import.meta.env.PUBLIC_ROOM_FREE_VIEW) && freeView()) ||
+      (room?.pose(now, dt, base, reduced) ?? base);
     if (reduced && !dirty && !room?.moving && !room?.settling && !world.arriving) return;
     dirty = false;
     const inside =
