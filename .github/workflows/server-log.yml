@@ -41,10 +41,19 @@ jobs:
             uptime
             free -m
             df -h / | tail -1
-            vmstat 1 5 | tail -5
-            ps -eo pcpu,pmem,rss,comm --sort=-pcpu | head -12
-            docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' | sort -k2 -rn | head -20
+            vmstat 1 4 | tail -3
             docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' astro strapi
+            echo "nginx connections allowed: $(grep -hoE 'worker_connections +[0-9]+' /etc/nginx/nginx.conf || true), open now: $(ss -Htn state established '( sport = :443 or sport = :80 )' | wc -l)"
+            for kind in error access; do
+              for file in /var/log/nginx/$kind.log.1 /var/log/nginx/$kind.log; do
+                if [ -r "$file" ]; then cat "$file"; else echo "cannot read $kind log" >&2; fi
+              done | if [ "$kind" = error ]; then
+                grep -oE '^[0-9/]+ [0-9]{2}|worker_connections are not enough|Too many open files|No space left on device|Cannot allocate memory|upstream timed out|Connection refused|Connection reset by peer|prematurely closed' |
+                  awk '/^[0-9]/ { hour = $0; next } { print hour "h " $0 }' | sort | uniq -c | tail -60
+              else
+                awk '{ split($4, t, ":"); hour = substr(t[1], 2) " " t[2] "h"; if (!(hour in all)) order[++n] = hour; all[hour]++; if ($9 ~ /^(499|500|502|503|504)$/) bad[hour] = bad[hour] " " $9 } END { for (i = 1; i <= n; i++) { h = order[i]; delete c; m = split(bad[h], b, " "); for (j = 1; j <= m; j++) c[b[j]]++; line = h " answered " all[h]; for (k in c) line = line ", " k " x" c[k]; print line } }' | tail -40
+              fi
+            done
             docker logs --since "${MINUTES}m" "$CONTAINER" 2>&1 |
               grep -iE 'error|warn|fail|stopped|    at |unhandled' |
               sed -E 's#[a-z]+://[^ )]*#<address>#g; s#([0-9]{1,3}\.){3}[0-9]{1,3}#<ip>#g; s#[A-Za-z0-9_-]{32,}#<long>#g' |
