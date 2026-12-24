@@ -1,4 +1,4 @@
-import { pageOf } from './room-pages';
+import { boxOf, pageOf } from './room-pages';
 import type { Box, Model, Target } from './studio/turn';
 
 const kept = 'room-pages';
@@ -32,8 +32,8 @@ export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSi
   const { model, scene } = corners[dock.dataset.roomDock ?? 'about'] ?? corners.about;
   let box: Box = { x: 0, y: 0, side: 1 };
   const measure = () => {
-    const { left, top, width, height } = dock.getBoundingClientRect();
-    const y = top + window.scrollY;
+    const { x: left, y, side: width } = boxOf(dock);
+    const height = dock.offsetHeight;
     const side = Math.max(width, height * 1.5);
     box = { x: left + (width - side) / 2, y: y + height / 2 - side * 0.4, side };
     openWindow(root, [
@@ -47,6 +47,8 @@ export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSi
   sizes.observe(dock);
   sizes.observe(document.documentElement);
   signal.addEventListener('abort', () => sizes.disconnect());
+  window.addEventListener('scrollend', measure, { signal });
+  document.addEventListener('astro:page-load', measure, { signal });
   measure();
   return { target: (): Target => ({ page, box, model, scene }) };
 };

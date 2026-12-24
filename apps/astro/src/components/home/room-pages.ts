@@ -11,7 +11,7 @@ const slidBy = (element: HTMLElement) => {
   return page ? new DOMMatrixReadOnly(getComputedStyle(page).transform).m42 : 0;
 };
 
-const boxOf = (element: HTMLElement, fixed = false): Box => {
+export const boxOf = (element: HTMLElement, fixed = false): Box => {
   const { left, top, width } = element.getBoundingClientRect();
   if (fixed) return { x: left, y: top, side: width };
   return { x: left + window.scrollX, y: top + window.scrollY - slidBy(element), side: width };
