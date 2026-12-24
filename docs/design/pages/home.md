@@ -51,7 +51,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 
 ## Start-up
 
-- The first screen is plain HTML with a still of the room (`src/assets/stills/front-*`, about 90 KB on a laptop and 40 KB on a phone) and swaps to the live room when it is ready. Nothing of the 3D room is downloaded before that picture is on screen. Someone who scrolls before that sees "Preparing the room…".
+- The first screen is plain HTML with a still of the room (`src/assets/stills/front-*`, about 105 KB on a laptop and 45 KB on a phone) and swaps to the live room when it is ready. Nothing of the 3D room is downloaded before that picture is on screen. Someone who scrolls before that sees "Preparing the room…".
 - The room is built in short steps that never hold a frame. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
 - Album photos load two spreads at a time as the visitor gets near them. Project pictures load when the monitor is near.
 - The soft reflected light is baked for day and night in `src/assets/room/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.

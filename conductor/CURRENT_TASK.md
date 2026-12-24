@@ -9,9 +9,9 @@
   - 配色：全ページの地が柔らかいオレンジ（昼 `#ffb877`、夜 `#eea468`、`index.css` と `corners.ts` の `fieldColour`）。青 `#2f5bb7` は押せる物、選択中、下線、グラフ、部屋の中の看板。文字は墨。見出しは Manrope 800。Newsreader は撤去。入室中の操作部と404は `.scene` で暗い。静止画18枚、共有画像、アイコンも新配色で再生成済み。
   - 机のノートPC（2番目の停止位置）：タイピング、コーディング時間、GitHub、今年の参戦数、再生中の曲（`utils/live-stats.ts`、`studio/things/laptop-screen.ts`）。曲だけは Last.fm の `LASTFM_API_KEY`（`apps/astro/.env`、本番はサーバーの環境変数）が必要で未入手。無い場合は数字だけを表示。
   - データ：`/{locale}/room-things/{projects,photos,events,shelf,now}.json`。制作の取得上限75件で18件が一覧・検索・サイトマップから漏れていたのを100件に修正。
-- 読み込み：最初の画面はHTMLと静止画（AVIF、PC約90KB・スマホ約40KB）だけで出し、その後に3Dを読む。部屋の素材は `src/assets/room`（合計3MB未満、内容ごとに固有のURL）、静止画は `src/assets/stills`。再生成は `scripts/room-models/make.sh`。
-- 独立レビュー2回（36件と10件）は全て修正済み。型・整形・lint・全テストはGitHubのCIで通過（`7832b71`）。トップの一周は約59fps。
-- 残り：`about`（夜）、`contact`、`tags`、`photos` の静止画を今の部屋で撮り直し、最新コミットのCI、Last.fmのキー、本番公開の許可。
+- 読み込み：最初の画面はHTMLと静止画（AVIF、PC約105KB・スマホ約45KB）だけで出し、その後に3Dを読む。部屋の素材は `src/assets/room`（合計3MB未満、内容ごとに固有のURL）、静止画は `src/assets/stills`。再生成は `scripts/room-models/make.sh`。静かな時の本番ビルド実測：最初の画面0.15秒、3Dへの切替1.5〜1.6秒、最長の停止は約0.12秒。
+- 独立レビュー2回（36件と10件）は全て修正済み。型・整形・lint・全テストはGitHubのCIで確認。トップの一周は約59fps。
+- 残り：Last.fmのキー（`apps/astro/.env` と本番サーバーの `LASTFM_API_KEY`）、実機のスマホでの確認、本番公開（`main`）の許可。
 - 注意：2026-12-24にメモリ不足でMacが停止した。開発サーバーと3Dのブラウザーは確認の間だけ動かし、必ず終了する（`.scratch/wow/{look,prod}.sh` は自動で終了する）。重い検査はpushしてCIに任せる。撮影は `.scratch/wow/{live,pages,walk}.sh` を使い毎回閉じる。開発サーバーはCSS変更後の古い内容をページ移動時に返すことがあり、確認は再起動後か本番ビルドで行う。開発サーバーは `ASTRO_ADAPTER=node` で起動（4321）。
 ## 現行の方針 2026-12-22（以下の旧記録より優先）
 - ブランチ `home-studio-polish`。`main` への push は本番公開になるため、毎回所有者の許可を得る。
