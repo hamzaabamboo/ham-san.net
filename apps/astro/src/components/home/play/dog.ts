@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createFraming } from './framing';
 import { kennelOf } from './kennel';
+import { createPalm } from './palm';
 import type { Vec, Quat } from './plush-body';
 import { createPops } from './pops';
 import { button, chord, coarse, say, toggle } from './stage';
@@ -8,8 +9,6 @@ import { playBrush, playTone } from './tone';
 import type { PlayContext, PlaySession } from './types';
 
 const stand = new THREE.Vector3(1.12, 1.06, -0.42);
-const palm = 0.032;
-const press = 0.009;
 const reachAhead = 0.9;
 const rising = 0.85;
 const nearest = 0.55;
@@ -35,6 +34,7 @@ export const dog = (context: PlayContext): PlaySession => {
     aperture: 1.1
   });
   const pops = createPops(context);
+  const palm = createPalm();
   const raycaster = new THREE.Raycaster();
   const touchy = coarse();
   const { damp, clamp } = THREE.MathUtils;
@@ -62,7 +62,6 @@ export const dog = (context: PlayContext): PlaySession => {
   let turning: THREE.Vector2 | undefined;
   let grabbed: number | undefined;
   let stroking = false;
-  let palmAt: THREE.Vector3 | undefined;
   let stroked = 0;
   let pats = 0;
   let squeezing = false;
@@ -77,7 +76,7 @@ export const dog = (context: PlayContext): PlaySession => {
     const { origin, direction } = raycaster.ray;
     let best: Touch | undefined;
     for (let i = 0; i < body.count; i++) {
-      across.fromArray(body.at, i * 3).sub(origin);
+      across.fromArray(body.posed(i)).sub(origin);
       const along = across.dot(direction);
       const wide = body.radii[i] * 1.5;
       const aside = across.lengthSq() - along * along;
@@ -168,40 +167,31 @@ export const dog = (context: PlayContext): PlaySession => {
     turn.premultiply(added.setFromAxisAngle(upright, x));
     turn.premultiply(added.setFromAxisAngle(framing.right, y));
   };
-  const palmFor = (touch: Touch) =>
-    touch.point.clone().addScaledVector(raycaster.ray.direction, press - palm);
-
-  const stroke = (dt: number) => {
-    let spot: THREE.Vector3 | undefined;
+  const reachFor = (dt: number) => {
     if (patting > 0) {
       const sweep = Math.sin((1 - patting) * Math.PI * 4);
       const face = new THREE.Vector3(...body.middle).add(new THREE.Vector3(sweep * 0.05, 0.13, 0));
       const seen = face.project(camera);
-      const touch = hitAt(new THREE.Vector2(seen.x, seen.y));
       patting = Math.max(0, patting - dt / 1.5);
-      if (touch) spot = palmFor(touch);
-    } else {
-      const wants = held && pointed && !turning && (touchy ? stroking : idle < restless);
-      const touch = wants ? hitAt(pointer) : undefined;
-      if (touch) spot = palmFor(touch);
+      return hitAt(new THREE.Vector2(seen.x, seen.y));
     }
-    if (!spot) {
-      palmAt = undefined;
-      body.hand();
-      return;
-    }
-    const last = palmAt ?? spot;
-    const next = palmAt ? last.clone().lerp(spot, 1 - Math.exp(-26 * dt)) : spot;
-    const way = next.clone().sub(last);
-    const length = way.length();
-    body.hand({ at: next.toArray() as Vec, radius: palm, moved: way.toArray() as Vec });
-    palmAt = next;
-    if (length < 1e-4) return;
-    const down = -way.y / length;
-    const contact = next.clone().addScaledVector(raycaster.ray.direction, palm);
-    coat.ruffle(contact.toArray() as Vec, 0.019, Math.abs(down) < 0.25 ? 0.6 : Math.sign(down));
+    const wants = held && pointed && !turning && (touchy ? stroking : idle < restless);
+    return wants ? hitAt(pointer) : undefined;
+  };
+  const stroke = (dt: number) => {
+    const touch = reachFor(dt);
+    const { direction } = raycaster.ray;
+    const hand = palm.follow(
+      touch?.point.toArray() as Vec | undefined,
+      direction.toArray() as Vec,
+      dt
+    );
+    body.hand(hand);
+    if (!hand || hand.length < 1e-4) return;
+    const down = -hand.moved[1] / hand.length;
+    coat.ruffle(hand.point, 0.019, Math.abs(down) < 0.25 ? 0.6 : Math.sign(down));
     if (!body.touched) return;
-    stroked += length;
+    stroked += hand.length;
     if (stroked < strokeForPat) return;
     stroked = 0;
     playBrush(0.16, 0.035);
@@ -268,6 +258,7 @@ export const dog = (context: PlayContext): PlaySession => {
 
   return {
     intro: touchy ? copy.touchIntro : copy.intro,
+    eager: true,
     get cursor() {
       if (turning || grabbed !== undefined) return 'grabbing';
       return over ? 'grab' : 'default';

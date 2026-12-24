@@ -13,6 +13,7 @@ const doorwayX = -0.25;
 
 type Actions = {
   enabled: () => boolean;
+  free: () => boolean;
   play: () => PlaySession | undefined;
   select: (id: TargetId) => void;
   escape: () => void;
@@ -162,7 +163,7 @@ export const bindWalk = (
         play.pointerDown(ndc(event));
         return;
       }
-      if (!actions.enabled()) return;
+      if (!actions.free()) return;
       if (locked()) {
         const id = targets.targetAt(0, 0);
         if (id) actions.select(id);
@@ -206,7 +207,7 @@ export const bindWalk = (
     const tap = !pressed.dragging && event.type !== 'pointercancel';
     pressed = undefined;
     canvas.style.cursor = 'grab';
-    if (!tap || !actions.enabled()) return;
+    if (!tap || !actions.free()) return;
     const id = targets.targetFromPointer(event);
     if (id) actions.select(id);
     else if (targets.poke()) return;

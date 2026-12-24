@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { isPlayable, startPlay, type PlayId, type PlaySession } from '../room-play';
 import { targetDefinitions, type Bindings, type TargetId } from './bindings';
-import { openKennel } from '../play/kennel';
+import { kennelOf, openKennel } from '../play/kennel';
 import { bindContent } from './content';
 import { bindTargets } from './targets';
 import { bindWalk } from './walk';
@@ -11,6 +11,8 @@ import type { World } from './world';
 import type { Switches } from './switches';
 
 const dogComes = 2600;
+const flight = 1500;
+const besideDog = shot([1.07, 1.2, 0.48], [1.12, 1.1, -0.42], 34, 0, 0.4, 0);
 
 export const explore = (
   ui: Bindings,
@@ -71,9 +73,11 @@ export const explore = (
     from: Shot;
     started: number;
     duration: number;
+    brisk: boolean;
     complete?: () => void;
   } | null = null;
-  const enabled = () => entered && !reading && !resting && !play && !transition;
+  const free = () => entered && !reading && !resting && !play;
+  const enabled = () => free() && !transition;
   const content = bindContent(ui, () => {
     reading = false;
     fixed = undefined;
@@ -89,6 +93,7 @@ export const explore = (
     content,
     select,
     enabled,
+    free,
     redraw
   );
   const walk = bindWalk(
@@ -98,6 +103,7 @@ export const explore = (
     targets,
     {
       enabled,
+      free,
       select,
       play: () => (play?.active ? play.session : undefined),
       escape: () => {
@@ -129,9 +135,14 @@ export const explore = (
   const move = (complete?: () => void) => {
     const to = entered ? (fixed ?? walk.view) : undefined;
     const work = to ? effort(active, to) : Infinity;
-    const flying = Boolean(tour && (!to || active.frame));
-    const duration = flying ? 1900 : THREE.MathUtils.clamp(320 + work * 330, 420, 1900);
-    transition = { from: active, started: performance.now(), duration, complete };
+    const brisk = Boolean(fixed);
+    const flying = Boolean(tour && (!to || active.frame)) && !brisk;
+    const duration = flying
+      ? flight
+      : brisk
+        ? THREE.MathUtils.clamp(260 + work * 90, 320, 760)
+        : THREE.MathUtils.clamp(280 + work * 200, 360, 1200);
+    transition = { from: active, started: performance.now(), duration, brisk, complete };
     targets.setHint();
     redraw();
   };
@@ -187,7 +198,7 @@ export const explore = (
     lendMonitor(id === 'typing');
     playPage.hidden = !targetDefinitions.find((item) => item.id === id)?.path;
     playIntro.textContent = session.intro;
-    play = { id, session, active: false };
+    play = { id, session, active: session.eager ?? false };
     root.dataset.roomPlay = id;
     playHud.hidden = false;
     canvas.style.cursor = 'none';
@@ -262,23 +273,32 @@ export const explore = (
     });
   let visit = 0;
   const fetchDog = async () => {
+    if (kennelOf(world.room)) return start('dog');
     const during = visit;
+    fixed = besideDog;
+    move();
+    const giveUp = () => {
+      if (fixed !== besideDog) return;
+      fixed = undefined;
+      move();
+    };
     try {
       await wakeDog();
     } catch (error) {
       console.error('The dog did not load', error);
-      if (signal.aborted || !enabled()) return;
+      if (signal.aborted) return;
+      giveUp();
+      if (!free()) return;
       hint.textContent = copy.playFailed;
       hint.hidden = false;
       return;
     }
-    if (signal.aborted || during !== visit || !enabled()) return;
-    walk.release();
+    if (signal.aborted || during !== visit || !free() || fixed !== besideDog) return;
     start('dog');
   };
 
   function select(id: TargetId) {
-    if (!enabled()) return;
+    if (!free()) return;
     walk.release();
     if (id === 'light') switches.light();
     else if (id === 'closet') switches.toggleCloset();
@@ -314,7 +334,8 @@ export const explore = (
     window.setTimeout(() => {
       if (entered && !signal.aborted) void wakeDog().catch(() => undefined);
     }, dogComes);
-    move(then && (() => select(then)));
+    if (then) select(then);
+    if (!transition) move();
   };
   const stops: Partial<Record<TargetId, number>> = {
     projects: stopOf.projects,
@@ -328,6 +349,7 @@ export const explore = (
     const id = targets.targetFromPointer(event);
     const poked = targets.pokable;
     if (!id && !poked) return false;
+    if (id === 'dog') void wakeDog().catch(() => undefined);
     if (!press) return true;
     const stop = id && stops[id];
     if (id === 'light') switches.light();
@@ -368,7 +390,6 @@ export const explore = (
         event.preventDefault();
         if (play || reading) return;
         if (resting) standUp();
-        transition = null;
         if (id === 'photos') inspect(id);
         else select(id);
       },
@@ -435,7 +456,9 @@ export const explore = (
       const to = entered ? (fixed ?? walk.view) : base;
       if (transition) {
         const passed = reduced ? 1 : (now - transition.started) / transition.duration;
-        const t = THREE.MathUtils.smootherstep(passed, 0, 1);
+        const t = transition.brisk
+          ? 1 - (1 - Math.min(1, passed)) ** 3
+          : THREE.MathUtils.smootherstep(passed, 0, 1);
         active = mixShot(transition.from, to, t);
         if (passed >= 1) {
           const done = transition.complete;

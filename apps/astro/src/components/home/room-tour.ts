@@ -139,7 +139,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         land() {
           if (arrivedOn === target().page) delete root.dataset.roomFlying;
         },
-        visit: (stop) => home?.visit(stop),
+        visit: (stop) => home?.visit(stop, true),
         go(href, away) {
           if (away) window.open(href, '_blank', 'noopener,noreferrer');
           else void navigate(href);

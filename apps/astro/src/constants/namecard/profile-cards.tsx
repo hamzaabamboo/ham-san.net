@@ -73,6 +73,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
               >
                 <HStack gap="1mm" alignItems="center">
                   <styled.img
+                    fetchPriority="low"
                     src={polkaMember01.src}
                     alt=""
                     objectFit="contain"
@@ -85,6 +86,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
                 </HStack>
                 <HStack gap="1mm" alignItems="center">
                   <styled.img
+                    fetchPriority="low"
                     src={hasuMember01Icon.src}
                     alt=""
                     objectFit="contain"
@@ -100,6 +102,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
                 </ProfileText>
                 <HStack gap="1mm" alignItems="center">
                   <styled.img
+                    fetchPriority="low"
                     src={ashPng.src}
                     alt=""
                     objectFit="contain"
@@ -112,6 +115,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
                 </HStack>
                 <HStack gap="1mm" alignItems="center">
                   <styled.img
+                    fetchPriority="low"
                     src={akarinLogo.src}
                     alt=""
                     objectFit="contain"
@@ -125,7 +129,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
               </Grid>
             </Stack>
             <Stack justifyContent="center">
-              <styled.img src={polkaQr.src} alt="QR code" w="13mm" h="13mm" />
+              <styled.img fetchPriority="low" src={polkaQr.src} alt="QR code" w="13mm" h="13mm" />
             </Stack>
           </HStack>
         ),
@@ -226,7 +230,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
               </GridItem>
             </Grid>
             <Stack justifyContent="center">
-              <styled.img src={polkaQr.src} alt="QR code" w="13mm" h="13mm" />
+              <styled.img fetchPriority="low" src={polkaQr.src} alt="QR code" w="13mm" h="13mm" />
             </Stack>
           </HStack>
         ),

@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import plan from '../src/assets/room/dog.json';
+import { createPlushBody, type Vec } from '../src/components/home/play/plush-body';
 import {
   block,
-  createPlushBody,
   floorAt,
   mound,
   wall,
-  type Collider,
-  type Vec
-} from '../src/components/home/play/plush-body';
+  type Collider
+} from '../src/components/home/play/plush-solids';
 
 const size = 0.24;
 const upright: [number, number, number, number] = [0, 0, 0, 1];
@@ -95,13 +94,41 @@ describe('the plush dog', () => {
     const top = Math.max(...Array.from({ length: body.count }, (_, i) => body.at[i * 3 + 1]));
     const highest = () =>
       Math.max(...Array.from({ length: body.count }, (_, i) => body.at[i * 3 + 1]));
-    body.hand({ at: [0, top + 0.005, 0], radius: 0.032, moved: [0, 0, 0] });
+    body.hand({ at: [0, top + 0.005, 0], radius: 0.032, moved: [0, 0, 0], firm: 1 });
     for (let i = 0; i < 60; i++) body.step(frame, 0);
     expect(body.touched).toBeGreaterThan(0);
-    expect(highest()).toBeLessThan(top - 0.004);
+    expect(highest()).toBeLessThan(top - 0.002);
     body.hand();
     for (let i = 0; i < 120; i++) body.step(frame, 0);
     expect(Math.abs(highest() - top)).toBeLessThan(0.004);
+  });
+
+  test('lies still and does not shake when frames are uneven', () => {
+    const body = dog();
+    const times = [1 / 120, 1 / 60, 1 / 45, 1 / 120, 1 / 90];
+    for (let i = 0; i < 600; i++) body.step(times[(i * 7) % 5], 9.81, [floorAt(0)]);
+    expect(body.pace).toBeLessThan(0.006);
+    const before = body.at.slice();
+    for (let i = 0; i < 60; i++) body.step(times[(i * 3) % 5], 9.81, [floorAt(0)]);
+    expect(Math.max(...before.map((value, i) => Math.abs(value - body.at[i])))).toBeLessThan(0.001);
+  });
+
+  test('its limbs keep their shape when it is swung about', () => {
+    const body = dog([0, 1, 0]);
+    const ears = plan.parts.flatMap((part, i) => (part === 2 ? [i] : []));
+    const long = () =>
+      Math.max(
+        ...ears.map((i) =>
+          Math.hypot(...[0, 1, 2].map((k) => body.at[i * 3 + k] - body.at[ears[0] * 3 + k]))
+        )
+      );
+    const before = long();
+    for (let t = 0; t < 3; t += frame) {
+      const half = Math.sin(t * 6) * 0.7;
+      body.hold({ at: [0, 1, 0], turn: [0, Math.sin(half), 0, Math.cos(half)], pull: 0.5 });
+      body.step(frame, 3.4);
+      expect(Math.abs(long() - before)).toBeLessThan(0.004);
+    }
   });
 
   test('a squeeze makes it slimmer', () => {

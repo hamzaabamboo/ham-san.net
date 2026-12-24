@@ -60,6 +60,7 @@ export const createDefaultFrontRailContent = ({
   <Stack justifyContent="space-between" alignItems="flex-end" w="84px" h="full" py="4" pr="4">
     {topLogo && (
       <styled.img
+        fetchPriority="low"
         src={topLogo}
         alt=""
         aspectRatio="square"
@@ -67,8 +68,8 @@ export const createDefaultFrontRailContent = ({
         objectFit="contain"
       />
     )}
-    {middleLogo && <styled.img src={middleLogo} alt="" />}
-    {bottomLogo && <styled.img src={bottomLogo} alt="" />}
+    {middleLogo && <styled.img fetchPriority="low" src={middleLogo} alt="" />}
+    {bottomLogo && <styled.img fetchPriority="low" src={bottomLogo} alt="" />}
   </Stack>
 );
 
@@ -80,7 +81,7 @@ type DefaultBackMainContentProps = {
 export const createDefaultBackMainContent = ({ qrCode, quote }: DefaultBackMainContentProps) => (
   <>
     <Center>
-      <styled.img src={qrCode} alt="Namecard QR code" maxW="100px" />
+      <styled.img fetchPriority="low" src={qrCode} alt="Namecard QR code" maxW="100px" />
     </Center>
     <HStack alignItems="center">{resolveRenderable(quote)}</HStack>
   </>

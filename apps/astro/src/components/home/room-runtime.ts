@@ -293,7 +293,11 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     const { fitOut, switches, explore, createDiorama, spin } = await indoors;
     if (signal.aborted) return;
     controls = switches(ui, world, redraw);
-    const walked = explore(ui, world, camera, renderer, controls, tour.visit, redraw);
+    const touchStop = (stop: number) => {
+      turning?.table.call();
+      tour.visit(stop);
+    };
+    const walked = explore(ui, world, camera, renderer, controls, touchStop, redraw);
     room = walked;
     const spinning = spin({
       world,

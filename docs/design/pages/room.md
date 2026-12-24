@@ -19,6 +19,7 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 ## Interactions
 
 - **Desktop:** WASD movement, arrow-key or mouse look (pointer lock on click), click an object to examine it.
+- **Touching something** sends the camera straight to it, from the home page as well as from inside, in under 0.8 s. It never stops at the standing view first, and another thing can be touched while the camera still moves (`explore.ts`: `free` allows touching, `enabled` also asks for a still camera).
 - **Escape** closes one thing at a time: a game, an open page, lying down. With nothing open it leaves the room. While the mouse is locked, browsers keep the key and only release the mouse, so a release nobody asked for counts as Escape (`walk.ts`). Tab frees the mouse for the buttons.
 - **Touch:** drag to look, tap the floor to move, tap an object to examine it.
 - **Controls:** lights on/off (manual day preview), left and right lights, automatic restore; curtains; closet; lie down.
@@ -35,6 +36,7 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 ## The dog plush
 
 - `play/plush-body.ts` is a soft body in plain numbers, with no 3D library: about 160 points that keep their shape by matching small neighbourhoods, plus gravity, friction, a hand, a grip and colliders. It costs about 1 ms a frame on a desktop. `tests/plush-body.test.ts` covers it.
+- It runs on its own clock of 180 steps a second and shows a blend of the last two, because a step as long as the frame made the dog shake on screens with uneven or fast frames. `plush-settle.ts` takes the wobble out of each body part, so it feels stuffed rather than like jelly. `palm.ts` is the petting hand: it follows the held pose, not the pressed fur, and lands and lifts gradually. Aiming at the pressed fur made the hand and the fur chase each other.
 - `play/plush-coat.ts` drapes the detailed model over those points and tints the stroked pile. `play/kennel.ts` loads the model once, a moment after someone enters the room, and knows the furniture. `play/dog.ts` is the interaction.
 - The model comes from the generated original: `tools/room-harness/make-dog.py` cuts it into its parts, closes them, repaints them and places the points (`src/assets/room/dog.json`). `tools/room-harness/pack-dog.mjs` packs `dog.bin` and puts the light version into `soft.bin`.
 - A new thing to pick up needs its own plan and model. The body, the coat and the interaction do not depend on the dog's shape.

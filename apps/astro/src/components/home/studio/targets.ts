@@ -35,6 +35,7 @@ export const bindTargets = (
   content: ReturnType<typeof bindContent>,
   focusTarget: (id: TargetId) => void,
   enabled: () => boolean,
+  free: () => boolean,
   redraw: () => void
 ) => {
   const { root, targetLabelsRoot, reticle, copy, hint, signal } = ui;
@@ -71,7 +72,7 @@ export const bindTargets = (
     label.addEventListener('focus', () => setHint(target.id));
     label.addEventListener('blur', () => setHint());
     label.addEventListener('click', () => {
-      if (enabled()) focusTarget(target.id);
+      if (free()) focusTarget(target.id);
     });
     targetLabelsRoot.append(label);
     labelSizes.observe(label);

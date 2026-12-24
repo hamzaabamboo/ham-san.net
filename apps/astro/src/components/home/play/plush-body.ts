@@ -1,3 +1,6 @@
+import { settleTogether } from './plush-settle';
+import type { Collider, Contact } from './plush-solids';
+
 export type PlushPlan = {
   points: number[][];
   radii: number[];
@@ -6,9 +9,7 @@ export type PlushPlan = {
 };
 export type Vec = [number, number, number];
 export type Quat = [number, number, number, number];
-export type Contact = { normal: Vec; depth: number };
-export type Collider = (x: number, y: number, z: number, radius: number) => Contact | undefined;
-type Hand = { at: Vec; radius: number; moved: Vec };
+type Hand = { at: Vec; radius: number; moved: Vec; firm: number };
 type Grip = { members: { index: number; offset: Vec; pull: number }[]; at: Vec };
 type Hold = { at: Vec; turn: Quat; pull: number };
 type Cluster = {
@@ -18,12 +19,17 @@ type Cluster = {
   give: number;
 };
 
-const substeps = 3;
+const tick = 1 / 180;
+const mostDue = 1 / 20;
 const passes = 3;
 const floppy = 0.72;
 const drag = 0.35;
 const friction = 0.85;
-const mostStretch = 1.22;
+const mostStretch = 1.14;
+const stuffing = 60;
+const limpness = 7;
+const mostPress = 0.012;
+const softly = 0.4;
 
 const middleOf = (points: Float64Array, members: ArrayLike<number>): Vec => {
   const sum: Vec = [0, 0, 0];
@@ -102,6 +108,7 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
   const count = plan.points.length;
   const rest = Float64Array.from(plan.points.flat(), (value) => value * size);
   const radii = Float64Array.from(plan.radii, (value) => value * size);
+  const shown = rest.slice();
   const at = rest.slice();
   const before = rest.slice();
   const speed = new Float64Array(count * 3);
@@ -118,26 +125,23 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
       members: Uint16Array.from(members),
       offsets: Float64Array.from(offsets),
       stiffness,
-      give: plan.parts[members[0]] === 0 ? 0.34 : plan.parts[members[0]] === 1 ? 0.12 : 0
+      give: plan.parts[members[0]] === 0 ? 0.2 : plan.parts[members[0]] === 1 ? 0.07 : 0
     };
   };
   const clusters = plan.near.map((mates, i) => cluster([i, ...mates], 1));
+  const limbs = Array.from({ length: Math.max(...plan.parts) + 1 }, (_, part) =>
+    everyone((other) => other === part)
+  );
   const wholes = [
-    cluster(
-      everyone((part) => part === 1),
-      9
-    ),
-    cluster(
-      everyone((part) => part === 0),
-      5
-    ),
+    ...limbs.map((members) => cluster(members, 9)),
     cluster(
       everyone((part) => part < 2),
-      4
+      7
     )
   ];
   const wholeTurns = new Float64Array(wholes.length * 4).map((_, i) => Number(i % 4 === 3));
-  const core = everyone((part) => part === 0);
+  const core = limbs[0];
+  const all = everyone(() => true);
   const guided = everyone((part) => part < 2);
   const heart = middleOf(rest, core);
   const seams = Uint16Array.from(
@@ -164,6 +168,9 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
   });
 
   let hold: Hold | undefined;
+  let led: Hold | undefined;
+  let due = 0;
+  let swept: Vec = [0, 0, 0];
   let grip: Grip | undefined;
   let hand: Hand | undefined;
   let squeeze = 0;
@@ -235,8 +242,8 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
   const keepShape = () => {
     goal.fill(0);
     votes.fill(0);
-    for (let i = 0; i < clusters.length; i++) match(clusters[i], turns, i * 4);
     for (let i = 0; i < wholes.length; i++) match(wholes[i], wholeTurns, i * 4);
+    for (let i = 0; i < clusters.length; i++) match(clusters[i], turns, i * 4);
     for (let i = 0; i < count * 3; i++) at[i] += floppy * (goal[i] / votes[(i / 3) | 0] - at[i]);
     for (let pair = 0; pair < lengths.length; pair++) {
       const i = seams[pair * 2] * 3;
@@ -291,18 +298,32 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
     for (let k = 0; k < 3; k++) at[i * 3 + k] += normal[k] * depth - slide[k] * kept;
   };
   const still: Vec = [0, 0, 0];
+  const standing = ({ at: middle, turn }: Hold, i: number) =>
+    rotate(
+      turn,
+      0,
+      rest[i * 3] - heart[0],
+      rest[i * 3 + 1] - heart[1],
+      rest[i * 3 + 2] - heart[2]
+    ).map((value, k) => value + middle[k]) as Vec;
+  const lead = (share: number) => {
+    if (!hold || !led) return (led = hold);
+    const { at: from, turn: old } = led;
+    const same = old.reduce((sum, value, k) => sum + value * hold!.turn[k], 0) < 0 ? -1 : 1;
+    const turn = old.map((value, k) => value + (hold!.turn[k] * same - value) * share);
+    const size = Math.hypot(...turn);
+    led = {
+      at: from.map((value, k) => value + (hold!.at[k] - value) * share) as Vec,
+      turn: turn.map((value) => value / size) as Quat,
+      pull: hold.pull
+    };
+  };
   const obey = (colliders: Collider[], first: boolean) => {
-    if (hold)
+    if (led)
       for (const i of guided) {
-        const pull = hold.pull * (plan.parts[i] ? 0.1 : 1);
-        const spot = rotate(
-          hold.turn,
-          0,
-          rest[i * 3] - heart[0],
-          rest[i * 3 + 1] - heart[1],
-          rest[i * 3 + 2] - heart[2]
-        );
-        for (let k = 0; k < 3; k++) at[i * 3 + k] += pull * (hold.at[k] + spot[k] - at[i * 3 + k]);
+        const pull = led.pull * (plan.parts[i] ? 0.3 : 1);
+        const spot = standing(led, i);
+        for (let k = 0; k < 3; k++) at[i * 3 + k] += pull * (spot[k] - at[i * 3 + k]);
       }
     if (grip)
       for (const { index, offset, pull } of grip.members)
@@ -315,7 +336,7 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
       if (hand) {
         const away: Vec = [x - hand.at[0], y - hand.at[1], z - hand.at[2]];
         const apart = Math.hypot(...away);
-        const depth = hand.radius + radii[i] - apart;
+        const depth = softly * hand.firm * Math.min(mostPress, hand.radius + radii[i] - apart);
         if (depth > 0 && apart > 1e-6) {
           touched = Math.max(touched, depth);
           press(i, { normal: away.map((v) => v / apart) as Vec, depth }, hand.moved, 0.22);
@@ -338,9 +359,14 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
     }
   };
 
+  const show = () => {
+    const share = due / tick;
+    for (let i = 0; i < count * 3; i++) shown[i] = before[i] + (at[i] - before[i]) * share;
+  };
+
   return {
     count,
-    at,
+    at: shown,
     rest,
     turns,
     radii,
@@ -353,7 +379,7 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
       return touched;
     },
     get middle() {
-      return middleOf(at, core);
+      return middleOf(shown, core);
     },
     get pace() {
       let sum = 0;
@@ -362,7 +388,10 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
     },
     hold(next?: Hold) {
       hold = next;
+      if (!next) led = undefined;
     },
+    posed: (i: number) =>
+      hold ? standing(hold, i) : ([0, 1, 2].map((k) => shown[i * 3 + k]) as Vec),
     grip(index: number, reach: number, point: Vec) {
       const members: Grip['members'] = [];
       for (let i = 0; i < count; i++) {
@@ -384,94 +413,50 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
     },
     hand(next?: Hand) {
       hand = next;
+      swept = next ? (swept.map((value, k) => value + next.moved[k]) as Vec) : [0, 0, 0];
     },
     squeeze(amount: number) {
       squeeze = amount;
     },
     place(middle: Vec, turn: Quat) {
       for (let i = 0; i < count; i++) {
-        const spot = rotate(
-          turn,
-          0,
-          rest[i * 3] - heart[0],
-          rest[i * 3 + 1] - heart[1],
-          rest[i * 3 + 2] - heart[2]
-        );
-        for (let k = 0; k < 3; k++) at[i * 3 + k] = before[i * 3 + k] = middle[k] + spot[k];
+        const spot = standing({ at: middle, turn, pull: 1 }, i);
+        for (let k = 0; k < 3; k++) at[i * 3 + k] = before[i * 3 + k] = shown[i * 3 + k] = spot[k];
         turns.set(turn, i * 4);
       }
       wholes.forEach((_, i) => wholeTurns.set(turn, i * 4));
       speed.fill(0);
+      due = 0;
     },
     step(delta: number, gravity: number, colliders: Collider[] = []) {
       if (!(delta > 0)) return;
-      const h = Math.min(delta, 1 / 30) / substeps;
+      due += Math.min(delta, mostDue);
+      const ticks = Math.floor(due / tick + 1e-9);
+      due = Math.max(0, due - ticks * tick);
+      if (!ticks) return show();
       impact = touched = 0;
-      const calm = Math.exp(-drag * h);
-      const moved = hand?.moved;
-      if (hand) hand.moved = hand.moved.map((value) => value / substeps) as Vec;
-      for (let sub = 0; sub < substeps; sub++) {
+      const calm = Math.exp(-drag * tick);
+      if (hand) hand = { ...hand, moved: swept.map((value) => value / ticks) as Vec };
+      swept = [0, 0, 0];
+      for (let n = 0; n < ticks; n++) {
+        lead(1 / (ticks - n));
         for (let i = 0; i < count * 3; i++) {
-          speed[i] = speed[i] * calm - (i % 3 === 1 ? gravity * h : 0);
+          speed[i] = speed[i] * calm - (i % 3 === 1 ? gravity * tick : 0);
           before[i] = at[i];
-          at[i] += speed[i] * h;
+          at[i] += speed[i] * tick;
         }
         for (let pass = 0; pass < passes; pass++) {
           keepShape();
-          obey(colliders, sub === 0 && pass === 0);
+          obey(colliders, n === 0 && pass === 0);
         }
         keepApart();
-        for (let i = 0; i < count * 3; i++) speed[i] = (at[i] - before[i]) / h;
+        for (let i = 0; i < count * 3; i++) speed[i] = (at[i] - before[i]) / tick;
+        for (const members of limbs)
+          settleTogether(at, speed, members, 1 - Math.exp(-stuffing * tick));
+        settleTogether(at, speed, all, 1 - Math.exp(-limpness * tick));
       }
-      if (hand && moved) hand.moved = moved;
+      show();
     }
   };
 };
 export type PlushBody = ReturnType<typeof createPlushBody>;
-
-export const floorAt =
-  (height: number): Collider =>
-  (_x, y, _z, radius) =>
-    y - radius < height ? { normal: [0, 1, 0], depth: height - y + radius } : undefined;
-
-export const wall =
-  (normal: Vec, distance: number): Collider =>
-  (x, y, z, radius) => {
-    const depth = distance + radius - (x * normal[0] + y * normal[1] + z * normal[2]);
-    return depth > 0 ? { normal, depth } : undefined;
-  };
-
-export const block =
-  (low: Vec, high: Vec): Collider =>
-  (x, y, z, radius) => {
-    if (x + radius < low[0] || x - radius > high[0]) return undefined;
-    if (y + radius < low[1] || y - radius > high[1]) return undefined;
-    if (z + radius < low[2] || z - radius > high[2]) return undefined;
-    const spot = [x, y, z];
-    const near = spot.map((value, k) => Math.min(high[k], Math.max(low[k], value)));
-    const away = spot.map((value, k) => value - near[k]) as Vec;
-    const apart = Math.hypot(...away);
-    if (apart >= radius) return undefined;
-    if (apart > 1e-6)
-      return { normal: away.map((value) => value / apart) as Vec, depth: radius - apart };
-    const exits = spot.flatMap((value, k) => [value - low[k], high[k] - value]);
-    const least = exits.indexOf(Math.min(...exits));
-    const normal: Vec = [0, 0, 0];
-    normal[least >> 1] = least % 2 ? 1 : -1;
-    return { normal, depth: exits[least] + radius };
-  };
-
-export const mound =
-  (middle: Vec, size: Vec): Collider =>
-  (x, y, z, radius) => {
-    if (Math.abs(x - middle[0]) > size[0] + radius) return undefined;
-    if (Math.abs(y - middle[1]) > size[1] + radius) return undefined;
-    if (Math.abs(z - middle[2]) > size[2] + radius) return undefined;
-    const way = [x - middle[0], y - middle[1], z - middle[2]];
-    const reach = Math.hypot(...way.map((value, k) => value / (size[k] + radius)));
-    if (reach >= 1 || reach < 1e-6) return undefined;
-    const slope = way.map((value, k) => value / (size[k] + radius) ** 2);
-    const steep = Math.hypot(...slope);
-    const normal = slope.map((value) => value / steep) as Vec;
-    return { normal, depth: Math.min(0.03, Math.hypot(...way) * (1 / reach - 1)) };
-  };

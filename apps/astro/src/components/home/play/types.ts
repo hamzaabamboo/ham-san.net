@@ -40,6 +40,7 @@ export type PlaySession = {
   readonly pose: PlayPose;
   readonly cursor?: string;
   readonly casts?: boolean;
+  readonly eager?: boolean;
   intro: string;
   update: (dt: number) => void;
   pointerDown: (ndc: THREE.Vector2) => void;

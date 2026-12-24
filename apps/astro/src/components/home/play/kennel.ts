@@ -1,18 +1,9 @@
 import * as THREE from 'three';
 import { unify } from '../studio/unify';
 import plan from '../../../assets/room/dog.json';
-import {
-  block,
-  createPlushBody,
-  floorAt,
-  mound,
-  rotate,
-  wall,
-  type Collider,
-  type Quat,
-  type Vec
-} from './plush-body';
+import { createPlushBody, rotate, type Quat, type Vec } from './plush-body';
 import { cutPlush, dressPlush } from './plush-coat';
+import { block, floorAt, mound, wall, type Collider } from './plush-solids';
 import { findNode } from './stage';
 
 const size = 0.24;

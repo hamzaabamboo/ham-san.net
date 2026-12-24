@@ -238,7 +238,14 @@ const Header = ({ title, logos }: { title: Renderable; logos: ProfileLogos }) =>
   return (
     <HStack justifyContent="space-between" alignItems="center" h="8mm">
       <HStack gap="1.5mm" alignItems="center">
-        <styled.img src={logos.top} alt="" objectFit="contain" width="9mm" height="9mm" />
+        <styled.img
+          fetchPriority="low"
+          src={logos.top}
+          alt=""
+          objectFit="contain"
+          width="9mm"
+          height="9mm"
+        />
         <Box
           style={textStrokeStyle}
           color="var(--main-color)"
@@ -251,7 +258,15 @@ const Header = ({ title, logos }: { title: Renderable; logos: ProfileLogos }) =>
         </Box>
       </HStack>
       <HStack gap="1.5mm" justifyContent="flex-end" alignItems="center">
-        {logos.middle && <styled.img src={logos.middle} alt="" objectFit="contain" height="8mm" />}
+        {logos.middle && (
+          <styled.img
+            fetchPriority="low"
+            src={logos.middle}
+            alt=""
+            objectFit="contain"
+            height="8mm"
+          />
+        )}
       </HStack>
     </HStack>
   );
@@ -333,6 +348,7 @@ export const ProfileNamecardFront = ({
     <>
       {illustration && (
         <styled.img
+          fetchPriority="low"
           src={illustration.src}
           alt=""
           zIndex="1"

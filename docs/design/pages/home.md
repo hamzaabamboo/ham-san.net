@@ -30,6 +30,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 - The room stays whole. Nothing is taken out of it, enlarged or cut up. Walls between the camera and the room fold down.
 - Photos are never cropped and never cover the walls. A picked-up photo links to its post on X.
 - A photo, book or ticket can be picked up. It flies to the camera and tilts with the pointer. Clicking it again opens its page; clicking elsewhere or Escape puts it back.
+- Touching a thing that has its own stop goes straight there: the camera only pulls back when both ends are close-ups that lie far apart (`turn.ts`, `direct`).
 - Nothing falls or flies in. Tickets stay in their box and the album stays by the camera.
 - Pointing along the ticket box opens it at that place. A click takes out the ticket shown there, and a click on a year card opens Events for that year.
 - Blue signs, and the counter on the monitor, open the full page.

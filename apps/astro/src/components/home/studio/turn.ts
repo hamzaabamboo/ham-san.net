@@ -128,18 +128,18 @@ const views = (width: number, height: number, box: Box): View[] => {
   ];
 };
 
-const blend = (a: View, b: View, t: number, shortest = false): View => {
-  const way = shortest ? euclideanModulo(b.yaw - a.yaw + 180, 360) - 180 : b.yaw - a.yaw;
+const blend = (a: View, b: View, t: number, direct = false): View => {
+  const way = direct ? euclideanModulo(b.yaw - a.yaw + 180, 360) - 180 : b.yaw - a.yaw;
   const arc = Math.sin(Math.PI * t) ** 2;
   const swing = Math.abs(way);
   const apart = Math.hypot(...a.aim.map((value, i) => b.aim[i] - value));
+  const rise = direct
+    ? Math.max(0, Math.log((0.9 + apart * 0.28) / Math.max(a.reach, b.reach)))
+    : Math.min(1.15, Math.min(0.5, swing / 190) + apart * 0.26);
   return {
     yaw: a.yaw + way * t,
-    pitch: lerp(a.pitch, b.pitch, t) + arc * Math.min(12, swing / 9),
-    reach: Math.exp(
-      lerp(Math.log(a.reach), Math.log(b.reach), t) +
-        arc * Math.min(1.15, Math.min(0.5, swing / 190) + apart * 0.26)
-    ),
+    pitch: lerp(a.pitch, b.pitch, t) + arc * Math.min(direct ? 5 : 12, swing / 9),
+    reach: Math.exp(lerp(Math.log(a.reach), Math.log(b.reach), t) + arc * rise),
     fov: lerp(a.fov, b.fov, t),
     aim: a.aim.map((value, i) => lerp(value, b.aim[i], t)) as Triple,
     shift: [lerp(a.shift[0], b.shift[0], t), lerp(a.shift[1], b.shift[1], t)]
@@ -147,6 +147,8 @@ const blend = (a: View, b: View, t: number, shortest = false): View => {
 };
 
 const cruise = 2.4;
+const pageTrip = 1.2;
+const touchTrip = 0.7;
 const farAway = 2.2;
 
 export const turntable = () => {
@@ -156,7 +158,8 @@ export const turntable = () => {
   let page = '';
   let place = 0;
   let now: View | undefined;
-  let leap: { from: View; t: number } | undefined;
+  let leap: { from: View; t: number; trip: number } | undefined;
+  let called = false;
   let steady = false;
   let travelling = false;
   const at = (where: number) => {
@@ -165,8 +168,9 @@ export const turntable = () => {
   };
   const follow = (goal: number, delta: number) => {
     const gap = goal - place;
-    if (Math.abs(gap) > farAway && now) {
-      leap = { from: now, t: 0 };
+    if (now && Math.abs(gap) > (called ? 0.02 : farAway)) {
+      called = false;
+      leap = { from: now, t: 0, trip: touchTrip };
       place = goal;
     } else if (Math.abs(gap) < 0.0004) place = goal;
     else {
@@ -191,6 +195,9 @@ export const turntable = () => {
     get steady() {
       return steady;
     },
+    call() {
+      called = true;
+    },
     carry(share: number) {
       for (const view of [now, leap?.from])
         if (view) view.shift = [view.shift[0], view.shift[1] + share];
@@ -211,7 +218,7 @@ export const turntable = () => {
       if (size !== measured && !model) stops = views(width, height, box);
       if (next !== page) {
         const from = now ?? (stop > 0.5 ? stops[0] : undefined);
-        leap = from && !reduced ? { from: { ...from }, t: 0 } : undefined;
+        leap = from && !reduced ? { from: { ...from }, t: 0, trip: pageTrip } : undefined;
         place = reduced ? Math.round(stop) : stop;
       }
       if (reduced) {
@@ -224,7 +231,7 @@ export const turntable = () => {
       }
       now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
       if (leap) {
-        leap.t = Math.min(1, leap.t + delta / 1.2);
+        leap.t = Math.min(1, leap.t + delta / leap.trip);
         now = blend(leap.from, now, smootherstep(leap.t, 0, 1), true);
         if (leap.t === 1) leap = undefined;
       }
