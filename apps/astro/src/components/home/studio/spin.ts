@@ -14,6 +14,7 @@ import { projectScreen, type ProjectScreen } from './things/project-screen';
 import { showLights, type ShowLights } from './things/show-lights';
 import { letters } from './things/letters';
 import { ticketBox, type TicketBox } from './things/ticket-box';
+import { windowView } from './things/window-view';
 import type { World } from './world';
 
 export type SpinWords = {
@@ -86,7 +87,8 @@ export const spin = (site: Site) => {
     },
     site.redraw
   );
-  room.add(title.root);
+  const street = windowView(() => world.night, site.redraw);
+  room.add(title.root, street.mesh);
   let clock = 0;
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -418,6 +420,7 @@ export const spin = (site: Site) => {
         site.shade();
       }
       clock += delta;
+      street.show(outside && Boolean(target.model?.startsWith('hero')));
       const named = outside && !table.travelling ? target.model : undefined;
       if (title.update(named, clock, delta, reduced)) site.shade();
       const showing = outside && target.scene === 'events';

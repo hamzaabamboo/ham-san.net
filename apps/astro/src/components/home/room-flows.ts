@@ -165,7 +165,6 @@ export const flowPage = (
 ): HomePage => {
   const picture = content.querySelector<HTMLElement>('[data-front-room]')!;
   const track = root.querySelector<HTMLElement>('[data-tour-track]');
-  track?.replaceChildren();
   const found = Array.from(content.querySelectorAll<HTMLElement>('section[aria-labelledby]')).map(
     (section) => ({ section, id: section.getAttribute('aria-labelledby')! })
   );
@@ -173,6 +172,21 @@ export const flowPage = (
     flow === 'hero'
       ? heroOrder.flatMap((id) => found.filter((chapter) => chapter.id === id))
       : found;
+  const dots =
+    flow === 'hero'
+      ? chapters.map(({ section }, i) => {
+          const dot = document.createElement('button');
+          const name = section.querySelector('h1, h2')?.textContent?.trim() ?? '';
+          dot.type = 'button';
+          dot.title = name;
+          dot.setAttribute('aria-label', name);
+          dot.addEventListener('click', () =>
+            window.scrollTo({ top: i * stride(), behavior: 'instant' })
+          );
+          return dot;
+        })
+      : [];
+  track?.replaceChildren(...dots);
   let front: Box = { x: 0, y: 0, side: 1 };
   const place = flow === 'hero' ? wholeScreen : beside;
   let aside = place();
@@ -190,6 +204,10 @@ export const flowPage = (
   };
   const read = () => {
     current = find();
+    dots.forEach((dot, i) => {
+      if (chapters[i] === current) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
     const away = current === chapters[0] ? 0 : 1;
     const gone = Math.min(1, window.scrollY / (window.innerHeight * 0.5));
     root.toggleAttribute('data-front-top', !away && window.scrollY < 40);
