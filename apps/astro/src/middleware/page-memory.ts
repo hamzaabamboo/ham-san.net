@@ -5,6 +5,7 @@ const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 const longest = 300;
 const patience = 15_000;
+const grace = 600_000;
 
 type Kept = { until: number; packed: Uint8Array<ArrayBuffer>; headers: [string, string][] };
 
@@ -46,10 +47,30 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
     drop(path);
     if (page.packed.length > limit) return;
     for (const [other, { until }] of pages) {
-      if (until <= now() || size + page.packed.length > limit) drop(other);
+      if (until + grace <= now() || size + page.packed.length > limit) drop(other);
     }
     pages.set(path, page);
     size += page.packed.length;
+  };
+
+  const renderOnce = async (path: string, render: () => Promise<Response>) => {
+    let settle: (page?: Kept) => void = () => {};
+    const mine = { since: now(), page: new Promise<Kept | undefined>((done) => (settle = done)) };
+    rendering.set(path, mine);
+    try {
+      const response = await render();
+      const time = lifetime(response);
+      if (response.status === 404) drop(path);
+      if (!time) return { response };
+      const packed = new Uint8Array(await pack(await response.arrayBuffer()));
+      const page = { until: now() + time, packed, headers: [...response.headers] };
+      keep(path, page);
+      settle(page);
+      return { page };
+    } finally {
+      settle();
+      if (rendering.get(path) === mine) rendering.delete(path);
+    }
   };
 
   return async (request: Request, render: () => Promise<Response>) => {
@@ -57,31 +78,23 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
     if (!['GET', 'HEAD'].includes(request.method) || search) return render();
 
     const ready = pages.get(pathname);
-    if (ready && ready.until > now()) return answer(ready, request);
-    if (request.method === 'HEAD') return render();
-
     const pending = rendering.get(pathname);
     const left = pending ? pending.since + patience - now() : 0;
+    if (ready && ready.until > now()) return answer(ready, request);
+    if (request.method === 'HEAD') return render();
+    if (ready && ready.until + grace > now()) {
+      if (left <= 0)
+        void renderOnce(pathname, render).catch((error) =>
+          console.warn('A page could not be refreshed', error)
+        );
+      return answer(ready, request);
+    }
+
     if (pending && left > 0) {
       const page = await soon(pending.page, left);
       return page ? answer(page, request) : render();
     }
-
-    let settle: (page?: Kept) => void = () => {};
-    const mine = { since: now(), page: new Promise<Kept | undefined>((done) => (settle = done)) };
-    rendering.set(pathname, mine);
-    try {
-      const response = await render();
-      const time = lifetime(response);
-      if (!time) return response;
-      const packed = new Uint8Array(await pack(await response.arrayBuffer()));
-      const page = { until: now() + time, packed, headers: [...response.headers] };
-      keep(pathname, page);
-      settle(page);
-      return answer(page, request);
-    } finally {
-      settle();
-      if (rendering.get(pathname) === mine) rendering.delete(pathname);
-    }
+    const { page, response } = await renderOnce(pathname, render);
+    return page ? answer(page, request) : response!;
   };
 };

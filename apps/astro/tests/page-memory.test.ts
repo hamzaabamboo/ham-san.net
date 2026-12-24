@@ -21,15 +21,43 @@ const counted = (make: (time: number) => Response) => {
 };
 
 describe('pageMemory', () => {
-  it('renders a page once until its time is up', async () => {
+  it('answers at once and renders a page again behind the old copy', async () => {
+    let clock = 0;
+    const answer = pageMemory(1e6, () => clock);
+    const { render, times } = counted((time) => page(`page ${time}`));
+    const visit = async () => read(await answer(ask('/en'), render));
+    expect(await visit()).toBe('page 1');
+    clock = 59_000;
+    expect(await visit()).toBe('page 1');
+    expect(times()).toBe(1);
+    clock = 60_000;
+    expect(await visit()).toBe('page 1');
+    await Bun.sleep(5);
+    expect(await visit()).toBe('page 2');
+    expect(times()).toBe(2);
+  });
+
+  it('does not answer with a copy that is far too old', async () => {
     let clock = 0;
     const answer = pageMemory(1e6, () => clock);
     const { render } = counted((time) => page(`page ${time}`));
-    expect(await read(await answer(ask('/en'), render))).toBe('page 1');
-    clock = 59_000;
-    expect(await read(await answer(ask('/en'), render))).toBe('page 1');
-    clock = 60_000;
+    await answer(ask('/en'), render);
+    clock = 660_000;
     expect(await read(await answer(ask('/en'), render))).toBe('page 2');
+  });
+
+  it('keeps the old copy when a new render fails, and drops it when the page is gone', async () => {
+    let clock = 0;
+    const answer = pageMemory(1e6, () => clock);
+    await answer(ask('/en'), async () => page('good'));
+    clock = 60_000;
+    await answer(ask('/en'), async () => page('broken', 'no-store', { status: 503 }));
+    await Bun.sleep(5);
+    expect(await read(await answer(ask('/en'), async () => page('', '', { status: 404 })))).toBe(
+      'good'
+    );
+    await Bun.sleep(5);
+    expect((await answer(ask('/en'), async () => page('', '', { status: 404 }))).status).toBe(404);
   });
 
   it('sends plain text to a visitor who cannot unpack it', async () => {
