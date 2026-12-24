@@ -41,8 +41,7 @@ const freeView = () => {
 export const initRoom = (root: HTMLElement, tour: RoomTour) => {
   const ui = bind(root);
   if (!ui) throw new Error('The room is missing part of its page');
-  const { signal, stage, copy, status, enterButton } = ui;
-  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-room-enter]'));
+  const { signal, stage, copy, status } = ui;
   let controls: Switches | undefined;
   let room: Explore | undefined;
   let diorama: Diorama | undefined;
@@ -51,11 +50,9 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     if (signal.aborted) return;
     status.dataset.roomStatusError = '';
     status.textContent = copy.failed;
-    buttons.forEach((button) => {
-      button.hidden = true;
-    });
     tour.failed();
     room?.exit();
+    ui.targetLabelsRoot.hidden = true;
     delete root.dataset.roomTourReady;
     delete root.dataset.roomRevealed;
     stage.hidden = true;
@@ -133,7 +130,6 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     if (ready) room?.enter(source);
     else startWhenReady = true;
   };
-  buttons.forEach((button) => button.addEventListener('click', () => enter(button), { signal }));
 
   const outOfView = ({ model, box }: Target) =>
     Boolean(model) && !root.hasAttribute('data-room-flying') && box.y + box.side < window.scrollY;
@@ -145,10 +141,13 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
   let average = 16.7;
   const scene = world.scene;
   const calm = calmness(signal);
-  const sharpenLater = () => {
-    const sharpen = () => void world.sharpen().then(redraw);
-    window.setTimeout(() => calm.after(quiet.sharper, sharpen), sharpenAfter);
+  let sharp = false;
+  const sharpen = () => {
+    sharp = true;
+    void world.sharpen().then(redraw);
   };
+  const sharpenLater = () =>
+    window.setTimeout(() => calm.after(quiet.sharper, sharpen), sharpenAfter);
   const draw = (now: number) => {
     if (signal.aborted || stage.hidden || document.hidden) return;
     frame = requestAnimationFrame(draw);
@@ -161,9 +160,9 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       redraw();
     }
     if (!reduced) clock += dt;
-    const target = tour.target();
-    const settled = turning && !turning.table.leaping && turning.table.page === target.page;
+    const settled = turning && !turning.table.leaping && turning.table.page === tour.target().page;
     if (settled && !room?.entered && !room?.moving) tour.land();
+    const target = tour.target();
     const revealed = root.hasAttribute('data-room-revealed');
     let base = entrance();
     if (turning && target) {
@@ -185,8 +184,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       pose.eye.y < 2.3 && Math.abs(pose.eye.x - 0.75) < 2.6 && Math.abs(pose.eye.z) < 1.9;
     diorama?.show(Boolean(pose.frame) && !(inside && (room?.entered || room?.moving)));
     const focus = frameShot(camera, pose, aspect, aspect < 1.05);
-    const press =
-      !reduced && Boolean(room?.entered || enterButton?.matches(':hover, :focus-visible'));
+    const press = !reduced && Boolean(room?.entered);
     world.tick(
       dt,
       reduced ? 0 : clock,
@@ -254,12 +252,10 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       stage.hidden = false;
       delete status.dataset.roomStatusError;
       status.textContent = '';
-      buttons.forEach((button) => {
-        button.hidden = false;
-      });
       if (ready) root.dataset.roomTourReady = '';
       tour.restored();
       world.rebake();
+      if (sharp) sharpen();
       controls?.update();
       renderer.shadowMap.needsUpdate = true;
       resume();
@@ -345,9 +341,6 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       ready = true;
       if (!opened) show();
       status.textContent = '';
-      buttons.forEach((button) => {
-        button.disabled = false;
-      });
       root.dataset.roomTourReady = '';
       tour.ready();
       if (startWhenReady) room.enter(source);

@@ -4,7 +4,7 @@ Supersedes [0001](0001-room-is-an-entrance-not-the-home-page.md). The owner chos
 
 The owner also asked for one feeling across the site and for seamless moves between pages. `MainLayout` therefore renders the room once for every page. The running scene survives page changes, shrinks into the header of the page being opened and turns to the matching wall. Every page stands on the same field with the same ink and the same bold letters. The owner chose orange as the main colour and blue as the second.
 
-"Enter the room" still switches to the free-roam controls in place, and `/room` stays as the full-screen entrance.
+"Enter the room" still switches to the free-roam controls in place. `/room` was the full-screen entrance until 2026-12-25, when the owner asked for one room instead of a page that looks different: the address now redirects to the home page and goes in.
 
 The constraints that led to 0001 still hold, so the site must keep them:
 

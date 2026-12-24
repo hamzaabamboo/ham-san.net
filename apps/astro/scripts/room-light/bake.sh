@@ -21,7 +21,7 @@ done
 ab open about:blank >/dev/null
 ab set viewport 1200 750 >/dev/null
 ab open "$url" >/dev/null
-ab wait '[data-room-home]' >/dev/null
+ab wait '#main-nav' >/dev/null
 ab eval "$(cat "$here/bake.js")" >/dev/null
 result='""'
 for _ in $(seq 1 90); do

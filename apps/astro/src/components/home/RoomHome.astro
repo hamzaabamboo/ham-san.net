@@ -74,7 +74,7 @@ const destinations = [
       {
         (['en', 'ja', 'th'] as const).map((lang) => (
           <a
-            href={`/${lang}/room`}
+            href={`/${lang}#room`}
             lang={lang}
             hreflang={lang}
             aria-current={lang === locale ? 'page' : undefined}

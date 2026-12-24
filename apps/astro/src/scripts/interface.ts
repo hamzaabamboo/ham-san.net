@@ -54,21 +54,11 @@ const light = () => {
 };
 window.setInterval(light, 60_000);
 
-const keepStyles = (next: Document) => {
-  const now = Array.from(document.head.querySelectorAll('style'));
-  next.head.querySelectorAll('style').forEach((style, i) => {
-    const same = now.find(({ textContent }) => textContent === style.textContent);
-    for (const copy of [same, style])
-      copy?.setAttribute('data-astro-transition-persist', `styles-${i}`);
-  });
-};
-
 let leftAt = 0;
 document.addEventListener('astro:before-preparation', () => {
   delete document.documentElement.dataset.pageArrived;
 });
-document.addEventListener('astro:before-swap', ({ newDocument }) => {
-  keepStyles(newDocument);
+document.addEventListener('astro:before-swap', () => {
   leftAt = scrolledInto();
 });
 document.addEventListener('astro:after-swap', () => {

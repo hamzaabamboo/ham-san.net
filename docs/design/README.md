@@ -75,11 +75,11 @@ Weights must be ones the font request actually serves; `apps/astro/tests/atelier
 - **Header** (`PageMasthead.astro`): title, one line of explanation and "See it in the room" on the left, the room on the right. On phones the room comes first.
 - **Footer** (`Footer.astro`): copyright and links, aligned to the content column.
 - **Embedded pages** (`?roomEmbed=1`, inside the room's own dialog) have no bar, no room and a plain header.
-- **The room** (`/room`) is full-bleed with its own overlay header and does not use this shell. When the shared room is already running, a link to `/room` enters it in place.
+- **Inside the room** the scene fills the screen with its own overlay header, over the page it was entered from. `/room` is not a page: links to it enter the running room in place, and the address itself redirects to the home page and goes in.
 
 ## Moving between pages
 
-The room is one element that survives the change (`mount-room.ts`, `room-tour.ts`). The text of the old page wipes away upwards and the new page rises into place (`styles/dialogs.css`). There is no fade.
+The room is one element that survives the change (`mount-room.ts`, `room-tour.ts`). The text of the old page slides away upwards, the page is swapped while the room holds still, then the room flies and the new page rises into place (`styles/dialogs.css`). There is no fade.
 
 ## Components
 

@@ -2,7 +2,8 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   for (let i = 0; i < 300 && !document.querySelector('[data-room-tour-ready]'); i++)
     await wait(100);
-  await wait(3500);
+  document.querySelector('button[data-room-enter]').click();
+  await wait(6000);
   const url = performance
     .getEntriesByType('resource')
     .map((e) => e.name)

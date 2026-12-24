@@ -9,11 +9,12 @@ const windowWithRoom = window as Window & { __roomHomeLifecycle?: RoomHomeLifecy
 const lifecycle = windowWithRoom.__roomHomeLifecycle ?? {};
 windowWithRoom.__roomHomeLifecycle = lifecycle;
 
+const swapUsually = () => Reflect.deleteProperty(document, 'startViewTransition');
 const swapPlainly = () =>
   Object.defineProperty(document, 'startViewTransition', {
     configurable: true,
     value(update: () => Promise<void>) {
-      Reflect.deleteProperty(document, 'startViewTransition');
+      swapUsually();
       const done = Promise.resolve().then(update);
       return {
         ready: done,
@@ -45,11 +46,13 @@ document.addEventListener('astro:before-preparation', (event) => {
   const { root, tour } = lifecycle;
   const { to, navigationType, loader } = event;
   if (!tour || to.pathname.split('/')[1] !== root?.dataset.locale) return;
-  const leaving = tour.head(to, navigationType === 'traverse');
+  const leaving = tour.head(to, navigationType === 'traverse', event.signal);
   if (!leaving) return;
   event.loader = async () => {
     await Promise.all([loader(), leaving.left]);
-    if (leaving.plain && !event.signal.aborted) swapPlainly();
+    if (!leaving.plain || event.signal.aborted) return;
+    swapPlainly();
+    event.signal.addEventListener('abort', swapUsually);
   };
 });
 document.addEventListener('astro:before-swap', ({ newDocument }) => {
@@ -60,6 +63,9 @@ document.addEventListener('astro:before-swap', ({ newDocument }) => {
   root.setAttribute('data-astro-transition-persist', 'room');
   next.setAttribute('data-astro-transition-persist', 'room');
 });
-document.addEventListener('astro:after-swap', () => lifecycle.tour?.arrive());
+document.addEventListener('astro:after-swap', () => {
+  swapUsually();
+  lifecycle.tour?.arrive();
+});
 document.addEventListener('astro:page-load', mount);
 mount();

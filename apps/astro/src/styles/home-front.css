@@ -136,6 +136,12 @@
   align-items: end;
 }
 
+html:has(.room-tour[data-room-motion='off'])
+  :is(.front-name, .front-name path, .front-words, .front-actions) {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-leaving] :is(.front-name, .front-words, .front-actions) {
     transition: translate 380ms cubic-bezier(0.6, 0, 0.9, 0.3);

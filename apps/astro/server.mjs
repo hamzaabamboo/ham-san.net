@@ -4,7 +4,16 @@ await import('./dist/server/entry.mjs');
 
 const origin = `http://127.0.0.1:${port}`;
 const locales = ['en', 'ja', 'th'];
-const sections = ['', '/projects', '/notes', '/hobbies', '/hobbies/photography', '/events', '/about', '/tags'];
+const sections = [
+  '',
+  '/projects',
+  '/notes',
+  '/hobbies',
+  '/hobbies/photography',
+  '/events',
+  '/about',
+  '/tags'
+];
 
 const load = async (path, tries = 4) => {
   for (let attempt = 1; attempt <= tries; attempt++) {

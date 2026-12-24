@@ -58,6 +58,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   let held = false;
   let leaves = false;
   let slides = false;
+  let trip = 0;
+  let wordsGoneAt = 0;
 
   const flying = () => root.hasAttribute('data-room-flying');
   const takeOff = () => {
@@ -204,12 +206,16 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   );
 
   const { dataset: pageState, style: pageStyle } = document.documentElement;
+  const stay = () => {
+    wordsGoneAt = 0;
+    delete pageState.pageLeaving;
+    document.querySelector('.room-tour-content')?.removeAttribute('data-leaving');
+  };
   const arrive = () => {
     visitLife.abort();
     visitLife = new AbortController();
-    delete pageState.pageLeaving;
+    stay();
     const content = document.querySelector<HTMLElement>('.room-tour-content');
-    content?.removeAttribute('data-leaving');
     const dock = document.querySelector<HTMLElement>('[data-room-dock]');
     const slow = slowLink();
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
@@ -226,6 +232,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (held && moving() && !toRoom) onceCalm(visitLife.signal, fly);
     else fly();
     if (slides && !content) pageState.pageArriving = traversing ? 'back' : 'forward';
+    else delete pageState.pageArriving;
     slides = false;
     showButtons();
     if (visits++ && content) content.dataset.arriving = '';
@@ -248,22 +255,26 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
 
   return {
     arrive,
-    head(to: URL, back: boolean) {
+    head(to: URL, back: boolean, signal: AbortSignal) {
+      const mine = ++trip;
       traversing = back;
-      delete pageState.pageLeaving;
-      delete pageState.pageArriving;
       const page = pageOf(to.pathname);
       leaves = page !== onPage;
-      if (!leaves) return;
+      if (!leaves) return stay();
+      signal.addEventListener('abort', () => setTimeout(() => mine === trip && stay()));
       const plain = Boolean(runtime) && !broken && !(showsHobby(page) && showsHobby(onPage));
       const words = moving() && (home ? home.wordsShown : plain);
       slides = plain && moving();
-      if (home) document.querySelector('.room-tour-content')?.setAttribute('data-leaving', '');
-      if (words && plain) {
-        pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
-        pageState.pageLeaving = back ? 'back' : 'forward';
+      const now = performance.now();
+      if (!wordsGoneAt) {
+        if (home) document.querySelector('.room-tour-content')?.setAttribute('data-leaving', '');
+        if (words && plain) {
+          pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
+          pageState.pageLeaving = back ? 'back' : 'forward';
+        }
+        wordsGoneAt = now + (words ? wordsLeave : 0);
       }
-      const left = new Promise<void>((done) => setTimeout(done, words ? wordsLeave : 0));
+      const left = new Promise<void>((done) => setTimeout(done, wordsGoneAt - now));
       return { left, plain };
     },
     depart() {
@@ -271,7 +282,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       if (waiting) wait(false);
       delete root.dataset.roomRefused;
       runtime?.leave();
-      if (!runtime || !leaves) return;
+      if (!runtime || broken || !leaves) return;
       takeOff();
       const from = seen();
       held = true;

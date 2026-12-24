@@ -83,7 +83,6 @@ export const bind = (root: HTMLElement) => {
   const copy = roomCopy[locale] ?? roomCopy.en;
   const stage = root.querySelector<HTMLElement>('[data-room-stage]');
   const entry = root.querySelector<HTMLElement>('[data-room-entry]');
-  const enterButton = root.querySelector<HTMLButtonElement>('[data-room-enter]') ?? undefined;
   const status = root.querySelector<HTMLElement>('[data-room-status]');
   const help = root.querySelector<HTMLElement>('[data-room-help]');
   const hint = root.querySelector<HTMLElement>('[data-room-hint]');
@@ -158,7 +157,6 @@ export const bind = (root: HTMLElement) => {
     copy,
     stage,
     entry,
-    enterButton,
     status,
     help,
     hint,

@@ -304,7 +304,11 @@ export const explore = (
     canvas.blur();
     setPageInert(false);
     move();
-    requestAnimationFrame(() => (source ?? ui.enterButton)?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      const back = source?.isConnected ? source : null;
+      const button = document.querySelector<HTMLElement>('button[data-room-enter], .masthead-room');
+      (back ?? button)?.focus({ preventScroll: true });
+    });
   };
   root.querySelectorAll<HTMLAnchorElement>('[data-room-destination]').forEach((link) => {
     link.addEventListener(

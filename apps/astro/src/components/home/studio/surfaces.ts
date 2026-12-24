@@ -79,9 +79,10 @@ export const finishes = (mobile: boolean) => {
     map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
     return map;
   };
+  let stands: THREE.Texture | undefined;
   const sharpen = async (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
-    const small = cache.get('stands-small');
-    if (mobile || !small) return;
+    const shown = stands ?? cache.get('stands-small');
+    if (mobile || !shown) return;
     const image = await open('stands').catch(() => undefined);
     if (!image) return;
     const { width, height } = image;
@@ -107,10 +108,11 @@ export const finishes = (mobile: boolean) => {
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       for (const material of [object.material].flat())
-        if (material.map === small) material.map = large;
+        if (material.map === shown) material.map = large;
     });
-    small.dispose();
-    for (const old of [small.image, image]) if (old instanceof ImageBitmap) old.close();
+    stands = large;
+    shown.dispose();
+    for (const old of [shown.image, image]) if (old instanceof ImageBitmap) old.close();
   };
   const palette = {
     plaster: finish(0xe9e7e1, 0, 0.93, {
