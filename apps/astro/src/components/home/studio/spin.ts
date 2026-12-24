@@ -443,7 +443,7 @@ export const spin = (site: Site) => {
       const atLaptop =
         !outside ||
         (home ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45) : scene === 'projects');
-      if (laptop?.update(atLaptop, delta, reduced)) moving = true;
+      if (laptop?.update(atLaptop, atLaptop || anywhere, delta, reduced)) moving = true;
       if (atLaptop && latest) {
         sinceLatest += delta;
         if (sinceLatest > latestEvery) {

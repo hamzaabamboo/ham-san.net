@@ -218,9 +218,9 @@ export const laptopScreen = (
       paint();
       void readCover();
     },
-    update(near: boolean, delta: number, reduced: boolean) {
+    update(near: boolean, seen: boolean, delta: number, reduced: boolean) {
       let moved = false;
-      if (counted < 1 && (near || reduced)) {
+      if (counted < 1 && (seen || reduced)) {
         counted = reduced ? 1 : Math.min(1, counted + delta / countTime);
         waited += delta;
         if (waited > drawEvery || counted === 1) {

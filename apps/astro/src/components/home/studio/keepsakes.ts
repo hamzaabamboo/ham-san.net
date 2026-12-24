@@ -16,7 +16,7 @@ import { whiteCat } from './whitecat';
 const floorThings = (room: Parts) => {
   const roller = room.group('Foam roller');
   const navy = matte(0x2c4a86, 0.8);
-  roller.root.position.set(1.23, 0, -1.72);
+  roller.root.position.set(1.25, 0, -1.56);
   roller.mesh(
     lathe([
       [0.046, 0],
@@ -133,7 +133,7 @@ const floorThings = (room: Parts) => {
 
   const ball = room.group('Massage ball');
   const ice = matte(0x8fc3ea, 0.35);
-  const at: Point = [1.365, 0.036, -1.76];
+  const at: Point = [1.39, 0.036, -1.6];
   ball.mesh(new THREE.SphereGeometry(0.03, 36, 24), ice, at);
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < 90; i++) {

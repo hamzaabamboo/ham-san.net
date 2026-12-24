@@ -287,6 +287,6 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
   }
 }
 
-:root:has(.room-tour[data-room-corners]) .room-scene + .hobby .hobby-head .hobby-picture {
+:root:has(.room-tour[data-room-corners]) .room-scene + .hobby .hobby-side:has([data-hobby-still]) {
   display: none;
 }
