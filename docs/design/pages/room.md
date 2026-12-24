@@ -20,16 +20,18 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 
 - **Desktop:** WASD movement, arrow-key or mouse look (pointer lock on click), click an object to examine it.
 - **Touching something** sends the camera straight to it, from the home page as well as from inside, in under 0.8 s. It never stops at the standing view first, and another thing can be touched while the camera still moves (`explore.ts`: `free` allows touching, `enabled` also asks for a still camera).
-- **Escape** closes one thing at a time: a game, an open page, lying down. With nothing open it leaves the room. While the mouse is locked, browsers keep the key and only release the mouse, so a release nobody asked for counts as Escape (`walk.ts`). Tab frees the mouse for the buttons.
-- **Touch:** drag to look, tap the floor to move, tap an object to examine it.
-- **Controls:** lights on/off (manual day preview), left and right lights, automatic restore; curtains; closet; lie down.
+- **Escape** closes one thing at a time: a game, an open page, then the chair or the beanbag. With nothing open it leaves the room. While the mouse is locked, browsers keep the key and only release the mouse, so a release nobody asked for counts as Escape (`walk.ts`). Tab frees the mouse for the buttons.
+- **Touch:** drag to look, tap the floor to move, tap an object to examine it. A tap finds its own way round the furniture (`studio/ways.ts`); a tap on furniture stops at the nearest open floor.
+- **Controls:** lights on/off (manual day preview), left and right lights, automatic restore; curtains; closet; lie down; and Stand up while sitting or lying.
+- **The desk chair:** touching it sits the visitor down at 1.17 m, facing the monitor. They can look all the way round, and the chair turns with them. Everything can be touched as usual, and closing it returns to the seat. WASD, a tap on the floor, Escape, the Stand up button or the chair itself gets them up, onto open floor beside the chair. On the home page the chair still spins (`studio/seats.ts`).
+- **Things to hold:** the itabag, the card itabag and the cheer fan are taken from their places and held in front of the visitor. Details below.
 - **Games:** darts, Rubik's Cube, piano, typing, yo-yo, penlights, cardistry, pen spinning, kendama and juggling. Each opens with its own view, has separate instructions for touch, and leaves every object where it was. One Sound button mutes all of them and is remembered.
 - **Camera:** clicking the camera picks it up. The visitor looks through a viewfinder, zooms from 24 to 200 mm, and takes photos that can be saved. It focuses on whatever is in the middle of the frame.
 - **The dog plush:** clicking the dog in its bed picks it up. The room behind it goes dark and out of focus, and it can be turned, brought closer, petted (the pile keeps the stroke marks for a while) and squeezed. Let go, it falls and tumbles over the real furniture; on the floor any part of it can be grabbed and thrown. Put back while it is held, it returns to its bed; left on the floor, it stays there until the page is reloaded. Details below.
 - **The namecards:** a small fan of Ham's real cards lies on the desk. Touching it lifts one up in front of the camera while the room goes dim. Drag turns it, Space, a double tap or the button flips it, arrow keys, buttons or a swipe beside it change the design, and scrolling or pinching comes close enough to read the small print. "Open page" opens that card's page. Details below.
 - **Balcony:** clicking the glass door opens it. The visitor can walk out to the rail, look over the street and come back.
 - **Closet:** the folding doors open on Ham's clothes.
-- **Small objects:** plushies, cushions, the chair, bottles and other loose things react to a click with a small movement and a sound. They have no label.
+- **Small objects:** plushies, cushions, bottles and other loose things react to a click with a small movement and a sound. They have no label.
 - **Moving the view:** opening an object turns the camera in a time that fits the distance. A move across the whole room fades through dark instead.
 - **Desk fan:** clicking the fan toggles its rotor; it spins up and down smoothly. It has no label (`label: false`), only the hover hint.
 - **Lighting** follows Asia/Tokyo time (day and night).
@@ -47,6 +49,19 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 - `studio/namecards.ts` lays the fan and draws simple stand-ins in the cards' colours. `play/card-art.ts` loads the photographed faces, `play/namecards.ts` is the interaction, and `utils/card-turn.ts` the turning, shared with the card pages.
 - Nothing is downloaded until someone points at or touches the cards. Then the sheet with all sides comes first, the held card's two faces after it, and on computers the faces of the two neighbours. Faces that are no longer near are given back.
 - The faces are made by `scripts/namecards/make.sh`, see [namecard](namecard.md).
+
+## Things to hold
+
+- `play/hold.ts` holds any solid object: it brings the object over, darkens and blurs the room, and puts it back exactly where it was. Drag, arrow keys and buttons turn it; scroll, pinch, + and − come closer, towards the pointer. Touching it again on its way back picks it up from where it is.
+- A new thing is one entry in `play/held.ts`: the name of the object, where it is held, the direction to look, its size and its weight. Hold it out of the sun beam from the window, or pale things lose their detail. Add the id to `playIds`, `HeldId` and `floorplan.ts`, and its name to `room-copy.ts`.
+- Loose parts are optional. `studio/loose.ts` records which vertices of a merged mesh belong to a strap or a badge, and `play/loose-parts.ts` moves only those, so a bag stays at five meshes. Straps, the bow and the ribbon lag and sag, a touched badge tips and spins once, and the reflection slides over the plastic.
+- The held object borrows the small rim light of the camera shelf. Adding a light would rebuild every shader in the room.
+- The itabag is in `studio/itabag.ts`, with its trim, straps and zip in files next to it. Its stitches are geometry (`studio/stitches.ts`). The prints are the existing `itabag.avif`.
+
+## Walking
+
+- The eye is at 1.45 m and keeps 14 cm from everything in `floorplan.ts`. The window wall counts from the curtains, not from the glass. The beanbag is round, so the path between it, the low table and the shelf stays open.
+- `tests/room-ways.test.ts` walks to each corner of the room and stands up from the chair in every direction.
 
 ## Rules
 

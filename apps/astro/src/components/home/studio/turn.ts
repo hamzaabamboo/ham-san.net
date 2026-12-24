@@ -103,6 +103,17 @@ export const models = {
   heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
+const narrow: Partial<Record<Model, Triple>> = {
+  heroProjects: [-1.6, 1.18, 0.96],
+  heroNotes: [1.75, 1.22, -1],
+  heroHobbies: [1.72, 0.7, -0.92],
+  heroEvents: [3.05, 1.3, 1.02],
+  heroPhotos: [0.58, 1.42, 1.6],
+  heroAbout: [2.32, 1.12, 1.7],
+  heroContact: [-1.55, 1, 0.6],
+  heroTags: [1.75, 1.22, -1],
+  heroNow: [-1.45, 0.92, -0.55]
+};
 export type Target = {
   page: string;
   box: Box;
@@ -114,7 +125,8 @@ export type Target = {
 };
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
-  const { yaw, pitch, reach, aim, middle }: Angle = models[model];
+  const { yaw, pitch, reach, aim: usual, middle }: Angle = models[model];
+  const aim = (width / height < 1.05 && narrow[model]) || usual;
   return {
     yaw,
     pitch,

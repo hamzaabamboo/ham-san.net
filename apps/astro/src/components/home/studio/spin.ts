@@ -426,7 +426,7 @@ export const spin = (site: Site) => {
         if (lights.update(showing, month, delta, reduced)) moving = true;
       }
       const atLaptop =
-        outside &&
+        !outside ||
         (home ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45) : scene === 'projects');
       if (laptop?.update(atLaptop, delta, reduced)) moving = true;
       if (atLaptop && latest) {

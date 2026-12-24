@@ -371,7 +371,7 @@ export const keepsakes = async (room: Parts, print: (name: string) => THREE.Text
     roughness: 0.24,
     side: THREE.DoubleSide
   });
-  itabag(room, dyes, badges, [2.995, 0.076, -1.43], -1.45);
+  await itabag(room, dyes, badges, [2.995, 0.076, -1.43], -1.45);
   await pause();
   photobag(room, dyes, badges, [-0.06, 0, 1.66], Math.PI - 0.12);
   await pause();

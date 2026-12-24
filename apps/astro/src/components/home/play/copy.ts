@@ -1,8 +1,11 @@
+import { holdCopy } from './hold-copy';
+
 export const playCopy = {
   en: {
     exit: 'Back to the room',
     sound: 'Sound',
     openPage: 'Open page',
+    hold: holdCopy.en,
     dog: {
       intro:
         'Drag to turn it, scroll to come closer. Move over it to pet it. Space squeezes it, Enter lets it fall. On the floor, drag any part of it to pick it up or throw it.',
@@ -164,6 +167,7 @@ export const playCopy = {
     exit: '部屋に戻る',
     sound: '音',
     openPage: 'ページを開く',
+    hold: holdCopy.ja,
     dog: {
       intro:
         'ドラッグで向きを変え、スクロールで近づきます。上でマウスを動かすと撫でられます。スペースで握り、Enterで手を離します。床に落ちたら、好きなところをつかんで持ち上げたり投げたりできます。',
@@ -325,6 +329,7 @@ export const playCopy = {
     exit: 'กลับไปที่ห้อง',
     sound: 'เสียง',
     openPage: 'เปิดหน้าเว็บ',
+    hold: holdCopy.th,
     dog: {
       intro:
         'ลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อเข้าใกล้ เลื่อนเมาส์บนตัวเพื่อลูบ กด Space เพื่อบีบ กด Enter เพื่อปล่อยให้ตก พอตกถึงพื้นแล้ว ลากส่วนไหนก็ได้เพื่อหยิบขึ้นมาหรือโยน',

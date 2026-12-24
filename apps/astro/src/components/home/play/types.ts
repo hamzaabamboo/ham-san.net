@@ -14,7 +14,10 @@ export const playIds = [
   'juggling',
   'photos',
   'dog',
-  'namecard'
+  'namecard',
+  'itabag',
+  'photobag',
+  'cheerfan'
 ] as const;
 
 export type PlayId = (typeof playIds)[number];

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { clear } from './mattes';
+import { keepKit } from './loose';
 import type { Parts, Point } from './parts';
 import { cord, dye, sew, strap, type Dyes } from './dye';
 import { slab, tile } from './sculpt';
-import { border, gleam, pane, printed, tote } from './tote';
+import { border, pane, plastic, printed, tote } from './tote';
 
 const leather = 0x24262d;
 const lining = 0x23305c;
@@ -70,7 +70,7 @@ export const photobag = (
   at: Point,
   turn: number
 ) => {
-  const item = room.group('Photo itabag');
+  const item = room.group('Photo itabag', 'photobag');
   item.root.position.set(...at);
   item.root.rotation.y = turn;
   const cards = Array.from({ length: 10 }, (_, i) => {
@@ -139,5 +139,7 @@ export const photobag = (
     [0, 0, 0]
   );
   item.mesh(sew(cards), art, [0, 0, 0]);
-  item.mesh(gleam(bag, opening, 0.0066), clear(0xffffff, 0.13), [0, 0, 0]);
+  const { sheet, look } = plastic(bag, opening, 0.0066);
+  item.mesh(sheet, look, [0, 0, 0]);
+  keepKit(item.root, { plastic: look });
 };

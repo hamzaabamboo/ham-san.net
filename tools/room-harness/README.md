@@ -39,7 +39,7 @@ Bridge layout: the lead's Claude session talks to the Blender Lab extension `bl_
 
 ## Checks in a browser
 
-`tools/room-harness/browser/` measures a running site, local or live. `run.sh` opens one isolated headless browser through `agent-browser`, runs one check in it and closes it again. The built-in recorder of `agent-browser` is not needed.
+`tools/room-harness/browser/` measures a running site, local or live. `run.sh` opens one isolated headless browser through `agent-browser`, runs one check in it and closes it again. The built-in recorder of `agent-browser` is not needed. Each run has its own browser session and waits for another checkout's run to finish.
 
 ```sh
 tools/room-harness/browser/run.sh first-load http://127.0.0.1:4321/en --seconds 8 --out .scratch/first

@@ -10,6 +10,7 @@ export type HobbyTargetId =
   | 'penspinning'
   | 'kendama'
   | 'cardistry';
+export type HeldId = 'itabag' | 'photobag' | 'cheerfan';
 export type MusicChildId = 'trombone' | 'transcriptions';
 export type TargetId =
   | 'projects'
@@ -23,6 +24,8 @@ export type TargetId =
   | 'penlight'
   | 'nesoberi'
   | 'dog'
+  | 'chair'
+  | HeldId
   | 'light'
   | 'closet'
   | 'balcony'
@@ -48,6 +51,10 @@ export const targetDefinitions: TargetDefinition[] = [
   { id: 'juggling', path: 'hobbies' },
   { id: 'nesoberi', path: '', label: false },
   { id: 'dog', path: '' },
+  { id: 'chair', path: '' },
+  { id: 'itabag', path: '' },
+  { id: 'photobag', path: 'hobbies/photography' },
+  { id: 'cheerfan', path: 'events' },
   { id: 'light', path: '' },
   { id: 'fan', path: '', label: false },
   {
@@ -106,6 +113,7 @@ export const bind = (root: HTMLElement) => {
   const curtainButton = root.querySelector<HTMLButtonElement>('[data-room-curtains]');
   const curtainAuto = root.querySelector<HTMLButtonElement>('[data-room-curtains-auto]');
   const lieDownButton = root.querySelector<HTMLButtonElement>('[data-room-lie-down]');
+  const standButton = root.querySelector<HTMLButtonElement>('[data-room-stand]');
   const closetButton = root.querySelector<HTMLButtonElement>('[data-room-closet]');
   const playHud = root.querySelector<HTMLElement>('[data-room-play]');
   const playTitle = root.querySelector<HTMLElement>('[data-room-play-title]');
@@ -138,6 +146,7 @@ export const bind = (root: HTMLElement) => {
     !curtainButton ||
     !curtainAuto ||
     !lieDownButton ||
+    !standButton ||
     !closetButton ||
     !playHud ||
     !playTitle ||
@@ -180,6 +189,7 @@ export const bind = (root: HTMLElement) => {
     curtainButton,
     curtainAuto,
     lieDownButton,
+    standButton,
     closetButton,
     playHud,
     playTitle,

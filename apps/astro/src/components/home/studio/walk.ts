@@ -7,9 +7,7 @@ import type { TargetId } from './bindings';
 import type { PlaySession } from '../room-play';
 import { balconyDoor } from './door';
 import { entrance } from './shots';
-
-const threshold = -1.98;
-const doorwayX = -0.25;
+import { clearAt, girth, wayTo, type Spot } from './ways';
 
 type Actions = {
   enabled: () => boolean;
@@ -17,6 +15,8 @@ type Actions = {
   play: () => PlaySession | undefined;
   select: (id: TargetId) => void;
   escape: () => void;
+  seated: () => boolean;
+  rise: (toward: Spot) => void;
 };
 
 export const bindWalk = (
@@ -33,7 +33,7 @@ export const bindWalk = (
   const axis = new THREE.Vector3();
   let yaw = 0;
   let pitch = 0;
-  let route: THREE.Vector3[] = [];
+  let route: Spot[] = [];
   let pressed: { id: number; x: number; y: number; dragging: boolean } | undefined;
   let hover: PointerEvent | undefined;
   let lastCheck = 0;
@@ -46,12 +46,15 @@ export const bindWalk = (
     freeing = true;
     document.exitPointerLock();
   };
-  const release = () => {
-    free();
+  const halt = () => {
     pressed = undefined;
     keys.clear();
     world.keyboard.held.clear();
     route = [];
+  };
+  const release = () => {
+    free();
+    halt();
   };
   const visit = (eye: Point, aim: Point) => {
     view.eye.set(...eye);
@@ -84,35 +87,30 @@ export const bindWalk = (
     view.aim.copy(view.eye).addScaledVector(axis, 2);
     redraw();
   };
+  const { colliders } = world.navigation;
+  const [doorway, open] = [true, false].map((shut) =>
+    colliders.filter(({ id }) => (id === 'balcony-door') === shut)
+  );
+  const solids = () => (door.passable ? open : colliders);
   const move = (x: number, z: number) => {
-    const { bounds, colliders } = world.navigation;
-    const radius = 0.14;
-    const blocked = (a: number, b: number) =>
-      colliders.some(
-        (rect) =>
-          !(rect.id === 'balcony-door' && door.passable) &&
-          a > rect.minX - radius &&
-          a < rect.maxX + radius &&
-          b > rect.minZ - radius &&
-          b < rect.maxZ + radius
-      );
-    const nextX = THREE.MathUtils.clamp(view.eye.x + x, bounds.minX + radius, bounds.maxX - radius);
-    const nextZ = THREE.MathUtils.clamp(view.eye.z + z, bounds.minZ + radius, bounds.maxZ - radius);
-    const before = view.eye.clone();
-    if (!blocked(nextX, view.eye.z)) view.eye.x = nextX;
-    if (!blocked(view.eye.x, nextZ)) view.eye.z = nextZ;
-    if (before.distanceToSquared(view.eye) < 0.000001) route = [];
+    const { bounds } = world.navigation;
+    const walls = solids();
+    const nextX = THREE.MathUtils.clamp(view.eye.x + x, bounds.minX + girth, bounds.maxX - girth);
+    const nextZ = THREE.MathUtils.clamp(view.eye.z + z, bounds.minZ + girth, bounds.maxZ - girth);
+    const { x: beforeX, z: beforeZ } = view.eye;
+    if (clearAt(walls, nextX, view.eye.z)) view.eye.x = nextX;
+    if (clearAt(walls, view.eye.x, nextZ)) view.eye.z = nextZ;
+    if (Math.hypot(view.eye.x - beforeX, view.eye.z - beforeZ) < 0.001) route = [];
+    orient(0, 0);
+  };
+  const standAt = ({ x, z }: Spot) => {
+    view.eye.set(x, world.navigation.entry[1], z);
     orient(0, 0);
   };
   const head = (point: THREE.Vector3 | null) => {
     if (!point) return;
-    route = [point];
-    const inside = view.eye.z > threshold;
-    if (inside === point.z > threshold || !door.passable) return;
-    const doorway = [threshold + 0.42, threshold - 0.42].map(
-      (z) => new THREE.Vector3(doorwayX, 0, z)
-    );
-    route.unshift(...(inside ? doorway : doorway.reverse()));
+    if (actions.seated()) actions.rise(point);
+    route = wayTo(world.navigation.bounds, solids(), view.eye, { x: point.x, z: point.z });
   };
   const ndc = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
@@ -149,6 +147,7 @@ export const bindWalk = (
       return;
     event.preventDefault();
     if (down) {
+      if (event.repeat && actions.seated()) return;
       keys.add(key);
       route = [];
     } else keys.delete(key);
@@ -238,8 +237,18 @@ export const bindWalk = (
   return {
     reset,
     visit,
+    standAt,
+    solids,
+    halt,
+    ahead: (reach: number): Spot => ({
+      x: view.eye.x - Math.sin(yaw) * reach,
+      z: view.eye.z - Math.cos(yaw) * reach
+    }),
+    get yaw() {
+      return yaw;
+    },
     view,
-    inDoorway: () => Math.abs(view.eye.z - threshold) < 0.27,
+    inDoorway: () => !clearAt(doorway, view.eye.x, view.eye.z),
     lock,
     release,
     tick(now: number, dt: number) {
@@ -250,11 +259,13 @@ export const bindWalk = (
       const across = held('d') - held('a');
       const ahead = held('w') - held('s');
       if (across || ahead) {
-        const distance = (dt * 2.05) / Math.hypot(across, ahead);
-        move(
-          (Math.cos(yaw) * across - Math.sin(yaw) * ahead) * distance,
-          (-Math.sin(yaw) * across - Math.cos(yaw) * ahead) * distance
-        );
+        const x = Math.cos(yaw) * across - Math.sin(yaw) * ahead;
+        const z = -Math.sin(yaw) * across - Math.cos(yaw) * ahead;
+        const long = Math.hypot(across, ahead);
+        if (actions.seated())
+          return actions.rise({ x: view.eye.x + x / long, z: view.eye.z + z / long });
+        const distance = (dt * 2.05) / long;
+        move(x * distance, z * distance);
       } else if (route.length) {
         const x = route[0].x - view.eye.x;
         const z = route[0].z - view.eye.z;

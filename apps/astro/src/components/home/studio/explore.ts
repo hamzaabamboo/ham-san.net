@@ -2,11 +2,15 @@ import * as THREE from 'three';
 import { isPlayable, startPlay, type PlayId, type PlaySession } from '../room-play';
 import { targetDefinitions, type Bindings, type TargetId } from './bindings';
 import { kennelOf, openKennel } from '../play/kennel';
+import { wakeSound } from '../play/tone';
 import { bindContent } from './content';
 import { bindTargets } from './targets';
 import { bindWalk } from './walk';
+import { pageInert } from './page-inert';
+import { bindSeats } from './seats';
 import { stopOf } from './turn';
 import { effort, entrance, shot, mixShot, type Shot } from './shots';
+import type { Spot } from './ways';
 import type { World } from './world';
 import type { Switches } from './switches';
 
@@ -29,6 +33,7 @@ export const explore = (
     entry,
     lightControl,
     lieDownButton,
+    standButton,
     closetButton,
     signal,
     reticle,
@@ -45,7 +50,6 @@ export const explore = (
   } = ui;
   const canvas = renderer.domElement;
   let entered = false;
-  let resting = false;
   let reading = false;
   let active: Shot = entrance();
   let fixed: Shot | undefined;
@@ -76,7 +80,7 @@ export const explore = (
     brisk: boolean;
     complete?: () => void;
   } | null = null;
-  const free = () => entered && !reading && !resting && !play;
+  const free = () => entered && !reading && !seats.lying && !play;
   const enabled = () => free() && !transition;
   const content = bindContent(ui, () => {
     reading = false;
@@ -108,34 +112,31 @@ export const explore = (
       play: () => (play?.active ? play.session : undefined),
       escape: () => {
         if (play) stopPlay();
-        else if (resting) rest();
         else if (reading || panel.open) content.closePanel();
+        else if (seats.lying || seats.sitting) getUp();
         else exit();
-      }
+      },
+      seated: () => seats.sitting,
+      rise: (toward) => getUp(toward)
     },
     redraw
   );
 
-  let inertElements: HTMLElement[] = [];
-  const setPageInert = (inert: boolean) => {
-    inertElements.forEach((element) => element.removeAttribute('inert'));
-    inertElements = [];
-    if (!inert) return;
-    let current: HTMLElement = root;
-    while (current.parentElement && current !== document.body) {
-      Array.from(current.parentElement.children).forEach((sibling) => {
-        if (sibling !== current && sibling instanceof HTMLElement && !sibling.hasAttribute('inert'))
-          inertElements.push(sibling);
-      });
-      current = current.parentElement;
-    }
-    inertElements.forEach((element) => element.setAttribute('inert', ''));
-  };
+  const seats = bindSeats(
+    ui,
+    world,
+    walk,
+    () => {
+      renderer.shadowMap.needsUpdate = true;
+    },
+    redraw
+  );
+  const setPageInert = pageInert(root);
 
-  const move = (complete?: () => void) => {
-    const to = entered ? (fixed ?? walk.view) : undefined;
+  const place = () => (entered ? (fixed ?? seats.lying ?? walk.view) : undefined);
+  const move = (complete?: () => void, brisk = Boolean(fixed)) => {
+    const to = place();
     const work = to ? effort(active, to) : Infinity;
-    const brisk = Boolean(fixed);
     const flying = Boolean(tour && (!to || active.frame)) && !brisk;
     const duration = flying
       ? flight
@@ -218,30 +219,23 @@ export const explore = (
     }
     move(() => void content.loadContent(id, page));
   };
-  const standUp = () => {
-    resting = false;
+  const getUp = (toward?: Spot) => {
+    seats.leave(toward);
     fixed = undefined;
-    lieDownButton.setAttribute('aria-pressed', 'false');
-    delete root.dataset.roomResting;
+    move();
   };
   const rest = () => {
-    if (resting) {
-      standUp();
-      move();
-      return;
-    }
+    if (seats.lying) return getUp();
     if (!enabled()) return;
-    walk.release();
-    resting = true;
-    lieDownButton.setAttribute('aria-pressed', 'true');
-    root.dataset.roomResting = 'true';
-    fixed = shot([1.895, 0.49, 0.527], [-1.56, 1.07, -0.91], 64, 0.045, 0.16, 0);
-    move(() => {
-      hint.textContent = window.matchMedia('(pointer: coarse)').matches
-        ? copy.mobileResting
-        : copy.resting;
-      hint.hidden = false;
-    });
+    seats.lieDown();
+    fixed = undefined;
+    move(undefined, true);
+  };
+  const sit = () => {
+    if (seats.sitting) return getUp();
+    seats.sit();
+    fixed = undefined;
+    move(undefined, true);
   };
 
   const seen = new THREE.Vector3();
@@ -252,7 +246,7 @@ export const explore = (
     const { x, y, z } = seen.set(...position).project(camera);
     if (enabled() && Math.abs(x) < 0.7 && Math.abs(y) < 0.9 && z < 1) return;
     const words = hint.textContent;
-    if (resting) standUp();
+    seats.leave();
     walk.release();
     walk.visit(eye, position);
     move(() => {
@@ -299,6 +293,7 @@ export const explore = (
 
   function select(id: TargetId) {
     if (!free()) return;
+    if (id === 'chair') return sit();
     walk.release();
     if (id === 'light') switches.light();
     else if (id === 'closet') switches.toggleCloset();
@@ -314,6 +309,7 @@ export const explore = (
 
   const enter = (from: HTMLElement | null, then?: TargetId) => {
     if (entered) return;
+    wakeSound();
     entered = true;
     visit += 1;
     source = from;
@@ -358,7 +354,7 @@ export const explore = (
     const stop = id && stops[id];
     if (id === 'light') switches.light();
     else if (id === 'fan') switches.toggleFan();
-    else if (!id || id === 'nesoberi') targets.poke();
+    else if (!id || id === 'nesoberi' || id === 'chair') targets.poke();
     else if (stop) tour?.(stop);
     else enter(null, id);
     redraw();
@@ -371,7 +367,9 @@ export const explore = (
     walk.release();
     clearPlay();
     if (reading || panel.open) content.closePanel();
-    standUp();
+    seats.leave();
+    seats.tuckIn();
+    fixed = undefined;
     reading = false;
     delete root.dataset.roomEntered;
     delete root.dataset.roomExamine;
@@ -393,7 +391,7 @@ export const explore = (
         if (!entered || !targetDefinitions.some((item) => item.id === id)) return;
         event.preventDefault();
         if (play || reading) return;
-        if (resting) standUp();
+        if (seats.lying) seats.leave();
         if (id === 'photos') inspect(id);
         else select(id);
       },
@@ -431,6 +429,7 @@ export const explore = (
     { signal }
   );
   lieDownButton.addEventListener('click', rest, { signal });
+  standButton.addEventListener('click', () => getUp(), { signal });
   closetButton.addEventListener('click', useCloset, { signal });
   exitButton.addEventListener('click', exit, { signal });
   signal.addEventListener('abort', () => {
@@ -461,6 +460,7 @@ export const explore = (
     pose(now: number, delta: number, base: Shot, reduced: boolean) {
       walk.tick(now, delta);
       targets.tick(delta);
+      seats.tick(delta, reduced);
       finish(delta);
       if (play?.active) {
         play.session.update(delta);
@@ -468,7 +468,7 @@ export const explore = (
         canvas.style.cursor = play.session.cursor ?? 'none';
         if (play.session.casts) renderer.shadowMap.needsUpdate = true;
       }
-      const to = entered ? (fixed ?? walk.view) : base;
+      const to = place() ?? base;
       if (transition) {
         const passed = reduced ? 1 : (now - transition.started) / transition.duration;
         const t = transition.brisk

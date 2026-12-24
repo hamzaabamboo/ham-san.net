@@ -20,6 +20,9 @@ const getRoomTarget = (object: THREE.Object3D): TargetId | undefined => {
   return undefined;
 };
 
+const quiet = new Set<TargetId>(['dog', 'chair', 'itabag', 'photobag', 'cheerfan']);
+const lifted = new Set<TargetId>(['dog', 'namecard', 'itabag', 'photobag', 'cheerfan']);
+
 const isShown = (object: THREE.Object3D | null): boolean =>
   !object || (object.visible && isShown(object.parent));
 
@@ -66,7 +69,7 @@ export const bindTargets = (
     label.setAttribute('aria-label', nameOf(target.id));
     label.className = 'room-target-label';
     label.dataset.roomTargetLabel = target.id;
-    if (isHobbyTarget(target.id) || target.id === 'dog') label.dataset.roomTargetMarker = '';
+    if (isHobbyTarget(target.id) || quiet.has(target.id)) label.dataset.roomTargetMarker = '';
     label.textContent = nameOf(target.id);
     label.addEventListener('pointerenter', () => setHint(target.id));
     label.addEventListener('pointerleave', () => setHint());
@@ -241,17 +244,21 @@ export const bindTargets = (
         ? copy.toggle
         : target === 'nesoberi'
           ? copy.pat
-          : target === 'dog' || target === 'namecard'
+          : target && lifted.has(target)
             ? copy.lift
-            : target === 'closet'
-              ? controls.closet
-                ? copy.closetClose
-                : copy.closetOpen
-              : target === 'balcony'
-                ? controls.balcony
-                  ? copy.balconyClose
-                  : copy.balconyOpen
-                : copy.look;
+            : target === 'chair'
+              ? root.hasAttribute('data-room-seated')
+                ? copy.getUp
+                : copy.sit
+              : target === 'closet'
+                ? controls.closet
+                  ? copy.closetClose
+                  : copy.closetOpen
+                : target === 'balcony'
+                  ? controls.balcony
+                    ? copy.balconyClose
+                    : copy.balconyOpen
+                  : copy.look;
     hint.textContent = target ? `${nameOf(target)} · ${action}` : '';
     hint.hidden = !target;
   };

@@ -1,7 +1,7 @@
 import { boxOf, pageOf } from './room-pages';
+import { keptFlow } from './room-flows';
 import type { Box, Model, Target } from './studio/turn';
 
-const kept = 'room-pages';
 const corners: Record<string, { model: Model; scene?: Model }> = {
   projects: { model: 'heroProjects', scene: 'projects' },
   notes: { model: 'heroNotes', scene: 'notes' },
@@ -15,9 +15,8 @@ const corners: Record<string, { model: Model; scene?: Model }> = {
 
 export const wantsCorners = (root: HTMLElement) => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return false;
-  const asked = new URLSearchParams(location.search).get('pages');
-  if (asked) sessionStorage.setItem(kept, asked);
-  const on = sessionStorage.getItem(kept) === 'corner';
+  const flow = new URLSearchParams(location.search).get('flow') ?? keptFlow();
+  const on = Boolean(flow) && flow !== 'now';
   root.toggleAttribute('data-room-corners', on);
   return on;
 };

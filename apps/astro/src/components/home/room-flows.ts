@@ -7,6 +7,8 @@ type HomePage = ReturnType<typeof homePage>;
 const flows: Flow[] = ['turns', 'menu', 'hero'];
 const kept = 'room-flow';
 
+export const keptFlow = () => sessionStorage.getItem(kept);
+
 export const flowOf = (root: HTMLElement): Flow | undefined => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return undefined;
   const asked = new URLSearchParams(location.search).get('flow');
