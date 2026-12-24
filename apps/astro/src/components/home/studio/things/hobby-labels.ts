@@ -17,7 +17,7 @@ const spots: Spot[] = [
   { id: 'kendama', at: [2.245, top, -0.575], turn: facing, flat: true },
   { id: 'yoyo', at: [1.93, top, -0.312], turn: facing, flat: true },
   { id: 'penspinning', at: [2.036, top, -0.4], turn: facing, flat: true },
-  { id: 'cardistry', at: [1.686, top, -0.494], turn: facing, flat: true },
+  { id: 'cardistry', at: [1.712, top, -0.449], turn: facing, flat: true },
   { id: 'darts', at: [0.79, 1.071, -1.478], turn: 0, flat: false, size: 2.3 },
   { id: 'juggling', at: [0.92, 0.094, -1.478], turn: 0, flat: false, size: 2.3 }
 ];
