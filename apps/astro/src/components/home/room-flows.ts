@@ -176,6 +176,14 @@ export const flowPage = (
     flow === 'hero'
       ? heroOrder.flatMap((id) => found.filter((chapter) => chapter.id === id))
       : found;
+  if (flow === 'hero') {
+    const rank = (id: string) => heroOrder.indexOf(sharing[id] ?? id);
+    const inOrder = [...found].sort((a, b) => rank(a.id) - rank(b.id));
+    inOrder.reduce((last, next) => {
+      last.section.after(next.section);
+      return next;
+    });
+  }
   const dots =
     flow === 'hero'
       ? chapters.map(({ section }, i) => {

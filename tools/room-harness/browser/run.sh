@@ -9,6 +9,7 @@ for _ in $(seq 1 60); do
 done
 export AGENT_BROWSER_SESSION=room-check-$$
 export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio,--use-angle=metal,--enable-gpu"
+[ -z "${NO3D:-}" ] || AGENT_BROWSER_ARGS="$AGENT_BROWSER_ARGS,--disable-3d-apis"
 unset AGENT_BROWSER_HEADED || true
 trap 'agent-browser close >/dev/null 2>&1 || true' EXIT
 for _ in 1 2 3; do

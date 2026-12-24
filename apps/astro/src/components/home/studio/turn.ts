@@ -122,11 +122,18 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
   heroProjects: { aim: [-1.79, 0.98, 0.38], back: 1.12 },
   heroNotes: { height: 1.06 },
   heroHobbies: { height: 0.74 },
-  heroEvents: { aim: [3.05, 1.3, 1.03] },
+  heroEvents: { aim: [3.05, 1.3, 0.88] },
   heroPhotos: { aim: [1.28, 0.46, 1.4], back: 1.14 },
   heroAbout: { height: 1.12 },
   heroContact: { aim: [-1.79, 1, 0.42], back: 1.34 },
   heroTags: { height: 0.8 }
+};
+const tall: Partial<Record<Model, Angle>> = {
+  heroProjects: hero(92, [-1.6, 0.64, 0.8], 4.1, 14),
+  heroHobbies: hero(-50, [1.62, 0.74, -1.01], 3.75, 18),
+  heroNotes: hero(-58, [1.47, 0.9, -0.93], 3.5, 14),
+  heroEvents: hero(-93, [3.05, 1.12, 1.05], 2.7, 10),
+  heroPhotos: hero(183, [1.4, 0.46, 1.4], 4.7, 28)
 };
 const narrowAim = (model: Model, usual: Triple): Triple => {
   const { aim, height = usual[1] } = narrow[model] ?? {};
@@ -145,8 +152,9 @@ export type Target = {
 };
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
-  const { yaw, pitch, reach, aim: usual, middle }: Angle = models[model];
-  const upright = width / height < 1.05;
+  const whole = box.side > width * 1.9 ? tall[model] : undefined;
+  const { yaw, pitch, reach, aim: usual, middle }: Angle = whole ?? models[model];
+  const upright = !whole && width / height < 1.05;
   const aim = upright ? narrowAim(model, usual) : usual;
   return {
     yaw,

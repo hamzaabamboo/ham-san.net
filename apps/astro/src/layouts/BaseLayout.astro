@@ -9,10 +9,11 @@ import '../index.css';
 const lang = getLangFromUrl(Astro.url);
 const { title = 'Ham', description, image } = Astro.props;
 const { origin } = Astro.site ?? Astro.url;
-const canonicalUrl = `${origin}${Astro.url.pathname}${Astro.url.search}`;
+const pathname = Astro.url.pathname.replace(/\/+$/, '');
+const canonicalUrl = `${origin}${pathname}`;
 const socialImage = new URL(image ?? '/og-default.png', origin).href;
 const siteName = 'Ham';
-const localePath = Astro.url.pathname.replace(/^\/[^/]+/, '');
+const localePath = pathname.replace(/^\/[^/]+/, '');
 const alternateLocales = Object.keys(languages);
 const alternateUrl = (code: string) => `${origin}/${code}${localePath}${Astro.url.search}`;
 

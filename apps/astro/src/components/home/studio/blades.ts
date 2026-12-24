@@ -22,6 +22,7 @@ const createHalos = (blades: Map<Blade, THREE.Box3>) => {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    premultipliedAlpha: true,
     uniforms: { time: { value: 0 } },
     vertexShader: `
       varying vec2 at;
@@ -37,7 +38,7 @@ const createHalos = (blades: Map<Blade, THREE.Box3>) => {
       varying vec3 tint;
       void main() {
         float falloff = max(0., 1. - length(vec2(at.x, sign(at.y) * max(0., abs(at.y) * 1.5 - .5))));
-        gl_FragColor = vec4(tint * falloff * falloff * 1.1, 1.);
+        gl_FragColor = vec4(tint * falloff * falloff * 1.1, 0.);
       }`
   });
   const halos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, blades.size);

@@ -34,8 +34,9 @@ const scenes: Record<string, { model: Model; scene?: Model }> = {
 export const wantsCorners = (root: HTMLElement) => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return false;
   const flow = keptFlow();
-  const on = Boolean(flow) && flow !== 'now';
+  const on = Boolean(flow) && flow !== 'now' && !root.hasAttribute('data-room-broken');
   root.toggleAttribute('data-room-corners', on);
+  document.documentElement.toggleAttribute('data-corners', on);
   return on;
 };
 

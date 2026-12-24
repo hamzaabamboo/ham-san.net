@@ -177,6 +177,8 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       base = turning.table.pose(target, dt, reduced, pointer, viewportWidth, viewportHeight);
       if (world.arriving || !turning.table.steady) stir();
       if (turning.table.travelling || room?.moving) calm.moved();
+      if (root.hasAttribute('data-room-leaping') !== turning.table.leaping)
+        root.toggleAttribute('data-room-leaping', turning.table.leaping);
       const waiting = target.model ? !turning.resting : !reduced || !turning.resting;
       if (waiting) redraw();
       if (target.model && !dirty && !busy) return;

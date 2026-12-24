@@ -135,8 +135,9 @@ export type Glyph = { shapes: THREE.Shape[]; left: number };
 export const traceWords = (words: string) => {
   const canvas = document.createElement('canvas');
   const pen = canvas.getContext('2d', { willReadFrequently: true })!;
+  const dense = /\p{Script=Han}/u.test(words);
   const style = () => {
-    face(pen, size, 800, 0.045);
+    face(pen, size, dense ? 600 : 800, dense ? 0 : 0.045);
     pen.textBaseline = 'alphabetic';
   };
   style();

@@ -126,6 +126,14 @@
   }
 }
 
+:root:has(.room-tour[data-home-flow='hero']) :is(.front-words, .front-actions) {
+  transition: translate 420ms var(--ease);
+}
+
+:root:has(.room-tour[data-home-flow='hero'][data-room-leaping]) :is(.front-words, .front-actions) {
+  translate: 0 calc(100% + var(--front-edge) + 9.6rem);
+}
+
 .flow-switch {
   position: fixed;
   z-index: 50;
@@ -206,8 +214,7 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
   grid-column: 2;
 }
 
-:root:has(.room-tour[data-room-corners]):not(:has([data-room-broken]))
-  .masthead-title[data-in-room] {
+:root:has(.room-tour[data-room-corners]) .masthead-title[data-in-room] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -216,10 +223,7 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
   white-space: nowrap;
 }
 
-:root:has(.room-tour[data-room-corners]):not(:has([data-room-broken]))
-  .masthead
-  .masthead-title[data-in-room]
-  + .masthead-lede {
+:root:has(.room-tour[data-room-corners]) .masthead .masthead-title[data-in-room] + .masthead-lede {
   grid-column: 1;
   grid-row: 1 / span 3;
   align-self: start;

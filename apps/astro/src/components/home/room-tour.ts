@@ -109,6 +109,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const asked = waiting || root.hasAttribute('data-room-entered');
     broken = true;
     root.dataset.roomBroken = '';
+    wantsCorners(root);
     wait(false);
     delete root.dataset.roomLive;
     root.toggleAttribute('data-room-refused', asked);
@@ -172,6 +173,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         restored() {
           broken = false;
           delete root.dataset.roomBroken;
+          wantsCorners(root);
           delete root.dataset.roomRefused;
           goLive();
           showButtons();

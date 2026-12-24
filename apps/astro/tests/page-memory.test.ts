@@ -80,4 +80,47 @@ describe('pageMemory', () => {
     for (const path of ['/1', '/2', '/3', '/1']) await answer(ask(path), render);
     expect(times()).toBe(4);
   });
+
+  it('does not leave later visitors behind a render that never ends', async () => {
+    let clock = 0;
+    const answer = pageMemory(1e6, () => clock);
+    void answer(ask('/en'), () => new Promise<Response>(() => undefined));
+    clock = 15_000;
+    expect(await read(await answer(ask('/en'), async () => page('fresh')))).toBe('fresh');
+    expect(await read(await answer(ask('/en'), async () => page('again')))).toBe('fresh');
+  });
+
+  it('keeps the other pages when one is too large to keep', async () => {
+    const answer = pageMemory(60);
+    const { render, times } = counted(() => page('small'));
+    await answer(ask('/small'), render);
+    const noise = Array.from({ length: 400 }, (_, i) =>
+      String.fromCharCode(33 + ((i * i * 7) % 90))
+    );
+    await answer(ask('/large'), async () => page(noise.join('')));
+    await answer(ask('/small'), render);
+    expect(times()).toBe(1);
+  });
+
+  it('never keeps a page that sets a cookie', async () => {
+    const answer = pageMemory();
+    const { render, times } = counted(() => {
+      const response = page('mine');
+      response.headers.set('set-cookie', 'a=b');
+      return response;
+    });
+    await answer(ask('/en'), render);
+    await answer(ask('/en'), render);
+    expect(times()).toBe(2);
+  });
+
+  it('answers a header check from memory without a body', async () => {
+    const answer = pageMemory();
+    const { render, times } = counted(() => page('body'));
+    await answer(ask('/en'), render);
+    const head = await answer(ask('/en', { method: 'HEAD' }), render);
+    expect(await head.text()).toBe('');
+    expect(head.headers.get('cdn-cache-control')).toContain('max-age=60');
+    expect(times()).toBe(1);
+  });
 });

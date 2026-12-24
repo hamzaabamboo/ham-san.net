@@ -15,13 +15,15 @@ const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
 const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
 const stop = roomStops[corner];
-const spelled: Partial<Record<RoomModelName, string>> = {
-  notes: t('common.note'),
+const sayingTheSame: Partial<Record<RoomModelName, string>> = {
+  notes: t('note.notes'),
   hobbies: t('common.hobbies'),
   photos: t('photos.title'),
-  tags: t('common.tags')
+  tags: t('common.tags'),
+  contact: t('contact.hero-title')
 };
-const inRoom = import.meta.env.PUBLIC_ROOM_FREE_VIEW && !embedded && spelled[corner] === heading;
+const inRoom =
+  import.meta.env.PUBLIC_ROOM_FREE_VIEW && !embedded && sayingTheSame[corner] === heading;
 ---
 
 <header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead>

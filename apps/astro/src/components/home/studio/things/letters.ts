@@ -139,10 +139,11 @@ export const letters = (
       made.forEach(({ word }) => (word.visible = word === active.word));
       active.glyphs.forEach((glyph, i) => {
         const grown = done ? 1 : spring((age - 0.25 - i * stagger) / pop);
+        glyph.visible = grown > 0;
         if (spot.ceiling) {
           glyph.position.y = (1 - grown) * 0.9;
           glyph.rotation.y = resting ? 0 : Math.sin(seconds * 1.6 + i * 1.7) * 0.3 * calm;
-        } else glyph.scale.set(1, Math.max(0.001, grown), 1);
+        } else glyph.scale.set(1, Math.max(0.01, grown), 1);
       });
       if (!done || (spot.ceiling && !resting)) changed();
       return !done;
