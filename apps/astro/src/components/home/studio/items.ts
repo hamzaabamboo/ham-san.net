@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { roomBlob } from './files';
-import { sewBeanbag } from './seams';
 import type { Point } from './parts';
 
 type Placement = {
@@ -84,9 +83,9 @@ export const furnish = async (room: THREE.Object3D, file: string, placements: Pl
       const { material } = object;
       if (!(material instanceof THREE.MeshStandardMaterial)) return;
       if (material.map) material.map.anisotropy = 4;
+      if (id === 'chair') material.color.set(0xf2dbca);
     });
     holder.add(item);
-    if (id === 'beanbag') sewBeanbag(item);
     holder.position.set(...at);
     holder.rotation.set(...(spin ?? ([0, turn, 0] as Point)));
     holder.scale.setScalar(height);

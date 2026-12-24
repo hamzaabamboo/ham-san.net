@@ -266,12 +266,42 @@ const cameraShelfThings = (room: Parts) => {
   shell.root.position.set(0.265, 1.405, 1.74);
   shell.root.rotation.y = 0.35;
   shell.box(white, [0, 0, 0], [0.17, 0.078, 0.145], 0.018, 6);
-  shell.drum(matte(0x17181a), [0.032, 0, -0.074], 0.033, 0.012, 'z', 48);
+  const cap = matte(0x17181a, 0.55);
+  shell.mesh(
+    lathe(
+      [
+        [0.0001, 0.0125],
+        [0.0285, 0.0125],
+        [0.0296, 0.0148],
+        [0.0335, 0.0148],
+        [0.0352, 0.0128],
+        [0.0356, 0.0096],
+        [0.0356, -0.004]
+      ],
+      64
+    ).rotateX(-Math.PI / 2),
+    cap,
+    [0.032, 0, -0.072]
+  );
+  shell.box(matte(0xc9c9c5, 0.6), [0.012, 0.0386, -0.03], [0.078, 0.0016, 0.034], 0.0007);
+  shell.box(matte(0x9fa09d, 0.7), [0.012, 0.0394, -0.0405], [0.07, 0.0008, 0.008], 0.0003);
   for (let row = 0; row < 7; row++)
     for (const column of [-0.036, 0, 0.036])
       shell.box(matte(0x2a2b2e), [0.0852, -0.021 + row * 0.007, column], [0.001, 0.0028, 0.03]);
-  for (let i = 0; i < 4; i++)
-    shell.drum(matte(0xdadad8), [-0.045 + i * 0.016, 0.0395, 0.02], 0.0052, 0.002, 'y', 20);
+  const key = matte(0xe9e9e6, 0.35);
+  shell.drum(key, [-0.03, 0.0396, 0.03], 0.0135, 0.0026, 'y', 40);
+  shell.drum(white, [-0.03, 0.0412, 0.03], 0.0056, 0.0022, 'y', 28);
+  for (const [x, z] of [
+    [-0.052, 0.012],
+    [-0.056, 0.036],
+    [-0.012, 0.05]
+  ])
+    shell.drum(key, [x, 0.0394, z], 0.0048, 0.0024, 'y', 20);
+  for (const x of [-0.062, 0.062])
+    for (const z of [-0.05, 0.05]) shell.drum(cap, [x, -0.0405, z], 0.0062, 0.005, 'y', 20);
+  projector.drum('steel', [0.265, 1.338, 1.77], 0.0155, 0.03, 'y', 32);
+  projector.drum('steel', [0.265, 1.318, 1.77], 0.0125, 0.012, 'y', 32);
+  projector.mesh(new THREE.SphereGeometry(0.0072, 20, 14), white, [0.265, 1.358, 1.77]);
 
   const bands = room.group('Wristbands', 'events');
   [0xf6d92f, 0xa9cf3f, 0xf29ab8].forEach((tint, i) => {

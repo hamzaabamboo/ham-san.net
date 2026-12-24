@@ -8,6 +8,12 @@ const lowTable = (room: Parts) => {
   const table = room.group('Low table');
   const top = table.box('laminate', [1.985, 0.332, -0.61], [0.62, 0.056, 0.62], 0.004, 3);
   top.name = 'Low table top';
+  for (const side of [-1, 1]) {
+    table.box('enamel', [1.985, 0.3563, -0.61 + side * 0.31], [0.6, 0.0011, 0.0006]);
+    table.box('enamel', [1.985 + side * 0.31, 0.3563, -0.61], [0.0006, 0.0011, 0.6]);
+    table.box('steel', [1.985, 0.3042, -0.61 + side * 0.282], [0.508, 0.0014, 0.054]);
+    table.box('steel', [1.985 + side * 0.282, 0.3042, -0.61], [0.054, 0.0014, 0.508]);
+  }
   for (const x of [-1, 1]) {
     for (const z of [-1, 1])
       table.box(

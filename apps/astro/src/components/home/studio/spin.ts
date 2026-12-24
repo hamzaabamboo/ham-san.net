@@ -348,6 +348,8 @@ export const spin = (site: Site) => {
     ]);
     built = true;
     redraw();
+    if (document.querySelector('[data-room-corners]'))
+      await title.prepare((group) => ready(group, scene));
   };
 
   const pointed = (place: number) => {

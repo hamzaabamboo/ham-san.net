@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pause } from '../parts';
 import type { Model } from '../turn';
 import { traceWords } from './trace';
 
@@ -81,6 +82,7 @@ export const letters = (names: Partial<Record<Model, string>>, changed: () => vo
       word.add(holder);
       return holder;
     });
+    word.visible = false;
     root.add(word);
     const entry = { word, glyphs: letterGroups };
     made.set(model, entry);
@@ -89,6 +91,14 @@ export const letters = (names: Partial<Record<Model, string>>, changed: () => vo
 
   return {
     root,
+    async prepare(ready: (group: THREE.Object3D) => Promise<unknown>) {
+      for (const model of Object.keys(names) as Model[]) {
+        await pause();
+        const entry = made.get(model) ?? make(model);
+        if (!entry || entry.word.visible) continue;
+        await ready(entry.word);
+      }
+    },
     update(model: Model | undefined, seconds: number, delta: number, reduced: boolean) {
       if (model !== shown) {
         shown = model;
