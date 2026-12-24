@@ -8,7 +8,7 @@ import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { fetchNoteList, noteDateOf } from './note-list';
 import { getPhotoCatalog } from './photo-catalog';
-import { requireProjects } from './project-groups';
+import { PROJECT_LIMIT, requireProjects } from './project-groups';
 
 export type RoomProject = {
   slug: string;
@@ -41,7 +41,7 @@ const dated = (value?: string | null) => value?.slice(0, 10) ?? '';
 
 const readProjects = async (locale: Languages) => {
   const { projects } = await withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 100 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
   );
   return (projects ?? [])
     .map((project) => pickLocale(project, locale))

@@ -6,7 +6,8 @@ import { useTranslations, validateLocale } from '~/i18n/utils';
 import { withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { projectMonogram } from '~/utils/monogram';
-import { groupProjectsByActivity, requireProjects } from '~/utils/project-groups';
+import { effortCopy, groupProjectsByEffort, workDaysLabel } from '~/utils/project-effort';
+import { PROJECT_LIMIT, requireProjects } from '~/utils/project-groups';
 import MainLayout from '~/layouts/MainLayout.astro';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import '~/styles/projects.css';
@@ -24,7 +25,7 @@ let projectsUnavailable = false;
 
 try {
   const data = await withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 100 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
   );
   projects = (data?.projects ?? []).map((p) => pickLocale(p, locale)).filter((p: any) => !!p);
 } catch {
@@ -34,7 +35,12 @@ try {
 const t = useTranslations(locale);
 const pageTitle = `${t('common.projects')} | ${t('common.name')}`;
 
-const { active: activeProjects, inactive: inactiveProjects } = groupProjectsByActivity(projects);
+const copy = effortCopy(t);
+const groups = groupProjectsByEffort(projects);
+const efforts = groups.flatMap(({ effort, projects: items }) =>
+  effort ? [{ effort, count: items.length }] : []
+);
+let shown = 0;
 const langOf = (project: { locale?: string | null }) =>
   project.locale && project.locale !== locale ? project.locale : undefined;
 const yearPartFormatter = new Intl.DateTimeFormat(locale, {
@@ -110,6 +116,30 @@ if (projectsUnavailable) {
               />
             </label>
           </form>
+          {efforts.length > 0 && (
+            <div class="chip-row" role="group" aria-label={t('project.filter-effort')}>
+              <button
+                type="button"
+                class="chip"
+                data-facet="effort"
+                data-value=""
+                aria-pressed="true"
+              >
+                {t('project.filter-effort-all')} <span data-facet-count>{projects.length}</span>
+              </button>
+              {efforts.map(({ effort, count }) => (
+                <button
+                  type="button"
+                  class="chip"
+                  data-facet="effort"
+                  data-value={effort}
+                  aria-pressed="false"
+                >
+                  {copy[effort].label} <span data-facet-count>{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div class="chip-row" role="group" aria-label={t('project.filter-tech')}>
             <button type="button" class="chip" data-facet="tech" data-value="" aria-pressed="true">
               {t('project.filter-all')} <span data-facet-count>{projects.length}</span>
@@ -147,110 +177,100 @@ if (projectsUnavailable) {
           {t('project.none')}
         </p>
 
-        {activeProjects.length > 0 && (
-          <section aria-labelledby="active-projects" data-instant-group>
-            <h2 class="section-title" id="active-projects" tabindex="-1">
-              {t('project.active')} <small data-group-count>{activeProjects.length}</small>
-            </h2>
-            <div class="project-grid">
-              {activeProjects.map((project, index) => {
-                const picture =
-                  project.media?.[0]?.url &&
-                  resolveMedia(project.media[0], 640, import.meta.env.PUBLIC_API_URL);
-                const small =
-                  picture && resolveMedia(project.media[0], 160, import.meta.env.PUBLIC_API_URL);
-                return (
-                  <a
-                    class="project-tile"
-                    href={`/${locale}/projects/${project.slug}`}
-                    data-item
-                    data-words={wordsOf(project)}
-                    data-tech={techOf(project).join('|')}
-                  >
-                    <span class="project-tile-picture">
-                      <span aria-hidden="true">{projectMonogram(project.title)}</span>
-                      {picture && (
-                        <img
-                          src={picture.src}
-                          srcset={
-                            small?.width && picture.width && small.width < picture.width
-                              ? `${small.src} ${small.width}w, ${picture.src} ${picture.width}w`
-                              : undefined
-                          }
-                          sizes={
-                            index === 0
-                              ? '(max-width: 720px) 92vw, 40rem'
-                              : '(max-width: 720px) 7rem, 40rem'
-                          }
-                          alt=""
-                          width={picture.width ?? 960}
-                          height={picture.height ?? 540}
-                          loading={index < 2 ? 'eager' : 'lazy'}
-                          onerror="this.remove()"
-                        />
-                      )}
-                    </span>
-                    <span class="project-tile-head">
-                      <h3>{project.title}</h3>
-                      <span>{yearLabel(project.date?.slice(0, 4))}</span>
-                    </span>
-                    <span class="project-tile-text" lang={langOf(project)}>
-                      {project.description}
-                    </span>
-                    {techOf(project).length > 0 && (
-                      <span class="project-tile-tech">
-                        {techOf(project).slice(0, 4).join(', ')}
+        {groups.map(({ effort, projects: items }) => {
+          const wide = effort === 'long_running' || effort === 'sprint';
+          const id = `effort-${effort ?? 'unsorted'}`;
+          return (
+            <section aria-labelledby={id} data-instant-group>
+              <h2 class="section-title" id={id} tabindex="-1">
+                {effort ? copy[effort].label : t('project.effort-unsorted')}{' '}
+                <small data-group-count>{items.length}</small>
+              </h2>
+              {effort && <p class="project-group-note">{copy[effort].note}</p>}
+              <div class={wide ? 'project-grid' : 'project-rows'}>
+                {items.map((project) => {
+                  const index = shown++;
+                  const file = project.banner ?? project.media?.[0];
+                  const picture = wide
+                    ? resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL)
+                    : resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL);
+                  const small =
+                    wide && file && resolveMedia(file, 160, import.meta.env.PUBLIC_API_URL);
+                  const facts = [
+                    workDaysLabel(t, project.workDays),
+                    project.isActive ? undefined : t('project.inactive')
+                  ].filter(Boolean);
+                  return (
+                    <a
+                      class={wide ? 'project-tile' : 'project-row'}
+                      href={`/${locale}/projects/${project.slug}`}
+                      data-item
+                      data-words={wordsOf(project)}
+                      data-tech={techOf(project).join('|')}
+                      data-effort={effort}
+                    >
+                      <span class={wide ? 'project-tile-picture' : 'project-row-picture'}>
+                        <span aria-hidden="true">{projectMonogram(project.title)}</span>
+                        {picture && (
+                          <img
+                            src={picture.src}
+                            srcset={
+                              small && small.width && picture.width && small.width < picture.width
+                                ? `${small.src} ${small.width}w, ${picture.src} ${picture.width}w`
+                                : undefined
+                            }
+                            sizes={
+                              !small
+                                ? undefined
+                                : index === 0
+                                  ? '(max-width: 720px) 92vw, 40rem'
+                                  : '(max-width: 720px) 7rem, 40rem'
+                            }
+                            alt=""
+                            width={picture.width ?? 960}
+                            height={picture.height ?? 540}
+                            loading={index < 2 ? 'eager' : 'lazy'}
+                            onerror="this.remove()"
+                          />
+                        )}
                       </span>
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {inactiveProjects.length > 0 && (
-          <section aria-labelledby="inactive-projects" data-instant-group>
-            <h2 class="section-title" id="inactive-projects" tabindex="-1">
-              {t('project.inactive')} <small data-group-count>{inactiveProjects.length}</small>
-            </h2>
-            <div class="project-rows">
-              {inactiveProjects.map((project) => {
-                const picture =
-                  project.media?.[0]?.url &&
-                  resolveMedia(project.media[0], 320, import.meta.env.PUBLIC_API_URL);
-                return (
-                  <a
-                    class="project-row"
-                    href={`/${locale}/projects/${project.slug}`}
-                    data-item
-                    data-words={wordsOf(project)}
-                    data-tech={techOf(project).join('|')}
-                  >
-                    <span class="project-row-picture">
-                      <span aria-hidden="true">{projectMonogram(project.title)}</span>
-                      {picture && (
-                        <img
-                          src={picture.src}
-                          alt=""
-                          width={picture.width ?? 320}
-                          height={picture.height ?? 180}
-                          loading="lazy"
-                          onerror="this.remove()"
-                        />
+                      {wide ? (
+                        <>
+                          <span class="project-tile-head">
+                            <h3 lang={langOf(project)}>
+                              {project.title}
+                              {facts.length > 0 && <small lang={locale}>{facts.join(', ')}</small>}
+                            </h3>
+                            <span>{yearLabel(project.date?.slice(0, 4))}</span>
+                          </span>
+                          <span class="project-tile-text" lang={langOf(project)}>
+                            {project.description}
+                          </span>
+                          <span class="project-tile-tech">
+                            {techOf(project).slice(0, 4).join(', ')}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <h3 lang={langOf(project)}>
+                            {project.title}
+                            {facts.length > 0 && <small lang={locale}>{facts.join(', ')}</small>}
+                          </h3>
+                          <span class="project-row-text" lang={langOf(project)}>
+                            {project.description}
+                          </span>
+                          <span class="project-row-year">
+                            {yearLabel(project.date?.slice(0, 4))}
+                          </span>
+                        </>
                       )}
-                    </span>
-                    <h3>{project.title}</h3>
-                    <span class="project-row-text" lang={langOf(project)}>
-                      {project.description}
-                    </span>
-                    <span class="project-row-year">{yearLabel(project.date?.slice(0, 4))}</span>
-                  </a>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
     )
   }

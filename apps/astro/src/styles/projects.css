@@ -33,9 +33,16 @@
   font-size: clamp(1.5rem, 3vw, 2.25rem);
 }
 
+.project-group-note {
+  max-width: 62ch;
+  margin-top: 0.6rem;
+  line-height: 1.6;
+  color: var(--atelier-fg-muted);
+}
+
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 2.5vw, 2rem);
   margin-top: 1.75rem;
 }
@@ -74,7 +81,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top;
+  object-position: left top;
   transition: scale 500ms var(--ease);
 }
 
@@ -102,6 +109,17 @@
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
   transition: color var(--quick) ease-out;
+}
+
+.project-tile h3 small,
+.project-row h3 small {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--atelier-accent-soft);
 }
 
 .project-tile-head > span,
@@ -162,6 +180,28 @@
   -webkit-line-clamp: 2;
 }
 
+@media (min-width: 761px) {
+  .projects .project-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 32rem), 1fr));
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+  .projects .project-row {
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .projects .project-row-picture {
+    grid-row: span 2;
+  }
+  .projects .project-row-text {
+    grid-column: 2 / -1;
+  }
+  .projects .project-row-year {
+    grid-area: 1 / 3;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .project-tile:hover img,
   .project-row:hover img {
@@ -190,5 +230,8 @@
   }
   .project-row-text {
     grid-column: 2 / -1;
+  }
+  .project-row-year {
+    grid-area: 1 / 3;
   }
 }

@@ -8,7 +8,13 @@ const { compileStrapi, createStrapi } = requireFromStrapi('@strapi/core');
 const permissions = [
   'api::project.project.find',
   'api::project.project.findOne',
+  'api::project.project.create',
   'api::project.project.update',
+  'api::category.category.find',
+  'api::category.category.update',
+  'api::tag.tag.find',
+  'api::tag.tag.create',
+  'api::tag.tag.update',
   'plugin::upload.content-api.find',
   'plugin::upload.content-api.findOne',
   'plugin::upload.content-api.upload',
@@ -56,6 +62,9 @@ async function run() {
     }
 
     if (existing) throw new Error('Maintenance token already exists; revoke it before retrying.');
+    const locales = app.plugin('i18n').service('locales');
+    if (!(await locales.findByCode('th'))) await locales.create({ code: 'th', name: 'Thai (th)' });
+    console.log(`CMS_LOCALES=${(await locales.find()).map(({ code }) => code).join(',')}`);
     const available = new Set(app.contentAPI.permissions.providers.action.keys());
     if (permissions.some((permission) => !available.has(permission))) {
       throw new Error('Required CMS actions are not registered.');

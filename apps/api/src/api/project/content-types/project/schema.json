@@ -124,6 +124,24 @@
         }
       },
       "type": "boolean"
+    },
+    "effort": {
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      },
+      "type": "enumeration",
+      "enum": ["long_running", "sprint", "ad_hoc", "one_shot"]
+    },
+    "workDays": {
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      },
+      "type": "integer",
+      "min": 0
     }
   }
 }

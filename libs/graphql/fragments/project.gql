@@ -4,6 +4,8 @@ fragment project on Project {
   content
   slug
   isActive
+  effort
+  workDays
   locale
   category {
     name

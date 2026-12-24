@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { escapeXml } from 'utils/xml';
 import { graphQLSdk } from '~/graphql';
+import { PROJECT_LIMIT } from '~/utils/project-groups';
 
 export const prerender = false;
 
@@ -31,7 +32,7 @@ export const GET: APIRoute = async () => {
   }
 
   try {
-    const data = await graphQLSdk.fetchProjects({ limit: 100 });
+    const data = await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT });
     const projects = data?.projects ?? [];
     for (const project of projects) {
       const slug = (project as Record<string, unknown>).slug as string | undefined;

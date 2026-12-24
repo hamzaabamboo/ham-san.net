@@ -36,6 +36,19 @@
   "none": "ไม่มีโปรเจกต์ที่ตรงกัน",
   "clear": "ล้างตัวกรอง",
   "view-full": "ดูภาพขนาดเต็ม",
-  "previous": "โปรเจกต์ก่อนหน้า",
-  "next": "โปรเจกต์ถัดไป"
+  "previous": "ก่อนหน้า",
+  "next": "ถัดไป",
+  "filter-effort": "แรงที่ลงไป",
+  "filter-effort-all": "ทั้งหมด",
+  "effort-long-running": "ดูแลระยะยาว",
+  "effort-sprint": "ลุยรวดเดียว",
+  "effort-ad-hoc": "ทำเฉพาะกิจ",
+  "effort-one-shot": "ทำแป๊บเดียวเสร็จ",
+  "effort-unsorted": "โปรเจกต์อื่น ๆ",
+  "effort-long-running-note": "ตัวที่กลับมาทำต่อเรื่อย ๆ",
+  "effort-sprint-note": "ใช้เวลาไม่กี่วันหรือไม่กี่สัปดาห์",
+  "effort-ad-hoc-note": "ทำเพื่องานเดียว มุกเดียว หรือคนคนเดียว",
+  "effort-one-shot-note": "นั่งทำครั้งสองครั้งก็เสร็จ",
+  "work-days": "ลงแรง {n} วัน",
+  "work-days-one": "ลงแรง 1 วัน"
 }

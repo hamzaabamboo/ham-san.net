@@ -42,3 +42,6 @@ A project with no picture shows its letter plate in the gallery's place.
 
 - The picture leads at true colour (`--atelier-image-plate`).
 - No "Projects" label above the title; the back link names the section.
+- The date line also shows the effort tier and work days. Previous and next follow the order of the list.
+- Text is read in the page's own language, with English as the fallback.
+- `![description](file.mp4)` in the text plays as a video. Private projects have text and no pictures.

@@ -1,3 +1,5 @@
+export const PROJECT_LIMIT = 100;
+
 export const groupProjectsByActivity = <T extends { isActive?: boolean }>(projects: T[]) => ({
   active: projects.filter((project) => project.isActive),
   inactive: projects.filter((project) => !project.isActive)
