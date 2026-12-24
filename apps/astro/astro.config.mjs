@@ -1,15 +1,6 @@
 import react from '@astrojs/react';
-import { defineConfig } from 'astro/config';
-
-import netlify from '@astrojs/netlify';
 import node from '@astrojs/node';
-
-const adapter =
-  process.env.ASTRO_ADAPTER === 'node'
-    ? node({ mode: 'standalone' })
-    : netlify({
-        imageCDN: false
-      });
+import { defineConfig, passthroughImageService } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
@@ -23,7 +14,9 @@ export default defineConfig({
   },
   integrations: [react()],
   output: 'server',
-  adapter,
+  compressHTML: true,
+  image: { service: passthroughImageService() },
+  adapter: node({ mode: 'standalone' }),
   vite: {
     // Without this, Vite never pre-bundles react-icons and the client dynamic import of the
     // drawer island 404s in dev — leaving mobile pages with no navigation at all. It lived
@@ -44,7 +37,13 @@ export default defineConfig({
     },
     ssr: {
       noExternal: ['@ark-ui/react', /^@zag-js\//]
-    }
+    },
+    plugins: [
+      {
+        name: 'self-contained-server',
+        config: (_, { command }) => (command === 'build' ? { ssr: { noExternal: true } } : undefined)
+      }
+    ]
   },
   build: { inlineStylesheets: 'always' },
   prefetch: true,

@@ -25,7 +25,7 @@ jobs:
       MEDIA_MIGRATION_WRITE: ${{ inputs.write }}
     steps:
       - name: Migrate verified media using the deployed API image
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}

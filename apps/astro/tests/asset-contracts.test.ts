@@ -441,44 +441,27 @@ describe('client islands stay free of the i18n corpus', () => {
 });
 
 describe('the guardrails reach CI', () => {
-  test('the lint target that CI runs carries a warning ceiling', async () => {
-    // Verified empirically: `nx run astro:lint` exits 0 at 50 warnings and 1 at 51, so
-    // the ceiling on the nx target is what actually gates CI via `bun run check`.
-    const project = JSON.parse(await read('apps/astro/project.json'));
-    const ceiling = project.targets.lint.options.maxWarnings;
-    expect(typeof ceiling).toBe('number');
-    expect(ceiling).toBeLessThanOrEqual(50);
-
-    // The package script is the local entry point and must agree with it.
+  test('the lint script that CI runs carries a warning ceiling', async () => {
     const app = JSON.parse(await read('apps/astro/package.json'));
-    const scripted = app.scripts.lint.match(/--max-warnings=(\d+)/);
-    expect(scripted).not.toBeNull();
-    expect(Number(scripted![1])).toBe(ceiling);
+    const ceiling = app.scripts.lint.match(/--max-warnings=(\d+)/);
+    expect(ceiling).not.toBeNull();
+    expect(Number(ceiling![1])).toBeLessThanOrEqual(50);
 
-    // ...and the ceiling only executes if root `check` still runs that target.
     const root = JSON.parse(await read('package.json'));
-    expect(root.scripts.check).toMatch(/-t\s*lint/);
-    expect(root.scripts.check).toMatch(/\bastro\b/);
+    expect(root.scripts.check).toContain('bun run --cwd apps/astro lint');
   });
 
-  test('the gate type-checks, and not from cache', async () => {
-    // Nothing type-checked for the whole session: `tsc` skips .astro files, `astro check`
-    // ran only inside `astro build`, and CI never builds. Two type errors were live, and
-    // the claim that an unmapped icon name is "a build error" was false because of it.
+  test('the gate type-checks', async () => {
+    // `tsc` skips .astro files and the image build skips `astro check`, so the gate runs both.
     const root = JSON.parse(await read('package.json'));
-    expect(root.scripts.check).toMatch(/\bcompile\b/);
+    expect(root.scripts.check).toContain('bun run --cwd apps/astro compile');
 
-    const project = JSON.parse(await read('apps/astro/project.json'));
-    const compile = project.targets.compile;
-    expect(compile.options.command).toMatch(/tsc[^&]*--noEmit/);
-    expect(compile.options.command).toMatch(/astro check/);
-    // A correctness gate served from cache reported a stale pass over a live type error.
-    expect(compile.cache).toBe(false);
+    const app = JSON.parse(await read('apps/astro/package.json'));
+    expect(app.scripts.compile).toMatch(/tsc[^&]*--noEmit/);
+    expect(app.scripts.compile).toMatch(/astro check/);
   });
 
-  test('the gate covers libs, not just the two nx projects', async () => {
-    // `libs/` is not an nx project, so `nx run-many -p client, astro` never reached it.
-    // A dead import and an unformatted test file both survived a fully green gate there.
+  test('the gate covers libs', async () => {
     const root = JSON.parse(await read('package.json'));
     expect(root.scripts.check).toMatch(/check:libs/);
     expect(root.scripts['check:libs']).toMatch(/libs\/\*\*/);
@@ -488,26 +471,27 @@ describe('the guardrails reach CI', () => {
     const ci = await read('.github/workflows/ci.yml');
     expect(ci).toContain('bun run check');
     expect(ci).toMatch(/run:\s*bun test/);
+    expect(ci).toMatch(/^ {2}workflow_call:/m);
   });
 
   test('nothing deploys past a red gate', async () => {
-    // ci.yml and deploy.yml both fire on push, so they race: a red test run did not stop
-    // a production deploy. The gate must be a job inside deploy.yml that the container
-    // builds AND the deploy itself depend on — the deploy runs under `always()`, so a gate
-    // missing from its `needs` reads as "skipped" rather than "failure" and lets it through.
+    // Images are built while the checks run, so they may only carry the commit's own tag.
+    // The deploy runs under `always()`, so a gate missing from its `needs` reads as "skipped"
+    // rather than "failure" and lets it through.
     const deploy = await read('.github/workflows/deploy.yml');
 
     expect(deploy).toMatch(/^ {2}verify:/m);
     const verify = deploy.slice(deploy.indexOf('  verify:'), deploy.indexOf('  detect-changes:'));
-    expect(verify).toContain('bun run check');
-    expect(verify).toMatch(/run:\s*bun test/);
+    expect(verify).toContain('uses: ./.github/workflows/ci.yml');
 
-    for (const job of ['build-push-frontend', 'build-push-backend']) {
-      const start = deploy.indexOf(`  ${job}:`);
-      expect(start).toBeGreaterThan(-1);
-      const needs = deploy.slice(start, start + 400).match(/needs:.*/)?.[0] ?? '';
-      expect(needs).toContain('verify');
-    }
+    const builds = deploy.slice(
+      deploy.indexOf('  build-push-frontend:'),
+      deploy.indexOf('  Deploy:')
+    );
+    const tags = [...builds.matchAll(/tags: (.+)/g)].map((match) => match[1]);
+    expect(tags).toHaveLength(2);
+    for (const tag of tags) expect(tag).toEndWith(':${{ github.sha }}');
+    expect(builds).not.toContain('ssh-action');
 
     const deployJob = deploy.slice(deploy.indexOf('  Deploy:'));
     const deployNeeds = deployJob.slice(0, deployJob.indexOf('runs-on:'));
@@ -520,8 +504,9 @@ describe('the guardrails reach CI', () => {
     expect(deployIf).toContain("!contains(needs.*.result, 'cancelled')");
 
     // A gate that cannot fail is not a gate.
-    expect(verify).not.toMatch(/\|\|\s*true/);
-    expect(verify).not.toContain('continue-on-error');
+    const checks = verify + (await read('.github/workflows/ci.yml'));
+    expect(checks).not.toMatch(/\|\|\s*true/);
+    expect(checks).not.toContain('continue-on-error');
   });
 });
 

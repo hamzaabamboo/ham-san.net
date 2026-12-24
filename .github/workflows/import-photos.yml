@@ -43,7 +43,7 @@ jobs:
       CLEANUP_UNUSED_IMAGES: ${{ inputs.cleanup_unused_images }}
     steps:
       - name: Import through the deployed API image
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}

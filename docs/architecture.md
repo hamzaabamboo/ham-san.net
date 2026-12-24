@@ -6,15 +6,15 @@ How ham-san.net is put together, for anyone changing more than one file. Domain 
 
 | Part | Path | Status |
 | --- | --- | --- |
-| Website | `apps/astro` | **Live.** Astro 6 SSR with React islands and Panda CSS. |
-| CMS | `apps/api` | **Live.** Strapi. Serves projects, the about profile and tags over GraphQL. |
-| Old website | `apps/client` | Legacy SvelteKit frontend (Docker target `legacy-client`). Nothing in `apps/astro` depends on it. |
-| Shared code | `libs/graphql`, `libs/i18n`, `libs/outline`, `libs/utils` | Used by `apps/astro`. `libs/utils` is also shared with `apps/client`. |
-| Unused | `libs/ui-core` | Nx scaffold; nothing imports it. |
+| Website | `apps/astro` | **Live.** Astro 7 SSR with React islands and Panda CSS. |
+| CMS | `apps/api` | **Live.** Strapi 5. Serves projects, the about profile and tags over GraphQL. |
+| Shared code | `libs/graphql`, `libs/i18n`, `libs/outline`, `libs/utils` | Source shared through path aliases, used by `apps/astro`. Not packages; what they import is listed in the root `package.json`. |
 | 3D room sources | `assets/room/`, `tools/room-harness/` | Blender scene, generator scripts and the verification harness for `/room`. |
 | Planning | `conductor/`, `docs/`, `specs/`, `stitch_exports/` | Specs, handoffs, design references. Not part of the build. |
 
-The workspace is Bun (runtime and test runner) with Nx orchestrating `lint`, `compile` and `build`. `pnpm-workspace.yaml` and `lerna.json` are leftovers; install and run everything with `bun`.
+The workspace is plain Bun: two apps, one lockfile, no task runner. Bun installs packages and runs the tests; Node runs both apps in production. Versions are pinned in `.mise.toml`, `packageManager` in `package.json` and the `Dockerfile`; raise all three together. Each app keeps its own React (Strapi's admin needs 18, the site uses 19), so do not force one version at the root.
+
+The SvelteKit site that came before this one is on the `svelte-final` branch, together with the Nx, Lerna and Jest setup it used.
 
 ## Request path (apps/astro)
 
@@ -88,18 +88,21 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 
 ## Deploy
 
-- **CI** (`.github/workflows/ci.yml`, every push) runs `codegen:prod`, `check` and `bun test`.
+- **CI** (`.github/workflows/ci.yml`) runs `codegen:prod`, `check` and `bun test` on every branch, and as the first job of a deploy.
 - **Deploy** (`.github/workflows/deploy.yml`, push to `main` or manual):
-  - builds Docker images (`Dockerfile` targets `astro` and `api`) and pushes them to `registry.ham-san.net`;
-  - SSHes to the VM to run `pre-deploy.sh`, `deploy-frontend.sh` and `deploy-backend.sh`;
-  - runs a PageSpeed check.
+  - builds the `astro` and `api` images from `Dockerfile` while the checks run, and pushes them to `registry.ham-san.net` under the commit's own tag;
+  - once the checks pass, SSHes to the VM and runs `tools/deploy/release.sh` for each changed app. It starts the new image, waits for an answer, and starts the previous image again if none comes. The previous image is kept on the VM, older ones are removed;
+  - moves the `latest` tag to what is live.
+- **CMS releases** go through `tools/deploy/check-cms.sh` first. It saves the database to `~/cms-backups` on the VM (the last ten are kept). When the Strapi version changes, it also restores that copy into a throwaway database, starts the new version on it, asks it for projects and tags, and compares row counts. The live CMS is only touched after that passes. To restore by hand: `pg_restore --clean --if-exists -d <database> <file>`.
 - Before publishing, compare both ways: `git log origin/main..HEAD` and `git log HEAD..origin/main`. Content work is sometimes published from another branch, so `main` can hold commits a long-lived branch lacks. Merge them first; never force the push.
 - After publishing, run `node tools/smoke.mjs https://ham-san.net`: every page type, feed and redirect in three languages. `tools/room-harness/browser/run.sh` covers the first load, late frames and the room.
-- Production runs the Astro Node standalone server (`ASTRO_ADAPTER=node`). The Netlify adapter and `netlify.toml` only apply when that variable is unset.
+- The site image holds only Node, `dist` and `server.mjs`. The build bundles every dependency into `dist/server` (the `self-contained-server` plugin in `astro.config.mjs`), so a package that must stay outside the bundle, such as one with native code, would also have to be copied into the image.
 
 ## Gotchas
 
-- `libs/i18n/{en,ja,th}/project.json` are locale strings for the Projects page, not Nx project files.
+- three.js stays on 0.186. From 0.187 the reflection light is a cube of at least 256 px instead of the small strip in `src/assets/room/light-*.bin`; moving on means baking and downloading roughly ten times as much light and filtering it on the visitor's graphics chip.
+- TypeScript stays on 6 until `typescript-eslint` and `@astrojs/check` accept 7.
+- `compressHTML: true` is set on purpose. Astro 7's default removes the spaces between inline elements.
 - The tags page always reads English CMS data, because tag names are locale-independent.
 - `withLastGood` is per process. After a restart during an outage, pages show their unavailable state until the upstream recovers.
 - All styles are one inline stylesheet (`cssCodeSplit: false` in `astro.config.mjs`), so that a page change never has to load or drop one. A rule for one page therefore reaches every page: scope it with a class, and put page-wide at-rules such as `@page` in a `<style is:inline>`.

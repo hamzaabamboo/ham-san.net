@@ -1,5 +1,4 @@
 import aboutMe from './about-me.json';
-import blog from './blog.json';
 import common from './common.json';
 import contact from './contact.json';
 import events from './events.json';
@@ -12,7 +11,6 @@ import project from './project.json';
 
 export default {
   'about-me': aboutMe,
-  blog,
   common,
   contact,
   events,

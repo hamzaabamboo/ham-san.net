@@ -4,10 +4,9 @@ concurrency:
   group: production-deploy
   cancel-in-progress: false
 
-env:
-  DO_NOT_TRACK: '1'
-  STRAPI_TELEMETRY_DISABLED: 'true'
-  ASTRO_TELEMETRY_DISABLED: '1'
+permissions:
+  contents: read
+  pull-requests: read
 
 on:
   push:
@@ -29,42 +28,20 @@ on:
 jobs:
   verify:
     name: Verify
-    runs-on: ubuntu-latest
-    env:
-      PRIVATE_OUTLINE_SERVER: ${{ secrets.PRIVATE_OUTLINE_SERVER }}
-      PRIVATE_OUTLINE_API_TOKEN: ${{ secrets.PRIVATE_OUTLINE_API_TOKEN }}
-      PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID: ${{ secrets.PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID }}
-      PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
-      PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
-      PUBLIC_OUTLINE_URL: ${{ secrets.PUBLIC_OUTLINE_URL }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Dependencies
-        uses: ./.github/composite-actions/setup
-      - name: codegen
-        run: bun run codegen:prod
-      - name: Run Lint All
-        run: bun run check
-      - name: Run Tests
-        run: bun test --max-concurrency=2
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
 
   detect-changes:
     runs-on: ubuntu-latest
-    # Required permissions
-    permissions:
-      pull-requests: read
-    # Set job outputs to values from filter step
     outputs:
       backend: ${{ steps.resolve.outputs.backend }}
       frontend: ${{ steps.resolve.outputs.frontend }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      # For pull requests it's not necessary to checkout the code
+        uses: actions/checkout@v7
       - name: Check Paths
         if: ${{ github.event_name == 'push' }}
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -72,20 +49,20 @@ jobs:
               - 'apps/api/**'
               - 'libs/**'
               - 'package.json'
-              - 'Dockerfile'
               - 'bun.lock'
+              - 'Dockerfile'
               - 'docker-compose.yml'
-              - 'deploy-backend.sh'
-              - '.github/workflows/**'
+              - 'tools/deploy/**'
+              - '.github/workflows/deploy.yml'
             frontend:
               - 'apps/astro/**'
               - 'libs/**'
               - 'package.json'
-              - 'Dockerfile'
               - 'bun.lock'
+              - 'Dockerfile'
               - 'docker-compose.yml'
-              - 'deploy-frontend.sh'
-              - '.github/workflows/**'
+              - 'tools/deploy/**'
+              - '.github/workflows/deploy.yml'
       - name: Resolve targets
         id: resolve
         shell: bash
@@ -97,41 +74,28 @@ jobs:
             echo "backend=${{ steps.filter.outputs.backend }}" >> "$GITHUB_OUTPUT"
             echo "frontend=${{ steps.filter.outputs.frontend }}" >> "$GITHUB_OUTPUT"
           fi
+
   build-push-frontend:
     name: Build and Push Frontend Container
     runs-on: ubuntu-latest
-    needs: [detect-changes, verify]
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.frontend) || (github.event_name != 'workflow_dispatch' && needs.detect-changes.outputs.frontend == 'true') }}
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.frontend == 'true' }}
     environment:
       name: prod
-    env:
-      PRIVATE_OUTLINE_SERVER: ${{ secrets.PRIVATE_OUTLINE_SERVER }}
-      PRIVATE_OUTLINE_API_TOKEN: ${{ secrets.PRIVATE_OUTLINE_API_TOKEN }}
-      PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID: ${{ secrets.PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID }}
-      PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
-      PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
-      PUBLIC_OUTLINE_URL: ${{ secrets.PUBLIC_OUTLINE_URL }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: actions/checkout@v7
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Setup Dependencies
-        uses: ./.github/composite-actions/setup
-      - name: Build Frontend
-        run: bunx nx run astro:build
+        uses: docker/setup-buildx-action@v4
       - name: Login to Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: registry.ham-san.net
           username: ${{ secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.REGISTRY_PASSWORD }}
-      - name: Build and Push frontend image
-        uses: docker/build-push-action@v5
+      - name: Build and push the image
+        uses: docker/build-push-action@v7
         with:
-          file: ./Dockerfile
           context: .
           target: astro
           build-args: |
@@ -139,49 +103,40 @@ jobs:
             PUBLIC_URL=${{ secrets.PUBLIC_URL }}
             PUBLIC_OUTLINE_URL=${{ secrets.PUBLIC_OUTLINE_URL }}
           push: true
-          tags: |
-            registry.ham-san.net/ham-san-net-astro:latest
-            registry.ham-san.net/ham-san-net-astro:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: registry.ham-san.net/ham-san-net-astro:${{ github.sha }}
+          cache-from: type=gha,scope=astro
+          cache-to: type=gha,mode=max,scope=astro
           provenance: false
+
   build-push-backend:
     name: Build and Push Backend Container
     runs-on: ubuntu-latest
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.backend == 'true' }}
     environment:
       name: prod
-    needs: [detect-changes, verify]
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.backend) || (github.event_name != 'workflow_dispatch' && needs.detect-changes.outputs.backend == 'true') }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: actions/checkout@v7
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      - name: Setup Dependencies
-        uses: ./.github/composite-actions/setup
-      - name: Build Backend
-        run: bunx nx run api:build
-      - name: Login to Registry (Again just in case)
-        uses: docker/login-action@v3
+        uses: docker/setup-buildx-action@v4
+      - name: Login to Registry
+        uses: docker/login-action@v4
         with:
           registry: registry.ham-san.net
           username: ${{ secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.REGISTRY_PASSWORD }}
-      - name: Build and push backend image
-        uses: docker/build-push-action@v5
+      - name: Build and push the image
+        uses: docker/build-push-action@v7
         with:
-          file: ./Dockerfile
           context: .
           target: api
           push: true
-          tags: |
-            registry.ham-san.net/ham-san-net-api:latest
-            registry.ham-san.net/ham-san-net-api:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: registry.ham-san.net/ham-san-net-api:${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
           provenance: false
+
   Deploy:
     name: Deploy to VM
     needs:
@@ -190,13 +145,13 @@ jobs:
       - detect-changes
       - verify
     runs-on: ubuntu-latest
-    if: ${{ always() && (github.event_name == 'workflow_dispatch' && (inputs.backend || inputs.frontend) || github.event_name != 'workflow_dispatch' && (needs.detect-changes.outputs.backend == 'true' || needs.detect-changes.outputs.frontend == 'true')) && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ always() && (needs.detect-changes.outputs.backend == 'true' || needs.detect-changes.outputs.frontend == 'true') && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     environment:
       name: prod
       url: https://ham-san.net
     steps:
       - name: Deploy to VM via SSH
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
@@ -213,8 +168,8 @@ jobs:
             git fetch origin "${{ github.sha }}"
             git checkout --detach "${{ github.sha }}"
       - name: Deploy Backend
-        uses: appleboy/ssh-action@master
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.backend) || (github.event_name != 'workflow_dispatch' && needs.detect-changes.outputs.backend == 'true') }}
+        uses: appleboy/ssh-action@v1.2.5
+        if: ${{ needs.detect-changes.outputs.backend == 'true' }}
         env:
           S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
           S3_REGION: ${{ secrets.S3_REGION }}
@@ -227,6 +182,7 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.PRIVATE_KEY }}
+          command_timeout: 25m
           envs: S3_ENDPOINT,S3_REGION,S3_BUCKET,S3_ROOT_PATH,S3_PUBLIC_BASE_URL,S3_ACCESS_KEY_ID,S3_SECRET_ACCESS_KEY
           script: |
             set -eu
@@ -251,18 +207,17 @@ jobs:
               "S3_ACCESS_KEY_ID=$S3_ACCESS_KEY_ID" \
               "S3_SECRET_ACCESS_KEY=$S3_SECRET_ACCESS_KEY" >> "$s3_env_tmp"
             mv "$s3_env_tmp" .env
-            export API_IMAGE=registry.ham-san.net/ham-san-net-api:${{ github.sha }}
-            docker compose pull api
-            docker compose up -d --no-deps api
+            bash tools/deploy/release.sh api registry.ham-san.net/ham-san-net-api:${{ github.sha }}
       - name: Deploy Frontend
-        uses: appleboy/ssh-action@master
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.frontend) || (github.event_name != 'workflow_dispatch' && needs.detect-changes.outputs.frontend == 'true') }}
+        uses: appleboy/ssh-action@v1.2.5
+        if: ${{ needs.detect-changes.outputs.frontend == 'true' }}
         env:
           PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID: ${{ secrets.PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID }}
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.PRIVATE_KEY }}
+          command_timeout: 25m
           envs: PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID
           script: |
             set -eu
@@ -276,6 +231,18 @@ jobs:
             awk '!/^PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID=/' .env > "$outline_env_tmp"
             printf 'PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID=%s\n' "$PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID" >> "$outline_env_tmp"
             mv "$outline_env_tmp" .env
-            export ASTRO_IMAGE=registry.ham-san.net/ham-san-net-astro:${{ github.sha }}
-            docker compose pull client
-            docker compose up -d --no-deps client
+            bash tools/deploy/release.sh client registry.ham-san.net/ham-san-net-astro:${{ github.sha }}
+      - name: Login to Registry
+        uses: docker/login-action@v4
+        with:
+          registry: registry.ham-san.net
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Mark what is live as latest
+        env:
+          BACKEND: ${{ needs.detect-changes.outputs.backend }}
+          FRONTEND: ${{ needs.detect-changes.outputs.frontend }}
+        run: |
+          mark() { docker buildx imagetools create -t "registry.ham-san.net/$1:latest" "registry.ham-san.net/$1:$GITHUB_SHA"; }
+          if [ "$BACKEND" = true ]; then mark ham-san-net-api; fi
+          if [ "$FRONTEND" = true ]; then mark ham-san-net-astro; fi

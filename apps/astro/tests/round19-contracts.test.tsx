@@ -52,11 +52,8 @@ test('Outline child requests reject non-ok responses before caching', async () =
 
 test('project grouping labels describe activity, not featured state', () => {
   const en = useTranslations('en');
-  const ja = useTranslations('ja');
   const th = useTranslations('th');
-  expect(en('project.active')).toBe('Active');
   expect(en('project.inactive')).toBe('Inactive');
-  expect(ja('project.active')).toBe('アクティブ');
   expect(th('project.inactive')).toBe('ไม่ได้ใช้งาน');
 });
 

@@ -1,6 +1,0 @@
-node_modules
-dist
-.strapi
-.image-cache
-.DS_Store
-package-lock.json

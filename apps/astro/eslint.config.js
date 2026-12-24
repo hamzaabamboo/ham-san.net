@@ -2,19 +2,15 @@ import { FlatCompat } from '@eslint/eslintrc';
 import eslintPluginAstro from 'eslint-plugin-astro';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import tseslint from 'typescript-eslint';
-import baseConfig from '../../eslint.config.js';
 
 const compat = new FlatCompat({
   baseDirectory: import.meta.dirname
 });
 const config = tseslint.config(
-  ...baseConfig,
   {
     ignores: [
       '.astro/**',
       '**/.astro/**',
-      '.netlify/**',
-      '**/.netlify/**',
       '**/styled-system/*',
       '**/generated/*',
       '**/components/ui/**/*',

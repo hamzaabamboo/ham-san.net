@@ -27,7 +27,6 @@ services:
       # - ./api/src:/usr/src/app/dist/apps/api/src
     ports:
       - 1337:1337
-    command: ['bun', 'run', 'start']
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     depends_on:

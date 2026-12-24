@@ -116,7 +116,6 @@ build
 
 node_modules
 build
-.svelte-kit
 package
 .env
 .env.*
@@ -131,7 +130,6 @@ generated/
 .scratch/
 
 styled-system
-.nx
 
 .strapi
 

@@ -7,12 +7,10 @@
   "editor.stickyScroll.enabled": true,
   "eslint.validate": [
     "typescript",
-    "astro",
-    "svelte"
+    "astro"
   ],
   "typescript.tsdk": "node_modules/typescript/lib",
   "eslint.workingDirectories": [
-    "apps/client",
     "apps/astro",
     "apps/api"
   ],

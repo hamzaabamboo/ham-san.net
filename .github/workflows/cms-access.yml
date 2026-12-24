@@ -40,7 +40,7 @@ jobs:
       CMS_ACCESS_TOKEN_ID: ${{ inputs.token_id }}
     steps:
       - name: Maintain temporary CMS access
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}

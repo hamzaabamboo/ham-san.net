@@ -233,11 +233,9 @@ describe('i18n reachability', () => {
     // template call touches it left 62% of keys unchecked, so resolve the dynamic keys
     // from the source instead of exempting their namespace.
     const sources: string[] = [];
-    for (const root of ['apps/astro/src', 'apps/client/src']) {
-      const glob = new Bun.Glob('**/*.{ts,tsx,astro,svelte}');
-      for await (const file of glob.scan({ cwd: root })) {
-        sources.push(await read(`${root}/${file}`));
-      }
+    const code = new Bun.Glob('**/*.{ts,tsx,astro}');
+    for await (const file of code.scan({ cwd: 'apps/astro/src' })) {
+      sources.push(await read(`apps/astro/src/${file}`));
     }
     const blob = sources.join('\n');
     expect(sources.length).toBeGreaterThan(50);

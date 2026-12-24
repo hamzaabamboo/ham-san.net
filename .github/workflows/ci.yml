@@ -1,11 +1,23 @@
 name: Continuous Integration
 
 on:
-  - push
+  push:
+    branches-ignore:
+      - main
+      - svelte-final
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  STRAPI_TELEMETRY_DISABLED: 'true'
+  ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
-  lint:
-    name: Lint
+  check:
+    name: Check
     runs-on: ubuntu-latest
     env:
       PRIVATE_OUTLINE_SERVER: ${{ secrets.PRIVATE_OUTLINE_SERVER }}
@@ -16,7 +28,7 @@ jobs:
       PUBLIC_OUTLINE_URL: ${{ secrets.PUBLIC_OUTLINE_URL }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup Dependencies
         uses: ./.github/composite-actions/setup
       - name: codegen
@@ -24,4 +36,4 @@ jobs:
       - name: Run Lint All
         run: bun run check
       - name: Run Tests
-        run: bun test
+        run: bun test --max-concurrency=2
