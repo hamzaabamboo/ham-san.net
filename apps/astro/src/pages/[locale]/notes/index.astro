@@ -35,7 +35,7 @@ try {
 
 Astro.response.headers.set(
   'CDN-Cache-Control',
-  list ? 'public, max-age=300, must-revalidate' : 'public, max-age=60, must-revalidate'
+  list ? 'public, max-age=300, must-revalidate' : 'no-store'
 );
 
 const tokyo = { timeZone: 'Asia/Tokyo', calendar: 'gregory' } as const;

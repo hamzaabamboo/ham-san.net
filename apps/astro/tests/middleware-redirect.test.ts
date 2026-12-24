@@ -9,6 +9,7 @@ const runMiddleware = (path: string, preferredLocale: string | undefined) =>
   onRequest(
     {
       url: new URL(path, 'https://ham-san.net'),
+      request: new Request(new URL(path, 'https://ham-san.net')),
       preferredLocale,
       redirect: (target: string) =>
         new Response(null, { status: 302, headers: { Location: target } })
