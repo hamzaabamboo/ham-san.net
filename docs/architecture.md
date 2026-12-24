@@ -21,10 +21,11 @@ The SvelteKit site that came before this one is on the `svelte-final` branch, to
 1. **Middleware** (`src/middleware/index.ts`, `redirect.ts`) prefixes the locale (`en`, `ja`, `th`) onto unprefixed paths. It leaves root assets alone (favicons, `og-default.png`, `robots.txt`, `/images/*`). Anything that looks like a locale code but isn't one becomes a 404.
 2. **The page** (`src/pages/[locale]/…`) validates the locale, reads its data, and sets `CDN-Cache-Control` per branch (ADR 0006).
 3. **Data reads** go through `withLastGood` / `withLastGoodState` (`src/utils/cms-cache.ts`): an in-process map of up to 256 keys that serves the last good value when an upstream throws.
-4. **Layout:**
+4. **Finished pages** are kept compressed in memory by `src/middleware/page-memory.ts` for as long as `CDN-Cache-Control` allows, at most five minutes and 8 MB. Requests with a query, errors and `no-store` pages are always rendered, so a page that failed to load its data must be marked `no-store`. `src/middleware/tally.ts` logs how many answers were given and of what kind every ten minutes.
+5. **Layout:**
    - `MainLayout` for the site shell (bar, rail, footer);
    - `BaseLayout` for the full-bleed room.
-5. **Islands** hydrate only where needed: the drawer `Sidebar`, `Carousel`, hobby modules, and the room runtime.
+6. **Islands** hydrate only where needed: the drawer `Sidebar`, `Carousel`, hobby modules, and the room runtime.
 
 ## External systems
 
@@ -95,6 +96,7 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 - **CMS releases** go through `tools/deploy/check-cms.sh` first. It saves the database to `~/cms-backups` on the VM (the last ten are kept). When the Strapi version changes, it also restores that copy into a throwaway database, starts the new version on it, asks it for projects and tags, and compares row counts. The live CMS is only touched after that passes. To restore by hand: `pg_restore --clean --if-exists -d <database> <file>`.
 - Before publishing, compare both ways: `git log origin/main..HEAD` and `git log HEAD..origin/main`. Content work is sometimes published from another branch, so `main` can hold commits a long-lived branch lacks. Merge them first; never force the push.
 - After publishing, run `node tools/smoke.mjs https://ham-san.net`: every page type, feed and redirect in three languages. `tools/room-harness/browser/run.sh` covers the first load, late frames and the room.
+- Watch the site for an hour after a release. It shares one processor and 2 GB with about twenty other services, so a page that is cheap on a workstation can still fill its queue there. When that happens nginx runs out of connections and answers 500 for the CMS and the registry as well, which blocks the next release. Run the `restart-site.yml` workflow first, then release the fix. `server-log.yml` reads the state of the machine; it prints counts only, because the logs of a public repository are public.
 - The site image holds only Node, `dist` and `server.mjs`. The build bundles every dependency into `dist/server` (the `self-contained-server` plugin in `astro.config.mjs`), so a package that must stay outside the bundle, such as one with native code, would also have to be copied into the image.
 
 ## Gotchas
