@@ -24,7 +24,7 @@ let projectsUnavailable = false;
 
 try {
   const data = await withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: 100 }))
   );
   projects = (data?.projects ?? []).map((p) => pickLocale(p, locale)).filter((p: any) => !!p);
 } catch {

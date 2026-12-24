@@ -33,7 +33,7 @@ export const GET: APIRoute = async ({ params }) => {
   });
 
   const projects = withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: 100 }))
   ).then((data): Hit[] =>
     (data.projects ?? [])
       .map((project) => pickLocale(project, locale))

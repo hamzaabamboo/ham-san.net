@@ -32,7 +32,7 @@ export const GET: APIRoute = async () => {
   }
 
   try {
-    const data = await graphQLSdk.fetchProjects({ limit: 75 });
+    const data = await graphQLSdk.fetchProjects({ limit: 100 });
     const projects = data?.projects ?? [];
     for (const project of projects) {
       const slug = (project as Record<string, unknown>).slug as string | undefined;

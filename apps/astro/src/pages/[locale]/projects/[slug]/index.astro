@@ -28,7 +28,7 @@ if (!validateLocale(locale)) {
 const listRequest = withinLastGood(
   'projects',
   withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: 75 }))
+    requireProjects(await graphQLSdk.fetchProjects({ limit: 100 }))
   ),
   2500
 ).catch(() => null);

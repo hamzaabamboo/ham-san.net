@@ -27,7 +27,7 @@ Active cards show a 16:9 screenshot (optional), title, year, category chip, tech
 
 ## Data and caching
 
-- `graphQLSdk.fetchProjects({ limit: 75 })` via `requireProjects`, wrapped in `withLastGood('projects')`.
+- `graphQLSdk.fetchProjects({ limit: 100 })` via `requireProjects`, wrapped in `withLastGood('projects')`.
 - When unavailable: HTTP 503 with `no-store`. Otherwise 86400 s.
 
 ## States
@@ -38,4 +38,4 @@ Active cards show a 16:9 screenshot (optional), title, year, category chip, tech
 
 - A project without a screenshot renders a grid-line plate with its display-face monogram (spec 03 fallback art).
 - A screenshot that fails to load removes its frame (`onerror`).
-- Screenshots sit in the graphite rest treatment and come to colour on hover (`--atelier-image-rest` and `--atelier-image-hover`).
+- Screenshots are shown at true colour.
