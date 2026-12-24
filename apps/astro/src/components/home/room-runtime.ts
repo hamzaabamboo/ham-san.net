@@ -18,6 +18,7 @@ export type RoomTour = {
   visit: (stop: number) => void;
   go: (href: string, away: boolean) => void;
   words: SpinWords;
+  names: Record<string, string>;
   feed: RoomFeed;
   reducedMotion: () => boolean;
   ready: () => void;
@@ -309,6 +310,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       canvas,
       locale: ui.locale,
       words: tour.words,
+      names: tour.names,
       mobile,
       signal,
       enabled: () => opened && !walked.entered,

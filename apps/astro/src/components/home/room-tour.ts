@@ -41,6 +41,9 @@ const signWords = ({ dataset }: HTMLElement): SpinWords => ({
   openTicket: dataset.signOpenTicket ?? ''
 });
 
+const placeNames = (root: HTMLElement) =>
+  JSON.parse(root.dataset.placeNames ?? '{}') as Record<string, string>;
+
 export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const life = new AbortController();
   let visitLife = new AbortController();
@@ -147,6 +150,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
           else void navigate(href);
         },
         words: signWords(root),
+        names: placeNames(root),
         feed,
         reducedMotion: () => !moving(),
         failed,

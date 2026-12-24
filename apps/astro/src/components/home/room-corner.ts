@@ -34,7 +34,8 @@ export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSi
   const measure = () => {
     const { left, top, width, height } = dock.getBoundingClientRect();
     const y = top + window.scrollY;
-    box = { x: left, y: y + height / 2 - width * 0.4, side: width };
+    const side = Math.max(width, height * 1.5);
+    box = { x: left + (width - side) / 2, y: y + height / 2 - side * 0.4, side };
     openWindow(root, [
       y,
       Math.max(0, document.documentElement.clientWidth - left - width),

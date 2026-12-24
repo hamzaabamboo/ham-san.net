@@ -13,6 +13,7 @@ import { workbench } from './workbench';
 import { illuminate } from './lighting';
 import { hangCurtains } from './curtains';
 import { closet } from './closet';
+import { contactShadows } from './contact';
 import { outside } from './outside';
 import { discard } from './discard';
 import { firstPaints, laterPaints } from './unify';
@@ -172,6 +173,11 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       if (!disposed) void prepare(laterPaints(), scene);
       if (!disposed) await wing('Desk side', deskSide, stages);
       if (!disposed) await wing('Shelf side', shelfSide, stages);
+      if (disposed) return;
+      room.updateMatrixWorld(true);
+      const ground = contactShadows(room);
+      await prepare(ground, scene);
+      if (!disposed) room.add(ground);
     },
     async bringSoftThings({ compile, opened }: Stages) {
       const soft = new THREE.Group();

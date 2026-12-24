@@ -91,16 +91,16 @@ export const models = {
   shelf: fitted(218, 22),
   wall: fitted(268, 17),
   back: fitted(308, 24),
-  heroEvents: hero(-97, [3.0, 1.12, 0.62], 2.7, 9),
-  heroNotes: hero(-72, [3.0, 1.18, -0.75], 2.2),
-  heroHobbies: hero(-62, [1.98, 0.5, -0.72], 1.8, 23),
-  heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.3),
-  heroPhotos: hero(-14, [0.5, 0.8, 1.55], 1.7),
-  heroProjects: hero(58, [-1.45, 0.98, -0.72], 2.1),
-  heroAbout: hero(-46, [0.55, 0.95, -0.4], 3.3, 17),
-  heroContact: hero(52, [-1.3, 0.78, -0.2], 0.95, 26),
-  heroTags: hero(-84, [3.05, 1.24, -1.0], 1.5, 8),
-  heroNow: hero(64, [-1.4, 0.88, -0.62], 1.25)
+  heroProjects: hero(64, [-1.55, 1.26, 0.06], 3.7, 8),
+  heroNow: hero(66, [-1.45, 0.92, -0.62], 1.4, 14),
+  heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
+  heroHobbies: hero(-50, [1.86, 0.74, -0.9], 2.95, 17),
+  heroEvents: hero(-97, [3.05, 1.34, 0.42], 2.7, 8),
+  heroPhotos: hero(197, [0.62, 1.34, 1.6], 2.9, 8),
+  heroAbout: hero(172, [1.92, 1.2, 1.7], 3, 6),
+  heroContact: hero(52, [-1.36, 0.8, -0.22], 1.35, 20),
+  heroTags: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
+  heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
 export type Target = {

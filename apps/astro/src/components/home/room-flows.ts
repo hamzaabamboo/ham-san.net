@@ -35,10 +35,9 @@ const turns: Record<string, Chapter> = {
 
 const heroes: Record<string, Chapter> = {
   'home-title': { model: 'front' },
-  'home-crowd': { model: 'heroEvents', scene: 'events' },
-  'home-notes': { model: 'heroNotes', scene: 'notes' },
   'home-practice': { model: 'heroHobbies', scene: 'hobbies' },
-  'home-work': { model: 'heroDarts', scene: 'hobbies' },
+  'home-notes': { model: 'heroNotes', scene: 'notes' },
+  'home-crowd': { model: 'heroEvents', scene: 'events' },
   'home-photos': { model: 'heroPhotos', scene: 'photos' },
   'home-builds': { model: 'heroProjects', scene: 'projects' },
   'home-now': { model: 'heroNow', scene: 'projects' },
@@ -66,8 +65,10 @@ const beside = (): Box => {
 
 const wholeScreen = (): Box => {
   const [width, height] = [window.innerWidth, window.innerHeight];
-  const side = portrait() ? width * 1.25 : Math.min(width, height * 1.5);
-  return { x: (width - side) / 2, y: height * 0.54 - side * 0.4, side };
+  const bar = parseFloat(getComputedStyle(document.documentElement).fontSize) * 4;
+  const tall = height * 0.7;
+  const side = Math.max(width, tall * 1.5);
+  return { x: (width - side) / 2, y: bar + tall / 2 - side * 0.4, side };
 };
 
 const leans: Record<string, [number, number]> = {

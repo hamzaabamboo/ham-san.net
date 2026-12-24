@@ -5,7 +5,7 @@
   }
 
   :root:has(.room-tour[data-room-live][data-home-flow='hero']) .room-tour-content {
-    height: 760svh;
+    height: 640svh;
   }
 
   .room-tour:is([data-home-flow='turns'], [data-home-flow='menu']) .room-tour-position {
@@ -157,48 +157,61 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
   clip-path: inset(0);
 }
 
-@media (min-width: 721px) {
-  :root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) {
-    width: 100%;
-    max-width: none;
-    grid-template-columns: minmax(0, 1fr) 60vw;
-    gap: 3rem;
-    padding: 0 0 0 max(var(--gutter), calc((100vw - var(--page)) / 2));
-  }
+:root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  padding: var(--bar) 0 0;
+}
 
-  :root:has(.room-tour[data-room-corners]) .masthead .masthead-inner {
-    padding-block: calc(var(--bar) + 1rem) 2rem;
-  }
+:root:has(.room-tour[data-room-corners]) .masthead .room-dock {
+  grid-area: 1 / 1;
+  aspect-ratio: auto;
+  height: 70svh;
+  margin: 0;
+}
 
-  :root:has(.room-tour[data-room-corners]) .room-dock {
-    aspect-ratio: auto;
-    height: min(66svh, 44vw);
-    margin-top: var(--bar);
-  }
+:root:has(.room-tour[data-room-corners]) .room-dock img {
+  height: 100%;
+  object-fit: cover;
+}
 
-  :root:has(.room-tour[data-room-corners]) .masthead .masthead-title {
-    font-size: clamp(2.2rem, 4.9vw, 4.8rem);
-    overflow-wrap: normal;
-    hyphens: none;
-  }
+:root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) .masthead-inner {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0.25rem 3rem;
+  width: min(100%, calc(var(--page) + 2 * var(--gutter)));
+  margin-inline: auto;
+  padding: 2rem var(--gutter) 1rem;
+}
 
-  :root:has(.room-tour[data-room-corners]) .room-dock img {
-    height: 100%;
-    object-fit: cover;
-  }
+:root:has(.room-tour[data-room-corners]) .masthead .masthead-title {
+  grid-area: 1 / 1 / span 3 / 1;
+  align-self: start;
+  font-size: clamp(2.2rem, 4.6vw, 4rem);
+}
+
+:root:has(.room-tour[data-room-corners]) .masthead .masthead-inner > :not(.masthead-title) {
+  grid-column: 2;
 }
 
 @media (max-width: 720px) {
-  :root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 0;
+  :root:has(.room-tour[data-room-corners]) .masthead .room-dock {
+    height: 46svh;
   }
 
-  :root:has(.room-tour[data-room-corners]) .room-dock {
-    grid-area: 1 / 1;
-    height: 44svh;
-    margin-inline: calc(-1 * var(--gutter));
-    margin-bottom: 1.25rem;
-    aspect-ratio: auto;
+  :root:has(.room-tour[data-room-corners])
+    .masthead:not(.masthead-plain, .missing)
+    .masthead-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.25rem var(--gutter) 0.5rem;
+  }
+
+  :root:has(.room-tour[data-room-corners]) .masthead .masthead-inner > * {
+    grid-area: auto;
+    grid-column: 1;
   }
 }

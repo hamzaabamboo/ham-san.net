@@ -45,6 +45,15 @@ const destinations = [
   data-room-motion-on={t('home.motion-on')}
   data-room-motion-off={t('home.motion-off')}
   data-front-top
+  data-place-names={JSON.stringify({
+    projects: t('common.projects'),
+    notes: t('common.note'),
+    hobbies: t('common.hobbies'),
+    photos: t('photos.title'),
+    about: t('common.about-me'),
+    contact: t('common.contact'),
+    tags: copy.tags
+  })}
   data-room-phase={phase}
   data-sign-projects={t('home.sign-projects')}
   data-sign-photos={t('home.sign-photos')}

@@ -12,6 +12,7 @@ import { clamp, lightLevel, readyFaces, type Card } from './things/paper';
 import { albumTurns, photoAlbum, type PhotoAlbum } from './things/photo-album';
 import { projectScreen, type ProjectScreen } from './things/project-screen';
 import { showLights, type ShowLights } from './things/show-lights';
+import { letters } from './things/letters';
 import { ticketBox, type TicketBox } from './things/ticket-box';
 import type { World } from './world';
 
@@ -46,6 +47,7 @@ type Site = {
   canvas: HTMLCanvasElement;
   locale: string;
   words: SpinWords;
+  names: Record<string, string>;
   mobile: boolean;
   signal: AbortSignal;
   enabled: () => boolean;
@@ -58,12 +60,34 @@ type Hit = { cursor: boolean; over?: number; thumb?: number; press?: () => void 
 
 const linger = 2.6;
 const latestEvery = 30;
+const places: Partial<Record<NonNullable<Target['model']>, string>> = {
+  heroProjects: 'projects',
+  heroNow: 'projects',
+  heroNotes: 'notes',
+  heroHobbies: 'hobbies',
+  heroEvents: 'events',
+  heroPhotos: 'hobbies/photography'
+};
 
 export const spin = (site: Site) => {
   const { world, camera, canvas, locale, words, mobile, signal, enabled, go, redraw } = site;
   const { scene, room } = world;
   const table = turntable();
   const hand = hands(scene, camera);
+  const title = letters(
+    {
+      heroProjects: site.names.projects,
+      heroNotes: site.names.notes,
+      heroHobbies: site.names.hobbies,
+      heroPhotos: site.names.photos,
+      heroAbout: site.names.about,
+      heroContact: site.names.contact,
+      heroTags: site.names.tags
+    },
+    site.redraw
+  );
+  room.add(title.root);
+  let clock = 0;
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let screen: ProjectScreen | undefined;
@@ -101,9 +125,16 @@ export const spin = (site: Site) => {
 
   let home = true;
   let anywhere = false;
+  let here: Target['model'];
   const find = (): Hit | undefined => {
-    if (!home) return;
+    if (!home && !anywhere) return;
     ray.setFromCamera(pointer, camera);
+    if (!home) {
+      const path = here && places[here];
+      return path && ray.intersectObject(title.root, true).length
+        ? { cursor: true, press: page(path) }
+        : undefined;
+    }
     const { open } = hand;
     if (open)
       return hand.touches(ray)
@@ -336,6 +367,7 @@ export const spin = (site: Site) => {
       const scene = target.scene ?? target.model;
       home = !target.model;
       anywhere = Boolean(target.fixed);
+      here = target.model;
       const goal = target.stop ?? 0;
       lightLevel.value = world.night ? 0.86 : 0.78;
       const { place } = table;
@@ -383,6 +415,9 @@ export const spin = (site: Site) => {
         riffled = false;
         site.shade();
       }
+      clock += delta;
+      const named = outside && !table.travelling ? target.model : undefined;
+      if (title.update(named, clock, delta, reduced)) site.shade();
       const showing = outside && target.scene === 'events';
       if (lights) {
         lights.group.visible = showing;
