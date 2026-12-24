@@ -311,7 +311,10 @@ export const bindTargets = (
     targetFromPointer,
     floorPointFromPointer,
     setHint,
-    glow: setHighlightedTarget,
+    glow(target?: TargetId) {
+      highlightMaterial.opacity = target ? 0.42 : 0.095;
+      setHighlightedTarget(target);
+    },
     poke: () => pokes.poke(lastHitObject),
     get pokable() {
       return Boolean(pokes.find(lastHitObject));

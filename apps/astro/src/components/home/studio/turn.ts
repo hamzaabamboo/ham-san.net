@@ -96,20 +96,20 @@ export const models = {
   heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
   heroHobbies: hero(-50, [1.86, 0.74, -0.9], 2.95, 17),
   heroEvents: hero(-97, [3.05, 1.36, 0.36], 2.6, 8),
-  heroPhotos: hero(197, [0.62, 1.52, 1.6], 3, 7),
-  heroAbout: hero(172, [1.92, 1.2, 1.7], 3, 6),
+  heroPhotos: hero(175, [1.52, 1.24, 1.65], 2.8, 7),
+  heroAbout: hero(-15, [-0.12, 1.12, -1.3], 3.3, 9),
   heroContact: hero(57, [-1.5, 1.06, 0.18], 2.5, 13),
   heroTags: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
   heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
 const narrow: Partial<Record<Model, Triple>> = {
-  heroProjects: [-1.6, 1.18, 0.96],
+  heroProjects: [-1.6, 1.18, 0.74],
   heroNotes: [1.75, 1.22, -1],
   heroHobbies: [1.72, 0.7, -0.92],
   heroEvents: [3.05, 1.3, 1.02],
-  heroPhotos: [0.58, 1.42, 1.6],
-  heroAbout: [2.32, 1.12, 1.7],
+  heroPhotos: [1.45, 1.2, 1.65],
+  heroAbout: [-0.78, 1.1, -1.3],
   heroContact: [-1.55, 1, 0.6],
   heroTags: [1.75, 1.22, -1],
   heroNow: [-1.45, 0.92, -0.55]
