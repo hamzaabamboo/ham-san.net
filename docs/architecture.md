@@ -99,6 +99,7 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 
 ## Gotchas
 
+- Browsers keep whole pages alive for the Back button. `room-runtime.ts` drops its graphics context on `pagehide` and takes it back on `pageshow`; without that every kept page holds over 500 MB.
 - three.js stays on 0.186. From 0.187 the reflection light is a cube of at least 256 px instead of the small strip in `src/assets/room/light-*.bin`; moving on means baking and downloading roughly ten times as much light and filtering it on the visitor's graphics chip.
 - TypeScript stays on 6 until `typescript-eslint` and `@astrojs/check` accept 7.
 - `compressHTML: true` is set on purpose. Astro 7's default removes the spaces between inline elements.
