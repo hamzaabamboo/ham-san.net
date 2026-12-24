@@ -78,8 +78,6 @@ describe('locale font loading', () => {
   });
 
   test('the namecard requests only the family it actually applies', () => {
-    // Verified in a browser: the namecard's unlayered global rule wins over index.css,
-    // so its computed font-family is M PLUS 1p plus system faces only.
     const href = namecardFontHref();
     expect(href).toContain('M+PLUS+1p:wght@400;700');
     for (const unused of ['Manrope', 'JetBrains', 'Noto', 'Material+Symbols']) {
@@ -487,13 +485,7 @@ describe('font families stay tokenised', () => {
     // trailing generic. The earlier shape only caught `X, serif` and sailed past
     // `X, Georgia, serif`, `"X", sans-serif` and `JetBrains Mono, Noto Sans JP, monospace`
     // — the last being exactly the round-11 mono defect in its stacked form.
-    const allowed = new Set([
-      'src/index.css',
-      'src/theme/tokens/atelier.ts',
-      'src/utils/fonts.ts',
-      // The namecard is a deliberately frozen, self-contained print document.
-      'src/layouts/NamecardLayout.astro'
-    ]);
+    const allowed = new Set(['src/index.css', 'src/theme/tokens/atelier.ts', 'src/utils/fonts.ts']);
     const BANNED = /(JetBrains Mono|Manrope|Noto Sans JP|Noto Sans Thai)/;
 
     const offenders: string[] = [];

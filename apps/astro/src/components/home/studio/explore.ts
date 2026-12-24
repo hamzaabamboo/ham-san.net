@@ -208,7 +208,7 @@ export const explore = (
       if (play?.session === session) play.active = true;
     });
   };
-  const inspect = (id: TargetId) => {
+  const inspect = (id: TargetId, page?: string) => {
     reading = true;
     root.dataset.roomExamine = id;
     const target = world.navigation.targets[id];
@@ -216,7 +216,7 @@ export const explore = (
       const eye = target.camera ?? walk.view.eye.toArray();
       fixed = shot(eye, target.position, 55, 0, 0.48, -0.267);
     }
-    move(() => void content.loadContent(id));
+    move(() => void content.loadContent(id, page));
   };
   const standUp = () => {
     resting = false;
@@ -423,9 +423,10 @@ export const explore = (
     'click',
     () => {
       if (!play) return;
-      const id = play.id;
+      const { id, session } = play;
+      const { page } = session;
       clearPlay();
-      inspect(id);
+      inspect(id, page);
     },
     { signal }
   );

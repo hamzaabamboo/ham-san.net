@@ -2,10 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 const read = async (path: string) => await Bun.file(path).text();
 
-const LAYOUTS = [
-  'apps/astro/src/layouts/BaseLayout.astro',
-  'apps/astro/src/layouts/NamecardLayout.astro'
-];
+const LAYOUTS = ['apps/astro/src/layouts/BaseLayout.astro'];
 
 describe('static assets referenced by source exist on disk', () => {
   test('every root-relative asset path resolves in public/', async () => {

@@ -1,0 +1,29 @@
+---
+import CardFace from './CardFace.astro';
+import type { NamecardData } from '~/constants/namecard';
+
+interface Props {
+  card: NamecardData;
+  switchId: string;
+}
+
+const { card, switchId } = Astro.props;
+const edges = ['left', 'right', 'top', 'bottom'];
+---
+
+<div class="held" style={`view-transition-name: card-${card.variant}`} data-held-card>
+  <span class="held-shadow" data-held-shadow></span>
+  <div class="held-card" data-held-body>
+    <CardFace card={card} side="front" class="held-face" />
+    <CardFace card={card} side="back" class="held-face held-back" />
+    {
+      ['front', 'back'].map((side) => (
+        <span class:list={['held-sheen', { 'held-back': side === 'back' }]} aria-hidden="true">
+          <i data-held-sheen />
+        </span>
+      ))
+    }
+    {edges.map((edge) => <span class={`held-edge held-${edge}`} aria-hidden="true" />)}
+  </div>
+  <label class="held-touch" for={switchId}></label>
+</div>

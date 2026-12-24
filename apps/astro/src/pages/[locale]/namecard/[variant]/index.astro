@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import {
   FaDiscord,
   FaGithub,
@@ -10,24 +9,32 @@ import {
   FaSpotify,
   FaTwitter
 } from 'react-icons/fa';
-import { css } from 'styled-system/css';
-import { Box, Container, Grid, GridItem, HStack, Stack, styled } from 'styled-system/jsx';
-import kaho1 from '~/assets/namecard/kaho-1.png';
-import kanataPeek from '~/assets/namecard/kanata-peek.png';
-import { Namecard } from '~/components/namecard/Namecard';
-import { Heading } from '~/components/ui/heading';
-import { Link } from '~/components/ui/link';
-import { Text } from '~/components/ui/text';
+import kaho from '~/assets/namecard/kaho-1.webp';
+import kanata from '~/assets/namecard/kanata-peek.webp';
+import CardHand from '~/components/namecard/CardHand.astro';
+import CardOnStage from '~/components/namecard/CardOnStage.astro';
+import PrintSize from '~/components/namecard/PrintSize.astro';
 import { NAMECARDS } from '~/constants/namecard';
-import { languages } from '~/i18n/ui';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import NamecardLayout from '~/layouts/NamecardLayout.astro';
+import MainLayout from '~/layouts/MainLayout.astro';
+import { namecardFontHref } from '~/utils/fonts';
 import { NAMECARD_PAGE_LINKS } from 'utils/namecard-page';
+import '~/styles/namecard.css';
+import '~/styles/namecard-print.css';
 
 const { locale, variant } = Astro.params;
 
 if (!validateLocale(locale)) {
   return Astro.redirect('/404');
+}
+
+const place = NAMECARDS.findIndex((n) => n.variant.toLowerCase() === variant?.toLowerCase());
+const card = NAMECARDS[place];
+if (!card) {
+  return Astro.redirect(`/${locale}/404`);
+}
+if (card.variant !== variant) {
+  return Astro.redirect(`/${locale}/namecard/${card.variant}`, 301);
 }
 
 const t = useTranslations(locale);
@@ -44,208 +51,79 @@ const iconMap = {
   lastfm: FaLastfm
 } as const;
 
-const links = NAMECARD_PAGE_LINKS.map((item) => ({
-  ...item,
-  icon: iconMap[item.id],
-  label: item.labelKey ? t(item.labelKey as never) : item.label,
-  value: item.valueKey ? t(item.valueKey as never) : item.value
-}));
-
-const namecard = NAMECARDS.find((n) => n.variant.toLowerCase() === variant?.toLowerCase());
-if (!namecard) {
-  return Astro.redirect(`/${locale}/404`);
-}
-if (namecard.variant !== variant) {
-  return Astro.redirect(`/${locale}/namecard/${namecard.variant}`, 301);
-}
-
-const { color } = namecard;
-
-const Image = styled.img;
-const namecardPreview = css({
-  display: 'block',
-  position: 'relative',
-  w: 'full',
-  maxW: '91mm',
-  aspectRatio: '91 / 55',
-  textAlign: 'start',
-  mx: 'auto',
-  '&:not(:defined)': {
-    aspectRatio: 'auto',
-    overflowX: 'auto'
-  },
-  '&:not(:defined) > a': {
-    position: 'static',
-    transform: 'none'
-  }
+const links = NAMECARD_PAGE_LINKS.map((item) => {
+  const inside = item.url.startsWith('/');
+  return {
+    icon: iconMap[item.id],
+    label: item.id === 'twitter' ? 'X' : item.labelKey ? t(item.labelKey as never) : item.label,
+    value: item.valueKey ? t(item.valueKey as never) : item.value,
+    href: inside ? `/${locale}${item.url}` : item.url,
+    inside
+  };
 });
-const namecardPreviewLink = css({
-  display: 'block',
-  position: 'absolute',
-  top: '0',
-  left: '0',
-  w: '91mm',
-  h: '55mm',
-  transform: 'scale(var(--namecard-scale, 1))',
-  transformOrigin: 'top left',
-  rounded: 'l1',
-  transition: 'box-shadow 160ms ease',
-  _hover: { boxShadow: '0 0 0 3px #fff, 0 0 0 5px var(--main-color)' },
-  _focusVisible: { outline: '3px solid #1f1f1f', outlineOffset: '4px' }
-});
+
+const stripes = card.theme === 'profile' ? (card.profile.cornerStripeColors ?? []) : [];
+const look = [
+  `--card: ${card.color}`,
+  ...stripes.map((colour, i) => `--stripe-${i + 1}: ${colour}`)
+].join(';');
 ---
 
-<NamecardLayout title={pageTitle}>
-  <Fragment name="head">
-    <ClientRouter />
+<MainLayout title={pageTitle} description={t('name-card.message')}>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href={namecardFontHref()} rel="stylesheet" />
   </Fragment>
-  <Stack
-    pt="8"
-    minW="screen"
-    minH="screen"
-    alignItems="center"
-    bgColor="#bf99b0"
-    style={{ '--main-color': color } as Record<string, string>}
-  >
-    <Box
-      position="fixed"
-      top="0"
-      left="0"
-      w="full"
-      h="full"
-      bgColor="#bf99b0"
-      backgroundImage="url('https://assets.st-note.com/production/uploads/images/121975199/rectangle_large_type_2_64744113d43ef15f0d5c9ad5464e6a8e.jpeg?width=2000&height=2000&fit=bounds&format=jpg&quality=85')"
-      backgroundRepeat="no-repeat"
-      backgroundSize="cover"
-      backgroundPosition="center"
-      blur="8px"
-    />
-    <Container w="full" maxW="breakpoint-md" px="4">
-      <Stack p="4" rounded="l1" bgColor="white.a6" alignItems="stretch" textAlign="center">
-        <HStack justifyContent="flex-end" gap="2" w="full">
-          {
-            Object.entries(languages).map((t) => {
-              const isCurrent = t[0] === locale;
-              return (
-                <Link
-                  href={`/${t[0]}/namecard/${variant}`}
-                  aria-current={isCurrent ? 'true' : undefined}
-                  fontWeight={isCurrent ? 'bold' : '500'}
-                >
-                  {t[1]}
-                </Link>
-              );
-            })
-          }
-        </HStack>
-        <Heading as="h1" fontSize="3xl" fontWeight="bold">{t('name-card.name')}</Heading>
-        <Text as="span" fontSize="md" whiteSpace="pre-wrap">{t('name-card.subtitle')}</Text>
-        <Text as="span" fontSize="sm">{t('name-card.message')}</Text>
-        <Grid
-          gridGap="2"
-          alignItems="stretch"
-          gridTemplateColumns={{
-            base: 'repeat(auto-fit, minmax(140px, 1fr))',
-            md: 'repeat(auto-fit, minmax(200px, 1fr))'
-          }}
-        >
-          {
-            links.map((item) => {
-              const Icon = item.icon;
-              const isInternal = item.url.startsWith('/');
-              const href = isInternal ? `/${locale}${item.url}` : item.url;
-              return (
-                <GridItem h="full" w="full">
-                  <Link
-                    h="full"
-                    w="full"
-                    target={isInternal ? undefined : '_blank'}
-                    rel={isInternal ? undefined : 'noreferrer'}
-                    color="#1f1f1f"
-                    href={href}
-                  >
-                    <Stack
-                      gap="1"
-                      p={{ base: '3', sm: '4' }}
-                      bgColor="white.a8"
-                      h="full"
-                      flex="1"
-                      rounded="l2"
-                      alignItems="center"
-                      justifyContent="center"
-                    >
-                      {Icon && (
-                        <Text fontSize="2xl" color="var(--main-color)">
-                          <Icon />
-                        </Text>
-                      )}
-                      <Stack gap="1" alignItems="center">
-                        <Text fontWeight="bold" overflowWrap="anywhere">
-                          {item.id === 'twitter' ? 'X' : item.label}
-                        </Text>
-                        {item.value && <Text overflowWrap="anywhere">{item.value}</Text>}
-                      </Stack>
-                    </Stack>
-                  </Link>
-                </GridItem>
-              );
-            })
-          }
-        </Grid>
-        <namecard-preview class={namecardPreview}>
-          <a
-            href={`/${locale}/namecard/all`}
-            class={namecardPreviewLink}
-            aria-label={t('name-card.view-other-namecards')}
-          >
-            <Namecard side="front" data={namecard} />
-          </a>
-        </namecard-preview>
-        <Link href={`/${locale}/namecard/all`}>{t('name-card.view-other-namecards')}</Link>
-      </Stack>
-    </Container>
-    <Box w="full" overflow="hidden" flex="1" minH="240px" position="relative">
-      <Box position="absolute" top="0" right="0" animation={'pyon'}>
-        <Image w="400px" translateX="15%" src={kaho1.src} alt="" />
-      </Box>
-      <Box
-        display={{ base: 'none', md: 'block' }}
-        position="fixed"
-        bottom="0"
-        left="0"
-        overflow="hidden"
-        pointerEvents="none"
-      >
-        <Image
-          animation="kanatapeek"
-          pointerEvents="none"
-          transform="scaleX(-100%)"
-          src={kanataPeek.src}
-          alt=""
-        />
-      </Box>
-    </Box>
-  </Stack>
-</NamecardLayout>
+  <PrintSize />
+  <div class="namecard-page">
+    <section class="namecard-stage" style={look} data-namecard-stage data-place={place}>
+      <div class="namecard-show">
+        <h1 class="namecard-name">{t('name-card.name')}</h1>
+        <CardOnStage card={card} switchId="card-back" />
+      </div>
+      <div class="namecard-tools">
+        <input type="checkbox" class="held-switch" id="card-back" data-held-switch />
+        <label class="action action-quiet" for="card-back">{t('name-card.turn-over')}</label>
+        <button type="button" class="action" data-print title={t('name-card.size')}>
+          {t('name-card.print')}
+        </button>
+      </div>
+      <CardHand current={card.variant} />
+    </section>
+    <div class="page namecard-about">
+      <div class="namecard-words">
+        <p class="namecard-hello">{t('name-card.message')}</p>
+        <p>{t('name-card.subtitle')}</p>
+        <a class="text-link" href={`/${locale}/namecard/all`}>
+          {t('name-card.view-other-namecards')}
+        </a>
+        <a class="text-link" href={`/${locale}/room`}>{t('common.see-in-room')}</a>
+      </div>
+      <ul class="namecard-links">
+        {
+          links.map(({ icon: Icon, label, value, href, inside }) => (
+            <li>
+              <a
+                href={href}
+                target={inside ? undefined : '_blank'}
+                rel={inside ? undefined : 'noreferrer'}
+              >
+                <Icon aria-hidden="true" />
+                <b>{label}</b>
+                {value && <span>{value}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="namecard-friends" aria-hidden="true">
+      <img src={kanata.src} alt="" width="200" height="200" loading="lazy" />
+      <img src={kaho.src} alt="" width="400" height="886" loading="lazy" />
+    </div>
+  </div>
+</MainLayout>
 
 <script>
-  customElements.define(
-    'namecard-preview',
-    class extends HTMLElement {
-      observer = new ResizeObserver(() => {
-        const card = this.firstElementChild;
-        if (card instanceof HTMLElement) {
-          this.style.setProperty('--namecard-scale', String(this.clientWidth / card.offsetWidth));
-        }
-      });
-
-      connectedCallback() {
-        this.observer.observe(this);
-      }
-
-      disconnectedCallback() {
-        this.observer.disconnect();
-      }
-    }
-  );
+  import '~/scripts/namecard';
 </script>

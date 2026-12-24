@@ -453,10 +453,9 @@ describe('round 40', () => {
     expect(css).toMatch(/\[aria-current(='true')?\]/);
   });
 
-  test('the namecard language switcher marks the current locale', async () => {
-    // Every other surface marks it; here all three rendered identically.
-    const page = await read('apps/astro/src/pages/[locale]/namecard/[variant]/index.astro');
-    expect(page).toContain("aria-current={isCurrent ? 'true' : undefined}");
+  test('the namecard pages use the site bar, which marks the current locale', async () => {
+    for (const page of ['[variant]/index.astro', 'all.astro'])
+      expect(await read(`apps/astro/src/pages/[locale]/namecard/${page}`)).toContain('<MainLayout');
   });
 
   test('the skip link lands content clear of the fixed nav', async () => {

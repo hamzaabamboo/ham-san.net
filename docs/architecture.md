@@ -23,8 +23,7 @@ The SvelteKit site that came before this one is on the `svelte-final` branch, to
 3. **Data reads** go through `withLastGood` / `withLastGoodState` (`src/utils/cms-cache.ts`): an in-process map of up to 256 keys that serves the last good value when an upstream throws.
 4. **Layout:**
    - `MainLayout` for the site shell (bar, rail, footer);
-   - `BaseLayout` for the full-bleed room;
-   - `NamecardLayout` for namecards.
+   - `BaseLayout` for the full-bleed room.
 5. **Islands** hydrate only where needed: the drawer `Sidebar`, `Carousel`, hobby modules, and the room runtime.
 
 ## External systems
@@ -107,4 +106,4 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 - `withLastGood` is per process. After a restart during an outage, pages show their unavailable state until the upstream recovers.
 - All styles are one inline stylesheet (`cssCodeSplit: false` in `astro.config.mjs`), so that a page change never has to load or drop one. A rule for one page therefore reaches every page: scope it with a class, and put page-wide at-rules such as `@page` in a `<style is:inline>`.
 - A redirect cannot carry a `#` through the page router, because `Response.url` has none. Link to `/{locale}#room` inside the site; `/room` is only for typed addresses.
-- Namecard pages intentionally ignore the site design system (ADR 0005).
+- Namecard faces intentionally ignore the site design system; the pages around them follow it (ADR 0005). After changing a face, run `apps/astro/scripts/namecards/make.sh`.

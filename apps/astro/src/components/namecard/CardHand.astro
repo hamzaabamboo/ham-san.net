@@ -1,0 +1,37 @@
+---
+import sheet from '~/assets/cards/sheet.avif?url';
+import designs from '~/assets/cards/cards.json';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+
+interface Props {
+  current: string;
+}
+
+const { current } = Astro.props;
+const locale = getLangFromUrl(Astro.url);
+const t = useTranslations(locale);
+const others = designs
+  .map((design, place) => ({ ...design, place }))
+  .filter(({ variant }) => variant !== current);
+---
+
+<nav class="hand" aria-label={t('name-card.pick')}>
+  <ul style={`--sheet: url("${sheet}"); --middle: ${(others.length - 1) / 2}`}>
+    {
+      others.map(({ variant, label, colour, place }, i) => (
+        <li style={`--i: ${i}`}>
+          <a
+            href={`/${locale}/namecard/${variant}`}
+            title={label}
+            aria-label={`${label} ${t('name-card.front-namecard')}`}
+            data-hand-card={place}
+          >
+            <span
+              style={`--column: ${place % 4}; --row: ${Math.floor(place / 4)}; --card: ${colour}; view-transition-name: card-${variant}`}
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

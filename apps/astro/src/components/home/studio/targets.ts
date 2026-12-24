@@ -5,6 +5,7 @@ import type { World } from './world';
 import type { Switches } from './switches';
 import type { bindContent } from './content';
 import { createPokes } from './pokes';
+import { dressCards } from '../play/card-art';
 
 const getTargetDefinition = (id: TargetId) => targetDefinitions.find((target) => target.id === id);
 const getRoomTarget = (object: THREE.Object3D): TargetId | undefined => {
@@ -206,6 +207,7 @@ export const bindTargets = (
       if (!isShown(intersection.object)) continue;
       const target = getRoomTarget(intersection.object);
       lastHitObject = intersection.object;
+      if (target === 'namecard') void dressCards(room).catch(() => undefined);
       if (target) return target;
       if (isOpaqueObject(intersection.object)) return undefined;
     }
@@ -239,7 +241,7 @@ export const bindTargets = (
         ? copy.toggle
         : target === 'nesoberi'
           ? copy.pat
-          : target === 'dog'
+          : target === 'dog' || target === 'namecard'
             ? copy.lift
             : target === 'closet'
               ? controls.closet

@@ -10,5 +10,10 @@
   "home": "ホームページ",
   "all-namecards": "名刺一覧",
   "back-to-namecard": "名刺ページへ戻る",
-  "scroll-hint": "横にスワイプすると名刺全体を見られます。"
+  "turn-over": "裏返す",
+  "print": "この名刺を印刷",
+  "print-all": "すべて印刷",
+  "size": "91 × 55 mm・両面",
+  "pick": "ほかの名刺を選ぶ",
+  "table": "名刺の表と裏"
 }
