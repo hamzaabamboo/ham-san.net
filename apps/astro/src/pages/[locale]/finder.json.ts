@@ -7,7 +7,7 @@ import { fetchHobbyList } from '~/utils/hobby-list';
 import { outlineClient } from '~/utils/outline-api';
 import { requireOutlineOk } from '~/utils/outline-response';
 import { requireProjects } from '~/utils/project-groups';
-import { siteLinks } from '~/utils/site-links';
+import { photosPath, siteLinks } from '~/utils/site-links';
 
 export const prerender = false;
 
@@ -25,12 +25,11 @@ export const GET: APIRoute = async ({ params }) => {
     href: `${root}${path}`,
     words: path.slice(1)
   }));
-  pages.push({
-    group: pages[0].group,
-    title: t('common.tags'),
-    href: `${root}/tags`,
-    words: 'tags'
-  });
+  const others = [
+    { title: t('photos.title'), href: `${root}${photosPath}`, words: 'photos photography' },
+    { title: t('common.tags'), href: `${root}/tags`, words: 'tags' }
+  ];
+  pages.push(...others.map((page) => ({ group: pages[0].group, ...page })));
 
   const projects = withQuickLastGood('projects', async () =>
     requireProjects(await graphQLSdk.fetchProjects({ limit: 100 }))

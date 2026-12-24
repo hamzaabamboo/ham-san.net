@@ -4,14 +4,10 @@ export const roomCopy = {
   en: {
     room: 'My room',
     scene: 'An interactive 3D room',
-    welcome: 'My room',
-    title: 'My room',
     intro:
       'Click the monitor for projects, the notebook on the low table for notes, or the shelf for hobbies.',
-    enter: 'Enter room',
     loading: 'Preparing the room…',
     loadingDescription: 'Loading…',
-    conventional: 'Browse the website',
     controls:
       'WASD to move · Click the room to look with the mouse, Esc to release · Click an object to open it',
     mobileControls: 'Drag to look · Tap the floor to move · Tap an object to open it',
@@ -76,13 +72,9 @@ export const roomCopy = {
   ja: {
     room: '私の部屋',
     scene: '操作できる3Dの部屋',
-    welcome: '私の部屋',
-    title: '私の部屋',
     intro: 'モニターからプロジェクト、ローテーブルの手帳からノート、棚から趣味のページを開けます。',
-    enter: '部屋に入る',
     loading: '部屋を準備しています…',
     loadingDescription: '読み込み中…',
-    conventional: '通常のサイトを見る',
     controls: 'WASDで移動 · 部屋をクリックでマウス操作（Escで解除） · オブジェクトをクリックで開く',
     mobileControls: 'ドラッグで見回す · 床をタップして移動 · オブジェクトをタップして開く',
     destinations: 'ページ',
@@ -146,14 +138,10 @@ export const roomCopy = {
   th: {
     room: 'ห้องของผม',
     scene: 'ห้องสามมิติที่สำรวจได้',
-    welcome: 'ห้องของผม',
-    title: 'ห้องของผม',
     intro:
       'คลิกจอเพื่อดูโปรเจกต์ คลิกสมุดบนโต๊ะเตี้ยเพื่ออ่านบันทึก หรือคลิกชั้นวางเพื่อดูงานอดิเรก',
-    enter: 'เข้าห้อง',
     loading: 'กำลังเตรียมห้อง…',
     loadingDescription: 'กำลังโหลด…',
-    conventional: 'ดูเว็บไซต์แบบปกติ',
     controls:
       'WASD เพื่อเดิน · คลิกในห้องเพื่อมองด้วยเมาส์ กด Esc เพื่อปล่อย · คลิกสิ่งของเพื่อเปิด',
     mobileControls: 'ลากเพื่อมองรอบห้อง · แตะพื้นเพื่อเดิน · แตะสิ่งของเพื่อเปิด',

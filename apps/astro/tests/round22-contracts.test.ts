@@ -155,7 +155,7 @@ describe('round 24: nothing renders as an unfinished page', () => {
     const page = stripComments(await read('apps/astro/src/pages/[locale]/index.astro'));
     const layout = stripComments(await read('apps/astro/src/layouts/MainLayout.astro'));
     const hero = page.slice(page.indexOf('<MainLayout'), page.indexOf('<HomeBody'));
-    expect(layout).toContain('<RoomHome locale={locale} tour />');
+    expect(layout).toContain('<RoomHome locale={locale} />');
     expect(hero).toContain('<HomeFront locale={locale} status={status?.value} />');
     expect(hero).toContain('data-tour-place="0"');
     expect(hero).not.toContain('data-kameko-image');

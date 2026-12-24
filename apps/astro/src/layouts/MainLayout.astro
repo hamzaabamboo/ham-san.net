@@ -27,7 +27,7 @@ const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
   <Navigation />
   <SiteMenu />
   <Finder />
-  {!embedded && <RoomHome locale={locale} tour />}
+  {!embedded && <RoomHome locale={locale} />}
   <div class="shell-content">
     <main id="main" tabindex="-1" class="shell-main">
       <slot />

@@ -38,6 +38,7 @@ export default defineConfig({
         }
       }
     },
+    build: { cssCodeSplit: false },
     resolve: {
       dedupe: ['react', 'react-dom']
     },

@@ -22,14 +22,14 @@ body:has(.home-experience) .shell-footer {
   background: transparent;
 }
 
-.room-tour .room-static-preview {
-  display: none;
-}
-
 .room-tour .room-stage {
   position: fixed;
   inset: 0;
   z-index: 1;
+}
+
+.room-tour[data-room-page='home']:not([data-room-flying], [data-room-entered]) .room-stage {
+  translate: 0 calc(-1 * var(--lifted, 0px));
 }
 
 .room-tour[data-room-page]:not([data-room-page='home'], [data-room-flying], [data-room-entered])
@@ -74,11 +74,11 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   }
 }
 
-:is(.home-front, .front-probe) {
+.home-front {
   --frame: min(118.8svh, 74.2vw);
 }
 
-:is(.front-room, .front-spot) {
+.front-room {
   position: absolute;
   z-index: 1;
   top: calc(52svh - 0.4 * var(--frame));
@@ -88,33 +88,24 @@ body:has(.room-tour):has(.home-experience) .shell-content {
 }
 
 @media (max-aspect-ratio: 21/20) {
-  :is(.home-front, .front-probe) {
+  .home-front {
     --frame: min(49.6svh, 107vw);
   }
 
-  :is(.front-room, .front-spot) {
+  .front-room {
     top: calc(49svh - 0.4 * var(--frame));
     left: calc(50vw - 0.505 * var(--frame));
   }
 }
 
 @media (max-aspect-ratio: 21/20) and (max-height: 740px) {
-  :is(.home-front, .front-probe) {
+  .home-front {
     --frame: min(45svh, 107vw);
   }
 
-  :is(.front-room, .front-spot) {
+  .front-room {
     top: 24svh;
   }
-}
-
-.room-probes {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 0;
-  overflow: clip;
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .room-tour-focus {
@@ -136,7 +127,7 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   z-index: 3;
   display: none;
   justify-items: center;
-  translate: 0 -50%;
+  translate: 0 calc(-50% - var(--lifted, 0px));
   color: var(--atelier-fg);
 }
 
@@ -271,7 +262,7 @@ html:has(.room-tour[data-room-entered]) {
 @media (max-height: 520px) and (min-aspect-ratio: 21/20) {
   .room-tour-position {
     inset: auto auto max(0.2rem, env(safe-area-inset-bottom)) 50%;
-    translate: -50% 0;
+    translate: -50% calc(-1 * var(--lifted, 0px));
   }
 
   .room-tour[data-room-live][data-room-page='home'] .room-tour-position,

@@ -6,7 +6,7 @@ import { keyboard as buildKeyboard } from './keyboard';
 import { floorplan } from './floorplan';
 import { motes } from './motes';
 import { discard } from './discard';
-import type { Ambience, Compile, fitOut, Opened } from './fit-out';
+import type { Ambience, fitOut, Stages } from './fit-out';
 
 export type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 export type Navigation = {
@@ -32,6 +32,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   let ambience: Ambience = { night: false, left: false, right: false, open: true };
   let indoors: ReturnType<typeof fitOut> | undefined;
   let whole = (change: () => void) => change();
+  let finishing: Promise<void> | undefined;
 
   return {
     room,
@@ -40,14 +41,21 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
     dust,
     palette: surfaces.palette,
     navigation: floorplan,
-    async assemble(fit: typeof fitOut, compile: Compile, changed: () => void, opened?: Opened) {
+    async assemble(fit: typeof fitOut, stages: Stages) {
       indoors = fit({ scene, room, opener: opener.root, renderer, mobile, surfaces });
       indoors.set(ambience);
-      await indoors.build(compile, changed, opened);
-      whole(() => indoors?.finish());
-      changed();
+      await indoors.build(stages);
     },
-    sharpen: surfaces.sharpen,
+    bringSoftThings: (stages: Stages) => indoors?.bringSoftThings(stages),
+    finish(stages: Stages) {
+      finishing ??= (async () => {
+        await indoors?.buildUnseen(stages);
+        whole(() => indoors?.finish());
+        stages.opened?.();
+      })();
+      return finishing;
+    },
+    sharpen: () => surfaces.sharpen(renderer, scene),
     setLighting(night: boolean, left: boolean, right: boolean, open: boolean) {
       ambience = { night, left, right, open };
       whole(() => {

@@ -127,7 +127,7 @@ export const spin = (site: Site) => {
       if (!hit) return;
       return {
         cursor: true,
-        press: hit.sign ? page('photos') : () => lift(album.take(hit, redraw))
+        press: hit.sign ? page('hobbies/photography') : () => lift(album.take(hit, redraw))
       };
     }
     if (stop === stopOf.notes) {

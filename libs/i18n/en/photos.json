@@ -1,6 +1,6 @@
 {
-  "title": "Photos",
-  "heading": "Photos",
+  "title": "Photography",
+  "heading": "Photography",
   "lede": "Portraits I shot at events and posted on X with #⁠カメコしてみた, plus earlier #⁠蓮ノ空 × #⁠zweigen posts.",
   "filter-people": "People",
   "filter-events": "Events",
@@ -30,5 +30,6 @@
   "unavailable": "The photo catalog is temporarily unavailable. Please try again shortly.",
   "viewer-position": "{n} of {total}",
   "tile-error": "This photo didn't load",
+  "camera-notes": "Camera and lens notes",
   "unavailable-title": "Photos aren't available right now"
 }

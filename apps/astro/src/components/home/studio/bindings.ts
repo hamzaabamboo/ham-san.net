@@ -42,7 +42,7 @@ export const targetDefinitions: TargetDefinition[] = [
   },
   { id: 'hobbies', path: 'hobbies' },
   { id: 'events', path: 'events' },
-  { id: 'photos', path: 'photos' },
+  { id: 'photos', path: 'hobbies/photography' },
   { id: 'penlight', path: 'events' },
   { id: 'juggling', path: 'hobbies' },
   { id: 'nesoberi', path: '', label: false },
@@ -97,7 +97,6 @@ export const bind = (root: HTMLElement) => {
   const panelTabs = root.querySelector<HTMLElement>('[data-room-tabs]');
   const frame = root.querySelector<HTMLIFrameElement>('[data-room-frame]');
   const fullPage = root.querySelector<HTMLAnchorElement>('[data-room-full-page]');
-  const preview = root.querySelector<HTMLElement>('[data-room-preview]');
   const lightControl = root.querySelector<HTMLElement>('[data-room-light-control]');
   const lightToggle = root.querySelector<HTMLButtonElement>('[data-room-light-toggle]');
   const lightLeft = root.querySelector<HTMLButtonElement>('[data-room-light-left]');
@@ -130,7 +129,6 @@ export const bind = (root: HTMLElement) => {
     !panelTabs ||
     !frame ||
     !fullPage ||
-    !preview ||
     !lightControl ||
     !lightToggle ||
     !lightLeft ||
@@ -174,7 +172,6 @@ export const bind = (root: HTMLElement) => {
     panelTabs,
     frame,
     fullPage,
-    preview,
     lightControl,
     lightToggle,
     lightLeft,

@@ -1,7 +1,7 @@
 ---
 import { Glyph } from '~/components/ui/glyph';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
-import { siteLinks } from '~/utils/site-links';
+import { photosPath, siteLinks } from '~/utils/site-links';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -11,6 +11,12 @@ const pages = siteLinks.map(({ key, path }) => ({
   href: `/${lang}${path}`,
   words: path.slice(1)
 }));
+pages.push({
+  group: t('common.find-pages'),
+  title: t('photos.title'),
+  href: `/${lang}${photosPath}`,
+  words: 'photos photography'
+});
 ---
 
 <dialog

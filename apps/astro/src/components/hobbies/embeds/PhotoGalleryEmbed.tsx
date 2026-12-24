@@ -58,7 +58,7 @@ export const PhotoGalleryEmbed = ({
   }
 
   return (
-    <div className="gallery" aria-busy={chosen !== shown}>
+    <div className="hobby-gallery" aria-busy={chosen !== shown}>
       <div className="gallery-stage">
         <img
           src={galleryImages[shown]}

@@ -26,7 +26,7 @@
   left: calc(var(--front-edge) + 0.01 * var(--letter));
   width: calc(2.381 * var(--letter));
   outline: none;
-  translate: 0 calc(var(--name-gone, 0) * -120svh);
+  translate: 0 calc(var(--name-gone, 0) * -120svh - var(--lifted, 0px));
 }
 
 .home-front .front-name > svg {
@@ -53,7 +53,7 @@
   position: absolute;
   z-index: 2;
   bottom: var(--front-edge);
-  translate: 0 calc(var(--gone, 0) * (100% + var(--front-edge) + 9.6rem));
+  translate: 0 calc(var(--gone, 0) * (100% + var(--front-edge) + 9.6rem) - var(--lifted, 0px));
   pointer-events: auto;
 }
 

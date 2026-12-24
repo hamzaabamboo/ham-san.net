@@ -127,7 +127,6 @@ export const createDiorama = async (
 
   const stand = new THREE.Group();
   stand.name = 'Diorama';
-  stand.visible = false;
   const plaster = new THREE.MeshStandardMaterial({ color: 0xf0ece4, roughness: 0.92 });
   const lip = new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.7 });
   const block = new THREE.BoxGeometry(1, 1, 1);
@@ -144,6 +143,7 @@ export const createDiorama = async (
   };
   const [slab, desk, shelf, door] = [solid(lip), solid(plaster), solid(plaster), solid(plaster)];
   await compile(stand, scene);
+  stand.visible = false;
   scene.children.filter((child) => child !== room).forEach(hideBackdrop);
   scene.add(stand);
 

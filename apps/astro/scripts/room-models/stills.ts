@@ -27,11 +27,16 @@ const lens = createLens(renderer, camera, 4, world.dust);
 renderer.setDrawingBufferSize(...(sizeOf('projects') as [number, number]), 1);
 world.setLighting(false, false, false, true);
 let diorama: Diorama | undefined;
-const open = async (part: THREE.Object3D) => {
-  diorama ??= await createDiorama(world, renderer, lens.compile);
-  diorama.adopt(part);
+const stages = {
+  compile: lens.compile,
+  async adopt(part: THREE.Object3D) {
+    diorama ??= await createDiorama(world, renderer, lens.compile);
+    diorama.adopt(part);
+  }
 };
-await Promise.all([world.assemble(fitOut, lens.compile, () => {}, open), readyFaces()]);
+await Promise.all([world.assemble(fitOut, stages), readyFaces()]);
+await world.bringSoftThings(stages);
+await world.finish(stages);
 await world.sharpen();
 for (let i = 0; i < 80 && !world.room.getObjectByName('Item cap'); i++)
   await new Promise((resolve) => setTimeout(resolve, 100));

@@ -1,8 +1,8 @@
 ---
 import { BrandMark } from '~/components/brand/BrandMark';
-import CornerImage from '~/components/common/CornerImage.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { useTranslations } from '~/i18n/utils';
+import { photosPath } from '~/utils/site-links';
 import { roomCopy } from './room-copy';
 import { roomPhaseForTokyoHour } from './room-logic';
 import '~/styles/interface.css';
@@ -12,8 +12,7 @@ import '~/styles/room-dialog.css';
 import '~/styles/room-games.css';
 import '~/styles/room-photo.css';
 
-const { locale, tour = false } = Astro.props as { locale: 'en' | 'ja' | 'th'; tour?: boolean };
-const Root = tour ? 'div' : 'main';
+const { locale } = Astro.props as { locale: 'en' | 'ja' | 'th' };
 const t = useTranslations(locale);
 const copy = roomCopy[locale];
 const hour = Number(
@@ -30,14 +29,14 @@ const destinations = [
   { id: 'hobbies', label: t('common.hobbies'), path: 'hobbies' },
   { id: 'namecard', label: copy.namecard, path: 'namecard/default' },
   { id: 'events', label: copy.events, path: 'events' },
-  { id: 'photos', label: t('common.photos'), path: 'photos' }
+  { id: 'photos', label: t('photos.title'), path: photosPath.slice(1) }
 ];
 ---
 
-<Root
-  class:list={['room-home', tour && 'room-tour']}
+<div
+  class="room-home room-tour"
   data-room-home
-  data-room-tour={tour ? '' : undefined}
+  data-room-tour
   data-locale={locale}
   data-room-error={copy.failed}
   data-room-loading={copy.loading}
@@ -45,7 +44,7 @@ const destinations = [
   data-room-blocked={copy.blocked}
   data-room-motion-on={t('home.motion-on')}
   data-room-motion-off={t('home.motion-off')}
-  data-front-top={tour ? '' : undefined}
+  data-front-top
   data-room-phase={phase}
   data-sign-projects={t('home.sign-projects')}
   data-sign-photos={t('home.sign-photos')}
@@ -63,9 +62,6 @@ const destinations = [
   data-sign-open-job={t('home.open-job')}
   data-sign-open-ticket={t('home.open-ticket')}
 >
-  <div class="room-static-preview scene" data-room-preview aria-hidden="true">
-    {!tour && <CornerImage corner="room" priority />}
-  </div>
   <div class="room-stage" data-room-stage></div>
   <header class="room-header scene">
     <a class="room-brand" href={`/${locale}`} aria-label={t('common.name')}><BrandMark /></a>
@@ -89,52 +85,19 @@ const destinations = [
       }
     </nav>
   </header>
-  {
-    tour ? (
-      <div class="room-tour-status" data-room-entry>
-        <p class="room-status" data-room-status role="status" />
-      </div>
-    ) : (
-      <section class="room-entry scene" data-room-entry>
-        <h1 class="masthead-title">{copy.title}</h1>
-        <p class="masthead-lede">{copy.intro}</p>
-        <div class="room-entry-actions">
-          <button type="button" class="action" data-room-enter>
-            {copy.enter}
-          </button>
-          <a class="action action-quiet" href={`/${locale}`}>
-            {copy.conventional}
-          </a>
-        </div>
-        <p class="room-status" data-room-status role="status" />
-      </section>
-    )
-  }
-  {
-    tour && (
-      <>
-        <div class="room-probes" aria-hidden="true">
-          <div class="masthead-probe">
-            <div class="masthead-inner" />
-            <div class="room-dock" data-dock-probe />
-          </div>
-          <div class="front-probe">
-            <div class="front-spot" data-front-probe />
-          </div>
-        </div>
-        <p class="room-tour-focus" data-tour-focus aria-hidden="true" hidden />
-        <div class="room-tour-position">
-          <nav data-tour-track aria-label={t('home.tour-stops')} />
-          <button type="button" data-room-motion aria-pressed="false">
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
-              <path class="motion-pause" d="M5 3h3v14H5zm7 0h3v14h-3z" />
-              <path class="motion-play" d="M5 2.5v15L17 10z" />
-            </svg>
-          </button>
-        </div>
-      </>
-    )
-  }
+  <div class="room-tour-status" data-room-entry>
+    <p class="room-status" data-room-status role="status"></p>
+  </div>
+  <p class="room-tour-focus" data-tour-focus aria-hidden="true" hidden></p>
+  <div class="room-tour-position">
+    <nav data-tour-track aria-label={t('home.tour-stops')}></nav>
+    <button type="button" data-room-motion aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+        <path class="motion-pause" d="M5 3h3v14H5zm7 0h3v14h-3z"></path>
+        <path class="motion-play" d="M5 2.5v15L17 10z"></path>
+      </svg>
+    </button>
+  </div>
   <div class="room-reticle scene" data-room-reticle hidden aria-hidden="true"></div>
   <div class="room-target-labels scene" data-room-target-labels hidden></div>
   <div class="room-hint scene" data-room-hint hidden aria-live="polite"></div>
@@ -208,7 +171,7 @@ const destinations = [
     <p class="room-panel-status" data-room-panel-status role="status">{copy.loadingDescription}</p>
     <iframe data-room-frame title={copy.content} referrerpolicy="same-origin"></iframe>
   </dialog>
-</Root>
+</div>
 <script>
   import './mount-room';
 </script>

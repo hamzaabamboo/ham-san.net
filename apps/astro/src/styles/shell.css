@@ -95,6 +95,10 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 
 .shell-nav-link[aria-current='page']::after {
   view-transition-name: nav-current;
+}
+
+.shell-nav-links:not(:has([data-pending])) [aria-current='page']::after,
+.shell-nav-link[data-pending]::after {
   transform: none;
 }
 
@@ -194,8 +198,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   }
 }
 
-.masthead,
-.masthead-probe {
+.masthead {
   width: min(100%, calc(var(--page) + 2 * var(--gutter)));
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(44%, 36rem);
@@ -259,8 +262,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 }
 
 @media (max-width: 720px) {
-  .masthead:not(.masthead-plain, .missing),
-  .masthead-probe {
+  .masthead:not(.masthead-plain, .missing) {
     grid-template-columns: minmax(0, 1fr) 48%;
     align-items: start;
     gap: 0 0.75rem;

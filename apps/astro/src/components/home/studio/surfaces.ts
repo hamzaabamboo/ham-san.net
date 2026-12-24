@@ -79,16 +79,38 @@ export const finishes = (mobile: boolean) => {
     map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
     return map;
   };
-  const sharpen = async () => {
-    const stands = cache.get('stands-small');
-    if (mobile || !stands) return;
+  const sharpen = async (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
+    const small = cache.get('stands-small');
+    if (mobile || !small) return;
     const image = await open('stands').catch(() => undefined);
     if (!image) return;
-    const small = stands.image;
-    stands.dispose();
-    stands.image = image;
-    if (small instanceof ImageBitmap) small.close();
-    stands.needsUpdate = true;
+    const { width, height } = image;
+    const large = new THREE.DataTexture(null, width, height);
+    large.colorSpace = THREE.SRGBColorSpace;
+    large.minFilter = THREE.LinearMipmapLinearFilter;
+    large.magFilter = THREE.LinearFilter;
+    large.anisotropy = 8;
+    large.source.dataReady = false;
+    large.needsUpdate = true;
+    renderer.initTexture(large);
+    const picture = new THREE.Texture(image);
+    const rows = 256;
+    for (let y = 0; y < height; y += rows) {
+      const region = new THREE.Box2(
+        new THREE.Vector2(0, y),
+        new THREE.Vector2(width, Math.min(height, y + rows))
+      );
+      large.generateMipmaps = y + rows >= height;
+      renderer.copyTextureToTexture(picture, large, region, region.min);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      for (const material of [object.material].flat())
+        if (material.map === small) material.map = large;
+    });
+    small.dispose();
+    for (const old of [small.image, image]) if (old instanceof ImageBitmap) old.close();
   };
   const palette = {
     plaster: finish(0xe9e7e1, 0, 0.93, {
@@ -141,9 +163,8 @@ export const finishes = (mobile: boolean) => {
     brass: finish(0xdca15c, 0.84, 0.26),
     gunmetal: finish(0x3d4450, 0.7, 0.32),
     obsidian: finish(0x151a23, 0.36, 0.24),
-    glass: new THREE.MeshPhysicalMaterial({
+    glass: new THREE.MeshStandardMaterial({
       color: 0xe4eef2,
-      metalness: 0,
       roughness: 0.05,
       transparent: true,
       opacity: 0.035,
@@ -156,15 +177,6 @@ export const finishes = (mobile: boolean) => {
       opacity: 0.86,
       emissive: 0xdfeaf0,
       emissiveIntensity: 0.4
-    }),
-    optic: new THREE.MeshPhysicalMaterial({
-      color: 0x0a0d18,
-      roughness: 0.04,
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
-      iridescence: 1,
-      iridescenceIOR: 1.8,
-      iridescenceThicknessRange: [180, 420]
     }),
     amber: glow(5.8, 2.17, 0.42),
     standby: glow(0.2, 1.4, 0.7)

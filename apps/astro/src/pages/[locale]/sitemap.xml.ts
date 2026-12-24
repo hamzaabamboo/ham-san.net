@@ -16,8 +16,7 @@ const STATIC_ROUTES = [
   '/contact',
   '/tags',
   '/events',
-  '/photos',
-  '/room'
+  '/hobbies/photography'
 ];
 
 export const GET: APIRoute = async () => {

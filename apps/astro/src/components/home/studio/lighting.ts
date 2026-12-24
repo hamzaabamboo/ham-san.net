@@ -3,7 +3,13 @@ import { roomFile } from './files';
 import { createDust, createWindowBeam } from '../room-atmosphere';
 
 export const probe = new THREE.Vector3(0.75, 1.25, 0.1);
-const glow = { width: 128, height: 64 };
+const glow = { width: 336, height: 128 };
+const readGlow = async (light: string) => {
+  const response = await fetch(roomFile(`light-${light}.bin`));
+  if (!response.ok || !response.body) throw new Error('The room light did not load');
+  const open = response.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(open).arrayBuffer());
+};
 
 export const illuminate = (
   scene: THREE.Scene,
@@ -12,7 +18,7 @@ export const illuminate = (
   ceiling: THREE.Object3D,
   mobile: boolean
 ) => {
-  const filter = new THREE.PMREMGenerator(renderer);
+  let filter: THREE.PMREMGenerator | undefined;
   let bounce: THREE.WebGLRenderTarget | undefined;
   const ambient = new THREE.HemisphereLight(0xf4f8ff, 0xd8c4ae, 0.3);
   const key = new THREE.DirectionalLight(0xfff0d8, 3);
@@ -54,6 +60,18 @@ export const illuminate = (
   const beam = createWindowBeam();
   scene.add(dust.points, beam.mesh);
 
+  const stored = new THREE.DataTexture(
+    new Uint16Array(glow.width * glow.height * 4).fill(THREE.DataUtils.toHalfFloat(1)),
+    glow.width,
+    glow.height,
+    THREE.RGBAFormat,
+    THREE.HalfFloatType
+  );
+  stored.mapping = THREE.CubeUVReflectionMapping as THREE.AnyMapping;
+  stored.minFilter = stored.magFilter = THREE.LinearFilter;
+  stored.needsUpdate = true;
+  scene.environment = stored;
+
   const levels = { environment: 0, ambient: 0, key: 0, sky: 0, lamps: [0, 0], beam: 0, dust: 0 };
   let disposed = false;
   let restored = false;
@@ -72,6 +90,7 @@ export const illuminate = (
   const capture = (bounces: number) => {
     apply();
     dust.points.visible = beam.mesh.visible = false;
+    filter ??= new THREE.PMREMGenerator(renderer);
     for (let i = 0; i < bounces; i++) {
       const next = filter.fromScene(scene, 0.035, 0.05, 12, { size: 128, position: probe });
       scene.environment = next.texture;
@@ -86,32 +105,14 @@ export const illuminate = (
       return restored;
     },
     async restore(night: boolean) {
-      const response = await fetch(roomFile(`light-${night ? 'night' : 'day'}.bin`)).catch(
-        () => undefined
-      );
-      const bytes = response?.ok ? new Uint8Array(await response.arrayBuffer()) : undefined;
-      if (disposed || bytes?.length !== glow.width * glow.height * 4) return;
-      const texels = new Uint16Array(bytes.length);
+      const bytes = await readGlow(night ? 'night' : 'day').catch(() => undefined);
+      const { data } = stored.image;
+      if (disposed || !data || bytes?.length !== data.length) return;
       for (let i = 0; i < bytes.length; i += 4) {
         const scale = 2 ** (bytes[i + 3] - 136);
-        for (let k = 0; k < 3; k++)
-          texels[i + k] = THREE.DataUtils.toHalfFloat(bytes[i + k] * scale);
-        texels[i + 3] = THREE.DataUtils.toHalfFloat(1);
+        for (let k = 0; k < 3; k++) data[i + k] = THREE.DataUtils.toHalfFloat(bytes[i + k] * scale);
       }
-      const map = new THREE.DataTexture(
-        texels,
-        glow.width,
-        glow.height,
-        THREE.RGBAFormat,
-        THREE.HalfFloatType
-      );
-      map.mapping = THREE.EquirectangularReflectionMapping;
-      map.minFilter = map.magFilter = THREE.LinearFilter;
-      map.needsUpdate = true;
-      bounce?.dispose();
-      bounce = filter.fromEquirectangular(map);
-      map.dispose();
-      scene.environment = bounce.texture;
+      stored.needsUpdate = true;
       restored = true;
     },
     set(night: boolean, left: boolean, right: boolean, open: boolean, bake: boolean) {
@@ -130,7 +131,7 @@ export const illuminate = (
       screen.intensity = night ? 0.32 : 0.12;
       if (!bake) return apply();
       renderer.shadowMap.needsUpdate = true;
-      capture(scene.environment ? 2 : 3);
+      capture(restored ? 2 : 3);
       renderer.shadowMap.needsUpdate = true;
     },
     tick(seconds: number) {
@@ -140,7 +141,8 @@ export const illuminate = (
     dispose() {
       disposed = true;
       bounce?.dispose();
-      filter.dispose();
+      stored.dispose();
+      filter?.dispose();
       key.shadow.dispose();
       scene.environment = null;
     }

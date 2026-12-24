@@ -17,7 +17,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 | 0 | the whole room, "Ham", role, "Enter the room", contact | |
 | 1 | the monitor (`things/project-screen.ts`) | every project, with a strip of small pictures to choose from. On touch screens: large text and two arrows |
 | 2 | the laptop on the desk (`things/laptop-screen.ts`) | live numbers: fastest typing, coding hours, GitHub contributions, shows this year, and the song playing now or last |
-| 3 to 5 | a photo album beside the camera (`things/photo-album.ts`, `album-book.ts`, `album-cover.ts`, `album-page.ts`) | recent photo posts, mixed so that people and shows vary, one post per spread. The album leans on the camera shelf, slides flat, opens, and its pages turn with the scroll. The cover and the last page open the Photos page |
+| 3 to 5 | a photo album beside the camera (`things/photo-album.ts`, `album-book.ts`, `album-cover.ts`, `album-page.ts`) | recent photo posts, mixed so that people and shows vary, one post per spread. The album leans on the camera shelf, slides flat, opens, and its pages turn with the scroll. The cover and the last page open Hobbies / Photography |
 | 6 | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
 | 7 and 8 | a ticket box under the towels (`things/ticket-box.ts`, `ticket-face.ts`) | one ticket per attended event, filed by year behind tabs. Scrolling flips through them. The front plate and three cards at the back give the total, the next event, the most seen artist and the venues |
 | 9 | the low table (`things/hobby-labels.ts`) | the name of each hobby beside its real object. Clicking one enters the room and starts it |
@@ -40,13 +40,15 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 - The room turns in one direction, and the camera rests at every stop.
 - A jump of more than about two stops moves straight to the new view instead of racing past everything between.
 - There are no fades and no cuts.
+- After the last stop the page scrolls on like any other: the room, the words and the buttons move up together and the footer follows below them. The footer never covers them (`--lifted`).
 - With motion off, the page shows one still view per stop and the things are already in place.
 
 ## One room across all pages
 
 - `MainLayout` renders `RoomHome` once. When a visitor opens another page in the same language, `mount-room.ts` keeps the running room and moves it into the new page.
-- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. The album lies open on Photos.
-- The move starts when the link is clicked, before the new page has arrived. `.room-probes` holds invisible copies of both layouts so the target is known.
+- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. The album lies open on Photography.
+- A page change has a fixed order, because reading and laying out a page blocks the browser for a moment: the words leave at the click, the new page is put in place while nothing moves, then the room flies and the new page slides in. `room-tour.ts` holds the room still (`held`) until frames are quick again (`onceCalm`).
+- While the live room runs, `mount-room.ts` swaps pages without a browser view transition (`swapPlainly`), which would freeze the picture and draw every layer twice. Hobby tiles and their pages still use one, because the picture grows from the tile into the page.
 - Pages without a header (a project, a note, a tag) send the room up and out of view.
 - A docked room lies in the page and scrolls with it. It draws only while something moves, and not at all while it is out of view. During a move it is fixed to the screen (`data-room-flying`), so a page left half-way down does not make it jump.
 - Devices that never load the live room get a still of the same view from `src/assets/stills/`. Where the live room runs, no still is shown or downloaded (`components/common/Still.astro` keeps it in a `<template>`). After changing the room or `models` in `turn.ts`, start the dev server and run `apps/astro/scripts/room-models/make.sh`, which also renders the first screen's still. `NAMES="front events"` renders only those.
@@ -76,6 +78,6 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 ## Data and caching
 
 - The laptop's numbers come from `src/utils/live-stats.ts`: Monkeytype and TypeRacer, Ham's Wakapi server, the public GitHub contributions page, Eventernote, and Last.fm. Each source is kept in memory for its own time and fails on its own: a missing one leaves no square. The room asks again every 30 s while the visitor is at the laptop.
-- Music needs `LASTFM_API_KEY` on the server (locally in `apps/astro/.env`). Without it the laptop shows only the numbers.
+- Music comes from ListenBrainz when `LISTENBRAINZ_USER` names an account on the server (free, no key; it reads Spotify once the account is connected to it). Otherwise it comes from Last.fm with `LASTFM_API_KEY`, which since 2026-12-01 answers only for accounts with Last.fm Pro. With neither, the laptop shows only the numbers. Locally both live in `apps/astro/.env`.
 - Projects, experience and profile come from Strapi, notes from Outline, events from Eventernote, photos from the photo catalog. Every source is answered from memory and refreshed behind the page.
 - A section without data keeps its place and links to its page. It never shows a placeholder as content.

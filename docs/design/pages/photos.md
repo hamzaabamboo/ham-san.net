@@ -1,7 +1,7 @@
-# Photos
+# Photography
 
-- **URL:** `/{locale}/photos`, with `?person=`, `?event=`, `?tag=` and `?q=` filters (combinable, shareable)
-- **Source:** `apps/astro/src/pages/[locale]/photos/index.astro`, parser in `src/utils/kameko.ts`, styles in `src/styles/photos.css`, daily sync in `apps/astro/scripts/sync-photos.mjs`
+- **URL:** `/{locale}/hobbies/photography`, with `?person=`, `?event=`, `?tag=` and `?q=` filters (combinable, shareable). The old address `/{locale}/photos` answers 301 and keeps the filters (`pages/[locale]/photos.ts`)
+- **Source:** `apps/astro/src/pages/[locale]/hobbies/photography/index.astro`, parser in `src/utils/kameko.ts`, styles in `src/styles/photos.css`, daily sync in `apps/astro/scripts/sync-photos.mjs`
 - **Layout:** `MainLayout`
 
 ## Purpose
@@ -11,9 +11,9 @@ This is Ham's event portrait gallery: posts on X by @HamP_punipuni tagged `#カ�
 ## Anatomy
 
 ```
-[#カメコしてみた]
-Photos
+Photography
 Portraits I shot at events and posted on X …
+← Back to hobbies   Camera and lens notes
 Search photos [__________________]
 People  [All] [百瀬安由未 64] [楡井希実 15] …
 + Events 29        (collapsed unless an event filter is active)

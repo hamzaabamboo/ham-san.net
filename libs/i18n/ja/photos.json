@@ -30,5 +30,6 @@
   "unavailable": "写真一覧を一時的に読み込めません。しばらくしてからもう一度お試しください。",
   "viewer-position": "{total}枚中{n}枚目",
   "tile-error": "写真を読み込めませんでした",
+  "camera-notes": "カメラとレンズのメモ",
   "unavailable-title": "写真を表示できません"
 }

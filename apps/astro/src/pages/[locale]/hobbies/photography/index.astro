@@ -5,6 +5,8 @@ import PhotoViewer from '~/components/photos/PhotoViewer.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
+import { fetchHobbyList } from '~/utils/hobby-list';
+import { findCamera } from '~/utils/hobby-object';
 import { getPhotoCatalog } from '~/utils/photo-catalog';
 import { photoCount } from '~/utils/photo-count';
 import {
@@ -17,6 +19,7 @@ import {
   type PhotoFacet,
   type PhotoTile
 } from '~/utils/photo-gallery';
+import { photosPath } from '~/utils/site-links';
 import '~/styles/photos.css';
 import '~/styles/photo-viewer.css';
 
@@ -31,7 +34,10 @@ if (!validateLocale(locale)) {
 const t = useTranslations(locale);
 const pageTitle = `${t('photos.title')} | ${t('common.name')}`;
 
-const catalog = await getPhotoCatalog().catch(() => null);
+const [catalog, camera] = await Promise.all([
+  getPhotoCatalog().catch(() => null),
+  fetchHobbyList(locale, String(t('hobbies.untitled'))).then(findCamera, () => undefined)
+]);
 const entries = catalog?.entries ?? [];
 
 if (catalog) {
@@ -43,7 +49,7 @@ if (catalog) {
 }
 
 const params = Astro.url.searchParams;
-const pagePath = `/${locale}/photos`;
+const pagePath = `/${locale}${photosPath}`;
 const filters = readPhotoFilters(entries, params);
 const addressWith = (key: string, value: string) => {
   const next = new URLSearchParams(params);
@@ -102,7 +108,21 @@ const viewerPhotos = tiles.map((tile) => ({
 ---
 
 <MainLayout title={pageTitle} description={t('photos.lede')}>
-  <PageMasthead corner="photos" heading={t('photos.heading')} lede={t('photos.lede')} />
+  <PageMasthead corner="photos" heading={t('photos.heading')} lede={t('photos.lede')}>
+    <p class="photos-ways">
+      <a class="back-link" href={`/${locale}/hobbies`}>
+        <Glyph name="arrow_back" />
+        {t('hobbies.back-to-hobbies')}
+      </a>
+      {
+        camera && (
+          <a class="text-link" href={`/${locale}/hobbies/${camera.id}`}>
+            {t('photos.camera-notes')}
+          </a>
+        )
+      }
+    </p>
+  </PageMasthead>
 
   {
     !catalog ? (

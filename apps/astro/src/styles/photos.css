@@ -10,6 +10,14 @@
   display: none;
 }
 
+.photos-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  margin-top: 0.5rem;
+}
+
 .photos-tools {
   position: relative;
   z-index: 2;

@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly PRIVATE_OUTLINE_API_TOKEN: string;
   readonly PRIVATE_OUTLINE_SETTINGS_DOCUMENT_ID: string;
   readonly LASTFM_API_KEY?: string;
+  readonly LISTENBRAINZ_USER?: string;
   // more env variables...
 }
 

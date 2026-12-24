@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { pause } from './parts';
+import { unify } from './unify';
 import type { Motes } from './motes';
+
+type Program = { isReady: () => boolean; getUniforms: () => void; getAttributes: () => void };
 
 const lensShader = `
   varying vec2 coord;
@@ -130,44 +133,75 @@ export const createLens = (
   const plateCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uploaded = new WeakSet<THREE.Texture>();
   let disposed = false;
-  let compiling: Promise<unknown> = Promise.resolve();
+  let prepared = false;
+  const met = new WeakSet<Program>();
+  const rest = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+  const drained = async () => {
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!mark) return;
+    gl.flush();
+    do await rest(4);
+    while (!disposed && gl.clientWaitSync(mark, 0, 0) === gl.TIMEOUT_EXPIRED);
+    gl.deleteSync(mark);
+  };
   return {
-    async compile(object: THREE.Object3D, scene: THREE.Scene) {
-      const textures = new Set<THREE.Texture>();
-      object.traverse((mesh) => {
-        if (!(mesh instanceof THREE.Mesh)) return;
+    async compile(object: THREE.Object3D, scene: THREE.Scene, unseen = false) {
+      const drawn: THREE.Object3D[] = [];
+      const visit = (part: THREE.Object3D) => {
+        if (!(part instanceof THREE.Mesh || part instanceof THREE.Points)) return;
+        if (part instanceof THREE.Mesh) unify(part);
+        drawn.push(part);
+      };
+      if (unseen) object.traverse(visit);
+      else object.traverseVisible(visit);
+      for (const mesh of drawn as THREE.Mesh[])
         for (const material of [mesh.material].flat())
-          for (const value of Object.values(material))
-            if (value instanceof THREE.Texture && !uploaded.has(value)) textures.add(value);
-      });
-      for (const texture of textures) {
-        if (disposed) return;
-        renderer.initTexture(texture);
-        uploaded.add(texture);
-        await pause();
-      }
-      renderer.compile(plate, plateCamera);
-      renderer.compile(dust.air, camera);
-      await pause();
-      const parts = object.children
-        .flatMap((child) => (child.children.length ? child.children : [child]))
-        .filter((part) => !part.getObjectByProperty('isLight', true));
-      let since = performance.now();
-      for (const part of parts) {
-        if (disposed) return;
+          for (const value of Object.values(material)) {
+            if (!(value instanceof THREE.Texture) || uploaded.has(value)) continue;
+            uploaded.add(value);
+            renderer.initTexture(value);
+            await pause();
+            if (disposed) return;
+          }
+      const asked = new Set<THREE.Material>();
+      const ask = (part: THREE.Object3D, from: THREE.Camera, into?: THREE.Scene) =>
+        renderer.compile(part, from, into).forEach((material) => asked.add(material));
+      if (!prepared) ask(plate, plateCamera);
+      prepared = true;
+      if (unseen) ask(dust.air, camera);
+      const batch = new THREE.Group();
+      for (let i = 0; i < drawn.length; i += 60) {
+        batch.children = drawn.slice(i, i + 60);
         renderer.setRenderTarget(target);
-        renderer.compile(part, camera, scene);
+        ask(batch, camera, scene);
         renderer.setRenderTarget(null);
-        if (performance.now() - since < 12) continue;
         await pause();
-        since = performance.now();
+        if (disposed) return;
       }
-      if (disposed) return;
+      const programs = new Set(
+        [...asked].map(
+          (material) =>
+            (renderer.properties.get(material) as { currentProgram?: Program }).currentProgram
+        )
+      );
+      for (const program of programs) {
+        if (!program || met.has(program)) continue;
+        while (!disposed && !program.isReady()) await rest(6);
+        await drained();
+        if (disposed) return;
+        met.add(program);
+        program.getUniforms();
+        program.getAttributes();
+      }
+    },
+    prime(scene: THREE.Scene) {
+      target.scissorTest = true;
+      target.scissor.set(0, 0, 1, 1);
       renderer.setRenderTarget(target);
-      const compiled = renderer.compileAsync(object, camera, scene);
+      renderer.render(scene, camera);
       renderer.setRenderTarget(null);
-      compiling = compiled;
-      await compiled;
+      target.scissorTest = false;
     },
     render(
       scene: THREE.Scene,
@@ -199,7 +233,6 @@ export const createLens = (
     },
     async stop() {
       disposed = true;
-      await compiling.catch(() => undefined);
     },
     dispose() {
       target.dispose();

@@ -10,6 +10,7 @@ import { homeStops } from '~/utils/corners';
 import { pickLocale } from '~/utils/fallbackLocale';
 import type { HomeData } from '~/utils/home-data';
 import { projectMonogram } from '~/utils/monogram';
+import { photosPath } from '~/utils/site-links';
 
 interface Props {
   locale: Languages;
@@ -226,7 +227,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
             </li>
           ))}
         </ul>
-        <a href={`/${locale}/photos`} class="home-chapter-link">
+        <a href={`/${locale}${photosPath}`} class="home-chapter-link">
           {t('home.photos-all')}
         </a>
       </div>

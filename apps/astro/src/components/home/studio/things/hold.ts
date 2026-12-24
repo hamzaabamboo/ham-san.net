@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { unify } from '../unify';
 import { clamp, degToRad, lerp, smootherstep, steady, type Card } from './paper';
 
 type Held = { card: Card; mesh: THREE.Mesh; t: number; open: boolean };
@@ -39,6 +40,7 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
       }
       card.hide(true);
       const mesh = new THREE.Mesh(block, [paper, paper, paper, paper, steady(card.map), paper]);
+      unify(mesh);
       scene.add(mesh);
       held.push({ card, mesh, t: 0, open: true });
     },

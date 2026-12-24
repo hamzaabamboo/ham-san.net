@@ -1,6 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { scrolledInto } from '~/utils/page-scroll';
-import { expected, homePage, normalPage, pageOf } from './room-pages';
+import { homePage, normalPage, pageOf } from './room-pages';
 import type { RoomRuntime } from './room-runtime';
 import { motionSwitch, slowLink } from './room-settings';
 import { fetchEarly, readsRoomPictures } from './studio/files';
@@ -8,6 +8,18 @@ import type { RoomFeed, SpinWords } from './studio/spin';
 import type { Target } from './studio/turn';
 
 const wordsLeave = 380;
+const calmFrame = 32;
+const calmBy = 500;
+
+const onceCalm = (signal: AbortSignal, go: () => void, since = 0, last = 0) =>
+  requestAnimationFrame((now) => {
+    if (signal.aborted) return;
+    const calm = last && (now - last < calmFrame || now - since > calmBy);
+    if (calm) go();
+    else onceCalm(signal, go, since || now, now);
+  });
+
+const showsHobby = (page: string) => /\/hobbies(?!\/photography)/.test(page);
 
 const signWords = ({ dataset }: HTMLElement): SpinWords => ({
   projects: dataset.signProjects ?? '',
@@ -42,12 +54,21 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   let home: ReturnType<typeof homePage> | undefined;
   let target: () => Target = () => ({ page: '', box: { x: 0, y: 0, side: 1 }, model: 'about' });
   let arrivedOn = '';
+  let onPage = '';
+  let held = false;
+  let leaves = false;
+  let slides = false;
 
   const flying = () => root.hasAttribute('data-room-flying');
   const takeOff = () => {
     if (flying()) return;
-    if (root.dataset.roomPage !== 'home') runtime?.carry(window.scrollY);
+    runtime?.carry(root.dataset.roomPage === 'home' ? (home?.lifted ?? 0) : window.scrollY);
     root.dataset.roomFlying = '';
+  };
+  const seen = (): Target => {
+    const next = target();
+    if (!next.model || !flying() || arrivedOn !== next.page) return next;
+    return { ...next, box: { ...next.box, y: next.box.y - window.scrollY } };
   };
   const enterButtons = () =>
     Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-room-enter]'));
@@ -111,12 +132,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       const [{ initRoom }] = await code;
       if (!(await able)) throw new Error('This browser cannot read AVIF pictures');
       if (life.signal.aborted) return;
-      runtime = initRoom(root, false, {
-        target() {
-          const next = target();
-          if (!next.model || !flying() || arrivedOn !== next.page) return next;
-          return { ...next, box: { ...next.box, y: next.box.y - window.scrollY } };
-        },
+      runtime = initRoom(root, {
+        target: seen,
         land() {
           if (arrivedOn === target().page) delete root.dataset.roomFlying;
         },
@@ -171,9 +188,9 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       const link = event.target.closest<HTMLAnchorElement>('a[href]');
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
       if (!link || link.target || link.hash || link.origin !== location.origin || modified) return;
-      if (!root.hasAttribute('data-room-tour-ready') || root.contains(link)) return;
+      if (root.contains(link)) return;
       const page = pageOf(link.pathname);
-      const toRoom = page === `/${root.dataset.locale}/room`;
+      const toRoom = page === `/${root.dataset.locale}/room` && !broken;
       const toStart = root.hasAttribute('data-room-live') && page === pageOf(location.pathname);
       if (!toRoom && !toStart) return;
       event.preventDefault();
@@ -198,12 +215,27 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     if (content && !broken && (!slow || runtime)) root.dataset.roomLive = '';
     home = content ? homePage(root, content, visitLife.signal) : undefined;
-    target = (home ?? normalPage(dock, visitLife.signal)).target;
-    arrivedOn = target().page;
+    const here = (home ?? normalPage(dock, visitLife.signal)).target;
+    onPage = pageOf(location.pathname);
+    const toRoom = location.hash === '#room' && !broken;
+    const fly = () => {
+      held = false;
+      target = here;
+      arrivedOn = here().page;
+    };
+    if (held && moving() && !toRoom) onceCalm(visitLife.signal, fly);
+    else fly();
+    if (slides && !content) pageState.pageArriving = traversing ? 'back' : 'forward';
+    slides = false;
     showButtons();
     if (visits++ && content) content.dataset.arriving = '';
     if (!traversing) home?.seek();
     traversing = false;
+    if (toRoom) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      enter(null);
+      return;
+    }
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
     const wanted = content || (dock && desk);
     if (runtime && !broken) return;
@@ -219,28 +251,32 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     head(to: URL, back: boolean) {
       traversing = back;
       delete pageState.pageLeaving;
-      const next = expected(root, to);
-      if (!next) return;
-      const toHome = next.page === 'home';
-      const words = moving() && (toHome ? !home && runtime : home?.wordsShown);
-      if (words && toHome) {
+      delete pageState.pageArriving;
+      const page = pageOf(to.pathname);
+      leaves = page !== onPage;
+      if (!leaves) return;
+      const plain = Boolean(runtime) && !broken && !(showsHobby(page) && showsHobby(onPage));
+      const words = moving() && (home ? home.wordsShown : plain);
+      slides = plain && moving();
+      if (home) document.querySelector('.room-tour-content')?.setAttribute('data-leaving', '');
+      if (words && plain) {
         pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
         pageState.pageLeaving = back ? 'back' : 'forward';
       }
-      if (next.page !== 'home')
-        document.querySelector('.room-tour-content')?.setAttribute('data-leaving', '');
-      if (runtime && next.page !== arrivedOn) {
-        takeOff();
-        arrivedOn = '';
-        target = () => next;
-      }
-      return words ? new Promise((resolve) => setTimeout(resolve, wordsLeave)) : undefined;
+      const left = new Promise<void>((done) => setTimeout(done, words ? wordsLeave : 0));
+      return { left, plain };
     },
     depart() {
       window.clearTimeout(idle);
       if (waiting) wait(false);
       delete root.dataset.roomRefused;
       runtime?.leave();
+      if (!runtime || !leaves) return;
+      takeOff();
+      const from = seen();
+      held = true;
+      arrivedOn = '';
+      target = () => from;
     },
     dispose() {
       window.clearTimeout(idle);

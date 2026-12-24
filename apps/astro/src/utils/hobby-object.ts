@@ -28,3 +28,6 @@ export const hobbyObject = (title?: string | null, type?: string) => {
 };
 
 export const hobbyPicture = (object?: string) => `/images/room/hobby-${object ?? 'rug'}.webp`;
+
+export const findCamera = <Hobby extends { title?: string | null }>(hobbies: Hobby[]) =>
+  hobbies.find(({ title }) => hobbyObject(title) === 'camera');

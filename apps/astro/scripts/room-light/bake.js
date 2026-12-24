@@ -34,7 +34,11 @@
     eye.position.set(0.75, 1.25, 0.1);
     eye.update(renderer, scene);
     hidden.forEach((o) => (o.visible = true));
-    const flat = new THREE.WebGLRenderTarget(128, 64, { type: THREE.FloatType });
+    const flat = new THREE.WebGLRenderTarget(128, 64, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter
+    });
     const quad = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
       new THREE.ShaderMaterial({
@@ -52,9 +56,12 @@
     const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     renderer.setRenderTarget(flat);
     renderer.render(s, c);
-    const px = new Float32Array(128 * 64 * 4);
-    renderer.readRenderTargetPixels(flat, 0, 0, 128, 64, px);
     renderer.setRenderTarget(null);
+    flat.texture.mapping = THREE.EquirectangularReflectionMapping;
+    const soft = new THREE.PMREMGenerator(renderer).fromEquirectangular(flat.texture);
+    const half = new Uint16Array(soft.width * soft.height * 4);
+    renderer.readRenderTargetPixels(soft, 0, 0, soft.width, soft.height, half);
+    const px = Array.from(half, (value) => THREE.DataUtils.fromHalfFloat(value));
     const out = new Uint8Array(px.length);
     let sum = 0;
     for (let i = 0; i < px.length; i += 4) {
@@ -67,7 +74,7 @@
     }
     let t = '';
     for (const b of out) t += String.fromCharCode(b);
-    return { mean: sum / 8192, data: btoa(t) };
+    return { mean: (sum * 4) / px.length, size: [soft.width, soft.height], data: btoa(t) };
   };
   const phase = () => document.querySelector('[data-room-home]').dataset.roomPhase;
   const first = [phase(), shoot()];

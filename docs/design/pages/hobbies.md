@@ -6,7 +6,9 @@
 
 ## Purpose
 
-This is an index of Ham's hobbies (camera, typing, music, darts, Rubik's, posture, pen spinning, kendama, GeoGuessr, cardistry, drawing, yo-yo), each linking to its notes.
+This is an index of Ham's hobbies (photography, typing, music, darts, Rubik's, posture, pen spinning, kendama, GeoGuessr, cardistry, drawing, yo-yo), each linking to its notes.
+
+Photography comes first and opens the photo gallery ([photos.md](photos.md)) with its photo and post counts. The Camera note is not a tile of its own: the gallery links to it, and it links back.
 
 ## Anatomy
 

@@ -92,7 +92,7 @@ The room is one element that survives the change (`mount-room.ts`, `room-tour.ts
 | Buttons | `.action`, `.action.action-quiet` (`styles/controls.css`), `.front-enter` | The main one is blue with cream words, the quiet one an ink outline. |
 | Chips | `.chip` (`styles/controls.css`) | 1 px `--atelier-line` border; the selected one is blue. |
 | Project | projects page | Screenshot when the project has one; otherwise a grid-line plate with the project monogram. |
-| Gallery tile | `pages/[locale]/photos/index.astro` | Justified collage tile at the photo's real aspect ratio, linking to the X post, with an expand button that opens the viewer. |
+| Gallery tile | `pages/[locale]/hobbies/photography/index.astro` | Justified collage tile at the photo's real aspect ratio, linking to the X post, with an expand button that opens the viewer. |
 
 ## Imagery and third-party content
 
@@ -131,4 +131,4 @@ The room is one element that survives the change (`mount-room.ts`, `room-tour.ts
 | Lint | `cd apps/astro && npx eslint <files>` |
 | Visual | run `bun run dev -- --host 127.0.0.1 --port 4321`, then screenshot every route in [`pages/`](pages/) at 1440×900 and 390×844 |
 
-Page documents: [home](pages/home.md) · [about](pages/about.md) · [contact](pages/contact.md) · [events](pages/events.md) · [hobbies](pages/hobbies.md) · [hobby detail](pages/hobby-detail.md) · [namecard](pages/namecard.md) · [notes](pages/notes.md) · [note detail](pages/note-detail.md) · [photos](pages/photos.md) · [projects](pages/projects.md) · [project detail](pages/project-detail.md) · [room](pages/room.md) · [tags](pages/tags.md) · [tag detail](pages/tag-detail.md) · [not found](pages/not-found.md) · [feeds and endpoints](pages/feeds-and-endpoints.md)
+Page documents: [home](pages/home.md) · [about](pages/about.md) · [contact](pages/contact.md) · [events](pages/events.md) · [hobbies](pages/hobbies.md) · [hobby detail](pages/hobby-detail.md) · [namecard](pages/namecard.md) · [notes](pages/notes.md) · [note detail](pages/note-detail.md) · [photography](pages/photos.md) · [projects](pages/projects.md) · [project detail](pages/project-detail.md) · [room](pages/room.md) · [tags](pages/tags.md) · [tag detail](pages/tag-detail.md) · [not found](pages/not-found.md) · [feeds and endpoints](pages/feeds-and-endpoints.md)

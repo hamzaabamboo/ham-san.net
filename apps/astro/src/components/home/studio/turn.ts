@@ -158,6 +158,7 @@ export const turntable = () => {
   let now: View | undefined;
   let leap: { from: View; t: number } | undefined;
   let steady = false;
+  let travelling = false;
   const at = (where: number) => {
     const index = Math.min(last - 1, Math.floor(where));
     return blend(stops[index], stops[index + 1], smootherstep(where - index, 0.14, 0.9));
@@ -180,6 +181,12 @@ export const turntable = () => {
     },
     get leaping() {
       return Boolean(leap);
+    },
+    get page() {
+      return page;
+    },
+    get travelling() {
+      return travelling;
     },
     get steady() {
       return steady;
@@ -217,16 +224,12 @@ export const turntable = () => {
       }
       now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
       if (leap) {
-        leap.t = Math.min(1, leap.t + delta / 1.35);
+        leap.t = Math.min(1, leap.t + delta / 1.2);
         now = blend(leap.from, now, smootherstep(leap.t, 0, 1), true);
         if (leap.t === 1) leap = undefined;
       }
-      steady =
-        !leap &&
-        next === page &&
-        size === measured &&
-        place === before &&
-        (reduced || lean.distanceToSquared(pointer) < 1e-6);
+      travelling = Boolean(leap) || next !== page || size !== measured || place !== before;
+      steady = !travelling && (reduced || lean.distanceToSquared(pointer) < 1e-6);
       page = next;
       measured = size;
       const { out } = compass(

@@ -2,6 +2,7 @@ import type { Languages } from '~/i18n/ui';
 import { useTranslations } from '~/i18n/utils';
 import { withLastGoodState, withQuickLastGood } from './cms-cache';
 import { getEventernoteReport } from './eventernote-report';
+import { readListen } from './listens';
 
 export type NowTile = {
   id: 'typing' | 'coding' | 'github' | 'shows';
@@ -30,7 +31,6 @@ const accounts = {
   github: 'hamzaabamboo',
   lastfm: 'Betcrg'
 };
-const emptyCover = '2a96cbd8b46e442fc41c2b86b821562f';
 const minute = 60_000;
 
 const request = async (url: string) => {
@@ -49,27 +49,6 @@ export const contributionsIn = (page: string) => {
   const [, count] = /([\d,]+)\s+contributions?\s+in the last year/.exec(page) ?? [];
   if (!count) throw new Error('GitHub contributions have an unknown format');
   return Number(count.replaceAll(',', ''));
-};
-
-type LastfmTrack = {
-  name?: string;
-  artist?: { '#text'?: string; name?: string };
-  image?: { '#text'?: string; size?: string }[];
-  '@attr'?: { nowplaying?: string };
-};
-export const latestTrack = (answer: {
-  recenttracks?: { track?: LastfmTrack | LastfmTrack[]; '@attr'?: { total?: string } };
-}) => {
-  const [latest] = [answer.recenttracks?.track ?? []].flat();
-  if (!latest?.name) throw new Error('Last.fm has no recent track');
-  const cover = latest.image?.findLast((image) => image['#text'])?.['#text'];
-  return {
-    playing: latest['@attr']?.nowplaying === 'true',
-    track: latest.name,
-    artist: latest.artist?.['#text'] ?? latest.artist?.name ?? '',
-    cover: cover && !cover.includes(emptyCover) ? cover : undefined,
-    total: Number(answer.recenttracks?.['@attr']?.total) || undefined
-  };
 };
 
 const readTyping = async () => {
@@ -113,19 +92,6 @@ const readShows = async () => {
   };
 };
 
-const readMusic = async () => {
-  const key = process.env.LASTFM_API_KEY ?? import.meta.env.LASTFM_API_KEY;
-  if (!key) return undefined;
-  const query = new URLSearchParams({
-    method: 'user.getrecenttracks',
-    user: accounts.lastfm,
-    api_key: key,
-    format: 'json',
-    limit: '1'
-  });
-  return latestTrack(await (await request(`https://ws.audioscrobbler.com/2.0/?${query}`)).json());
-};
-
 const settled = <T>(part: Promise<T>) =>
   part.catch((error: Error) => {
     console.warn('Live stats:', error.message);
@@ -140,7 +106,14 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
     settled(withQuickLastGood('now:coding', readCoding, undefined, 30 * minute)),
     settled(withQuickLastGood('now:github', readGithub, undefined, 60 * minute)),
     settled(withQuickLastGood('now:shows', readShows, undefined, 30 * minute)),
-    settled(withQuickLastGood('now:music', readMusic, undefined, minute / 3))
+    settled(
+      withQuickLastGood(
+        'now:music',
+        () => readListen(request, accounts.lastfm),
+        undefined,
+        minute / 3
+      )
+    )
   ]);
   const tiles: (NowTile | false | undefined)[] = [
     typing && {
@@ -190,8 +163,7 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
       state: music.playing ? t('home.now-playing') : t('home.now-played'),
       total: music.total
         ? t('home.now-songs').replace('{count}', number.format(music.total))
-        : undefined,
-      href: `https://www.last.fm/user/${accounts.lastfm}`
+        : undefined
     },
     tiles: tiles.filter((tile) => !!tile)
   };

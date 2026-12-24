@@ -229,7 +229,7 @@
   margin-top: 1.5rem;
 }
 
-.gallery {
+.hobby-gallery {
   display: grid;
   gap: 0.75rem;
 }
@@ -248,7 +248,7 @@
   transition: opacity var(--quick) ease-out;
 }
 
-.gallery[aria-busy='true'] .gallery-stage img {
+.hobby-gallery[aria-busy='true'] .gallery-stage img {
   opacity: 0.45;
 }
 
@@ -285,7 +285,7 @@
   border-color: var(--atelier-accent);
 }
 
-.gallery[aria-busy='true'] .gallery-rail button[aria-pressed='true'] img {
+.hobby-gallery[aria-busy='true'] .gallery-rail button[aria-pressed='true'] img {
   animation: waiting 700ms ease-in-out infinite alternate;
 }
 

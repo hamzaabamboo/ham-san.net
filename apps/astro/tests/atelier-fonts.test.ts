@@ -258,6 +258,9 @@ describe('i18n reachability', () => {
     )) {
       literal.add(`${match[1]}.${match[2]}`);
     }
+    const siteLinks = await read('apps/astro/src/utils/site-links.ts');
+    for (const match of siteLinks.matchAll(/key: '([a-z0-9-]+)\.([a-z0-9.-]+)'/g))
+      literal.add(`${match[1]}.${match[2]}`);
 
     // Dynamic hobby keys come from the lookup tables in utils/hobby-labels.ts. Read them
     // from that file specifically: a repo-wide bare-string heuristic also matches icon

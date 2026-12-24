@@ -12,10 +12,10 @@ These routes have no visual design, but they are part of the site's public surfa
 
 - **Source:** `apps/astro/src/pages/[locale]/sitemap.xml.ts`
 - **Content:** every static route for `en`, `ja` and `th`:
-  - `/`, `/projects`, `/notes`, `/hobbies`, `/about`, `/contact`, `/tags`, `/events`, `/photos`, `/room`;
+  - `/`, `/projects`, `/notes`, `/hobbies`, `/about`, `/contact`, `/tags`, `/events`, `/hobbies/photography`;
   - plus one entry per project.
 - **Caching:** 3600 s. When the CMS fails it returns 503 with static routes only, so crawlers don't treat a truncated list as authoritative.
-- `/photos` and `/room` were added on 2026-09-27.
+- `/room` is not listed: it answers with a redirect to the home page.
 
 ## Room feeds: `/{locale}/room-things/{part}.json`
 

@@ -256,19 +256,34 @@ html[data-astro-transition] body:not(:has(.home-experience)) .shell-main {
   view-transition-name: page-out;
 }
 
-html[data-astro-transition][data-page-arrived] body:not(:has(.home-experience)) .shell-main {
+html[data-astro-transition][data-page-arrived]:not([data-page-arriving])
+  body:not(:has(.home-experience))
+  .shell-main {
   view-transition-name: page-in;
 }
 
 html[data-astro-transition='back'],
-html[data-page-leaving='back'] {
+html[data-page-leaving='back'],
+html[data-page-arriving='back'] {
   --page-side: -1;
 }
 
-html[data-page-leaving] .shell-main {
+html[data-page-leaving] body:not(:has(.home-experience)) .shell-main {
   clip-path: inset(var(--left-at, 0px) 0 calc(100% - var(--left-at, 0px) - 100vh) 0);
+}
+
+html[data-page-leaving] body:not(:has(.home-experience)) :is(.shell-main, .shell-footer) {
   translate: 0 calc(var(--page-side, 1) * -110vh);
   transition: translate 340ms cubic-bezier(0.6, 0, 0.9, 0.3);
+}
+
+html[data-page-leaving] body:has(.home-experience) .shell-footer {
+  translate: 0 110vh;
+  transition: translate 340ms cubic-bezier(0.6, 0, 0.9, 0.3);
+}
+
+html[data-page-arriving] :is(.shell-main, .shell-footer) {
+  animation: page-arrives 680ms 260ms var(--ease) backwards;
 }
 
 html[data-astro-transition] .room-tour[data-room-revealed] .room-stage {

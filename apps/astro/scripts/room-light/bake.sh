@@ -30,11 +30,11 @@ for _ in $(seq 1 90); do
   sleep 1
 done
 echo "$result" | python3 -c '
-import base64, json, sys
+import base64, gzip, json, sys
 text = json.loads(sys.stdin.read())
 if not text or text.startswith("ERR"): sys.exit(text or "no result")
 for phase, item in json.loads(text).items():
-    data = base64.b64decode(item["data"])
+    data = gzip.compress(base64.b64decode(item["data"]), 9, mtime=0)
     open(f"{sys.argv[1]}/light-{phase}.bin", "wb").write(data)
-    print(phase, "mean", round(item["mean"], 3), len(data), "bytes")
+    print(phase, item["size"], "mean", round(item["mean"], 3), len(data), "bytes")
 ' "$out"

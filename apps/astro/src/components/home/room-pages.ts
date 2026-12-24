@@ -1,4 +1,4 @@
-import { homeStops, roomModelNames, type RoomModelName } from '~/utils/corners';
+import { homeStops, type RoomModelName } from '~/utils/corners';
 import type { Box, Target } from './studio/turn';
 
 const lastStop = homeStops['home-outro'];
@@ -6,30 +6,20 @@ const farAway = 2.2;
 
 export const pageOf = (path: string) => path.replace(/\/+$/, '');
 
+const slidBy = (element: HTMLElement) => {
+  const page = element.closest('.shell-main');
+  return page ? new DOMMatrixReadOnly(getComputedStyle(page).transform).m42 : 0;
+};
+
 const boxOf = (element: HTMLElement, fixed = false): Box => {
   const { left, top, width } = element.getBoundingClientRect();
-  const [x, y] = fixed ? [0, 0] : [window.scrollX, window.scrollY];
-  return { x: left + x, y: top + y, side: width };
+  if (fixed) return { x: left, y: top, side: width };
+  return { x: left + window.scrollX, y: top + window.scrollY - slidBy(element), side: width };
 };
 
 const offstage = (): Box => {
   const side = Math.max(240, window.innerWidth * 0.34);
   return { x: window.innerWidth - side, y: -side * 1.2, side };
-};
-
-export const expected = (root: HTMLElement, to: URL): Target | undefined => {
-  const page = pageOf(to.pathname);
-  const [, , section, inner] = page.split('/');
-  if (!section) {
-    const front = root.querySelector<HTMLElement>('[data-front-probe]');
-    const stop = Object.entries(homeStops).find(([id]) => `#${id}` === to.hash)?.[1] ?? 0;
-    return front ? { page: 'home', box: boxOf(front), stop } : undefined;
-  }
-  const dock = root.querySelector<HTMLElement>('[data-dock-probe]');
-  const model = roomModelNames.find((name) => name === section);
-  const docked = !inner || section === 'tags';
-  if (dock && model && docked) return { page, box: boxOf(dock), model };
-  return { page, box: offstage(), model: 'about' };
 };
 
 export const normalPage = (dock: HTMLElement | null, signal: AbortSignal) => {
@@ -83,11 +73,14 @@ export const homePage = (root: HTMLElement, content: HTMLElement, signal: AbortS
   let box: Box = { x: 0, y: 0, side: 1 };
   let kept = 0;
   let tall = 0;
+  let lifted = 0;
   const read = () => {
     const at = goal();
     const edge = Math.min(at, lastStop - at);
     kept = at;
-    root.toggleAttribute('data-front-top', live() && edge < 0.5);
+    lifted = live() ? Math.max(0, Math.round(window.scrollY - length())) : 0;
+    document.documentElement.style.setProperty('--lifted', `${lifted}px`);
+    root.toggleAttribute('data-front-top', live() && !lifted && edge < 0.5);
     root.toggleAttribute(
       'data-room-awaited',
       live() && at > 0.15 && !root.hasAttribute('data-room-revealed')
@@ -128,6 +121,7 @@ export const homePage = (root: HTMLElement, content: HTMLElement, signal: AbortS
     states.disconnect();
     chip?.setAttribute('hidden', '');
     root.removeAttribute('data-room-awaited');
+    document.documentElement.style.removeProperty('--lifted');
   });
 
   content.addEventListener('focusout', () => chip?.setAttribute('hidden', ''), { signal });
@@ -154,10 +148,16 @@ export const homePage = (root: HTMLElement, content: HTMLElement, signal: AbortS
       );
       if (chapter && live()) visit(chapter.place, true);
     },
+    get lifted() {
+      return lifted;
+    },
     get wordsShown() {
       if (!live()) return window.scrollY < window.innerHeight / 2;
       return Math.min(kept, lastStop - kept) < 0.3;
     },
-    target: (): Target => ({ page: 'home', box, stop: goal() })
+    target: (): Target => {
+      const risen = root.hasAttribute('data-room-flying') ? lifted : 0;
+      return { page: 'home', box: risen ? { ...box, y: box.y - risen } : box, stop: goal() };
+    }
   };
 };

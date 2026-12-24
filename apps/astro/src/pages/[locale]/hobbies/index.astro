@@ -14,9 +14,12 @@ import {
 } from '~/utils/hobby-labels';
 import { getHobbyRenderedLinks } from '~/utils/hobby-links';
 import { fetchHobbyList } from '~/utils/hobby-list';
-import { hobbyObject } from '~/utils/hobby-object';
+import { findCamera, hobbyObject } from '~/utils/hobby-object';
 import { outlineServerUrl } from '~/utils/outline-api';
 import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outline-assets';
+import { getPhotoCatalog } from '~/utils/photo-catalog';
+import { photoCount } from '~/utils/photo-count';
+import { photosPath } from '~/utils/site-links';
 import { tileSpans } from '~/utils/tile-rows';
 import '~/styles/hobbies.css';
 
@@ -34,11 +37,22 @@ const pageTitle = `${t('common.hobbies')} | ${t('common.name')}`;
 let hobbiesList: any[] | undefined = undefined;
 let hobbiesUnavailable = false;
 
+const catalogRequest = getPhotoCatalog().catch(() => null);
 try {
   hobbiesList = await fetchHobbyList(locale, String(t('hobbies.untitled')));
 } catch {
   hobbiesUnavailable = true;
 }
+const posts = (await catalogRequest)?.entries ?? [];
+const photoFacts = photoCount(
+  locale,
+  {
+    photos: { one: t('photos.photos-one'), other: t('photos.photos-other') },
+    posts: { one: t('photos.posts-one'), other: t('photos.posts-other') }
+  },
+  posts.reduce((sum, { media }) => sum + media.length, 0),
+  posts.length
+);
 
 if (hobbiesUnavailable) {
   Astro.response.status = 503;
@@ -114,9 +128,11 @@ const hobbies = hobbiesList
     )
   : [];
 
-const sourced = hobbies.filter((hobby) => hobby.sourced);
-const quiet = hobbies.filter((hobby) => !hobby.sourced);
-const spans = tileSpans(sourced.length);
+const camera = findCamera(hobbies);
+const others = hobbies.filter((hobby) => hobby !== camera);
+const sourced = others.filter((hobby) => hobby.sourced);
+const quiet = others.filter((hobby) => !hobby.sourced);
+const [photoSpan, ...spans] = tileSpans(sourced.length + 1);
 const statusOf = (hobby: (typeof hobbies)[number]) =>
   hasExplicitHobbyStatus(hobby.meta) ? getStatusLabel(hobby.status) : null;
 const countsOf = (hobby: (typeof hobbies)[number]) => {
@@ -162,6 +178,9 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
               {t('hobbies.reload')}
             </a>
           )}
+          <a class="action action-quiet" href={`/${locale}${photosPath}`}>
+            {t('photos.title')}
+          </a>
           <a class="action action-quiet" href={`/${locale}/notes`}>
             {t('common.note')}
           </a>
@@ -169,36 +188,38 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
       </div>
     ) : (
       <div class="page hobbies">
-        {sourced.length > 0 && (
-          <div class="hobby-tiles">
-            {sourced.map((hobby, index) => (
-              <a
-                class="hobby-tile"
-                href={`/${locale}/hobbies/${hobby.id}`}
-                data-span={spans[index]}
-              >
-                <HobbyPicture
-                  id={hobby.id}
-                  object={hobbyObject(hobby.title, hobby.embeds[0]?.type)}
-                  banner={hobby.banner}
-                  eager={index < 2}
-                />
-                <h2>{hobby.title}</h2>
-                {hobby.description && <span class="hobby-tile-text">{hobby.description}</span>}
-                <span class="hobby-tile-facts">
-                  {[statusOf(hobby), moduleOf(hobby), countsOf(hobby)]
-                    .filter(Boolean)
-                    .map((fact) => (
-                      <span>{fact}</span>
-                    ))}
-                  <span>
-                    {t('hobbies.metric-updated')} {hobby.updatedLabel}
-                  </span>
+        <div class="hobby-tiles">
+          <a class="hobby-tile" href={`/${locale}${photosPath}`} data-span={photoSpan}>
+            <HobbyPicture id="photography" object="camera" banner={camera?.banner} eager />
+            <h2>{t('photos.title')}</h2>
+            <span class="hobby-tile-text">{t('photos.lede')}</span>
+            {posts.length > 0 && (
+              <span class="hobby-tile-facts">
+                <span>{photoFacts}</span>
+              </span>
+            )}
+          </a>
+          {sourced.map((hobby, index) => (
+            <a class="hobby-tile" href={`/${locale}/hobbies/${hobby.id}`} data-span={spans[index]}>
+              <HobbyPicture
+                id={hobby.id}
+                object={hobbyObject(hobby.title, hobby.embeds[0]?.type)}
+                banner={hobby.banner}
+                eager={index < 1}
+              />
+              <h2>{hobby.title}</h2>
+              {hobby.description && <span class="hobby-tile-text">{hobby.description}</span>}
+              <span class="hobby-tile-facts">
+                {[statusOf(hobby), moduleOf(hobby), countsOf(hobby)].filter(Boolean).map((fact) => (
+                  <span>{fact}</span>
+                ))}
+                <span>
+                  {t('hobbies.metric-updated')} {hobby.updatedLabel}
                 </span>
-              </a>
-            ))}
-          </div>
-        )}
+              </span>
+            </a>
+          ))}
+        </div>
 
         {quiet.length > 0 && (
           <section class="hobbies-quiet" aria-labelledby="quiet-hobbies">

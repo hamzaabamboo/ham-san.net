@@ -15,10 +15,19 @@ import { hangCurtains } from './curtains';
 import { closet } from './closet';
 import { outside } from './outside';
 import { discard } from './discard';
+import { firstPaints, laterPaints } from './unify';
 
-export type Compile = (object: THREE.Object3D, scene: THREE.Scene) => Promise<void>;
+export type Compile = (
+  object: THREE.Object3D,
+  scene: THREE.Scene,
+  unseen?: boolean
+) => Promise<void>;
 export type Ambience = { night: boolean; left: boolean; right: boolean; open: boolean };
-export type Opened = (part: THREE.Object3D) => Promise<void> | void;
+export type Stages = {
+  compile: Compile;
+  adopt?: (part: THREE.Object3D) => Promise<void> | void;
+  opened?: () => void;
+};
 type Site = {
   scene: THREE.Scene;
   room: THREE.Object3D;
@@ -50,6 +59,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   let pulseBlades: ((seconds: number) => void) | undefined;
   const arrivals: { object: THREE.Object3D; scale: THREE.Vector3; wait: number }[] = [];
   const rising: { part: THREE.Object3D; t: number }[] = [];
+  let prepare: Compile = async () => {};
 
   const stateNow = () => Object.values(ambience).join(' ');
   const apply = () => {
@@ -63,7 +73,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
 
   opener.removeFromParent();
   const batch: Step = (parts) => batchParts(parts.root);
-  const wing = async (name: string, steps: Step[], compile: Compile, opened?: Opened) => {
+  const wing = async (name: string, steps: Step[], { compile, adopt, opened }: Stages) => {
     const parts = new Parts(palette, name);
     const { root } = parts;
     for (const step of steps) {
@@ -71,15 +81,17 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       await pause();
       if (disposed) return discard(root);
     }
+    root.updateMatrixWorld(true);
+    await adopt?.(root);
     await compile(root, scene);
     if (disposed) return discard(root);
     room.add(root);
-    room.updateMatrixWorld(true);
     renderer.shadowMap.needsUpdate = true;
-    await opened?.(root);
-    if (!opened) return;
-    root.scale.y = 0.0001;
-    rising.push({ part: root, t: 0 });
+    if (adopt) {
+      root.scale.y = 0.0001;
+      rising.push({ part: root, t: 0 });
+    }
+    opened?.();
   };
 
   const shell: Step[] = [
@@ -89,6 +101,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       light = illuminate(scene, renderer, fixtures.lights, fixtures.ceiling, mobile);
       apply();
       filed = stateNow();
+      void prepare(firstPaints(), scene);
       return light.restore(ambience.night);
     },
     batch,
@@ -128,19 +141,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     () => settled()
   ];
 
-  const bringSoftThings = async (compile: Compile, changed: () => void) => {
-    const soft = new THREE.Group();
-    await furnish(soft, 'soft', softThings);
-    if (!disposed) await compile(soft, scene);
-    if (disposed) return discard(soft);
-    for (const [index, object] of [...soft.children].entries()) {
-      arrivals.push({ object, scale: object.scale.clone(), wait: index * 0.02 });
-      object.scale.setScalar(0.0001);
-      room.add(object);
-    }
-    changed();
-  };
-
   const settleArrivals = (delta: number, reduced: boolean) => {
     if (!arrivals.length && !rising.length) return;
     for (let i = rising.length - 1; i >= 0; i--) {
@@ -160,19 +160,30 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   };
 
   return {
-    async build(compile: Compile, changed: () => void, opened?: Opened) {
-      await wing('Shell', shell, compile, opened);
+    async build(stages: Stages) {
+      prepare = stages.compile;
+      await wing('Shell', shell, stages);
+      if (!disposed) void prepare(laterPaints(), scene);
+      if (!disposed) await wing('Desk side', deskSide, stages);
+      if (!disposed) await wing('Shelf side', shelfSide, stages);
+    },
+    async bringSoftThings({ compile, opened }: Stages) {
+      const soft = new THREE.Group();
+      await furnish(soft, 'soft', softThings);
+      if (!disposed) await compile(soft, scene);
+      if (disposed) return discard(soft);
+      for (const [index, object] of [...soft.children].entries()) {
+        arrivals.push({ object, scale: object.scale.clone(), wait: index * 0.02 });
+        object.scale.setScalar(0.0001);
+        room.add(object);
+      }
+      opened?.();
+    },
+    async buildUnseen({ compile, adopt, opened }: Stages) {
+      await wing('Out of sight', outOfSight, { compile, adopt });
       if (disposed) return;
-      await wing('Desk side', deskSide, compile, opened);
-      if (disposed) return;
-      await wing('Shelf side', shelfSide, compile, opened);
-      if (disposed) return;
-      const soft = bringSoftThings(compile, changed).catch((error: unknown) =>
-        console.error('Soft items did not load', error)
-      );
-      await wing('Out of sight', outOfSight, compile, opened);
-      if (disposed) return;
-      void soft;
+      await compile(scene, scene, true);
+      opened?.();
     },
     finish() {
       if (disposed) return;
