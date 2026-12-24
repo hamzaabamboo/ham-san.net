@@ -10,7 +10,8 @@
 - 取り込み済み：名刺（`play/namecards.ts`、`scripts/namecards/make.sh`）、椅子・痛バッグ・うちわ（`play/held.ts`、`studio/seat`系）、床の接地影（`contact.ts`）、エアコンとビーズクッションの作り直し。
   - 詳細ページも一角で開く：制作は本人のモニター、ノートは開いた手帳、趣味はその道具（`RoomScene.astro`、`room-corner.ts` の `scenes`）。絵の中の物に触れるとそのまま遊べる。窓の外は `things/window-view.ts`。
 - 不具合の修正（未公開）：ブラウザーが「戻る」用に残したページごとに3Dの記憶域（1つ500MB超）を持ち続けていたため、`pagehide` で手放し `pageshow` で戻す。
-- 第三者レビューを実施中（スレッド「Review tonight's room」）。指摘を直してから、最後に片付け（作業用チェックアウト `../ham-san.net-bump`、ポート4392のプレビュー、一時フォルダー）を行う。
+- 1回目の第三者レビュー9件は修正済み。2回目（スレッド「Second review of tonight's work」、対象 cf133d7）を実施中。指摘を直してから、最後に片付け（作業用チェックアウト `../ham-san.net-bump`、ポート4392のプレビュー、一時フォルダー）を行う。
+- One place の追加調整：写真ページは開いたアルバムと機材棚を写す。タグは独自の構図。スマホは各ページの主役が入る構図（`turn.ts` の `narrow`）。部屋の文字と同じ見出しは画面上で省き、3Dが使えないとき（`data-room-broken`）は戻す（`PageMasthead.astro`）。昼の窓外は横に広げた街並み（`window-view.ts`）。ダーツ棚は奥から見るとき一式で畳む（`diorama.ts` の `onDartRack`）。
 - 選ばれた後に必要：候補の仕組みを本実装へ整理、3Dを読まない端末用の静止画の撮り直し、`docs/design/pages/*` の更新、第三者レビュー、公開。
 ## 公開済み 2026-12-25 03:29（`main` 08114e6）
 - 版を全て更新：Node 26、Bun 1.5、Astro 7.5、React 19.3（CMSは18）、Strapi 5.68、three.js 0.186（0.187以降は反射光の形式が変わり重くなるため据え置き）、TypeScript 6（7は未対応の道具待ち）。Svelte・Nx・Lerna・Jestは撤去し、最終形は `svelte-final` に保存。
