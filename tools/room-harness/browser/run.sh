@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+script=$1
+shift
+export AGENT_BROWSER_SESSION=room-check
+export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio,--use-angle=metal,--enable-gpu"
+unset AGENT_BROWSER_HEADED || true
+trap 'agent-browser close >/dev/null 2>&1 || true' EXIT
+for _ in 1 2 3; do
+  agent-browser open about:blank >/dev/null 2>&1 && break
+  sleep 1
+done
+CDP_URL=$(agent-browser get cdp-url 2>/dev/null) timeout "${LIMIT:-60}" node "$here/$script.mjs" "$@"

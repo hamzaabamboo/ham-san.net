@@ -93,6 +93,8 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
   - builds Docker images (`Dockerfile` targets `astro` and `api`) and pushes them to `registry.ham-san.net`;
   - SSHes to the VM to run `pre-deploy.sh`, `deploy-frontend.sh` and `deploy-backend.sh`;
   - runs a PageSpeed check.
+- Before publishing, compare both ways: `git log origin/main..HEAD` and `git log HEAD..origin/main`. Content work is sometimes published from another branch, so `main` can hold commits a long-lived branch lacks. Merge them first; never force the push.
+- After publishing, run `node tools/smoke.mjs https://ham-san.net`: every page type, feed and redirect in three languages. `tools/room-harness/browser/run.sh` covers the first load, late frames and the room.
 - Production runs the Astro Node standalone server (`ASTRO_ADAPTER=node`). The Netlify adapter and `netlify.toml` only apply when that variable is unset.
 
 ## Gotchas
@@ -100,4 +102,6 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 - `libs/i18n/{en,ja,th}/project.json` are locale strings for the Projects page, not Nx project files.
 - The tags page always reads English CMS data, because tag names are locale-independent.
 - `withLastGood` is per process. After a restart during an outage, pages show their unavailable state until the upstream recovers.
+- All styles are one inline stylesheet (`cssCodeSplit: false` in `astro.config.mjs`), so that a page change never has to load or drop one. A rule for one page therefore reaches every page: scope it with a class, and put page-wide at-rules such as `@page` in a `<style is:inline>`.
+- A redirect cannot carry a `#` through the page router, because `Response.url` has none. Link to `/{locale}#room` inside the site; `/room` is only for typed addresses.
 - Namecard pages intentionally ignore the site design system (ADR 0005).

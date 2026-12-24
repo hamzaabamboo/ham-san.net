@@ -37,6 +37,21 @@ Evidence images are decoded before a receipt can pass. The checker invokes `/usr
 
 Bridge layout: the lead's Claude session talks to the Blender Lab extension `bl_ext.user_default.mcp` on `127.0.0.1:9876`; the delegated Codex builder talks to the ahujasid `blender_mcp` addon on `127.0.0.1:9877` (`codex exec -c mcp_servers.blender.env.BLENDER_PORT=9877`). Blender must be launched with `--online-mode` for the Lab bridge to auto-start. Only one agent edits at a time; the lead re-audits after every delegated slice.
 
+## Checks in a browser
+
+`tools/room-harness/browser/` measures a running site, local or live. `run.sh` opens one isolated headless browser through `agent-browser`, runs one check in it and closes it again. The built-in recorder of `agent-browser` is not needed.
+
+```sh
+tools/room-harness/browser/run.sh first-load http://127.0.0.1:4321/en --seconds 8 --out .scratch/first
+tools/room-harness/browser/run.sh frames http://127.0.0.1:4321/en --seconds 18
+tools/room-harness/browser/run.sh walk http://127.0.0.1:4321 '[["go","/en/room"],["ready"],["wait",4000],["shot","inside"]]' --out .scratch/walk
+```
+
+- `first-load` is a true first visit: it disables the HTTP cache and gives every shader a new text, because the graphics driver keeps compiled shaders and a second visit in the same browser hides several seconds. `--warm` leaves the caches on. It prints when the text, the first part and the whole room appeared, and lists everything that was drawn and then went away again, which is how a flash shows up. `--at 2026-12-25T12:30:00+09:00` sets the clock for the day look, `--phone` the size.
+- `frames` counts late frames while the home page scrolls and while pages change. Repeat a bad result before believing it: other work on the computer shows up as single long frames.
+- `walk` plays steps (`go`, `ready`, `wait`, `click`, `eval`, `scroll`, `key`, `hold`, `letgo`, `move`, `down`, `up`, `swipe`, `shot`).
+- Measure a production build. The development server reloads itself and is several times slower.
+
 ## Authority and mapping
 
 - Requirements and acceptance conditions: `conductor/room-spec.md`

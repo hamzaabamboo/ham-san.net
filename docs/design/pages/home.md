@@ -57,13 +57,14 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 
 - There is no stand-in picture. The first screen is plain HTML, and the live room opens in the page part by part (`studio/fit-out.ts`): floor and walls first, then the desk side, the shelf side, the soft toys, and last the closet, the balcony and the street. Those are only for someone who walks inside: `diorama.ts` keeps that whole part hidden from outside (`userData.unseen`), because its pieces switch themselves on when they are ready. Each part rises from the floor. The room can be turned from the first part on. Someone who scrolls before that sees "Preparing the room…".
 - Before the first part shows, the builder works in long slices (`pause` in `studio/parts.ts`). After that it works in long slices only while nothing moves, and takes at most 12 ms of a frame otherwise. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
+- The slow part of a first visit is the graphics driver compiling shaders, and a browser that has seen the room before hides it. Measure with `tools/room-harness/browser/run.sh first-load`. To keep it short, all solid materials share one shader program (`studio/unify.ts`): use `MeshStandardMaterial`, pass new meshes through `unify` or `lens.compile`, and do not add a material type or a map kind for one object.
+- Heavy work after the first picture waits for a quiet moment (`studio/calm.ts`), so it never falls into a scroll or a flight.
 - Album pages get their photos and textures shortly before they are seen and give them back afterwards. Only the few readable tickets are drawn; the rest are blank stubs in the colour of their year.
 - The acrylic stands start with a small texture. The large one follows a moment after someone has entered the room.
 - Pages scroll natively. No script may ease, slow or capture scrolling. Project pictures load when the monitor is near.
 - The soft reflected light is baked for day and night in `src/assets/room/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
 - Phones on slow connections, with little memory or with data saving on, do not load the room until asked. They get the sections below the first screen as an ordinary page. Other pages start the live room by themselves only on desktop.
-
-- Room files live in `src/assets/room/` so that their addresses change with their content and Cloudflare keeps them for good. Models end in `.bin`, because Cloudflare does not keep `.glb` files. Keep the whole set under 3 MB: colour pictures are AVIF, models use meshopt.
+- Room files live in `src/assets/room/` so that their addresses change with their content and Cloudflare keeps them for good. Models end in `.bin`, because Cloudflare does not keep `.glb` files. Keep what the first visit loads under 3 MB (`dog.bin` and the large acrylic texture load later): colour pictures are AVIF, models use meshopt.
 
 ## When something fails
 
