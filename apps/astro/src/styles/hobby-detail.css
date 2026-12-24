@@ -35,9 +35,9 @@
 }
 
 .hobby-pages .chip[aria-current='page'] {
-  color: var(--atelier-on-accent);
-  background: var(--atelier-accent);
-  border-color: var(--atelier-accent);
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
+  border-color: var(--atelier-signal);
 }
 
 .hobby-main {
@@ -50,7 +50,7 @@
 
 .hobby-list h2 {
   font-size: 1.75rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
 }
 
 .hobby-list p,
@@ -89,7 +89,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hobby-list li a:not([aria-current='page']):hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
 }
 

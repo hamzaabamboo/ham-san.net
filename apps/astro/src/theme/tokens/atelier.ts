@@ -1,20 +1,26 @@
 import { defineTokens } from '@pandacss/dev';
 
 export const atelier = defineTokens.colors({
-  bg: { value: '#131313' },
-  fg: { value: '#e5e2e1' },
-  fgMuted: { value: '#c7c6c6' },
+  bg: { value: 'var(--atelier-bg)' },
+  fg: { value: 'var(--atelier-fg)' },
+  fgMuted: { value: 'var(--atelier-fg-muted)' },
   surface: {
-    lowest: { value: '#0e0e0e' },
-    low: { value: '#1c1b1b' },
-    DEFAULT: { value: '#201f1f' },
-    high: { value: '#2a2a2a' },
-    highest: { value: '#353534' }
+    lowest: { value: 'var(--atelier-surface-lowest)' },
+    low: { value: 'var(--atelier-surface-low)' },
+    DEFAULT: { value: 'var(--atelier-surface)' },
+    high: { value: 'var(--atelier-surface-high)' },
+    highest: { value: 'var(--atelier-surface-highest)' }
   },
-  outline: { value: '#9f8e78' },
-  line: { value: '#524533' },
-  accent: { value: '#ffb000' },
-  accentSoft: { value: '#ffd597' },
-  onAccent: { value: '#432c00' },
-  danger: { value: '#ffb4ab' }
+  outline: { value: 'var(--atelier-outline)' },
+  line: { value: 'var(--atelier-line)' },
+  accent: { value: 'var(--atelier-accent)' },
+  accentSoft: { value: 'var(--atelier-accent-soft)' },
+  onAccent: { value: 'var(--atelier-on-accent)' },
+  danger: { value: 'var(--atelier-danger)' },
+  fieldDay: { value: 'var(--atelier-field-day)' },
+  fieldNight: { value: 'var(--atelier-field-night)' },
+  ink: { value: 'var(--atelier-ink)' },
+  paper: { value: 'var(--atelier-paper)' },
+  signal: { value: 'var(--atelier-signal)' },
+  onSignal: { value: 'var(--atelier-on-signal)' }
 });

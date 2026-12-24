@@ -1,0 +1,31 @@
+import type { APIRoute } from 'astro';
+import { useTranslations, validateLocale } from '~/i18n/utils';
+import { roomParts } from '~/utils/room-things';
+
+const unavailable = () =>
+  new Response(null, { status: 503, headers: { 'CDN-Cache-Control': 'no-store' } });
+
+const kept = {
+  usual: ['public, max-age=60', 'public, max-age=300, stale-while-revalidate=86400'],
+  now: ['public, max-age=20', 'public, max-age=20, stale-while-revalidate=120']
+};
+
+export const prerender = false;
+
+export const GET: APIRoute = async ({ params }) => {
+  const { locale, part = '' } = params;
+  if (!validateLocale(locale) || !Object.hasOwn(roomParts, part))
+    return new Response(null, { status: 404 });
+  const read = roomParts[part as keyof typeof roomParts];
+  const untitled = String(useTranslations(locale)('note.untitled'));
+  const value = await read(locale, untitled).catch(() => undefined);
+  if (!value) return unavailable();
+  const [browser, edge] = kept[part === 'now' ? 'now' : 'usual'];
+  return new Response(JSON.stringify(value), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': browser,
+      'CDN-Cache-Control': edge
+    }
+  });
+};

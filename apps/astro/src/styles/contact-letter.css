@@ -50,7 +50,7 @@
   font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--atelier-fg);
-  background: var(--atelier-surface-low);
+  background: var(--atelier-surface);
   border: 1px solid var(--atelier-outline);
   border-radius: 0;
   appearance: none;
@@ -133,7 +133,7 @@
 
 .letter-sent h3 {
   font-size: 1.5rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.2;
 }
 
@@ -155,7 +155,7 @@
 @media (hover: hover) and (pointer: fine) {
   .letter-field :is(input, select, textarea):not(:focus-visible, [aria-invalid='true']):hover {
     background: var(--atelier-surface-high);
-    border-color: var(--atelier-accent-soft);
+    border-color: var(--atelier-signal);
   }
 }
 

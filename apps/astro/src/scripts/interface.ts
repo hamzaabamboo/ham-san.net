@@ -1,7 +1,12 @@
-import { cornerImage, daylightAt, type Corner } from '~/utils/corners';
-
-const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+import {
+  cornerImage,
+  daylightAt,
+  fieldColour,
+  frontStill,
+  roomModelImage,
+  type Corner,
+  type RoomModelName
+} from '~/utils/corners';
 
 const bar = () => document.getElementById('main-nav');
 const phone = window.matchMedia('(max-width: 720px)');
@@ -27,6 +32,18 @@ window.addEventListener(
 
 const light = () => {
   const now = daylightAt();
+  document.documentElement.dataset.light = now;
+  document.querySelectorAll<HTMLImageElement>('img[data-room-model]').forEach((image) => {
+    const src = roomModelImage(image.dataset.roomModel as RoomModelName, now);
+    if (image.getAttribute('src') !== src) image.src = src;
+  });
+  document.querySelectorAll<HTMLImageElement>('img[data-front-still]').forEach((image) => {
+    const { src, srcset } = frontStill(now);
+    if (image.getAttribute('src') === src) return;
+    image.srcset = srcset;
+    image.src = src;
+  });
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fieldColour[now]);
   document.querySelectorAll<HTMLImageElement>('img[data-corner-image]').forEach((image) => {
     const { src, srcset } = cornerImage(image.dataset.cornerImage as Corner, now);
     if (image.getAttribute('src') === src) return;
@@ -36,21 +53,23 @@ const light = () => {
 };
 window.setInterval(light, 60_000);
 
-let lean = 0;
-document.addEventListener(
-  'pointermove',
-  (event) => {
-    if (still.matches || !fine.matches || lean) return;
-    lean = requestAnimationFrame(() => {
-      lean = 0;
-      const view = document.querySelector<HTMLElement>('.masthead-view');
-      if (!view || window.scrollY > view.offsetHeight) return;
-      view.style.setProperty('--lean-x', (0.5 - event.clientX / window.innerWidth).toFixed(3));
-      view.style.setProperty('--lean-y', (0.5 - event.clientY / window.innerHeight).toFixed(3));
-    });
-  },
-  { passive: true }
-);
+const scrolledInto = () => {
+  const page = document.querySelector('.shell-main');
+  return Math.max(0, -(page?.getBoundingClientRect().top ?? 0));
+};
+let leftAt = 0;
+document.addEventListener('astro:before-preparation', () => {
+  delete document.documentElement.dataset.pageArrived;
+});
+document.addEventListener('astro:before-swap', () => {
+  leftAt = scrolledInto();
+});
+document.addEventListener('astro:after-swap', () => {
+  const { dataset, style } = document.documentElement;
+  dataset.pageArrived = '';
+  style.setProperty('--left-at', `${leftAt}px`);
+  style.setProperty('--opened-at', `${scrolledInto()}px`);
+});
 
 const showCorner = (menu: HTMLElement, corner: string) =>
   menu.querySelectorAll<HTMLElement>('[data-menu-view]').forEach((view) => {

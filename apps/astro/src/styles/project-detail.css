@@ -13,9 +13,8 @@
 }
 
 .project-info h1 {
-  view-transition-name: page-title;
   font-size: clamp(2.25rem, 3.6vw, 3.25rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.05;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -179,7 +178,7 @@
 .project-near-text strong {
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2vw, 1.625rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.2;
   overflow-wrap: anywhere;
   transition: color var(--quick) ease-out;
@@ -187,7 +186,7 @@
 
 .project .notice h1 {
   font-size: clamp(2.25rem, 4vw, 3.25rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.1;
 }
 
@@ -210,7 +209,8 @@
     scale: 1.04;
   }
   .project-near-link:hover strong {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
 }
 

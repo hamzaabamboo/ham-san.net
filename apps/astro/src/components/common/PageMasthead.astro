@@ -1,11 +1,11 @@
 ---
-import CornerImage from './CornerImage.astro';
+import RoomModel from './RoomModel.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
-import type { Corner } from '~/utils/corners';
+import { roomStops, type RoomModelName } from '~/utils/corners';
 
 interface Props {
-  corner: Corner;
+  corner: RoomModelName;
   heading: string;
   lede?: string;
 }
@@ -14,28 +14,22 @@ const { corner, heading, lede } = Astro.props;
 const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
 const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
+const stop = roomStops[corner];
 ---
 
 <header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead>
-  {
-    !embedded && (
-      <div class="masthead-view" aria-hidden="true">
-        <CornerImage corner={corner} priority />
-      </div>
-    )
-  }
   <div class="masthead-inner">
     <h1 class="masthead-title">{heading}</h1>
     {lede && <p class="masthead-lede">{lede}</p>}
     <slot />
     {
       !embedded && (
-        <a class="masthead-room" href={`/${locale}/room`}>
+        <a class="masthead-room" href={stop ? `/${locale}#${stop}` : `/${locale}/room`}>
           <Glyph name="weekend" />
-          <span class="masthead-room-long">{t('common.see-in-room')}</span>
-          <span class="masthead-room-short">{t('common.room')}</span>
+          <span>{t('common.see-in-room')}</span>
         </a>
       )
     }
   </div>
+  {!embedded && <RoomModel model={corner} />}
 </header>

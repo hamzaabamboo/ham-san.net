@@ -19,6 +19,9 @@ const getRoomTarget = (object: THREE.Object3D): TargetId | undefined => {
   return undefined;
 };
 
+const isShown = (object: THREE.Object3D | null): boolean =>
+  !object || (object.visible && isShown(object.parent));
+
 const isOpaqueObject = (object: THREE.Object3D) =>
   object instanceof THREE.Mesh &&
   [object.material].flat().some((material) => !material.transparent && material.depthWrite);
@@ -74,7 +77,7 @@ export const bindTargets = (
     labelSizes.observe(label);
     targetLabels.set(target.id, label);
   });
-  const accent = getComputedStyle(root).getPropertyValue('--atelier-accent').trim();
+  const accent = getComputedStyle(root).getPropertyValue('--atelier-signal').trim();
   const pokes = createPokes(scene, accent);
   let highlightedTarget: TargetId | undefined;
   const targetMeshes = new Map<TargetId, THREE.Mesh[]>();
@@ -199,6 +202,7 @@ export const bindTargets = (
     raycaster.setFromCamera(pointer, camera);
     const intersections = raycaster.intersectObject(room, true);
     for (const intersection of intersections) {
+      if (!isShown(intersection.object)) continue;
       const target = getRoomTarget(intersection.object);
       lastHitObject = intersection.object;
       if (target) return target;

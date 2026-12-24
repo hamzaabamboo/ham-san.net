@@ -35,7 +35,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   let curtain = 0;
   let opening = 0;
   let fanSpeed = 0;
-  let reach = 0;
   let complete = false;
   let baked = '';
   let light: ReturnType<typeof illuminate> | undefined;
@@ -55,13 +54,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     light.set(night, left, right, open, complete);
   };
 
-  const wing = async (
-    name: string,
-    steps: Step[],
-    finishing: Step[],
-    visit: number,
-    compile: Compile
-  ) => {
+  const wing = async (name: string, steps: Step[], finishing: Step[], compile: Compile) => {
     const parts = new Parts(palette, name);
     for (const step of [...steps, () => batchParts(parts.root), settled, ...finishing]) {
       await step(parts);
@@ -73,7 +66,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     room.add(parts.root);
     room.updateMatrixWorld(true);
     renderer.shadowMap.needsUpdate = true;
-    reach = visit;
   };
 
   const deskSide: Step[] = [
@@ -139,7 +131,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
           (parts) => furnish(parts.root, 'items', furniture),
           () => compile(opener, scene)
         ],
-        2,
         compile
       );
       changed();
@@ -152,7 +143,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
             pulseBlades = lightBlades(parts.root);
           }
         ],
-        Infinity,
         compile
       );
       if (disposed) return;
@@ -171,10 +161,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     },
     rebake() {
       baked = '';
-    },
-    dim: (level: number) => light?.dim(level),
-    get reach() {
-      return reach;
     },
     get arriving() {
       return arrivals.length > 0;

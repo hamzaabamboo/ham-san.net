@@ -54,7 +54,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .site-footer a:hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
     text-decoration-color: currentColor;
   }
 }
@@ -86,8 +87,4 @@
   .site-footer nav {
     display: none;
   }
-}
-
-.masthead.masthead-plain {
-  min-height: 0;
 }

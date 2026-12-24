@@ -1,0 +1,234 @@
+import * as THREE from 'three';
+import type { RoomProject } from '~/utils/room-things';
+import {
+  cream,
+  face,
+  fetchPicture,
+  fitted,
+  ink,
+  orange,
+  sheet,
+  steady,
+  wrap,
+  type Pen
+} from './paper';
+
+const [W, H] = [1920, 1080];
+const columns = 32;
+const [step, line] = [58, 39];
+const [thumbWide, thumbTall] = [54, 35];
+const wide = { x: 44, y: 44, w: 1180, h: 800 };
+const compact = { x: 0, y: 0, w: W, h: 736 };
+const arrow = 290;
+const mostKept = 8;
+const pointerSettles = 110;
+
+type Found = { thumb: number; turn: number; sign: boolean };
+
+const reachable = (src: string) =>
+  import.meta.env.DEV ? src.replace('https://s3.ham-san.net', '/dev-media') : src;
+
+const cover = (pen: Pen, picture: ImageBitmap, x: number, y: number, w: number, h: number) => {
+  const scale = Math.max(w / picture.width, h / picture.height);
+  const across = picture.width * scale;
+  pen.save();
+  pen.beginPath();
+  pen.rect(x, y, w, h);
+  pen.clip();
+  pen.drawImage(picture, x + (w - across) / 2, y, across, picture.height * scale);
+  pen.restore();
+};
+
+const contain = (pen: Pen, picture: ImageBitmap, { x, y, w, h }: typeof wide) => {
+  const scale = Math.min(w / picture.width, h / picture.height);
+  const [across, down] = [picture.width * scale, picture.height * scale];
+  pen.drawImage(picture, x + (w - across) / 2, y + (h - down) / 2, across, down);
+};
+
+const pointAt = (pen: Pen, x: number, way: 1 | -1) => {
+  const y = (compact.h + H) / 2;
+  pen.beginPath();
+  pen.moveTo(x + way * 52, y);
+  pen.lineTo(x - way * 40, y - 72);
+  pen.lineTo(x - way * 40, y + 72);
+  pen.fill();
+};
+
+export const projectScreen = (
+  projects: RoomProject[],
+  words: string,
+  locale: string,
+  small: boolean,
+  signal: AbortSignal,
+  changed: () => void
+) => {
+  const total = projects.length;
+  const gridTop = H - Math.ceil(total / columns) * line - 26;
+  const gridLeft = (W - columns * step) / 2 + 2;
+  const thumbAt = (i: number) =>
+    [gridLeft + (i % columns) * step, gridTop + Math.floor(i / columns) * line] as const;
+  const strip = sheet(W, H, (pen) => {
+    pen.fillStyle = ink;
+    pen.fillRect(0, 0, W, H);
+    if (small) return;
+    pen.fillStyle = '#3a3226';
+    projects.forEach((_, i) => pen.fillRect(...thumbAt(i), thumbWide, thumbTall));
+  }).image as HTMLCanvasElement;
+
+  let current = 0;
+  const map = sheet(W, H, () => {});
+  const pen = (map.image as HTMLCanvasElement).getContext('2d')!;
+  const counter = () => words.replace('{n}', String(current + 1)).replace('{total}', String(total));
+
+  const paintWide = ({ title, text, year }: RoomProject) => {
+    const x = 1280;
+    const width = W - x - 44;
+    pen.fillStyle = orange;
+    face(pen, 38);
+    pen.fillText(counter(), x, 88, width);
+    pen.fillStyle = cream;
+    const name = fitted(pen, title, {
+      width,
+      height: 340,
+      from: 92,
+      to: 44,
+      tight: 0.035,
+      leading: 1.06
+    });
+    name.rows.forEach((row, k) => pen.fillText(row, x - 3, 112 + name.size + k * name.step));
+    let y = 112 + name.rows.length * name.step + 44;
+    face(pen, 38, 700);
+    for (const row of wrap(pen, text, width, 6)) pen.fillText(row, x, (y += 52));
+    pen.fillStyle = orange;
+    pen.fillText(year, x, y + 74);
+    const [left, top] = thumbAt(current);
+    pen.strokeStyle = orange;
+    pen.lineWidth = 6;
+    pen.strokeRect(left - 1, top - 1, thumbWide + 2, thumbTall + 2);
+  };
+  const paintCompact = ({ title }: RoomProject) => {
+    const width = W - arrow * 2;
+    pen.textAlign = 'center';
+    pen.fillStyle = cream;
+    const name = fitted(pen, title, {
+      width,
+      height: 200,
+      from: 132,
+      to: 78,
+      tight: 0.03,
+      leading: 1.04
+    });
+    const top = compact.h + 26 + (200 - name.rows.length * name.step) / 2;
+    name.rows.forEach((row, k) => pen.fillText(row, W / 2, top + name.size * 0.9 + k * name.step));
+    pen.fillStyle = orange;
+    face(pen, 72);
+    pen.fillText(counter(), W / 2, H - 34, width);
+    pointAt(pen, arrow / 2, -1);
+    pointAt(pen, W - arrow / 2, 1);
+    pen.textAlign = 'left';
+  };
+  const paint = (picture?: ImageBitmap) => {
+    pen.drawImage(strip, 0, 0);
+    if (picture) contain(pen, picture, small ? compact : wide);
+    (small ? paintCompact : paintWide)(projects[current]);
+    map.needsUpdate = true;
+    changed();
+  };
+
+  const kept = new Map<number, ImageBitmap>();
+  const coming = new Map<number, Promise<ImageBitmap | undefined>>();
+  const read = (src?: string) =>
+    src ? fetchPicture(reachable(src), signal).catch(() => undefined) : Promise.resolve(undefined);
+  const request = (i: number) => {
+    const picture = kept.get(i);
+    if (picture) return Promise.resolve(picture);
+    const known = coming.get(i);
+    if (known) return known;
+    const next = read(projects[i].src).then((image) => {
+      coming.delete(i);
+      if (!image) return;
+      kept.set(i, image);
+      for (const [old, bitmap] of kept) {
+        if (kept.size <= mostKept) break;
+        if (old === current || old === i) continue;
+        kept.delete(old);
+        bitmap.close();
+      }
+      return image;
+    });
+    coming.set(i, next);
+    return next;
+  };
+  let settling = 0;
+  const show = (i: number) => {
+    if (i === current) return;
+    current = i;
+    paint(kept.get(i));
+    window.clearTimeout(settling);
+    if (kept.has(i)) return;
+    settling = window.setTimeout(() => {
+      void request(i).then((picture) => {
+        if (picture && current === i && !signal.aborted) paint(picture);
+      });
+    }, pointerSettles);
+  };
+  const turn = (by: number) => show((current + by + total) % total);
+  paint();
+  signal.addEventListener('abort', () => {
+    window.clearTimeout(settling);
+    kept.forEach((picture) => picture.close());
+    kept.clear();
+  });
+
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.624, 0.351).rotateY(Math.PI / 2),
+    steady(map)
+  );
+  mesh.name = 'Project screen';
+  mesh.userData.roomTarget = 'projects';
+  mesh.position.set(-1.6622, 1.1555, -0.84);
+  let asked = false;
+  const loadThumbs = async () => {
+    const waiting = projects.map((_, i) => i);
+    const thumbs = strip.getContext('2d')!;
+    const next = async (): Promise<void> => {
+      const i = waiting.shift();
+      if (i === undefined || signal.aborted) return;
+      const picture = await read(projects[i].thumb);
+      if (picture) cover(thumbs, picture, ...thumbAt(i), thumbWide, thumbTall);
+      picture?.close();
+      return next();
+    };
+    await Promise.all(Array.from({ length: 6 }, next));
+  };
+  return {
+    mesh,
+    show,
+    turn,
+    async load() {
+      if (asked) return;
+      asked = true;
+      const first = await request(current);
+      if (!signal.aborted) paint(first);
+      if (!small) await loadThumbs();
+      if (!signal.aborted) paint(kept.get(current));
+    },
+    prepare: () => void request((current + 1) % total),
+    href: () => `/${locale}/projects/${projects[current].slug}`,
+    find(ray: THREE.Raycaster): Found | undefined {
+      const [hit] = ray.intersectObject(mesh, false);
+      if (!hit?.uv) return;
+      const x = hit.uv.x * W;
+      const y = (1 - hit.uv.y) * H;
+      if (small) {
+        const side = y < compact.h ? 0 : x < arrow ? -1 : x > W - arrow ? 1 : 0;
+        return { thumb: -1, turn: side, sign: false };
+      }
+      const column = Math.floor((x - gridLeft) / step);
+      const at = Math.floor((y - gridTop) / line) * columns + column;
+      const onThumb = y >= gridTop && column >= 0 && column < columns && at < total;
+      return { thumb: onThumb ? at : -1, turn: 0, sign: x > 1240 && y < 110 };
+    }
+  };
+};
+export type ProjectScreen = ReturnType<typeof projectScreen>;

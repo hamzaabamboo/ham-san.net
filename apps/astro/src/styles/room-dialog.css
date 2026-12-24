@@ -35,7 +35,7 @@
   min-height: 1.5em;
   white-space: pre-line;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: var(--weight-display);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }

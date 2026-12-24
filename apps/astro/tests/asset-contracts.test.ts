@@ -247,15 +247,18 @@ describe('single signal colour', () => {
   });
 
   test('the amber ramp entries that reach the page are the system accent', async () => {
-    // `colorPalette: 'amber'` seeds the Radix ramp, whose alpha steps drift from hue 15.7
-    // to 46.4 degrees. `a11` reaches `color` and `a7` reaches `border-color` on rendered
-    // pages, so those two must be the atelier accent (41.4 degrees) and not Radix's own.
+    // `colorPalette: 'amber'` seeds the Radix ramp. `a11` reaches `color` and `a7` reaches
+    // `border-color` on rendered pages, so those must follow the atelier accent, which
+    // changes between day and night, and not carry a colour of their own.
     const source = await read('apps/astro/src/theme/colors/amber.ts');
     const dark = (token: string) =>
-      source.match(new RegExp(`${token}: \\{ value: \\{ _light: '[^']+', _dark: '([^']+)'`))?.[1];
-    expect(dark('a11')).toBe('#ffb000');
-    expect(dark('a7')).toBe('#ffb00067');
-    expect(dark('a9')).toBe('#ffb000');
+      source.match(
+        new RegExp(`${token}: \\{\\s*value: \\{\\s*_light: '[^']+',\\s*_dark:\\s*'([^']+)'`)
+      )?.[1];
+    expect(dark('a11')).toBe('var(--atelier-accent)');
+    expect(dark('a7')).toContain('var(--atelier-accent)');
+    expect(dark('a9')).toBe('var(--atelier-accent)');
+    expect(source.match(/_dark: '#/g)).toBeNull();
     // The solid ramp carries the same value under a different key.
     expect(source).not.toContain('#ffca16');
   });
@@ -417,7 +420,7 @@ describe('cache headers', () => {
 
     // Pin the exact corpus size: a mutation that drops a file out of the scan set must
     // fail on the count, not slip under a `greaterThan` floor with one file of margin.
-    expect(scanned).toBe(16);
+    expect(scanned).toBe(17);
     expect(missing).toEqual([]);
     expect(beforeCatch).toEqual([]);
     expect(badValue).toEqual([]);

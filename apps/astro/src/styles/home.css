@@ -1,110 +1,32 @@
-@import './home-tour.css';
 @import './home-chapters.css';
 
-.home-chapter {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 100svh;
-  padding: max(6rem, 13svh) var(--home-gutter);
-  color: var(--atelier-fg);
+.home-experience {
+  position: relative;
 }
 
-.home-chapter:not(:last-child) {
-  margin-bottom: 85svh;
+.home-chapter {
+  width: min(100%, calc(var(--page) + 2 * var(--gutter)));
+  margin-inline: auto;
+  padding: clamp(3rem, 8vw, 6rem) var(--gutter);
 }
 
 .home-panel {
-  width: min(37rem, 40vw);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.15rem;
-  text-shadow: 0 1px 14px var(--home-shadow);
+  gap: 1.5rem;
   overflow-wrap: anywhere;
 }
 
-.home-intro .home-panel {
-  width: min(32rem, 38vw);
-  gap: 0.8rem;
-}
-
-.home-intro .home-panel > div:first-child {
-  padding: 0;
-  border: 0;
-  background: none;
-  justify-self: start;
-  gap: 0.7rem;
-}
-
-.home-intro .home-panel > div:first-child::before {
-  content: '';
-  width: 2.5rem;
-  height: 1px;
-  border-radius: 0;
-  background: var(--atelier-accent);
-}
-
-.home-intro .home-panel .home-name {
-  font-family: var(--font-display);
-  font-size: clamp(5rem, min(13.5vw, 23svh), 15rem);
-  font-weight: 420;
-  letter-spacing: -0.068em;
-  line-height: 0.88;
-  margin: 0.75rem 0 0 -0.04em;
-  text-shadow: none;
-}
-
-.home-intro .home-role {
-  margin: 0;
-  font-size: clamp(1.06rem, 1.55vw, 1.56rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.home-intro .hero-subtitle {
-  margin: 0;
-  font-size: clamp(0.98rem, 1.16vw, 1.15rem);
-  line-height: 1.6;
-  max-width: 38ch;
-  color: var(--atelier-fg-muted);
-}
-
-.home-intro .home-chapter-link {
-  gap: 0.55rem;
-  color: var(--atelier-fg);
-  font-size: 0.84rem;
-  font-weight: 500;
-  line-height: 1.45;
-}
-
-.home-intro .home-chapter-link::before {
-  content: '';
-  flex: none;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 100%;
-  background: var(--atelier-accent);
-  box-shadow: 0 0 0.8rem var(--atelier-accent);
-}
-
 .home-panel h2 {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, min(5.4vw, 10svh), 6.5rem);
-  font-weight: 430;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: var(--weight-display);
+  line-height: 1.04;
   text-wrap: balance;
 }
 
 .home-gallery h2 span {
-  display: block;
-  margin-top: 0.25em;
-  font-size: min(0.68em, 7.5vw);
-  line-height: 1.25;
-  letter-spacing: 0;
-  white-space: nowrap;
+  display: inline-block;
+  font-size: 0.5em;
 }
 
 .home-panel > div > h2 + * {
@@ -112,9 +34,7 @@
 }
 
 .home-chapter-note {
-  margin: 0;
-  color: var(--atelier-fg);
-  font-size: 1.03rem;
+  max-width: 60ch;
   line-height: 1.6;
 }
 
@@ -122,165 +42,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem clamp(1rem, 2vw, 2rem);
-}
-
-.home-actions .home-hero-cta {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  padding: 0.9rem 1.3rem;
-  min-height: 48px;
-  border: 0;
-  font-size: 0.95rem;
-  line-height: 1.2;
-  letter-spacing: 0;
-  text-transform: none;
-  text-shadow: none;
-  font-weight: 750;
-  text-decoration: none;
-  transition:
-    background 180ms,
-    color 180ms;
-}
-
-.home-actions .home-hero-cta-primary {
-  cursor: pointer;
-  background: var(--atelier-accent);
-  color: var(--atelier-surface-lowest);
-}
-
-.home-actions .home-hero-cta-primary:hover {
-  background: var(--atelier-accent-soft);
-}
-
-.home-actions .cta-secondary {
-  color: var(--atelier-fg);
-  padding-inline: 0;
-  background: none;
-}
-
-.home-actions .cta-secondary:hover {
-  color: var(--atelier-accent);
-}
-
-.home-actions button:disabled {
-  opacity: 0.55;
-  cursor: progress;
+  gap: 0.6rem 1.5rem;
 }
 
 .home-chapter-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   width: fit-content;
   min-height: 44px;
-  color: var(--atelier-accent);
-  text-decoration: none;
   font-weight: 700;
-}
-
-.home-chapter-link:hover {
   text-decoration: underline;
+  text-decoration-color: var(--atelier-signal);
+  text-decoration-thickness: 3px;
   text-underline-offset: 0.3em;
-}
-
-.home-chapter-link:focus-visible,
-.home-project-grid a:focus-visible,
-.home-note-list a:focus-visible,
-.home-photos a:focus-visible {
-  outline: 2px solid var(--atelier-accent);
-  outline-offset: 3px;
-}
-
-@media (max-aspect-ratio: 21/20) {
-  .home-chapter {
-    align-items: end;
-    padding: 29svh var(--home-gutter) max(5.5rem, 11svh);
-  }
-
-  .home-intro .home-panel,
-  .home-panel,
-  .home-gallery .home-panel {
-    width: min(100%, 34rem);
-    justify-self: center;
-    gap: 0.7rem;
-  }
-
-  .home-intro .home-panel .home-name {
-    font-size: clamp(4.5rem, 20vw, 8rem);
-    margin-top: 0.25rem;
-  }
-
-  .home-panel h2 {
-    font-size: clamp(2.5rem, 8.5vw, 4rem);
-  }
-}
-
-@media (max-width: 640px) {
-  .home-intro .hero-subtitle {
-    font-size: 0.94rem;
-    line-height: 1.48;
-  }
-
-  .home-intro .home-panel {
-    gap: 0.55rem;
-  }
-
-  .home-intro .home-chapter-link {
-    font-size: 0.79rem;
-  }
-
-  .home-actions .home-hero-cta {
-    font-size: 0.84rem;
-    gap: 0.45rem;
-  }
-
-  .home-actions .home-hero-cta-primary {
-    padding-inline: 1rem;
-  }
-
-  .home-photos {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 42%;
-    overflow-x: auto;
-    padding: 0.25rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-  }
-
-  .home-photos li {
-    scroll-snap-align: start;
-  }
-
-  .home-photos-frame {
-    max-height: 25svh;
-    width: 100%;
-  }
-
-  .home-project-grid .project-card {
-    column-gap: 0.6rem;
-  }
-}
-
-@media (max-height: 520px) and (min-aspect-ratio: 21/20) {
-  .home-chapter {
-    padding-block: 4.5rem;
-  }
-  .home-intro .home-panel {
-    gap: 0.2rem;
-    width: 48vw;
-  }
-  .home-intro .home-panel .home-name {
-    font-size: 4.4rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-project-grid .project-card-img {
-    transition: none;
-  }
 }

@@ -4,6 +4,7 @@ import { targetDefinitions, type Bindings, type TargetId } from './bindings';
 import { bindContent } from './content';
 import { bindTargets } from './targets';
 import { bindWalk } from './walk';
+import { stopOf } from './turn';
 import { effort, entrance, shot, mixShot, type Shot } from './shots';
 import type { World } from './world';
 import type { Switches } from './switches';
@@ -14,7 +15,7 @@ export const explore = (
   camera: THREE.PerspectiveCamera,
   renderer: THREE.WebGLRenderer,
   switches: Switches,
-  tour: boolean,
+  tour: ((stop: number) => void) | undefined,
   redraw: () => void
 ) => {
   const {
@@ -96,8 +97,6 @@ export const explore = (
     inertElements.forEach((element) => element.removeAttribute('inert'));
     inertElements = [];
     if (!inert) return;
-    const content = root.querySelector<HTMLElement>('.room-tour-content');
-    if (content) inertElements.push(content);
     let current: HTMLElement = root;
     while (current.parentElement && current !== document.body) {
       Array.from(current.parentElement.children).forEach((sibling) => {
@@ -112,15 +111,24 @@ export const explore = (
   const move = (complete?: () => void) => {
     const to = entered ? (fixed ?? walk.view) : undefined;
     const work = to ? effort(active, to) : Infinity;
-    const dip = work > 3.2;
-    const duration = dip ? 520 : THREE.MathUtils.clamp(320 + work * 330, 420, 1250);
+    const flying = Boolean(tour && (!to || active.frame));
+    const dip = work > 3.2 && !flying;
+    const duration = flying ? 1900 : dip ? 520 : THREE.MathUtils.clamp(320 + work * 330, 420, 1250);
     transition = { from: active, started: performance.now(), duration, dip, complete };
     targets.setHint();
     redraw();
   };
 
+  const lendMonitor = (toGame: boolean) => {
+    const projects = world.room.getObjectByName('Project screen');
+    const picture = world.room.getObjectByName('Monitor picture');
+    if (!projects || !picture) return;
+    projects.visible = !toGame;
+    picture.visible = toGame;
+  };
   const clearPlay = () => {
     if (!play) return;
+    lendMonitor(false);
     play.session.dispose();
     renderer.shadowMap.needsUpdate = true;
     play = null;
@@ -158,6 +166,7 @@ export const explore = (
       hint.hidden = false;
       return;
     }
+    lendMonitor(id === 'typing');
     playIntro.textContent = session.intro;
     play = { id, session, active: false };
     root.dataset.roomPlay = id;
@@ -236,7 +245,7 @@ export const explore = (
     redraw();
   }
 
-  const enter = (from: HTMLElement | null) => {
+  const enter = (from: HTMLElement | null, then?: TargetId) => {
     if (entered) return;
     entered = true;
     source = from;
@@ -253,8 +262,29 @@ export const explore = (
     canvas.removeAttribute('aria-hidden');
     canvas.style.cursor = 'grab';
     canvas.focus({ preventScroll: true });
-    walk.lock();
-    move();
+    if (!then) walk.lock();
+    move(then && (() => select(then)));
+  };
+  const stops: Partial<Record<TargetId, number>> = {
+    projects: stopOf.projects,
+    photos: stopOf.photos,
+    notes: stopOf.notes,
+    events: stopOf.events,
+    penlight: stopOf.events
+  };
+  const touch = (event: PointerEvent, press: boolean) => {
+    const id = targets.targetFromPointer(event);
+    const poked = targets.pokable;
+    if (!id && !poked) return false;
+    if (!press) return true;
+    const stop = id && stops[id];
+    if (id === 'light') switches.light();
+    else if (id === 'fan') switches.toggleFan();
+    else if (!id || id === 'nesoberi') targets.poke();
+    else if (stop) tour?.(stop);
+    else enter(null, id);
+    redraw();
+    return true;
   };
   const exit = () => {
     if (!entered) return;
@@ -275,7 +305,7 @@ export const explore = (
     canvas.blur();
     setPageInert(false);
     move();
-    requestAnimationFrame(() => (source ?? ui.enterButton).focus({ preventScroll: true }));
+    requestAnimationFrame(() => (source ?? ui.enterButton)?.focus({ preventScroll: true }));
   };
   root.querySelectorAll<HTMLAnchorElement>('[data-room-destination]').forEach((link) => {
     link.addEventListener(
@@ -322,6 +352,12 @@ export const explore = (
 
   return {
     enter,
+    exit,
+    touch,
+    carry(share: number) {
+      if (active.frame)
+        active = { ...active, frame: { ...active.frame, y: active.frame.y + share } };
+    },
     prepare: targets.prepare,
     get entered() {
       return entered;

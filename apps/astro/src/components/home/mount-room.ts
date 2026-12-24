@@ -1,7 +1,11 @@
+import { roomTour } from './room-tour';
 import { tokyoTime } from './room-logic';
-import { longJump, tourPace } from './tour-pace';
 
-type RoomHomeLifecycle = { root?: HTMLElement; dispose?: () => void };
+type RoomHomeLifecycle = {
+  root?: HTMLElement;
+  dispose?: () => void;
+  tour?: ReturnType<typeof roomTour>;
+};
 const windowWithRoom = window as Window & { __roomHomeLifecycle?: RoomHomeLifecycle };
 const lifecycle = windowWithRoom.__roomHomeLifecycle ?? {};
 windowWithRoom.__roomHomeLifecycle = lifecycle;
@@ -13,8 +17,16 @@ const mount = () => {
   const enterButton = root.querySelector<HTMLButtonElement>('[data-room-enter]');
   const status = root.querySelector<HTMLElement>('[data-room-status]');
   const timeElement = root.querySelector<HTMLElement>('[data-room-time]');
-  if (!enterButton || !status) return;
+  if (!status) return;
   lifecycle.root = root;
+  if (root.hasAttribute('data-room-tour')) {
+    const tour = roomTour(root, status);
+    lifecycle.tour = tour;
+    lifecycle.dispose = tour.dispose;
+    tour.arrive();
+    return;
+  }
+  if (!enterButton) return;
   let disposed = false;
   let runtimeDispose: (() => void) | undefined;
   const updateClock = () => {
@@ -30,175 +42,13 @@ const mount = () => {
     try {
       const { initRoom } = await import('./room-runtime');
       if (disposed || !root.isConnected) return;
-      runtimeDispose = initRoom(root, true);
+      runtimeDispose = initRoom(root, true).dispose;
     } catch {
       status.textContent = root.dataset.roomError ?? '';
       status.dataset.roomStatusError = '';
       enterButton.hidden = true;
     }
   };
-  if (root.hasAttribute('data-room-tour')) {
-    const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-tour-stop]'));
-    const stops = sections.map((section) => section.getAttribute('aria-labelledby') ?? '');
-    const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let motionPreference: string | null = null;
-    try {
-      motionPreference = localStorage.getItem('room-motion');
-    } catch {}
-    let motionEnabled = motionPreference ? motionPreference === 'on' : !reducedMedia.matches;
-    const motionButton = root.querySelector<HTMLButtonElement>('[data-room-motion]');
-    const updateMotion = () => {
-      root.dataset.roomMotion = motionEnabled ? 'on' : 'off';
-      if (!motionButton) return;
-      motionButton.setAttribute('aria-pressed', String(motionEnabled));
-      motionButton.setAttribute(
-        'aria-label',
-        motionEnabled ? (root.dataset.roomMotionOn ?? '') : (root.dataset.roomMotionOff ?? '')
-      );
-      const text = motionButton.querySelector('span');
-      if (text) text.textContent = motionButton.ariaLabel;
-    };
-    const onMotion = () => {
-      motionEnabled = !motionEnabled;
-      motionPreference = motionEnabled ? 'on' : 'off';
-      try {
-        localStorage.setItem('room-motion', motionPreference);
-      } catch {}
-      updateMotion();
-    };
-    const onMotionPreference = () => {
-      if (motionPreference) return;
-      motionEnabled = !reducedMedia.matches;
-      updateMotion();
-    };
-    motionButton?.addEventListener('click', onMotion);
-    reducedMedia.addEventListener('change', onMotionPreference);
-    updateMotion();
-    let anchors: number[] = [];
-    let exact = 0;
-    let active = -1;
-    const number = root.querySelector<HTMLElement>('[data-tour-number]');
-    const caption = root.querySelector<HTMLElement>('[data-tour-caption]');
-    const track = root.querySelector<HTMLElement>('[data-tour-track]');
-    const jumps = sections.map((section) => {
-      const label = section.querySelector('h1, h2')?.textContent?.trim() ?? '';
-      const jump = document.createElement('button');
-      jump.type = 'button';
-      jump.setAttribute('aria-label', label);
-      jump.title = label;
-      jump.addEventListener('click', () => {
-        const far = Math.abs(sections.indexOf(section) - exact) > longJump;
-        section.scrollIntoView({
-          behavior: motionEnabled && !far ? 'smooth' : 'instant',
-          block: 'start'
-        });
-      });
-      track?.append(jump);
-      return jump;
-    });
-    const read = () => {
-      const y = window.scrollY;
-      const next = anchors.findIndex((anchor) => anchor > y);
-      const index = next < 0 ? anchors.length - 1 : Math.max(0, next - 1);
-      const span = Math.min(window.innerHeight, (anchors[index + 1] ?? 0) - anchors[index]);
-      const remaining = (anchors[index + 1] ?? 0) - y;
-      const portion = span > 0 ? Math.min(1, Math.max(0, 1 - remaining / span)) : 0;
-      exact = index + portion;
-      root.toggleAttribute('data-tour-moving', portion > 0.12 && portion < 0.8);
-      const current = Math.round(exact);
-      if (current !== active) {
-        active = current;
-        if (number) number.textContent = String(current + 1).padStart(2, '0');
-        if (caption) caption.textContent = jumps[current].title;
-        sections.forEach((section, i) => {
-          section.toggleAttribute('data-tour-active', i === current);
-          if (i === current) jumps[i].setAttribute('aria-current', 'step');
-          else jumps[i].removeAttribute('aria-current');
-        });
-      }
-    };
-    const measure = () => {
-      anchors = sections.map((section) => section.getBoundingClientRect().top + window.scrollY);
-      read();
-    };
-    const pace = tourPace((dark) => root.toggleAttribute('data-tour-cut', dark));
-    const progress = (reach: number) =>
-      pace(Math.min(exact, reach), motionEnabled, performance.now());
-    const observer = new ResizeObserver(measure);
-    sections.forEach((section) => observer.observe(section));
-    window.addEventListener('scroll', read, { passive: true });
-    measure();
-    root.dataset.tourConductor = '';
-    const enterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-room-enter]'));
-    const environment = navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-      deviceMemory?: number;
-    };
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-    const constrained =
-      environment.connection?.saveData === true ||
-      /(^|-)2g$/.test(environment.connection?.effectiveType ?? '');
-    const automatic =
-      !constrained &&
-      (!coarse ||
-        ((environment.connection?.effectiveType ?? '4g') === '4g' &&
-          (environment.deviceMemory ?? 4) >= 4));
-    let starting = false;
-    let entrySource: HTMLElement | null = null;
-    const start = async (enterWhenReady: boolean) => {
-      if (disposed) return;
-      if (!root.hasAttribute('data-room-tour-ready')) {
-        if (enterWhenReady) root.dataset.entryPending = '';
-        status.textContent = root.dataset.roomLoading ?? '';
-        if (enterWhenReady) enterButtons.forEach((button) => (button.disabled = true));
-      }
-      if (runtimeDispose || starting) return;
-      starting = true;
-      try {
-        const { initRoom } = await import('./room-runtime');
-        if (disposed || !root.isConnected) return;
-        runtimeDispose = initRoom(root, enterWhenReady, {
-          stops,
-          progress,
-          reducedMotion: () => !motionEnabled,
-          entrySource: () => entrySource
-        });
-      } catch {
-        status.dataset.roomStatusError = '';
-        status.textContent = root.dataset.roomError ?? '';
-        enterButtons.forEach((button) => {
-          button.hidden = true;
-        });
-      }
-    };
-    const onDemand = (event: Event) => {
-      entrySource = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-      void start(true);
-    };
-    enterButtons.forEach((button) => {
-      button.disabled = false;
-      button.addEventListener('click', onDemand);
-    });
-    let idle = automatic
-      ? requestAnimationFrame(() => {
-          idle = requestAnimationFrame(() => void start(false));
-        })
-      : 0;
-    lifecycle.dispose = () => {
-      if (disposed) return;
-      disposed = true;
-      window.clearInterval(clockTimer);
-      enterButtons.forEach((button) => button.removeEventListener('click', onDemand));
-      observer.disconnect();
-      motionButton?.removeEventListener('click', onMotion);
-      reducedMedia.removeEventListener('change', onMotionPreference);
-      cancelAnimationFrame(idle);
-      track?.replaceChildren();
-      window.removeEventListener('scroll', read);
-      runtimeDispose?.();
-    };
-    return;
-  }
   enterButton.addEventListener('click', onEnter);
   lifecycle.dispose = () => {
     if (disposed) return;
@@ -212,7 +62,26 @@ const unmount = () => {
   lifecycle.dispose?.();
   lifecycle.root = undefined;
   lifecycle.dispose = undefined;
+  lifecycle.tour = undefined;
 };
-document.addEventListener('astro:before-swap', unmount);
+document.addEventListener('astro:before-preparation', (event) => {
+  const { root, tour } = lifecycle;
+  const { to, navigationType, loader } = event;
+  if (!tour || to.pathname.split('/')[1] !== root?.dataset.locale) return;
+  const wordsLeft = tour.head(to, navigationType === 'traverse');
+  if (wordsLeft)
+    event.loader = async () => {
+      await Promise.all([loader(), wordsLeft]);
+    };
+});
+document.addEventListener('astro:before-swap', ({ newDocument }) => {
+  const { root, tour } = lifecycle;
+  const next = newDocument.querySelector<HTMLElement>('[data-room-tour]');
+  if (!root || !tour || !next || next.dataset.locale !== root.dataset.locale) return unmount();
+  tour.depart();
+  root.setAttribute('data-astro-transition-persist', 'room');
+  next.setAttribute('data-astro-transition-persist', 'room');
+});
+document.addEventListener('astro:after-swap', () => lifecycle.tour?.arrive());
 document.addEventListener('astro:page-load', mount);
 mount();

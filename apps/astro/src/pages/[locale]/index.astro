@@ -1,10 +1,9 @@
 ---
-import { Heading } from '~/components/ui/heading';
 import Eyebrow from '~/components/common/Eyebrow.astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
+import HomeFront from '~/components/home/HomeFront.astro';
 import HomeBody from '~/components/home/HomeBody.astro';
-import RoomHome from '~/components/home/RoomHome.astro';
 import StatusRow from '~/components/home/StatusRow.astro';
 import { loadHome } from '~/utils/home-data';
 import { getHomepageStatus } from '~/utils/homepage-status';
@@ -36,34 +35,22 @@ Astro.response.headers.set(
 
 <MainLayout title={pageTitle} description={t('home.hero-subtitle')}>
   <div class="home-experience">
-    <RoomHome locale={locale} tour>
-      <section class="home-chapter home-intro" data-tour-stop="entry" aria-labelledby="home-title">
-        <div class="home-panel">
-          <Eyebrow label={t('home.operational-status')} />
-          <Heading
-            as="h1"
-            id="home-title"
-            className="home-name"
-            fontSize={{ base: '7xl', md: '8xl', lg: '9xl' }}
-          >
-            {t('common.name')}
-          </Heading>
-          <p class="home-role">{t('home.hero-text')}</p>
-          <p class="hero-subtitle">{t('home.hero-subtitle')}</p>
-          <a class="home-chapter-link" href={`/${locale}/contact`}>{t('home.availability')}</a>
-          <div class="home-actions">
-            <button type="button" class="home-hero-cta home-hero-cta-primary" data-room-enter>
-              {t('home.enter-room')}
-            </button>
-            <a href={`/${locale}/projects`} class="home-hero-cta cta-secondary">
-              {t('home.view-my-work')}
-            </a>
-          </div>
-          <StatusRow locale={locale} status={status ? status.value : null} />
-        </div>
+    <div class="room-tour-content">
+      <section class="home-chapter home-intro" data-tour-place="0" aria-labelledby="home-title">
+        <HomeFront locale={locale} status={status?.value} />
       </section>
+      {
+        status?.value && (
+          <section class="home-chapter">
+            <div class="home-panel">
+              <Eyebrow label={t('home.operational-status')} />
+              <StatusRow locale={locale} status={status.value} />
+            </div>
+          </section>
+        )
+      }
       <HomeBody locale={locale} data={data} />
-    </RoomHome>
+    </div>
   </div>
 </MainLayout>
 

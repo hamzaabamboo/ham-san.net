@@ -3,10 +3,7 @@ import { defineGlobalStyles } from '@pandacss/dev';
 export const globalCss = defineGlobalStyles({
   body: {
     background: 'bg.canvas',
-    color: 'fg.default',
-    _dark: {
-      colorScheme: 'dark'
-    }
+    color: 'fg.default'
   },
   '*, *::before, *::after': {
     borderColor: 'border.subtle',
@@ -18,7 +15,8 @@ export const globalCss = defineGlobalStyles({
     color: 'fg.subtle'
   },
   '*::selection': {
-    bg: 'accent.a4'
+    bg: 'var(--atelier-signal)',
+    color: 'var(--atelier-on-signal)'
   },
   html: {
     colorPalette: 'amber'

@@ -53,7 +53,7 @@
 .event-years-column strong {
   font-family: var(--font-display);
   font-size: clamp(0.9375rem, 1.9vw, 1.625rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.5;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -62,8 +62,9 @@
   flex: none;
   height: calc((100% - 2.5rem) * var(--part));
   width: 100%;
-  min-height: 2px;
-  background: var(--atelier-outline);
+  min-height: 4px;
+  background: var(--atelier-signal);
+  box-shadow: inset 0 0 0 2px var(--atelier-fg);
   transition: background-color var(--quick) ease-out;
 }
 
@@ -80,7 +81,7 @@
 }
 
 .event-years-bars a[aria-current='true'] i {
-  background: var(--atelier-accent);
+  background: var(--atelier-fg);
 }
 
 .event-years-bars a[aria-current='true'] .event-years-label {
@@ -134,7 +135,7 @@
 
 .bar-chart-column strong {
   font-size: 0.9375rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
@@ -143,17 +144,18 @@
   flex: none;
   height: calc((100% - 2.5rem) * var(--part));
   width: 100%;
-  min-height: 2px;
-  background: var(--atelier-outline);
+  min-height: 4px;
+  background: var(--atelier-signal);
+  box-shadow: inset 0 0 0 2px var(--atelier-fg);
   transition: background-color var(--quick) ease-out;
 }
 
 .bar-chart [data-leader] i {
-  background: var(--atelier-accent);
+  background: var(--atelier-fg);
 }
 
 .bar-chart [data-active] i {
-  background: var(--atelier-accent-soft);
+  background: var(--atelier-surface-highest);
 }
 
 .bar-chart [data-active] strong {
@@ -246,7 +248,7 @@
 .artist-lines line {
   fill: none;
   stroke: var(--line);
-  stroke-width: 2;
+  stroke-width: 3;
   stroke-dasharray: var(--dash);
 }
 
@@ -365,15 +367,15 @@
 }
 
 .calendar [data-level='1'] {
-  background: color-mix(in srgb, var(--atelier-accent) 42%, var(--atelier-bg));
+  background: color-mix(in oklab, var(--atelier-signal) 38%, var(--atelier-on-signal));
 }
 
 .calendar [data-level='2'] {
-  background: color-mix(in srgb, var(--atelier-accent) 72%, var(--atelier-bg));
+  background: color-mix(in oklab, var(--atelier-signal) 70%, var(--atelier-on-signal));
 }
 
 .calendar [data-level='3'] {
-  background: var(--atelier-accent-soft);
+  background: var(--atelier-signal);
 }
 
 .calendar-grid button {
@@ -435,10 +437,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .event-years-bars a:hover i {
-    background: var(--atelier-accent-soft);
+    background: var(--atelier-surface-highest);
   }
   .event-years-bars a:hover .event-years-label {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
 }
 

@@ -45,31 +45,26 @@ const destinations = [
   data-room-blocked={copy.blocked}
   data-room-motion-on={t('home.motion-on')}
   data-room-motion-off={t('home.motion-off')}
+  data-front-top={tour ? '' : undefined}
   data-room-phase={phase}
+  data-sign-projects={t('home.sign-projects')}
+  data-sign-photos={t('home.sign-photos')}
+  data-sign-shows={t('home.sign-shows')}
+  data-sign-venues={t('home.sign-venues')}
+  data-sign-next={t('home.crowd-next')}
+  data-sign-favourite={t('home.sign-favourite')}
+  data-sign-shelf={t('home.sign-shelf')}
+  data-sign-present={t('home.work-present')}
+  data-sign-on-x={t('photos.open-on-x')}
+  data-sign-open-note={t('home.open-note')}
+  data-sign-open-job={t('home.open-job')}
+  data-sign-open-ticket={t('home.open-ticket')}
 >
-  <div class="room-static-preview" data-room-preview aria-hidden="true">
-    {
-      tour ? (
-        <picture>
-          <source
-            media="(max-aspect-ratio: 21/20)"
-            srcset={`/models/atelier-portrait-${phase}.webp`}
-          />
-          <img
-            src={`/models/atelier-${phase}.webp`}
-            alt=""
-            width="1600"
-            height="1000"
-            fetchpriority="high"
-          />
-        </picture>
-      ) : (
-        <CornerImage corner="room" priority />
-      )
-    }
+  <div class="room-static-preview scene" data-room-preview aria-hidden="true">
+    {!tour && <CornerImage corner="room" priority />}
   </div>
   <div class="room-stage" data-room-stage></div>
-  <header class="room-header">
+  <header class="room-header scene">
     <a class="room-brand" href={`/${locale}`} aria-label={t('common.name')}><BrandMark /></a>
     <button type="button" class="room-exit" data-room-exit hidden>{copy.exit}</button>
     <p class="room-time" data-city-first={copy.tokyoFirst ? 'true' : undefined}>
@@ -97,7 +92,7 @@ const destinations = [
         <p class="room-status" data-room-status role="status" />
       </div>
     ) : (
-      <section class="room-entry" data-room-entry>
+      <section class="room-entry scene" data-room-entry>
         <h1 class="masthead-title">{copy.title}</h1>
         <p class="masthead-lede">{copy.intro}</p>
         <div class="room-entry-actions">
@@ -115,34 +110,32 @@ const destinations = [
   {
     tour && (
       <>
-        <div class="room-tour-content">
-          <slot />
+        <div class="room-probes" aria-hidden="true">
+          <div class="masthead-probe">
+            <div class="masthead-inner" />
+            <div class="room-dock" data-dock-probe />
+          </div>
+          <div class="front-probe">
+            <div class="front-spot" data-front-probe />
+          </div>
+        </div>
+        <p class="room-tour-focus" data-tour-focus aria-hidden="true" hidden />
+        <div class="room-tour-position">
+          <nav data-tour-track aria-label={t('home.tour-stops')} />
+          <button type="button" data-room-motion aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+              <path class="motion-pause" d="M5 3h3v14H5zm7 0h3v14h-3z" />
+              <path class="motion-play" d="M5 2.5v15L17 10z" />
+            </svg>
+          </button>
         </div>
       </>
     )
   }
-  {
-    tour && (
-      <div class="room-tour-position">
-        <span data-tour-number aria-hidden="true">
-          01
-        </span>
-        <span data-tour-track />
-        <span data-tour-caption aria-hidden="true" />
-        <button type="button" data-room-motion aria-pressed="false">
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
-            <path class="motion-pause" d="M5 3h3v14H5zm7 0h3v14h-3z" />
-            <path class="motion-play" d="M5 2.5v15L17 10z" />
-          </svg>
-          <span>{t('home.motion-off')}</span>
-        </button>
-      </div>
-    )
-  }
-  <div class="room-reticle" data-room-reticle hidden aria-hidden="true"></div>
-  <div class="room-target-labels" data-room-target-labels hidden></div>
-  <div class="room-hint" data-room-hint hidden aria-live="polite"></div>
-  <footer class="room-controls">
+  <div class="room-reticle scene" data-room-reticle hidden aria-hidden="true"></div>
+  <div class="room-target-labels scene" data-room-target-labels hidden></div>
+  <div class="room-hint scene" data-room-hint hidden aria-live="polite"></div>
+  <footer class="room-controls scene">
     <p class="room-help" id="room-help" data-room-help data-room-desktop-controls={copy.controls}>
       {copy.controls}
     </p>
@@ -188,7 +181,7 @@ const destinations = [
       </div>
     </div>
   </footer>
-  <section class="room-play" data-room-play hidden>
+  <section class="room-play scene" data-room-play hidden>
     <p class="room-play-title" data-room-play-title></p>
     <p class="room-play-intro" data-room-play-intro></p>
     <p class="room-play-stats" data-room-play-stats></p>

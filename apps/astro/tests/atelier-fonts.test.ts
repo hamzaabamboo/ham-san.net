@@ -71,10 +71,10 @@ describe('locale font loading', () => {
     const files = [...css.matchAll(/url\('\.\/(assets\/fonts\/[\w-]+\.woff2)'\)/g)].map(
       (m) => m[1]
     );
-    expect(files).toHaveLength(8);
+    expect(files).toHaveLength(4);
     for (const file of files) expect(await Bun.file(`${SRC}/${file}`).exists()).toBe(true);
     for (const locale of ['ja', 'th'])
-      expect(localeFontHref(locale)).not.toMatch(/Manrope|Newsreader|JetBrains/);
+      expect(localeFontHref(locale)).not.toMatch(/Manrope|JetBrains/);
   });
 
   test('the namecard requests only the family it actually applies', () => {
@@ -82,21 +82,25 @@ describe('locale font loading', () => {
     // so its computed font-family is M PLUS 1p plus system faces only.
     const href = namecardFontHref();
     expect(href).toContain('M+PLUS+1p:wght@400;700');
-    for (const unused of ['Manrope', 'Newsreader', 'JetBrains', 'Noto', 'Material+Symbols']) {
+    for (const unused of ['Manrope', 'JetBrains', 'Noto', 'Material+Symbols']) {
       expect(href).not.toContain(unused);
     }
   });
 
-  test('newsreader ships a real italic face, not a synthesised oblique', async () => {
+  test('headings use the body face at a weight every locale is served', async () => {
     const css = await read(INDEX_CSS);
-    const faces = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => m[1]);
-    const newsreader = faces.filter((face) => face.includes("font-family: 'Newsreader';"));
-    for (const style of ['normal', 'italic'])
-      expect(
-        newsreader.filter(
-          (face) => face.includes(`font-style: ${style}`) && face.includes('font-weight: 400 800')
-        )
-      ).toHaveLength(2);
+    const display = [...css.matchAll(/--font-display:\s*([^;]+);/g)].map((match) => match[1]);
+    expect(new Set(display)).toEqual(new Set(['var(--font-body)']));
+    const weightIn = (selector: string) =>
+      Number(css.slice(css.indexOf(`${selector} {`)).match(/--weight-display:\s*(\d{3});/)?.[1]);
+    expect(weightIn('  html')).toBe(800);
+    for (const locale of ['ja', 'th']) {
+      const served = localeFontHref(locale)
+        ?.match(/wght@([\d;]+)/)?.[1]
+        .split(';')
+        .map(Number);
+      expect(served).toContain(weightIn(`html:lang(${locale}) body`));
+    }
   });
 
   test('no icon webfont is loaded at all', async () => {
@@ -159,32 +163,26 @@ describe('atelier palette', () => {
 });
 
 describe('single source of truth', () => {
-  test('the panda token mirror matches the css custom properties by name and value', async () => {
+  test('every panda token points at the css custom property of the same name', async () => {
     const css = await read(INDEX_CSS);
     const ts = await read('apps/astro/src/theme/tokens/atelier.ts');
     const palettes = [...css.matchAll(/(?:^|\n)\s*html\s*\{([^}]+)\}/g)]
       .map((match) => match[1])
       .filter((block) => block.includes('--atelier-bg:'));
     expect(palettes).toHaveLength(1);
-
-    const cssVars = new Map(
-      [...palettes[0].matchAll(/^\s*--atelier-([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\s*;/gm)].map(
-        (match) => [match[1], match[2].toLowerCase()]
-      )
-    );
+    const cssNames = [...palettes[0].matchAll(/^\s*--atelier-([a-z0-9-]+)\s*:/gm)]
+      .map((match) => match[1])
+      .filter((name) => !name.startsWith('image-'));
 
     // Flatten the nested token object to the same kebab names the CSS block uses.
     const tokens = new Map<string, string>();
     const path: string[] = [];
     for (const line of ts.split('\n')) {
       const open = line.match(/^\s*([A-Za-z]+):\s*\{\s*$/);
-      const leaf = line.match(/^\s*([A-Za-z]+):\s*\{\s*value:\s*'(#[0-9a-fA-F]{3,8})'\s*\},?\s*$/);
+      const leaf = line.match(/^\s*([A-Za-z]+):\s*\{\s*value:\s*'([^']+)'\s*\},?\s*$/);
       if (leaf) {
         const name = leaf[1] === 'DEFAULT' ? path.join('-') : [...path, leaf[1]].join('-');
-        tokens.set(
-          name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(),
-          leaf[2].toLowerCase()
-        );
+        tokens.set(name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(), leaf[2]);
       } else if (open) {
         path.push(open[1]);
       } else if (/^\s*\},?\s*$/.test(line)) {
@@ -192,10 +190,17 @@ describe('single source of truth', () => {
       }
     }
 
-    expect(cssVars.size).toBeGreaterThan(10);
     expect(tokens.size).toBeGreaterThan(10);
-    // Both directions: a rename, a swapped value, or an orphan token all fail here.
-    expect(Object.fromEntries([...tokens].sort())).toEqual(Object.fromEntries([...cssVars].sort()));
+    // Both directions: a rename, a literal value or an orphan token all fail here.
+    expect([...tokens.keys()].sort()).toEqual(cssNames.sort());
+    for (const [name, value] of tokens) expect(value).toBe(`var(--atelier-${name})`);
+  });
+
+  test('the night palette redefines the surfaces and text the day palette sets', async () => {
+    const css = await read(INDEX_CSS);
+    const night = css.match(/html\[data-light='night'\] \{([^}]+)\}/)?.[1] ?? '';
+    for (const name of ['bg', 'fg-muted', 'surface', 'line', 'signal', 'danger'])
+      expect(night).toContain(`--atelier-${name}:`);
   });
 
   test('locale files keep identical key sets, nested included', async () => {
@@ -348,27 +353,21 @@ describe('i18n reachability', () => {
 });
 
 describe('locale stacks keep a system fallback for every script they carry', () => {
-  test('every display stack ends in a CJK-capable system face', async () => {
+  test('every stack ends in a CJK-capable system face', async () => {
     // CMS data carries Japanese names on every locale, including inside headings. The
     // key-parity guard harvests only `'Noto …'` families, so it cannot see a non-Noto
-    // fallback being dropped — which is how `:lang(th)` lost its CJK serif twice, the
-    // second time to a tidy-up whose rationale ("Japanese faces have no Thai coverage")
-    // misread CSS fallback as per-stack rather than per-character.
+    // fallback being dropped — which is how `:lang(th)` lost its Japanese faces twice.
+    // Headings follow the body stack, and `text on objects in the room` has its own.
     const css = await read(INDEX_CSS);
-    const CJK_SERIF = ['Hiragino Mincho ProN', 'Yu Mincho'];
-    const CJK_SANS = ['Hiragino Sans', 'Yu Gothic'];
-
-    const declarations = [...css.matchAll(/--font-(display|body|code):\s*([^;]+);/g)];
-    expect(declarations.length).toBeGreaterThanOrEqual(6);
-
-    for (const [, slot, stack] of declarations) {
-      const wanted = slot === 'display' ? CJK_SERIF : CJK_SANS;
+    const paper = await read('apps/astro/src/components/home/studio/things/paper.ts');
+    const room = paper.match(/const faces =\s*"([^"]+)"/)?.[1] ?? '';
+    const stacks = [...css.matchAll(/--font-(body|code):\s*([^;]+);/g)].map(([, , stack]) => stack);
+    expect(stacks.length).toBeGreaterThanOrEqual(6);
+    for (const stack of [...stacks, room])
       expect({
-        slot,
         stack: stack.trim(),
-        hasSystemCjk: wanted.some((f) => stack.includes(f))
-      }).toEqual({ slot, stack: stack.trim(), hasSystemCjk: true });
-    }
+        hasSystemCjk: ['Hiragino Sans', 'Yu Gothic'].some((face) => stack.includes(face))
+      }).toEqual({ stack: stack.trim(), hasSystemCjk: true });
   });
 
   test('every weight the source declares is actually served by its own family', () => {
@@ -395,7 +394,6 @@ describe('locale stacks keep a system fallback for every script they carry', () 
       const jetbrains = ranged('JetBrains Mono');
       const notoSansJp = discrete('Noto\\+Sans\\+JP');
       const manrope = ranged('Manrope');
-      const newsreader = ranged('Newsreader');
 
       // `--font-body` and `--font-code` both fall to a Noto face on ja/th, so a weight is
       // only truly served if BOTH the Latin family and that fallback carry it.
@@ -403,8 +401,7 @@ describe('locale stacks keep a system fallback for every script they carry', () 
         if (slot === 'code') return weight >= jetbrains.low && weight <= jetbrains.high;
         if (slot === 'body')
           return weight >= manrope.low && weight <= manrope.high && notoSansJp.has(weight);
-        // `--font-display` falls to a system serif on ja, which has no requested weight set.
-        return weight >= newsreader.low && weight <= newsreader.high;
+        return weight >= manrope.low && weight <= manrope.high && notoSansJp.has(weight);
       };
 
       const glob = new Bun.Glob('**/*.{astro,tsx,css}');
@@ -496,8 +493,7 @@ describe('font families stay tokenised', () => {
       // The namecard is a deliberately frozen, self-contained print document.
       'src/layouts/NamecardLayout.astro'
     ]);
-    const BANNED =
-      /(JetBrains Mono|Manrope|Newsreader|Noto Sans JP|Noto Serif JP|Noto Sans Thai|Noto Serif Thai)/;
+    const BANNED = /(JetBrains Mono|Manrope|Noto Sans JP|Noto Sans Thai)/;
 
     const offenders: string[] = [];
     let scanned = 0;

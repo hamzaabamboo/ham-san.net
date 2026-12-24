@@ -1,0 +1,22 @@
+---
+import { daylightAt, roomModelImage, type RoomModelName } from '~/utils/corners';
+
+interface Props {
+  model: RoomModelName;
+}
+
+const { model } = Astro.props;
+---
+
+<div class="room-dock" data-room-dock={model} aria-hidden="true">
+  <img
+    data-room-model={model}
+    src={roomModelImage(model, daylightAt())}
+    alt=""
+    width="1200"
+    height="960"
+    decoding="async"
+    fetchpriority="high"
+    draggable="false"
+  />
+</div>

@@ -1,0 +1,125 @@
+import { describe, expect, test } from 'bun:test';
+import * as THREE from 'three';
+import {
+  last,
+  models,
+  modelView,
+  turntable,
+  type Target
+} from '../src/components/home/studio/turn';
+import { homeStops, roomModelImage, roomModelNames, roomStops } from '../src/utils/corners';
+
+const screen = { width: 1440, height: 900 };
+const box = { x: 760, y: 88, side: 600 };
+const still = new THREE.Vector2();
+const camera = new THREE.PerspectiveCamera();
+
+const look = ({ eye, aim, frame }: ReturnType<ReturnType<typeof turntable>['pose']>) => {
+  camera.position.copy(eye);
+  camera.lookAt(aim);
+  Object.assign(camera, { fov: frame!.fov, near: frame!.near, far: frame!.far });
+  camera.setViewOffset(frame!.aspect, 1, frame!.x, frame!.y, frame!.aspect, 1);
+  camera.updateMatrixWorld();
+  return camera;
+};
+
+const pose = (table: ReturnType<typeof turntable>, target: Target, seconds = 0) =>
+  table.pose(target, seconds, false, still, screen.width, screen.height);
+
+describe('the room in a page header', () => {
+  test('fits its place from every side', () => {
+    for (const name of roomModelNames) {
+      const view = look(pose(turntable(), { page: name, box, model: name }));
+      const { yaw } = models[name];
+      const turn = THREE.MathUtils.degToRad(yaw);
+      const near = (x: number, z: number) => x * Math.sin(turn) + z * Math.cos(turn);
+      const plan = [-1.89, 3.38].flatMap((x) => [-2.04, 1.94].map((z) => [x, z]));
+      const closest = Math.max(...plan.map(([x, z]) => near(x, z)));
+      for (const [x, z] of plan)
+        for (const y of near(x, z) === closest ? [-0.17] : [-0.17, 2.36]) {
+          const spot = new THREE.Vector3(x, y, z).project(view);
+          const left = ((spot.x + 1) / 2) * screen.width;
+          const top = ((1 - spot.y) / 2) * screen.height;
+          expect(left).toBeGreaterThan(box.x - 1);
+          expect(left).toBeLessThan(box.x + box.side + 1);
+          expect(top).toBeGreaterThan(box.y - 1);
+          expect(top).toBeLessThan(box.y + box.side * 0.8 + 1);
+        }
+    }
+  });
+
+  test('has a still for day and night until the live room is ready', async () => {
+    for (const name of roomModelNames)
+      for (const light of ['day', 'night'] as const) {
+        const file = Bun.file(`apps/astro/public${roomModelImage(name, light)}`);
+        expect(`${name} ${light} ${file.size > 10_000}`).toBe(`${name} ${light} true`);
+      }
+  });
+
+  test('stands still once it has arrived, so a page being read costs nothing', () => {
+    const table = turntable();
+    pose(table, { page: 'home', box, stop: 0 });
+    for (let i = 0; i < 120; i++) pose(table, { page: '/en/photos', box, model: 'photos' }, 1 / 60);
+    expect(table.leaping).toBe(false);
+    expect(table.steady).toBe(true);
+    const arrived = modelView('photos', box, screen.width, screen.height);
+    expect(table.yaw).toBeCloseTo(THREE.MathUtils.degToRad(arrived.yaw));
+  });
+});
+
+describe('the room between pages', () => {
+  test('stays where it was on the screen when a scrolled page is left', () => {
+    const table = turntable();
+    const scrolled = 240;
+    const top = ({ frame }: ReturnType<typeof pose>) => (0.5 - frame!.y) * screen.height;
+    const before = top(pose(table, { page: '/en/notes', box, model: 'notes' })) - scrolled;
+    table.carry(scrolled / screen.height);
+    const after = top(pose(table, { page: '/en/events', box, model: 'events' }));
+    expect(table.leaping).toBe(true);
+    expect(after).toBeCloseTo(before);
+  });
+});
+
+describe('the turn of the room on the home page', () => {
+  test('starts and ends on the same view', () => {
+    const [first, final] = [0, last].map((stop) => {
+      const view = pose(turntable(), { page: 'home', box, stop });
+      return [...view.eye.toArray(), ...view.aim.toArray(), view.frame!.fov];
+    });
+    first.forEach((value, i) => expect(final[i]).toBeCloseTo(value));
+  });
+
+  test('scrolls through near stops and leaps to far ones', () => {
+    const table = turntable();
+    pose(table, { page: 'home', box, stop: 0 });
+    pose(table, { page: 'home', box, stop: 1 }, 1 / 60);
+    expect(table.leaping).toBe(false);
+    expect(table.place).toBeGreaterThan(0);
+    expect(table.place).toBeLessThan(0.2);
+    const before = table.yaw;
+    pose(table, { page: 'home', box, stop: 6 }, 1 / 60);
+    expect(table.leaping).toBe(true);
+    expect(Math.abs(table.yaw - before)).toBeLessThan(0.1);
+  });
+
+  test('asks for a new picture at every stop with motion off', () => {
+    const table = turntable();
+    const at = (stop: number) =>
+      table.pose({ page: 'home', box, stop }, 1 / 60, true, still, screen.width, screen.height);
+    for (const stop of [0, 1, 2, 3, 6, 8]) {
+      at(stop);
+      expect(table.steady).toBe(false);
+      at(stop);
+      expect(table.steady).toBe(true);
+    }
+  });
+
+  test('every stop a page links to is a section of the home page', async () => {
+    const body = await Bun.file('apps/astro/src/components/home/HomeBody.astro').text();
+    for (const id of Object.keys(homeStops).filter((name) => name !== 'home-title')) {
+      expect(body).toContain(`id="${id}"`);
+      expect(body).toContain(`data-tour-place={homeStops['${id}']}`);
+    }
+    for (const id of Object.values(roomStops)) expect(Object.keys(homeStops)).toContain(id);
+  });
+});

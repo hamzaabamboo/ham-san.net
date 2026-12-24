@@ -20,7 +20,6 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: var(--atelier-bg);
 }
 
 .shell-main {
@@ -82,9 +81,9 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 .shell-nav-link::after {
   content: '';
   position: absolute;
-  inset: auto 0.7rem 0.45rem;
-  height: 2px;
-  background: var(--atelier-accent);
+  inset: auto 0.7rem 0.4rem;
+  height: 4px;
+  background: var(--atelier-signal);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--steady) var(--ease);
@@ -195,100 +194,45 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   }
 }
 
-.masthead {
-  position: relative;
-  display: grid;
-  align-items: end;
-  min-height: clamp(24rem, 62svh, 40rem);
-  isolation: isolate;
-  overflow: clip;
-  background: var(--atelier-surface-lowest);
-}
-
-.masthead-view {
-  --lean-x: 0;
-  --lean-y: 0;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  view-transition-name: corner;
-}
-
-.masthead-view img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 50%;
-  scale: 1.035;
-  translate: calc(var(--lean-x) * 18px) calc(var(--lean-y) * 12px);
-  transition: translate 600ms ease-out;
-}
-
-.masthead-view::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      to top,
-      var(--atelier-bg),
-      color-mix(in srgb, var(--atelier-bg) 55%, transparent) 26%,
-      transparent 58%
-    ),
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--atelier-surface-lowest) 90%, transparent),
-      color-mix(in srgb, var(--atelier-surface-lowest) 62%, transparent) 34%,
-      transparent 68%
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--atelier-surface-lowest) 88%, transparent),
-      transparent 26%
-    );
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .masthead-view {
-      animation: masthead-leave linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 34rem;
-    }
-  }
-}
-
-@keyframes masthead-leave {
-  to {
-    transform: translateY(5rem);
-    opacity: 0.35;
-  }
-}
-
-.masthead-inner {
+.masthead,
+.masthead-probe {
   width: min(100%, calc(var(--page) + 2 * var(--gutter)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(44%, 36rem);
+  align-items: center;
+  gap: 2rem;
   margin-inline: auto;
-  padding: calc(var(--bar) + 3rem) var(--gutter) clamp(1.75rem, 4vw, 3rem);
+  padding: calc(var(--bar) + 1.5rem) var(--gutter) 1.5rem;
+}
+
+.room-dock {
+  align-self: start;
+  aspect-ratio: 5 / 4;
+}
+
+.room-dock img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+:root:has(.room-tour[data-room-revealed]) .room-dock img {
+  visibility: hidden;
 }
 
 .masthead-title {
-  view-transition-name: page-title;
-  width: fit-content;
-  max-width: 16ch;
-  font-size: clamp(3rem, 7.2vw, 6rem);
-  font-weight: 400;
-  line-height: 0.98;
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 1;
   text-wrap: balance;
 }
 
 .masthead-lede {
-  max-width: 46ch;
+  max-width: 42ch;
   margin-top: 1rem;
   font-size: clamp(1rem, 1.3vw, 1.1875rem);
   line-height: 1.6;
-  color: var(--atelier-fg);
   text-wrap: pretty;
 }
 
@@ -298,12 +242,11 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   gap: 0.5rem;
   min-height: 44px;
   margin-top: 0.5rem;
-  font-size: 0.9375rem;
-  color: var(--atelier-accent-soft);
+  font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.35em;
-  transition: text-decoration-color var(--quick) ease-out;
+  text-decoration-color: var(--atelier-signal);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
 }
 
 .masthead-room svg {
@@ -311,33 +254,47 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 }
 
 .masthead-plain {
-  min-height: 0;
-}
-
-.masthead-plain .masthead-inner {
-  padding-top: 2rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .masthead-room:hover {
-    text-decoration-color: currentColor;
-  }
+  display: block;
+  padding-block: 2rem;
 }
 
 @media (max-width: 720px) {
-  .masthead {
-    min-height: min(34rem, 72svh);
+  .masthead:not(.masthead-plain, .missing),
+  .masthead-probe {
+    grid-template-columns: minmax(0, 1fr) 48%;
+    align-items: start;
+    gap: 0 0.75rem;
+    padding: calc(var(--bar) + 0.75rem) var(--gutter) 0.5rem;
   }
-  .masthead-view img {
-    object-position: 74% 50%;
+
+  .masthead:not(.masthead-plain, .missing) .masthead-inner {
+    display: contents;
   }
-  .masthead-view::after {
-    background: linear-gradient(
-      to top,
-      var(--atelier-bg) 8%,
-      color-mix(in srgb, var(--atelier-bg) 82%, transparent) 38%,
-      transparent 74%,
-      color-mix(in srgb, var(--atelier-surface-lowest) 60%, transparent)
-    );
+
+  .masthead:not(.masthead-plain, .missing) :is(.masthead-inner > *:not(.masthead-title)) {
+    grid-column: 1 / -1;
+  }
+
+  .masthead:not(.masthead-plain, .missing) .masthead-title {
+    align-self: center;
+  }
+
+  .room-dock {
+    grid-area: 1 / 2;
+    margin-inline-end: -0.5rem;
+  }
+
+  .masthead-title {
+    font-size: clamp(1.9rem, 9.4vw, 2.5rem);
+    line-height: 1.04;
+  }
+
+  .masthead-lede {
+    margin-top: 0.4rem;
+    line-height: 1.5;
+  }
+
+  .masthead-room {
+    margin-top: 0;
   }
 }

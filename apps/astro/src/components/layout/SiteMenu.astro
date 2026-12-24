@@ -3,14 +3,16 @@ import { languages } from '~/i18n/ui';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { localizePath } from '~/i18n/path';
 import { BrandMark } from '~/components/brand/BrandMark';
-import CornerImage from '~/components/common/CornerImage.astro';
 import { Glyph } from '~/components/ui/glyph';
+import { daylightAt, frontStill, roomModelImage } from '~/utils/corners';
 import { isCurrentPath, siteLinks } from '~/utils/site-links';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const current = siteLinks.find(({ path }) => isCurrentPath(Astro.url.pathname, lang, path));
 const shown = current?.corner ?? 'room';
+const light = daylightAt();
+const whole = frontStill(light);
 ---
 
 <dialog class="site-menu" data-site-menu data-lenis-prevent aria-label={t('common.menu')}>
@@ -18,7 +20,29 @@ const shown = current?.corner ?? 'room';
     {
       siteLinks.map(({ corner }) => (
         <div data-menu-view={corner} data-shown={corner === shown ? '' : undefined}>
-          <CornerImage corner={corner} sizes="(min-width: 900px) 100vw, 960px" />
+          {corner === 'room' ? (
+            <img
+              data-front-still
+              src={whole.src}
+              srcset={whole.srcset}
+              sizes="1280px"
+              alt=""
+              width="2400"
+              height="1920"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <img
+              data-room-model={corner}
+              src={roomModelImage(corner, light)}
+              alt=""
+              width="1200"
+              height="960"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
         </div>
       ))
     }

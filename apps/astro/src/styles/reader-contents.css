@@ -42,7 +42,7 @@
 .reader-jump strong {
   min-width: 0;
   overflow: hidden;
-  font-weight: 400;
+  font-weight: var(--weight-display);
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--atelier-fg-muted);

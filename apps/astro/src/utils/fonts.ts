@@ -1,15 +1,10 @@
 const LOCALE_FONTS: Record<string, string> = {
-  // Noto Serif JP is not requested: it transferred 480,896 B across 18 subset requests to
-  // set seven headings. The family stays in the `--font-display` stack, so a visitor who
-  // has it locally still gets it, and everyone else falls to Hiragino Mincho ProN (macOS)
-  // or Yu Mincho (Windows) — both real CJK serifs — at no network cost. Noto Serif Thai is
-  // kept: it is 175,872 B across 6 files and Thai system serif coverage is weaker.
   // Two weights, not three. Each weight of Noto Sans JP is ~30 KB gz across ~124 subsets, and
   // 500 had a single consumer (`.shell-nav-link`) which is now 400. Measured: 91,937 -> 61,265
   // B gz. A `400..700` variable range is NOT smaller here — it measures 122,356 B, because the
   // subset count, not the weight axis, is what dominates.
   ja: 'family=Noto+Sans+JP:wght@400;700',
-  th: 'family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@400;700'
+  th: 'family=Noto+Sans+Thai:wght@400;500;700'
 };
 
 export const localeFontHref = (lang: string) => {

@@ -4,7 +4,7 @@
 
 .module > h2 {
   font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.15;
 }
 
@@ -37,7 +37,7 @@
 .module-notes > p strong {
   font-family: var(--font-display);
   font-size: 1.375rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
 }
 
 .module-notes > p span {
@@ -118,9 +118,9 @@
 
 .piano-keys [data-tone='natural'] {
   margin-inline: 1px;
-  color: var(--atelier-surface-highest);
-  background: var(--atelier-fg);
-  box-shadow: inset 0 -0.4rem 0 color-mix(in srgb, var(--atelier-fg-muted) 80%, var(--atelier-bg));
+  color: var(--atelier-ink);
+  background: var(--atelier-paper);
+  box-shadow: inset 0 -0.4rem 0 color-mix(in srgb, var(--atelier-ink) 24%, var(--atelier-paper));
 }
 
 .piano-keys [data-tone='natural'] span {
@@ -135,19 +135,20 @@
   width: 62%;
   height: 60%;
   translate: 50% 0;
-  background: var(--atelier-surface-lowest);
-  border: 1px solid var(--atelier-surface-highest);
+  color: var(--atelier-paper);
+  background: var(--atelier-ink);
+  border: 1px solid var(--atelier-ink);
   border-top: 0;
 }
 
 .piano-keys button[data-active='true'] {
-  background: var(--atelier-accent);
+  background: var(--atelier-signal);
   transition-duration: 40ms;
 }
 
 .piano-keys [data-tone='natural'][data-active='true'] {
-  color: var(--atelier-on-accent);
-  box-shadow: inset 0 -0.4rem 0 color-mix(in srgb, var(--atelier-accent) 70%, var(--atelier-bg));
+  color: var(--atelier-on-signal);
+  box-shadow: inset 0 -0.4rem 0 color-mix(in srgb, var(--atelier-ink) 24%, var(--atelier-signal));
 }
 
 .piano[data-sounding='true'] .piano-keys button[data-active='true'],
@@ -158,11 +159,11 @@
 .piano-keys button:focus-visible {
   z-index: 2;
   outline-offset: -4px;
-  outline-color: var(--atelier-accent);
+  outline-color: var(--atelier-paper);
 }
 
 .piano-keys [data-tone='natural']:focus-visible {
-  outline-color: var(--atelier-on-accent);
+  outline-color: var(--atelier-ink);
 }
 
 .cube-viewer {
@@ -194,8 +195,8 @@
 }
 
 .cube-notation button[aria-pressed='true'] {
-  color: var(--atelier-on-accent);
-  background: var(--atelier-accent);
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
 }
 
 .cube-net {
@@ -209,19 +210,19 @@
 }
 
 .cube-net rect[data-lit='true'] {
-  fill: var(--atelier-accent);
+  fill: var(--atelier-signal);
 }
 
 .cube-turn path {
   fill: none;
-  stroke: var(--atelier-accent-soft);
+  stroke: var(--atelier-ink);
   stroke-width: 1.8;
 }
 
 .cube-net text {
   font-family: var(--font-body);
   font-size: 9px;
-  fill: var(--atelier-accent-soft);
+  fill: var(--atelier-ink);
 }
 
 .cube .module-links {
@@ -325,21 +326,24 @@
 .darts-gear h3 {
   margin-bottom: 0.4rem;
   font-size: 1.25rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .module-links a:hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
   .piano-keys [data-tone='natural']:not([data-active='true'], :disabled):hover {
-    background: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background: var(--atelier-signal);
   }
   .piano-keys [data-tone='sharp']:not([data-active='true'], :disabled):hover {
     background: var(--atelier-line);
   }
   .cube-notation button:not([aria-pressed='true'], :disabled):hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
   .gallery-rail button:not([aria-pressed='true'], :disabled):hover::after {
     border-color: var(--atelier-fg);

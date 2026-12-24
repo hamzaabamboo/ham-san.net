@@ -64,7 +64,7 @@
 .hobby-tile h2 {
   margin-top: 1.1rem;
   font-size: 1.75rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.2;
   overflow-wrap: anywhere;
   transition: color var(--quick) ease-out;
@@ -106,7 +106,7 @@
   margin-top: 0.7rem;
   font-family: var(--font-body);
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: var(--weight-display);
   letter-spacing: 0;
   color: var(--atelier-fg-muted);
   overflow-wrap: anywhere;
@@ -133,7 +133,8 @@
     border-color: var(--atelier-accent);
   }
   .hobby-tile:hover h2 {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
 }
 

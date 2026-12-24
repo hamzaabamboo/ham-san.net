@@ -29,6 +29,15 @@ export default defineConfig({
     // drawer island 404s in dev — leaving mobile pages with no navigation at all. It lived
     // in a second `vite` key for one round, which the object literal silently discarded.
     optimizeDeps: { include: ['react-icons/md'] },
+    server: {
+      proxy: {
+        '/dev-media': {
+          target: 'https://s3.ham-san.net',
+          changeOrigin: true,
+          rewrite: (path) => path.replace('/dev-media', '')
+        }
+      }
+    },
     resolve: {
       dedupe: ['react', 'react-dom']
     },

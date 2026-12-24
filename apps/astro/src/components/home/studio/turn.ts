@@ -1,0 +1,250 @@
+import * as THREE from 'three';
+import { homeStops } from '~/utils/corners';
+import type { Shot } from './shots';
+import { mainSign } from './things/ticket-floor';
+
+const { clamp, degToRad, euclideanModulo, lerp, radToDeg, smootherstep } = THREE.MathUtils;
+type Triple = [number, number, number];
+export type View = {
+  yaw: number;
+  pitch: number;
+  reach: number;
+  fov: number;
+  aim: Triple;
+  shift: [number, number];
+};
+export type Box = { x: number; y: number; side: number };
+export const last = homeStops['home-outro'];
+export const stopOf = {
+  projects: homeStops['home-builds'],
+  now: homeStops['home-now'],
+  photos: homeStops['home-photos'],
+  notes: homeStops['home-notes'],
+  events: homeStops['home-crowd']
+};
+const half = Math.tan(degToRad(13));
+type Angle = { yaw: number; pitch: number; aim: Triple; reach: number; middle: [number, number] };
+
+export const compass = (yaw: number, pitch: number) => {
+  const [turn, lift] = [degToRad(yaw), degToRad(pitch)];
+  const out = new THREE.Vector3(
+    Math.sin(turn) * Math.cos(lift),
+    Math.sin(lift),
+    Math.cos(turn) * Math.cos(lift)
+  );
+  const right = new THREE.Vector3(Math.cos(turn), 0, -Math.sin(turn));
+  return { out, right, up: new THREE.Vector3().crossVectors(out, right) };
+};
+
+const fitted = (yaw: number, pitch: number): Angle => {
+  const { out, right, up } = compass(yaw, pitch);
+  const near = (x: number, z: number) => x * out.x + z * out.z;
+  const plan = [-1.9, 3.39].flatMap((x) => [-2.05, 1.95].map((z) => [x, z]));
+  const closest = plan.reduce((a, b) => (near(a[0], a[1]) > near(b[0], b[1]) ? a : b));
+  const corners = plan.flatMap((spot) => {
+    const [x, z] = spot;
+    const foot = new THREE.Vector3(x, -0.17, z);
+    return spot === closest ? [foot] : [foot, new THREE.Vector3(x, 2.36, z)];
+  });
+  const aim = new THREE.Vector3(0.75, 0.9, 0);
+  const way = new THREE.Vector3();
+  let reach = 14.6;
+  for (let i = 0; i < 8; i++) {
+    const seen = corners.map((corner) => {
+      way.copy(corner).sub(aim);
+      const depth = reach - way.dot(out);
+      return [way.dot(right) / depth, way.dot(up) / depth];
+    });
+    const [low, high] = [Math.min, Math.max].map((pick) =>
+      [0, 1].map((axis) => pick(...seen.map((spot) => spot[axis])))
+    );
+    aim
+      .addScaledVector(right, ((low[0] + high[0]) / 2) * reach)
+      .addScaledVector(up, ((low[1] + high[1]) / 2) * reach);
+    reach *= Math.max((high[0] - low[0]) / 2 / half, (high[1] - low[1]) / 1.6 / half) / 0.98;
+  }
+  return { yaw, pitch, reach, aim: aim.toArray(), middle: [0.5, 0.4] };
+};
+
+export const models = {
+  front: { yaw: -52, pitch: 24, reach: 14.6, aim: [0.92, 0.86, -0.05], middle: [0.53, 0.36] },
+  projects: fitted(40, 21),
+  photos: fitted(206, 20),
+  notes: fitted(-66, 18),
+  events: fitted(-48, 40),
+  hobbies: fitted(-30, 20),
+  about: fitted(-52, 24),
+  contact: fitted(60, 20),
+  tags: fitted(-74, 25)
+} satisfies Record<string, Angle>;
+export type Model = keyof typeof models;
+export type Target = { page: string; box: Box; stop?: number; model?: Model };
+
+export const modelView = (model: Model, box: Box, width: number, height: number): View => {
+  const { yaw, pitch, reach, aim, middle }: Angle = models[model];
+  return {
+    yaw,
+    pitch,
+    reach,
+    aim,
+    fov: 2 * radToDeg(Math.atan((half * height) / box.side)),
+    shift: [
+      0.5 - (box.x + middle[0] * box.side) / width,
+      0.5 - (box.y + middle[1] * box.side) / height
+    ]
+  };
+};
+
+const views = (width: number, height: number, box: Box): View[] => {
+  const aspect = width / height;
+  const landscape = aspect > 1.05;
+  const fit = (wide: number, tall: number, fov: number) =>
+    Math.max(tall, wide / aspect) / 2 / Math.tan(degToRad(fov / 2));
+  const view = (
+    yaw: number,
+    pitch: number,
+    [wide, tall]: [number, number],
+    fov: number,
+    aim: Triple
+  ): View => ({ yaw, pitch, reach: fit(wide, tall, fov), fov, aim, shift: [0, 0] });
+  const front = modelView('front', box, width, height);
+  return [
+    front,
+    view(74, 5, [0.74, 0.54], 30, [-1.66, 1.15, -0.84]),
+    view(84, 17, [landscape ? 0.42 : 0.37, 0.29], 30, [-1.45, 0.815, landscape ? -0.55 : -0.562]),
+    view(193, 20, [5.5, 3.2], 26, [0.75, 0.98, 1.2]),
+    view(186, 1, [1.6, 1.35], 30, [landscape ? 2.35 : 2.7, 1.5, 1.85]),
+    view(176, 1, [1.6, 1.35], 30, [landscape ? -0.9 : -1.2, 1.35, 1.85]),
+    view(281, 3, [0.76, 0.45], 30, [2.94, 1.215, -1.3]),
+    view(308, 58, [5.6, 4.1], 26, [0.75, 0.1, 0.05]),
+    view(318, 50, [1.9, 1.5], 30, [mainSign.x, 0, mainSign.z]),
+    { ...front, yaw: 308 }
+  ];
+};
+
+const blend = (a: View, b: View, t: number, shortest = false): View => {
+  const way = shortest ? euclideanModulo(b.yaw - a.yaw + 180, 360) - 180 : b.yaw - a.yaw;
+  const arc = Math.sin(Math.PI * t) ** 2;
+  const swing = Math.abs(way);
+  return {
+    yaw: a.yaw + way * t,
+    pitch: lerp(a.pitch, b.pitch, t) + arc * Math.min(12, swing / 9),
+    reach: Math.exp(
+      lerp(Math.log(a.reach), Math.log(b.reach), t) + arc * Math.min(0.5, swing / 190)
+    ),
+    fov: lerp(a.fov, b.fov, t),
+    aim: a.aim.map((value, i) => lerp(value, b.aim[i], t)) as Triple,
+    shift: [lerp(a.shift[0], b.shift[0], t), lerp(a.shift[1], b.shift[1], t)]
+  };
+};
+
+const cruise = 2.4;
+const farAway = 2.2;
+
+export const turntable = () => {
+  const lean = new THREE.Vector2();
+  let stops: View[] = [];
+  let measured = '';
+  let page = '';
+  let place = 0;
+  let now: View | undefined;
+  let leap: { from: View; t: number } | undefined;
+  let steady = false;
+  const at = (where: number) => {
+    const index = Math.min(last - 1, Math.floor(where));
+    return blend(stops[index], stops[index + 1], smootherstep(where - index, 0.14, 0.9));
+  };
+  const follow = (goal: number, delta: number) => {
+    const gap = goal - place;
+    if (Math.abs(gap) > farAway && now) {
+      leap = { from: now, t: 0 };
+      place = goal;
+    } else if (Math.abs(gap) < 0.0004) place = goal;
+    else {
+      const step = Math.abs(gap) * (1 - Math.exp(-6.5 * delta));
+      place += Math.sign(gap) * Math.min(step, cruise * delta);
+    }
+  };
+  return {
+    lean,
+    get place() {
+      return place;
+    },
+    get leaping() {
+      return Boolean(leap);
+    },
+    get steady() {
+      return steady;
+    },
+    carry(share: number) {
+      for (const view of [now, leap?.from])
+        if (view) view.shift = [view.shift[0], view.shift[1] + share];
+    },
+    get yaw() {
+      return now ? degToRad(now.yaw) + lean.x * 0.07 : degToRad(models.front.yaw);
+    },
+    pose(
+      { page: next, box, stop = 0, model }: Target,
+      delta: number,
+      reduced: boolean,
+      pointer: THREE.Vector2,
+      width: number,
+      height: number
+    ): Shot {
+      const before = place;
+      const size = [width, height, box.x, box.y, box.side].join();
+      if (size !== measured && !model) stops = views(width, height, box);
+      if (next !== page) {
+        const from = now ?? (stop > 0.5 ? stops[0] : undefined);
+        leap = from && !reduced ? { from: { ...from }, t: 0 } : undefined;
+        place = reduced ? Math.round(stop) : stop;
+      }
+      if (reduced) {
+        place = Math.round(stop);
+        leap = undefined;
+        lean.set(0, 0);
+      } else {
+        lean.lerp(pointer, 1 - Math.exp(-4 * delta));
+        if (!model) follow(stop, delta);
+      }
+      now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
+      if (leap) {
+        leap.t = Math.min(1, leap.t + delta / 1.35);
+        now = blend(leap.from, now, smootherstep(leap.t, 0, 1), true);
+        if (leap.t === 1) leap = undefined;
+      }
+      steady =
+        !leap &&
+        next === page &&
+        size === measured &&
+        place === before &&
+        (reduced || lean.distanceToSquared(pointer) < 1e-6);
+      page = next;
+      measured = size;
+      const { out } = compass(
+        now.yaw + radToDeg(lean.x * 0.07),
+        now.pitch - radToDeg(lean.y * 0.03)
+      );
+      const aim = new THREE.Vector3(...now.aim);
+      const eye = out.multiplyScalar(now.reach).add(aim);
+      const aspect = width / height;
+      return {
+        eye,
+        aim,
+        roll: 0,
+        fov: now.fov,
+        aperture: 0,
+        offset: 0,
+        frame: {
+          aspect,
+          fov: now.fov,
+          near: now.reach * 0.03,
+          far: now.reach + 14,
+          x: now.shift[0] * aspect,
+          y: now.shift[1]
+        }
+      };
+    }
+  };
+};
+export type Turntable = ReturnType<typeof turntable>;

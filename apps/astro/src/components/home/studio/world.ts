@@ -31,6 +31,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
 
   let ambience: Ambience = { night: false, left: false, right: false, open: true };
   let indoors: ReturnType<typeof fitOut> | undefined;
+  let whole = (change: () => void) => change();
 
   return {
     room,
@@ -46,16 +47,17 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
     },
     setLighting(night: boolean, left: boolean, right: boolean, open: boolean) {
       ambience = { night, left, right, open };
-      scene.background = new THREE.Color(night ? 0x122644 : 0xabcde7);
-      indoors?.set(ambience);
+      whole(() => {
+        scene.background = new THREE.Color(night ? 0x122644 : 0xabcde7);
+        indoors?.set(ambience);
+      });
     },
     rebake: () => indoors?.rebake(),
-    dim: (level: number) => indoors?.dim(level),
+    keepWhole(guard: typeof whole) {
+      whole = guard;
+    },
     get night() {
       return ambience.night;
-    },
-    get reach() {
-      return indoors?.reach ?? 0;
     },
     get arriving() {
       return indoors?.arriving ?? false;

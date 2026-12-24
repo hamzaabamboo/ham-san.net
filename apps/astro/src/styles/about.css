@@ -45,7 +45,7 @@
 
 .chapter h3 {
   font-size: clamp(1.375rem, 2vw, 1.75rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.2;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
@@ -127,7 +127,8 @@
   font-size: 0.9375rem;
   color: var(--atelier-fg);
   text-decoration: underline;
-  text-decoration-color: var(--atelier-outline);
+  text-decoration-color: var(--atelier-signal);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
   transition:
     color var(--quick) ease-out,
@@ -287,7 +288,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .chapter-tags a:hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
     text-decoration-color: currentColor;
   }
   .chapter-more > summary:hover {
@@ -316,23 +318,6 @@
 }
 
 @media (max-width: 720px) {
-  .masthead:has(+ .about) .masthead-title {
-    font-size: clamp(2.25rem, 12.2vw, 3rem);
-  }
-  .masthead:has(+ .about) .masthead-view::after {
-    background:
-      linear-gradient(
-        to top,
-        var(--atelier-bg) 14%,
-        color-mix(in srgb, var(--atelier-bg) 84%, transparent) 58%,
-        transparent 92%
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--atelier-surface-lowest) 80%, transparent),
-        transparent 7rem
-      );
-  }
   .chapter {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 1.75rem;

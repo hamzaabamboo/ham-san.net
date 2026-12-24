@@ -153,9 +153,11 @@ describe('round 24: nothing renders as an unfinished page', () => {
 
   test('the homepage hero is the room tour instead of a catalog photo', async () => {
     const page = stripComments(await read('apps/astro/src/pages/[locale]/index.astro'));
+    const layout = stripComments(await read('apps/astro/src/layouts/MainLayout.astro'));
     const hero = page.slice(page.indexOf('<MainLayout'), page.indexOf('<HomeBody'));
-    expect(hero).toContain('<RoomHome locale={locale} tour>');
-    expect(hero).toContain('data-tour-stop="entry"');
+    expect(layout).toContain('<RoomHome locale={locale} tour />');
+    expect(hero).toContain('<HomeFront locale={locale} status={status?.value} />');
+    expect(hero).toContain('data-tour-place="0"');
     expect(hero).not.toContain('data-kameko-image');
   });
 });
@@ -186,12 +188,6 @@ describe('round 25: composition', () => {
     const page = await read('apps/astro/src/pages/[locale]/about/index.astro');
     expect(page).not.toContain('className="blocky-shadow"\n            p="6"');
     expect(page).not.toContain('rgba(255, 176, 0, 0.35)');
-  });
-
-  test('the stacked hero CTAs share one right edge', async () => {
-    const css = stripComments(await read('apps/astro/src/index.css'));
-    const mobile = css.slice(css.indexOf('@media (max-width: 640px)'));
-    expect(mobile.slice(0, 200)).toContain('.home-hero-cta');
   });
 });
 
@@ -331,7 +327,7 @@ describe('round 33', () => {
     // A full-width underline on Featured projects against an inline rule on Life — two forms
     // on one page, and the inline rule is the sitewide one.
     const page = await read('apps/astro/src/components/home/HomeBody.astro');
-    const headers = page.slice(page.indexOf('data-tour-stop'));
+    const headers = page.slice(page.indexOf('data-tour-place'));
     expect(headers).not.toMatch(/borderBottom="1px solid"[\s\S]{0,120}as="h2"/);
     expect(headers).not.toMatch(/borderBottom="1px solid"[\s\S]{0,120}as="h2"/);
     // Round 34 moved the rule into `SectionHeading`, so counting the literal element would

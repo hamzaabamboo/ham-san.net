@@ -5,14 +5,23 @@ import { createLens } from './studio/lens';
 import type { Point } from './studio/parts';
 import type { Explore } from './studio/explore';
 import type { Switches } from './studio/switches';
-import { entrance, frameShot, shot, track } from './studio/shots';
+import { entrance, frameShot, shot } from './studio/shots';
+import type { RoomFeed, Spin, SpinWords } from './studio/spin';
+import type { Diorama } from './studio/diorama';
+import type { Target } from './studio/turn';
 import { roomPhaseForTokyoHour, tokyoTime } from './room-logic';
 
 export type RoomTour = {
-  stops: string[];
-  progress: (reach: number) => number;
+  target: () => Target;
+  land: () => void;
+  visit: (stop: number) => void;
+  go: (href: string, away: boolean) => void;
+  words: SpinWords;
+  feed: RoomFeed;
   reducedMotion: () => boolean;
-  entrySource: () => HTMLElement | null;
+  ready: () => void;
+  failed: () => void;
+  restored: () => void;
 };
 
 const indoors = import('./studio/indoors');
@@ -27,9 +36,13 @@ const freeView = () => {
 
 export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomTour) => {
   const ui = bind(root);
-  if (!ui) return;
+  if (!ui) throw new Error('The room is missing part of its page');
   const { signal, stage, preview, copy, status, enterButton } = ui;
   const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-room-enter]'));
+  let controls: Switches | undefined;
+  let room: Explore | undefined;
+  let diorama: Diorama | undefined;
+  let turning: Spin | undefined;
   const fail = () => {
     if (signal.aborted) return;
     status.dataset.roomStatusError = '';
@@ -37,18 +50,23 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     buttons.forEach((button) => {
       button.hidden = true;
     });
+    tour?.failed();
+    room?.exit();
     delete root.dataset.roomTourReady;
     delete root.dataset.roomRevealed;
-    delete root.dataset.keyboardReady;
     stage.hidden = true;
     preview.hidden = false;
   };
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  } catch {
+    renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+  } catch (error) {
     fail();
-    return;
+    throw error;
   }
   const canvas = renderer.domElement;
   canvas.tabIndex = -1;
@@ -70,8 +88,6 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   };
   const evening = roomPhaseForTokyoHour(Number(tokyoTime().slice(0, 2))) === 'night';
   world.setLighting(evening, evening, evening, !evening);
-  let controls: Switches | undefined;
-  let room: Explore | undefined;
   let aspect = 1;
   let maxRatio = 1;
   let viewportWidth = 1;
@@ -94,7 +110,6 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   observer.observe(stage);
   resize();
   const pointer = new THREE.Vector2();
-  const parallax = new THREE.Vector2();
   const onPointer = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse' || room?.entered) return;
     pointer.set(
@@ -107,19 +122,19 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
   let ready = false;
   let startWhenReady = enterWhenReady;
   let source: HTMLElement | null = null;
-  const enter = (event: Event) => {
-    source = event.currentTarget as HTMLElement;
+  const enter = (from: HTMLElement | null) => {
+    source = from;
     if (ready) room?.enter(source);
     else startWhenReady = true;
   };
-  buttons.forEach((button) => button.addEventListener('click', enter, { signal }));
+  buttons.forEach((button) => button.addEventListener('click', () => enter(button), { signal }));
 
+  const outOfView = ({ model, box }: Target) =>
+    Boolean(model) && !root.hasAttribute('data-room-flying') && box.y + box.side < window.scrollY;
   let frame = 0;
   let clock = 0;
   let last = 0;
-  let previous = -1;
   let paused = false;
-  let previousMacro = false;
   let lastScaleChange = 0;
   let average = 16.7;
   const scene = world.scene;
@@ -135,29 +150,29 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       redraw();
     }
     if (!reduced) clock += dt;
-    const progress = tour?.progress(world.reach) ?? 0;
-    const current = reduced ? Math.round(progress) : progress;
-    if (current !== previous) redraw();
-    previous = current;
-    if (reduced) parallax.set(0, 0);
-    else parallax.lerp(pointer, 1 - Math.exp(-4.2 * dt));
-    const base = tour ? track(tour.stops, current, aspect, parallax) : entrance();
+    if (turning && !turning.table.leaping && !room?.entered && !room?.moving) tour?.land();
+    const target = tour?.target();
+    const revealed = root.hasAttribute('data-room-revealed');
+    let base = entrance();
+    if (turning && target) {
+      const busy = room?.entered || room?.moving || turning.table.leaping || world.arriving;
+      if (revealed && !busy && outOfView(target)) return;
+      turning.update(dt, target, reduced || !revealed, !room?.entered);
+      base = turning.table.pose(target, dt, reduced, pointer, viewportWidth, viewportHeight);
+      const waiting = target.model ? !turning.resting : !reduced || !turning.resting;
+      if (waiting) redraw();
+      if (target.model && !dirty && !busy) return;
+    }
     const pose =
       (import.meta.env.DEV && freeView()) || (room?.pose(now, dt, base, reduced) ?? base);
     if (reduced && !dirty && !room?.moving && !world.arriving) return;
     dirty = false;
-    const macro = pose.macro === 1;
-    if (macro !== previousMacro) {
-      camera.layers.set(macro ? 1 : 0);
-      renderer.shadowMap.needsUpdate = !macro;
-      previousMacro = macro;
-    }
+    const inside =
+      pose.eye.y < 2.3 && Math.abs(pose.eye.x - 0.75) < 2.6 && Math.abs(pose.eye.z) < 1.9;
+    diorama?.show(Boolean(pose.frame) && !(inside && (room?.entered || room?.moving)));
     const focus = frameShot(camera, pose, aspect, aspect < 1.05);
-    const press = !reduced && (room?.entered || enterButton.matches(':hover, :focus-visible'));
-    const hall = tour ? tour.stops.indexOf('home-crowd') : -1;
-    const hush =
-      hall < 0 ? 0 : 1 - THREE.MathUtils.smoothstep(Math.abs(current - hall), 0.12, 0.62);
-    world.dim(1 - 0.8 * hush * (room?.entered ? 0 : 1));
+    const press =
+      !reduced && Boolean(room?.entered || enterButton?.matches(':hover, :focus-visible'));
     world.tick(
       dt,
       reduced ? 0 : clock,
@@ -166,7 +181,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       controls?.fan ?? true,
       press
     );
-    if (macro) renderer.shadowMap.needsUpdate = false;
+    diorama?.turn(turning?.table.yaw ?? 0);
     if (!reduced && !dirty && ready) {
       average = THREE.MathUtils.lerp(average, dt * 1000, 0.07);
       if (now - lastScaleChange > 2000) {
@@ -186,14 +201,13 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     lens.render(scene, {
       focus,
       aperture: pose.aperture,
-      macro: pose.macro,
       night: world.night,
-      seconds: clock
+      seconds: clock,
+      open: Number(diorama?.on ?? false)
     });
     room?.drawn();
     if (room?.entered || !ui.targetLabelsRoot.hidden) room?.updateLabels(now);
-    if (macro && !root.hasAttribute('data-keyboard-ready')) root.dataset.keyboardReady = '';
-    if ((tour || ready) && !root.hasAttribute('data-room-revealed')) {
+    if (ready && !revealed && (!turning || !target || turning.dressed(target))) {
       root.dataset.roomRevealed = '';
       preview.hidden = true;
     }
@@ -225,6 +239,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
         button.hidden = false;
       });
       if (ready && tour) root.dataset.roomTourReady = '';
+      tour?.restored();
       world.rebake();
       controls?.update();
       renderer.shadowMap.needsUpdate = true;
@@ -238,18 +253,32 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     opened = true;
     resume();
   };
-  const opening = tour
-    ? lens.compile(world.opener, world.scene).then(() => {
-        if (!signal.aborted) show();
-      })
-    : Promise.resolve();
   const assemble = async () => {
-    await opening;
-    const { fitOut, switches, explore } = await indoors;
+    const { fitOut, switches, explore, createDiorama, spin } = await indoors;
     if (signal.aborted) return;
     controls = switches(ui, world, redraw);
-    room = explore(ui, world, camera, renderer, controls, Boolean(tour), redraw);
+    const explored = explore(ui, world, camera, renderer, controls, tour?.visit, redraw);
+    room = explored;
     await world.assemble(fitOut, lens.compile, redraw);
+    if (!tour || signal.aborted) return;
+    diorama = await createDiorama(world, renderer, lens.compile);
+    turning = spin({
+      world,
+      camera,
+      canvas,
+      locale: ui.locale,
+      words: tour.words,
+      mobile,
+      signal,
+      enabled: () => ready && !explored.entered,
+      go: tour.go,
+      touch: explored.touch,
+      redraw,
+      shade: () => {
+        renderer.shadowMap.needsUpdate = true;
+      }
+    });
+    void turning.build(tour.feed, lens.compile);
   };
   assemble()
     .then(() => {
@@ -263,9 +292,9 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
         button.disabled = false;
       });
       if (tour) root.dataset.roomTourReady = '';
-      else enterButton.textContent = copy.enter;
-      if (startWhenReady || tour?.entrySource())
-        room.enter(source ?? tour?.entrySource() ?? enterButton);
+      else if (enterButton) enterButton.textContent = copy.enter;
+      tour?.ready();
+      if (startWhenReady) room.enter(source);
       redraw();
     })
     .catch((error) => {
@@ -273,15 +302,28 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       console.error('Room objects failed to load', error);
       fail();
     });
-  return () => {
-    ui.controller.abort();
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    canvas.remove();
-    void lens.stop().then(() => {
-      world.dispose();
-      lens.dispose();
-      renderer.dispose();
-    });
+  return {
+    enter,
+    leave() {
+      startWhenReady = false;
+      room?.exit();
+    },
+    carry(pixels: number) {
+      turning?.table.carry(pixels / viewportHeight);
+      room?.carry(pixels / viewportHeight);
+    },
+    dispose() {
+      ui.controller.abort();
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      canvas.remove();
+      turning?.dispose();
+      void lens.stop().then(() => {
+        world.dispose();
+        lens.dispose();
+        renderer.dispose();
+      });
+    }
   };
 };
+export type RoomRuntime = ReturnType<typeof initRoom>;

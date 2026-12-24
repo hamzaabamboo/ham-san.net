@@ -4,7 +4,7 @@
   gap: 0.6em;
   scroll-margin-top: 6rem;
   font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 400;
+  font-weight: var(--weight-display);
   line-height: 1.1;
 }
 
@@ -25,10 +25,10 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--atelier-on-accent);
+  color: var(--atelier-on-signal);
   text-decoration: none;
-  background: var(--atelier-accent);
-  border: 1px solid var(--atelier-accent);
+  background: var(--atelier-signal);
+  border: 1px solid var(--atelier-signal);
   cursor: pointer;
   transition:
     background-color var(--quick) ease-out,
@@ -75,9 +75,9 @@
 }
 
 .chip:is([aria-current='true'], [aria-pressed='true']) {
-  color: var(--atelier-on-accent);
-  background: var(--atelier-accent);
-  border-color: var(--atelier-accent);
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
+  border-color: var(--atelier-signal);
 }
 
 .chip:is([aria-current='true'], [aria-pressed='true']) > [data-facet-count] {
@@ -95,7 +95,7 @@
   min-height: 52px;
   padding-inline: 1rem;
   color: var(--atelier-fg-muted);
-  background: var(--atelier-surface-low);
+  background: var(--atelier-surface);
   border: 1px solid var(--atelier-line);
   transition: border-color var(--quick) ease-out;
 }
@@ -143,30 +143,30 @@
   transition: translate var(--steady) var(--ease);
 }
 
-.masthead-room-short {
-  display: none;
-}
-
 .text-link {
   color: var(--atelier-accent-soft);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--atelier-accent) 45%, transparent);
+  text-decoration-color: var(--atelier-signal);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
   transition: text-decoration-color var(--quick) ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .action:not(:disabled, .action-quiet):hover {
-    background: var(--atelier-accent-soft);
-    border-color: var(--atelier-accent-soft);
+    color: var(--atelier-bg);
+    background: var(--atelier-fg);
+    border-color: var(--atelier-fg);
   }
   .action-quiet:not(:disabled):hover,
   .chip:not([aria-current='true'], [aria-pressed='true']):hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
     border-color: var(--atelier-accent);
   }
   .back-link:hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
   .back-link:hover svg {
     translate: -0.25rem 0;

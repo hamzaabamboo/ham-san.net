@@ -47,52 +47,6 @@
 }
 
 @font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('./assets/fonts/newsreader-latin-ext.woff2') format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('./assets/fonts/newsreader-latin.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('./assets/fonts/newsreader-italic-latin-ext.woff2') format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Newsreader';
-  font-style: italic;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('./assets/fonts/newsreader-italic-latin.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
   font-weight: 400 700;
@@ -124,18 +78,9 @@
   line-gap-override: 0%;
 }
 
-@font-face {
-  font-family: 'Newsreader Fallback';
-  src: local('Times New Roman');
-  size-adjust: 105.72%;
-  ascent-override: 69.53%;
-  descent-override: 25.07%;
-  line-gap-override: 0%;
-}
-
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     /* Park UI recipes fall back to #005fcc when this is undefined, which paints a blue
        focus ring on every page that imports a ui/link or IconButton. */
     --global-color-focus-ring: var(--atelier-accent);
@@ -154,48 +99,81 @@
        edge; hand-set paddings had them 32px outboard and 24px inboard respectively, at
        every width. */
     --content-inset: 2rem;
+    --atelier-field-day: #ffb877;
+    --atelier-field-night: #eea468;
+    --atelier-ink: #17130a;
+    --atelier-paper: #fff6e9;
+    --atelier-signal: #2f5bb7;
+    --atelier-on-signal: var(--atelier-paper);
+    --atelier-bg: var(--atelier-field-day);
+    --atelier-fg: var(--atelier-ink);
+    --atelier-surface-lowest: var(--atelier-bg);
+    --atelier-surface-low: #ffc68f;
+    --atelier-surface: #fff6e9;
+    --atelier-surface-high: #ffecd6;
+    --atelier-surface-highest: #ffdcb8;
+    --atelier-fg-muted: #4f2f16;
+    --atelier-outline: #4f2f16;
+    --atelier-line: rgb(63 36 12 / 0.28);
+    --atelier-accent: var(--atelier-ink);
+    --atelier-accent-soft: #2a2313;
+    --atelier-on-accent: var(--atelier-paper);
+    --atelier-danger: #8a1c14;
+    /* CMS data carries Japanese names on every locale (artist and venue fields on
+       /events). Manrope and JetBrains Mono have no CJK coverage, so those runs
+       fell to an arbitrary browser default on /en. These fallbacks are installed system
+       faces, not webfonts, so /en downloads nothing extra and Latin still leads. */
+    --font-body: 'Manrope', 'Manrope Fallback', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    --font-display: var(--font-body);
+    --weight-display: 800;
+    --font-code: 'JetBrains Mono', 'Hiragino Sans', 'Yu Gothic', monospace;
+    /* CMS and photographic imagery sits in the graphite system at rest and comes to colour
+       on hover. Six call sites duplicated three slightly different spellings of this. */
+    --atelier-image-rest: none;
+    --atelier-image-hover: none;
+    /* Surfaces that rest at true colour because they have no hover to recover from: the
+       project detail banner is the page's primary product screenshot. */
+    --atelier-image-plate: none;
+    --atelier-image-preview: none;
+    --atelier-image-dimmed: brightness(0.52) saturate(0.72) blur(1px);
+    font-family: var(--font-body);
+    background: var(--atelier-bg);
+  }
+
+  html[data-light='night'] {
+    --atelier-bg: var(--atelier-field-night);
+    --atelier-signal: #2b52a6;
+    --atelier-surface-low: #f4b27c;
+    --atelier-surface: #ffeedb;
+    --atelier-surface-high: #ffe2c4;
+    --atelier-surface-highest: #ffd2a6;
+    --atelier-fg-muted: #43260f;
+    --atelier-outline: #43260f;
+    --atelier-line: rgb(63 36 12 / 0.34);
+    --atelier-danger: #74130d;
+  }
+
+  .scene,
+  .room-game-layer,
+  body:has(.masthead.missing) .shell-nav {
+    color: var(--atelier-fg);
+    color-scheme: dark;
     --atelier-bg: #131313;
-    --atelier-fg: #e5e2e1;
+    --atelier-fg: var(--atelier-paper);
     --atelier-surface-lowest: #0e0e0e;
     --atelier-surface-low: #1c1b1b;
     --atelier-surface: #201f1f;
     --atelier-surface-high: #2a2a2a;
     --atelier-surface-highest: #353534;
-    --atelier-fg-muted: #c7c6c6;
-    --atelier-outline: #9f8e78;
-    --atelier-line: #524533;
-    --atelier-accent: #ffb000;
-    --atelier-accent-soft: #ffd597;
-    --atelier-on-accent: #432c00;
+    --atelier-fg-muted: #d8d2c6;
+    --atelier-outline: #a99f8e;
+    --atelier-line: rgb(255 244 226 / 0.3);
+    --atelier-accent: var(--atelier-signal);
+    --atelier-accent-soft: #ffd2a6;
+    --atelier-on-accent: var(--atelier-ink);
     --atelier-danger: #ffb4ab;
-    /* CMS data carries Japanese names on every locale (artist and venue fields on
-       /events). Manrope, Newsreader and JetBrains Mono have no CJK coverage, so those runs
-       fell to an arbitrary browser default on /en. These fallbacks are installed system
-       faces, not webfonts, so /en downloads nothing extra and Latin still leads. */
-    --font-body: 'Manrope', 'Manrope Fallback', 'Hiragino Sans', 'Yu Gothic', sans-serif;
-    --font-display: 'Newsreader', 'Newsreader Fallback', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-    --font-code: 'JetBrains Mono', 'Hiragino Sans', 'Yu Gothic', monospace;
-    /* CMS and photographic imagery sits in the graphite system at rest and comes to colour
-       on hover. Six call sites duplicated three slightly different spellings of this. */
-    --atelier-image-rest: saturate(0.32) contrast(1.06) brightness(0.78);
-    --atelier-image-hover: saturate(1.05) contrast(1.06);
-    /* Surfaces that rest at true colour because they have no hover to recover from: the
-       project detail banner is the page's primary product screenshot. */
-    --atelier-image-plate: contrast(1.04);
-    --atelier-image-preview: saturate(0.85) contrast(0.95);
-    --atelier-image-dimmed: brightness(0.52) saturate(0.72) blur(1px);
-    font-family: var(--font-body);
-    background:
-      linear-gradient(rgba(82, 69, 51, 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(82, 69, 51, 0.14) 1px, transparent 1px),
-      linear-gradient(135deg, rgba(255, 213, 151, 0.05), transparent 32rem),
-      linear-gradient(180deg, rgba(255, 176, 0, 0.06), transparent 24rem), var(--atelier-bg);
-    background-size:
-      56px 56px,
-      56px 56px,
-      100% 100%,
-      100% 100%,
-      auto;
+    --atelier-signal: #ffb877;
+    --atelier-on-signal: var(--atelier-ink);
   }
 
   body {
@@ -211,8 +189,8 @@
   }
 
   ::selection {
-    background: var(--atelier-accent);
-    color: var(--atelier-bg);
+    background: var(--atelier-signal);
+    color: var(--atelier-on-signal);
   }
 
   ::-webkit-scrollbar {
@@ -239,7 +217,8 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.03em;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.04em;
   }
 
   code,
@@ -248,50 +227,30 @@
   }
 
   html:lang(ja) body {
+    --weight-display: 700;
+    --font-display: var(--font-body);
     --font-body:
       'Manrope', 'Manrope Fallback', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
-    --font-display:
-      'Newsreader', 'Newsreader Fallback', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho',
-      serif;
     font-family:
       'Manrope', 'Manrope Fallback', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     --font-code: 'JetBrains Mono', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', monospace;
   }
 
-  html:lang(ja) h1,
-  html:lang(ja) h2,
-  html:lang(ja) h3,
-  html:lang(ja) h4,
-  html:lang(ja) h5,
-  html:lang(ja) h6 {
-    font-family:
-      'Newsreader', 'Newsreader Fallback', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho',
-      serif;
-    font-style: normal;
+  html:lang(ja) :is(h1, h2, h3, h4, h5, h6) {
     letter-spacing: -0.02em;
   }
 
   html:lang(th) body {
+    --weight-display: 700;
+    --font-display: var(--font-body);
     --font-body:
       'Manrope', 'Manrope Fallback', 'Noto Sans Thai', 'Hiragino Sans', 'Yu Gothic', sans-serif;
-    --font-display:
-      'Newsreader', 'Newsreader Fallback', 'Noto Serif Thai', 'Hiragino Mincho ProN', 'Yu Mincho',
-      serif;
     font-family:
       'Manrope', 'Manrope Fallback', 'Noto Sans Thai', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     --font-code: 'JetBrains Mono', 'Noto Sans Thai', 'Hiragino Sans', 'Yu Gothic', monospace;
   }
 
-  html:lang(th) h1,
-  html:lang(th) h2,
-  html:lang(th) h3,
-  html:lang(th) h4,
-  html:lang(th) h5,
-  html:lang(th) h6 {
-    font-family:
-      'Newsreader', 'Newsreader Fallback', 'Noto Serif Thai', 'Hiragino Mincho ProN', 'Yu Mincho',
-      serif;
-    font-style: normal;
+  html:lang(th) :is(h1, h2, h3, h4, h5, h6) {
     letter-spacing: 0;
   }
 }
@@ -306,12 +265,10 @@ html:lang(th) .home-photos-event {
 html:lang(ja) [class*='ls_0.'],
 html:lang(ja) [class*='ls_-0.'],
 html:lang(ja) [class*='ls_wide'],
-html:lang(ja) .home-hero-cta,
 html:lang(ja) .skip-link,
 html:lang(th) [class*='ls_0.'],
 html:lang(th) [class*='ls_-0.'],
 html:lang(th) [class*='ls_wide'],
-html:lang(th) .home-hero-cta,
 html:lang(th) .skip-link {
   letter-spacing: 0 !important;
   text-transform: none !important;
@@ -320,38 +277,6 @@ html:lang(th) .skip-link {
 /* The wordmark is Latin on every locale, but the `[class*='ls_*']` exemptions above catch
    any element carrying a letter-spacing utility and kill its `text-transform` too, so the
    plate read "HAM" on /en and "Ham" on /ja and /th. Styled by name, it is not matched. */
-
-.home-hero-cta {
-  display: inline-flex;
-  align-items: center;
-  padding: 1rem 2rem;
-  border: 1px solid var(--atelier-line);
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-/* Stacked at 390 the two CTAs were 183px and 238px, both left-aligned, so the hero's most
-   important element had a ragged right edge. */
-@media (max-width: 640px) {
-  .home-hero-cta {
-    justify-content: center;
-    width: 100%;
-  }
-}
-
-.home-hero-cta-primary {
-  background-color: var(--atelier-accent);
-  color: var(--atelier-on-accent);
-}
-
-.home-hero-cta.cta-secondary {
-  background-color: transparent;
-  color: var(--atelier-fg-muted);
-}
 
 /* Coupling this to a Panda utility class name broke silently when the font family moved
    to a token. Target the elements instead. */

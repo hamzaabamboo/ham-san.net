@@ -57,7 +57,6 @@
 .home-figures div:first-child dd {
   font-size: clamp(5rem, 10vw, 9rem);
   letter-spacing: -0.05em;
-  color: var(--atelier-accent);
 }
 
 .home-figures dd {
@@ -72,6 +71,7 @@
 .home-figures dd {
   margin: 0;
   font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: clamp(2.25rem, 4vw, 3.5rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -81,6 +81,7 @@
   display: grid;
   gap: 0;
   font-family: var(--font-display);
+  font-weight: var(--weight-display);
   font-size: clamp(2rem, 4vw, 3.5rem);
   line-height: 1.15;
 }
@@ -117,21 +118,23 @@
   color: var(--atelier-fg-muted);
 }
 
+.home-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2rem 1.5rem;
+}
+
 .home-project-grid .project-card {
   display: grid;
-  grid-template-columns: minmax(5rem, 26%) minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.3rem 0.9rem;
   color: var(--atelier-fg);
   text-decoration: none;
-  padding-block: 0.9rem;
-  border-bottom: 1px solid var(--atelier-line);
 }
 
 .home-project-grid .project-card-frame {
-  grid-row: 1 / 3;
-  aspect-ratio: 4 / 3;
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -163,14 +166,14 @@
 }
 
 .home-project-grid .project-card-description {
-  grid-column: 2 / 4;
+  grid-column: 1 / -1;
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--atelier-fg-muted);
 }
 
 .home-project-grid .project-card-year {
-  grid-area: 1 / 3;
+  grid-area: 2 / 2;
   font-size: 0.8rem;
   color: var(--atelier-fg-muted);
 }
@@ -220,12 +223,108 @@
   color: var(--atelier-fg-muted);
 }
 
-.home-gallery .home-panel {
-  width: min(42rem, 45vw);
+@media (max-width: 640px) {
+  .home-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-home-waiting] {
     animation: waiting 900ms ease-in-out infinite alternate;
+  }
+}
+
+.home-now-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-now-tiles a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(1rem, 2vw, 1.75rem);
+  line-height: 1.35;
+  color: var(--atelier-ink);
+  text-decoration: none;
+  background: var(--atelier-surface);
+}
+
+.home-now-tiles li:nth-last-child(4n + 3) a {
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
+}
+
+.home-now-tiles li:nth-last-child(4n + 2) a {
+  background: var(--atelier-surface-highest);
+}
+
+.home-now-tiles li:nth-last-child(4n + 1) a {
+  color: var(--atelier-paper);
+  background: var(--atelier-ink);
+}
+
+.home-now-tiles strong {
+  margin-bottom: 0.6rem;
+  font-size: clamp(2.5rem, 5.2vw, 5rem);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-now-tiles small {
+  margin-inline-start: 0.15em;
+  font-size: 0.42em;
+  letter-spacing: -0.02em;
+}
+
+.home-now-detail {
+  margin-top: 0.2rem;
+  font-size: 0.9375rem;
+}
+
+.home-now-tiles .home-now-music {
+  grid-column: 1 / -1;
+}
+
+.home-now-tiles .home-now-music a {
+  display: grid;
+  grid-template-columns: clamp(6rem, 18vw, 13rem) minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: clamp(1rem, 2vw, 1.75rem);
+  align-content: center;
+  color: var(--atelier-paper);
+  background: var(--atelier-ink);
+}
+
+.home-now-music img {
+  grid-row: 1 / span 5;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.home-now-music strong {
+  font-size: clamp(1.5rem, 3.4vw, 3rem);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .home-now-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-now-tiles a:hover :is(span, strong) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
 }

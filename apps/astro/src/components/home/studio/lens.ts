@@ -7,7 +7,7 @@ const lensShader = `
   varying vec2 coord;
   uniform sampler2D colour, depth;
   uniform vec2 size, clipping;
-  uniform float focus, aperture, macro, exposure;
+  uniform float focus, aperture, exposure, open, lift;
 
   float viewDepth(vec2 p) {
     float z = texture2D(depth, p).r;
@@ -15,7 +15,7 @@ const lensShader = `
   }
 
   float crease(vec2 uv, float z, float reach, float spin) {
-    vec2 stepSize = vec2(size.y / size.x, 1.) * clamp(reach / z, .002, .16);
+    vec2 stepSize = vec2(size.y / size.x, 1.) * clamp(reach * lift / z, .001, .16);
     vec2 axis = vec2(cos(spin), sin(spin));
     float occlusion = 0.;
     for (int i = 0; i < 6; ++i) {
@@ -38,7 +38,7 @@ const lensShader = `
 
   vec3 lens(vec2 uv, float z) {
     float defocus = abs(z - focus) / max(z, .002);
-    float radius = mix(min(.018, defocus * .015), smoothstep(.0035, .032, abs(z - focus)) * .009, macro);
+    float radius = min(.018, defocus * .015);
     float coc = radius * aperture;
     vec3 base = textureLod(colour, uv, 0.).rgb;
     if (coc * size.y < .65) return base;
@@ -65,22 +65,24 @@ const lensShader = `
   void main() {
     float z = viewDepth(coord);
     vec3 c = lens(coord, z);
-    if (macro < .98 && z < 6.) {
-      float shade = mix(contact(coord, z), 1., macro);
+    if (z < 6. || open > 0.) {
+      float shade = contact(coord, z);
       float lit = smoothstep(1.1, 2.4, max(c.r, max(c.g, c.b)));
       c *= mix(mix(vec3(shade), vec3(1.), .1 * vec3(1., .55, .3)), vec3(1.), lit);
     }
     float baseLevel = log2(size.y / 900.);
     vec3 bloom = halo(coord, 3. + baseLevel) * .11 + halo(coord, 5. + baseLevel) * .155 +
       halo(coord, 6.6 + baseLevel) * .17;
-    c = max(vec3(0.), c + bloom * (1. - .63 * macro));
-    c *= mix(vec3(.985, 1., 1.03) * exposure, vec3(1.), macro);
+    float a = open > 0. ? textureLod(colour, coord, 0.).a : 1.;
+    c = max(vec3(0.), c + bloom * (1. - open)) / max(a, .004);
+    c *= vec3(.985, 1., 1.03) * exposure;
     c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);
-    c = pow(c, vec3(mix(.514, .45455, macro)));
+    c = pow(c, vec3(mix(.514, .4818, open)));
+    c = clamp(mix(vec3(dot(c, vec3(.299, .587, .114))), c, 1. + .13 * open), 0., 1.);
     vec2 p = coord - .5;
     float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-    c = c * (1. - .77 * dot(p, p)) + (grain - .5) * .012;
-    gl_FragColor = vec4(c, 1.);
+    c = c * (1. - .77 * dot(p, p) * (1. - open)) + (grain - .5) * .012 * (1. - open);
+    gl_FragColor = vec4(c * a, a);
   }
 `;
 
@@ -106,7 +108,8 @@ export const createLens = (
     focus: { value: 1 },
     aperture: { value: 1 },
     exposure: { value: 1 },
-    macro: { value: 0 }
+    open: { value: 0 },
+    lift: { value: 1 }
   };
   const post = new THREE.ShaderMaterial({
     uniforms,
@@ -168,7 +171,13 @@ export const createLens = (
     },
     render(
       scene: THREE.Scene,
-      view: { focus: number; aperture: number; macro: number; night: boolean; seconds: number }
+      view: {
+        focus: number;
+        aperture: number;
+        night: boolean;
+        seconds: number;
+        open: number;
+      }
     ) {
       const { width, height } = renderer.domElement;
       if (!width || !height) return;
@@ -177,13 +186,16 @@ export const createLens = (
       uniforms.clipping.value.set(camera.near, camera.far);
       uniforms.focus.value = view.focus;
       uniforms.aperture.value = view.aperture;
-      uniforms.macro.value = view.macro;
+      uniforms.open.value = view.open;
+      uniforms.lift.value = view.open
+        ? 0.577 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+        : 1;
       uniforms.exposure.value = view.night ? 0.86 : 0.78;
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
       quad.render(renderer);
-      if (target.depthTexture) dust.draw(renderer, camera, target.depthTexture, view);
+      if (target.depthTexture && !view.open) dust.draw(renderer, camera, target.depthTexture, view);
     },
     async stop() {
       disposed = true;

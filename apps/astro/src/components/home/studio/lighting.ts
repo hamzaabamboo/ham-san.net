@@ -54,26 +54,21 @@ export const illuminate = (
   scene.add(dust.points, beam.mesh);
 
   const levels = { environment: 0, ambient: 0, key: 0, sky: 0, lamps: [0, 0], beam: 0, dust: 0 };
-  let house = 1;
   let disposed = false;
   let restored = false;
   const apply = () => {
-    scene.environmentIntensity = levels.environment * house;
-    ambient.intensity = levels.ambient * house;
-    key.intensity = levels.key * house;
-    skylight.intensity = levels.sky * house;
+    scene.environmentIntensity = levels.environment;
+    ambient.intensity = levels.ambient;
+    key.intensity = levels.key;
+    skylight.intensity = levels.sky;
     lamps.forEach((lamp, index) => {
-      lamp.intensity = levels.lamps[index] * house;
-      fixtures[index].color
-        .setRGB(1, 0.9, 0.74)
-        .multiplyScalar(levels.lamps[index] ? 0.5 + 2.1 * house : 0.62 * house);
+      lamp.intensity = levels.lamps[index];
+      fixtures[index].color.setRGB(1, 0.9, 0.74).multiplyScalar(levels.lamps[index] ? 2.6 : 0.62);
     });
-    beam.material.uniforms.strength.value = levels.beam * house;
+    beam.material.uniforms.strength.value = levels.beam;
     dust.material.uniforms.strength.value = levels.dust;
   };
   const capture = (bounces: number) => {
-    const dimmed = house;
-    house = 1;
     apply();
     dust.points.visible = beam.mesh.visible = false;
     for (let i = 0; i < bounces; i++) {
@@ -83,8 +78,6 @@ export const illuminate = (
       bounce = next;
     }
     dust.points.visible = beam.mesh.visible = true;
-    house = dimmed;
-    apply();
   };
 
   return {
@@ -138,11 +131,6 @@ export const illuminate = (
       renderer.shadowMap.needsUpdate = true;
       capture(scene.environment ? 2 : 3);
       renderer.shadowMap.needsUpdate = true;
-    },
-    dim(level: number) {
-      if (Math.abs(level - house) < 0.001) return;
-      house = level;
-      apply();
     },
     tick(seconds: number) {
       dust.material.uniforms.time.value = seconds;

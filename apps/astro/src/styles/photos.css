@@ -294,7 +294,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .photo-menu summary:hover {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
     border-color: var(--atelier-accent);
   }
   .photo-menu-list a:hover {

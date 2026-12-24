@@ -1,0 +1,369 @@
+import * as THREE from 'three';
+import type { RoomNow } from '~/utils/live-stats';
+import type { RoomEvents, RoomPhoto, RoomProject, RoomShelf } from '~/utils/room-things';
+import type { Compile } from './fit-out';
+import { pause } from './parts';
+import { last, stopOf, turntable, type Target } from './turn';
+import { hands } from './things/hold';
+import { laptopScreen, type LaptopScreen } from './things/laptop-screen';
+import { noteShelf, type NoteShelf } from './things/note-shelf';
+import { clamp, lightLevel, readyFaces, type Card } from './things/paper';
+import { photoWall, type PhotoWall } from './things/photo-wall';
+import { projectScreen, type ProjectScreen } from './things/project-screen';
+import { ticketFloor, type TicketFloor } from './things/ticket-floor';
+import type { World } from './world';
+
+export type SpinWords = {
+  projects: string;
+  photos: string;
+  shows: string;
+  venues: string;
+  next: string;
+  favourite: string;
+  shelf: string;
+  present: string;
+  onX: string;
+  openNote: string;
+  openJob: string;
+  openTicket: string;
+};
+export type RoomFeed = {
+  projects: Promise<RoomProject[] | undefined>;
+  photos: Promise<RoomPhoto[] | undefined>;
+  events: Promise<RoomEvents | undefined>;
+  shelf: Promise<RoomShelf | undefined>;
+  now: Promise<RoomNow | undefined>;
+  latest: () => Promise<RoomNow | undefined>;
+};
+type Site = {
+  world: World;
+  camera: THREE.PerspectiveCamera;
+  canvas: HTMLCanvasElement;
+  locale: string;
+  words: SpinWords;
+  mobile: boolean;
+  signal: AbortSignal;
+  enabled: () => boolean;
+  go: (href: string, away: boolean) => void;
+  touch: (event: PointerEvent, press: boolean) => boolean;
+  redraw: () => void;
+  shade: () => void;
+};
+type Hit = { cursor: boolean; over?: number; thumb?: number; press?: () => void };
+
+const linger = 2.6;
+const latestEvery = 30;
+
+export const spin = (site: Site) => {
+  const { world, camera, canvas, locale, words, mobile, signal, enabled, go, redraw } = site;
+  const { scene, room } = world;
+  const table = turntable();
+  const hand = hands(scene, camera);
+  const ray = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.02);
+  const touching = new THREE.Vector3();
+  const previous = new THREE.Vector3();
+  const speed = new THREE.Vector3();
+  let screen: ProjectScreen | undefined;
+  let photos: PhotoWall | undefined;
+  let tickets: TicketFloor | undefined;
+  let shelf: NoteShelf | undefined;
+  let laptop: LaptopScreen | undefined;
+  let latest: RoomFeed['latest'] | undefined;
+  let sinceLatest = 0;
+  let compile: Compile | undefined;
+  let mouse = false;
+  let fresh = false;
+  let over = -1;
+  let chosen = false;
+  let watching = false;
+  let built = false;
+  let waited = 0;
+  let resting = false;
+
+  const lift = (card: Card) => {
+    if (signal.aborted) return;
+    hand.lift(card);
+    redraw();
+  };
+  const page = (path: string) => () => go(`/${locale}/${path}`, false);
+
+  const missing = (path: string): Hit | undefined =>
+    built ? { cursor: true, press: page(path) } : undefined;
+  const leaf = (by: number) => {
+    chosen = true;
+    screen?.turn(by);
+  };
+
+  let home = true;
+  const find = (): Hit | undefined => {
+    if (!home) return;
+    ray.setFromCamera(pointer, camera);
+    const { open } = hand;
+    if (open)
+      return hand.touches(ray)
+        ? { cursor: true, press: () => go(open.href, open.away) }
+        : { cursor: false, press: hand.drop };
+    const stop = Math.round(table.place);
+    if (stop === stopOf.projects) {
+      if (!screen) return missing('projects');
+      const shown = screen;
+      const found = shown.find(ray);
+      if (!found) return;
+      const { thumb, turn, sign } = found;
+      if (thumb >= 0) return { cursor: true, thumb };
+      if (turn) return { cursor: true, press: () => leaf(turn) };
+      return { cursor: true, press: sign ? page('projects') : () => go(shown.href(), false) };
+    }
+    if (stop === stopOf.now) {
+      const spot = laptop?.find(ray);
+      return spot && { cursor: true, press: () => go(spot.href, spot.away) };
+    }
+    if (stop >= stopOf.photos && stop < stopOf.notes) {
+      if (!photos) return missing('photos');
+      const wall = photos;
+      const n = wall.find(ray);
+      if (n < 0) return;
+      return {
+        cursor: true,
+        press: wall.isSign(n) ? page('photos') : () => lift(wall.take(n, redraw))
+      };
+    }
+    if (stop === stopOf.notes) {
+      if (!shelf) return missing('notes');
+      if (shelf.onSign(ray)) return { cursor: true, press: page('notes') };
+      const n = shelf.find(ray);
+      return n < 0 ? undefined : { cursor: true, over: n, press: () => lift(shelf!.take(n)) };
+    }
+    if (stop >= stopOf.events && stop < last) {
+      if (!tickets) return missing('events');
+      if (!tickets.settled) return;
+      if (tickets.onSign(ray)) return { cursor: true, press: page('events') };
+      if (!ray.ray.intersectPlane(ground, touching)) return;
+      const n = tickets.find(touching);
+      return n < 0 ? undefined : { cursor: true, press: () => lift(tickets!.take(n)) };
+    }
+  };
+
+  const aim = (event: PointerEvent | MouseEvent) => {
+    const box = canvas.getBoundingClientRect();
+    pointer.set(
+      (2 * (event.clientX - box.left)) / box.width - 1,
+      1 - (2 * (event.clientY - box.top)) / box.height
+    );
+  };
+  const choose = (thumb: number) => {
+    chosen = true;
+    screen?.show(thumb);
+  };
+  const consider = (event: PointerEvent) => {
+    const hit = find();
+    over = hit?.over ?? -1;
+    watching = Boolean(hit) && Math.round(table.place) === stopOf.projects;
+    if (hit?.thumb !== undefined) choose(hit.thumb);
+    const free = home && !hand.open && Math.round(table.place) % last === 0;
+    canvas.style.cursor = hit?.cursor || (free && site.touch(event, false)) ? 'pointer' : '';
+  };
+  canvas.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!enabled() || event.pointerType !== 'mouse') return;
+      aim(event);
+      mouse = fresh = true;
+      consider(event);
+      redraw();
+    },
+    { signal }
+  );
+  canvas.addEventListener('pointerleave', () => (mouse = watching = false), { signal });
+  canvas.addEventListener(
+    'click',
+    (event) => {
+      if (!enabled()) return;
+      aim(event);
+      const hit = find();
+      if (hit?.thumb !== undefined) choose(hit.thumb);
+      else if (hit?.press) hit.press();
+      else if (home && Math.round(table.place) % last === 0)
+        site.touch(event as PointerEvent, true);
+      redraw();
+    },
+    { signal }
+  );
+  window.addEventListener(
+    'keydown',
+    ({ key }) => {
+      if (key !== 'Escape' || !enabled()) return;
+      hand.drop();
+      redraw();
+    },
+    { signal }
+  );
+
+  const build = async (feed: RoomFeed, ready: Compile) => {
+    compile = ready;
+    await readyFaces();
+    let queue: Promise<unknown> = Promise.resolve();
+    const inTurn = <T>(part: Promise<T | undefined>, make: (value: T) => Promise<unknown>) =>
+      part.then((value) => {
+        if (!value || signal.aborted) return;
+        queue = queue
+          .then(() => (signal.aborted ? undefined : make(value)))
+          .catch((error: unknown) => {
+            if (!signal.aborted) console.error('Part of the room did not load', error);
+          });
+        return queue;
+      });
+    const place = async (group: THREE.Object3D, home: THREE.Object3D) => {
+      await ready(group, scene);
+      if (signal.aborted) return;
+      home.add(group);
+      redraw();
+    };
+    await Promise.all([
+      inTurn(feed.projects, async (projects) => {
+        if (!projects.length) return;
+        screen = projectScreen(projects, words.projects, locale, mobile, signal, redraw);
+        const old = room.getObjectByName('Monitor picture');
+        await place(screen.mesh, room);
+        if (old) old.visible = false;
+        await pause();
+      }),
+      inTurn(feed.now, async (now) => {
+        const made = laptopScreen(now, locale, mobile, signal, redraw);
+        const lid = room.getObjectByName('Laptop lid');
+        if (!lid || made.empty) return;
+        await place(made.mesh, lid);
+        laptop = made;
+        latest = feed.latest;
+      }),
+      inTurn(feed.shelf, async ({ notes, jobs }) => {
+        if (!notes.length) return;
+        const { shelf: label, openNote: note, openJob: job, present } = words;
+        const made = await noteShelf(
+          notes,
+          jobs,
+          { shelf: label, note, job, present },
+          locale,
+          room
+        );
+        await place(made.group, room);
+        if (signal.aborted) return;
+        made.fit();
+        shelf = made;
+        site.shade();
+      }),
+      inTurn(feed.photos, async (pictures) => {
+        if (!pictures.length) return;
+        const { photos: caption, onX } = words;
+        photos = await photoWall(pictures, { photos: caption, onX }, room, mobile, signal);
+        if (!signal.aborted) scene.add(photos.group);
+      }),
+      inTurn(feed.events, async (events) => {
+        if (!events.tickets.length) return;
+        const { venues, next, favourite, openTicket: open } = words;
+        const shows = words.shows.replace('{year}', events.tickets.at(-1)!.date.slice(0, 4));
+        const made = await ticketFloor(events, { shows, venues, next, favourite, open }, mobile);
+        made.group.visible = true;
+        await place(made.group, scene);
+        made.group.visible = false;
+        tickets = made;
+      })
+    ]);
+    built = true;
+    redraw();
+  };
+
+  const sweep = (delta: number) => {
+    if (!tickets?.settled || !mouse || !fresh || hand.busy || !enabled()) {
+      previous.set(0, 0, 0);
+      return;
+    }
+    fresh = false;
+    ray.setFromCamera(pointer, camera);
+    if (!ray.ray.intersectPlane(ground, touching)) return;
+    speed.copy(touching).sub(previous).divideScalar(Math.max(delta, 0.008)).clampLength(0, 3);
+    if (previous.lengthSq() && speed.length() > 0.02) tickets.push(touching, speed);
+    previous.copy(touching);
+  };
+
+  return {
+    table,
+    build,
+    get resting() {
+      return resting && table.steady;
+    },
+    dressed({ model }: Target) {
+      if (model === 'photos') return photos ? photos.complete : built;
+      if (model === 'events') return tickets ? tickets.settled : built;
+      return true;
+    },
+    update(delta: number, target: Target, reduced: boolean, outside: boolean) {
+      home = !target.model;
+      const goal = target.stop ?? 0;
+      lightLevel.value = world.night ? 0.86 : 0.78;
+      const { place } = table;
+      const heading = table.leaping ? goal : place;
+      const wantsPhotos = home
+        ? heading > stopOf.photos - 0.55 && heading < stopOf.notes - 0.3
+        : target.model === 'photos';
+      const wantsTickets = home ? heading > stopOf.events - 0.55 : target.model === 'events';
+      if (hand.open && (Math.abs(goal - place) > 0.12 || !outside || !home)) hand.drop();
+      if (heading > 0.3 || target.model === 'projects') void screen?.load();
+      if ((heading > stopOf.photos - 1.6 || wantsPhotos) && compile) {
+        const ready = compile;
+        photos?.load(async (mesh) => {
+          const holder = new THREE.Group();
+          holder.add(mesh);
+          await ready(holder, scene);
+        });
+      }
+      let moving = false;
+      if (
+        outside &&
+        home &&
+        screen &&
+        !reduced &&
+        !chosen &&
+        !watching &&
+        Math.abs(place - stopOf.projects) < 0.5
+      ) {
+        waited += delta;
+        if (waited > linger) {
+          waited = 0;
+          screen.turn(1);
+          screen.prepare();
+        }
+      }
+      moving = photos?.update(outside && wantsPhotos, delta, reduced) || moving;
+      sweep(delta);
+      if (tickets?.update(outside && wantsTickets, delta, reduced)) {
+        moving = true;
+        if (tickets.landing || reduced) site.shade();
+      }
+      const atLaptop = outside && home && Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45);
+      if (laptop?.update(atLaptop, delta, reduced)) moving = true;
+      if (atLaptop && latest) {
+        sinceLatest += delta;
+        if (sinceLatest > latestEvery) {
+          sinceLatest = 0;
+          void latest().then((now) => now && laptop?.refresh(now));
+        }
+      }
+      const open = home ? clamp((place - stopOf.notes + 0.6) / 0.9, 0, 1) : 0;
+      if (shelf?.update(open, outside ? over : -1, delta, reduced)) {
+        moving = true;
+        site.shade();
+      }
+      if (hand.update(delta, table.lean, reduced)) {
+        moving = true;
+        site.shade();
+      }
+      resting = !moving;
+      if (moving) redraw();
+    },
+    dispose: hand.dispose
+  };
+};
+export type Spin = ReturnType<typeof spin>;

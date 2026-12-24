@@ -4,6 +4,7 @@ import type { Languages } from '~/i18n/ui';
 import { withFreshLastGoodState, withLastGoodState, withinLastGood } from './cms-cache';
 import { getEventernoteReport } from './eventernote-report';
 import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
+import { readNow } from './live-stats';
 import { outlineClient } from './outline-api';
 import { requireOutlineOk } from './outline-response';
 import { getPhotoCatalog } from './photo-catalog';
@@ -34,7 +35,7 @@ const fetchNotes = async () => {
 
 export const loadHome = async (locale: Languages) => {
   const cmsLocale = locale === 'ja' ? 'ja' : 'en';
-  const [catalog, report, career, notes, projects] = await Promise.all([
+  const [catalog, report, career, notes, projects, now] = await Promise.all([
     within(getPhotoCatalog(), 700).catch(() => null),
     withinLastGood(
       'home:events',
@@ -59,9 +60,10 @@ export const loadHome = async (locale: Languages) => {
           .map((project) => pickLocale(project, locale))
           .filter((project): project is ProjectPreviewFragment => !!project)
       )
-      .catch(() => null)
+      .catch(() => null),
+    within(readNow(locale), 900).catch(() => null)
   ]);
-  return { catalog, report, career, notes, projects };
+  return { catalog, report, career, notes, projects, now };
 };
 
 export type HomeData = Awaited<ReturnType<typeof loadHome>>;

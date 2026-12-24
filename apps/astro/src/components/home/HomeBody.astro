@@ -6,6 +6,7 @@ import type { Languages } from '~/i18n/ui';
 import { useTranslations } from '~/i18n/utils';
 import { roomCopy } from '~/components/home/room-copy';
 import HomeWaiting from '~/components/home/HomeWaiting.astro';
+import { homeStops } from '~/utils/corners';
 import { pickLocale } from '~/utils/fallbackLocale';
 import type { HomeData } from '~/utils/home-data';
 import { projectMonogram } from '~/utils/monogram';
@@ -81,43 +82,8 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 ---
 
 <section
-  class="home-chapter home-work"
-  data-tour-stop="projects"
-  data-home-degraded={careerRecords === null ? '' : undefined}
-  aria-labelledby="home-work"
->
-  <div class="home-panel">
-    <SectionHeading id="home-work" label={t('home.work-heading')} />
-    {
-      experiences.length > 0 && (
-        <ol class="home-timeline">
-          {experiences.map((item: any) => (
-            <li>
-              <span class="home-timeline-role">{item.position}</span>
-              <span class="home-timeline-place">{item.title}</span>
-              <span class="home-timeline-years">
-                {Array.from(
-                  new Set([
-                    yearOf(item.start),
-                    item.end ? yearOf(item.end) : t('home.work-present')
-                  ])
-                ).join('–')}
-              </span>
-            </li>
-          ))}
-        </ol>
-      )
-    }
-    {careerRecords === null && <HomeWaiting locale={locale} />}
-    <a class="home-chapter-link" href={`/${locale}/about`}>
-      {t('home.work-about')}
-    </a>
-  </div>
-</section>
-
-<section
   class="home-chapter home-builds"
-  data-tour-stop="projects"
+  data-tour-place={homeStops['home-builds']}
   data-home-degraded={data.projects === null ? '' : undefined}
   aria-labelledby="home-builds"
 >
@@ -170,101 +136,59 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
   </div>
 </section>
 
-<section class="home-chapter home-practice" data-tour-stop="darts" aria-labelledby="home-practice">
-  <div class="home-panel">
-    <SectionHeading id="home-practice" label={t('home.practice-heading')} />
-    <ul class="home-word-list">
-      {practice.map((id) => <li>{room[id]}</li>)}
-    </ul>
-    <a class="home-chapter-link" href={`/${locale}/hobbies`}>
-      {t('home.explore-hobbies')}
-    </a>
-  </div>
-</section>
-
-<section
-  class="home-chapter home-notes"
-  data-tour-stop="notes"
-  data-home-degraded={noteRecords === null ? '' : undefined}
-  aria-labelledby="home-notes"
+{
+  (recentPhotos.length > 0 || catalog === null) && (
+    <section
+  class="home-chapter home-now"
+  data-tour-place={homeStops['home-now']}
+  data-home-degraded={data.now ? undefined : ''}
+  aria-labelledby="home-now"
 >
-  <div class="home-panel">
-    <SectionHeading id="home-notes" label={t('home.notes-heading')} />
+  <div class="home-panel home-panel-wide">
+    <SectionHeading id="home-now" label={t('home.now-heading')} />
     {
-      latestNotes.length > 0 && (
-        <ul class="home-note-list">
-          {latestNotes.map((note: any) => (
-            <li>
-              <a href={`/${locale}/notes/${note.id}`}>
-                <span class="home-note-title">{note.documentTitle}</span>
-                {noteDate(note) && (
-                  <span class="home-note-date">
-                    {dateFormatter.format(new Date(noteDate(note)!))}
-                  </span>
+      data.now ? (
+        <ul class="home-now-tiles">
+          {data.now.music && (
+            <li class="home-now-music">
+              <a href={data.now.music.href} target="_blank" rel="noopener noreferrer">
+                {data.now.music.cover && (
+                  <img src={data.now.music.cover} alt="" width="300" height="300" loading="lazy" />
                 )}
+                <span class="home-now-state">{data.now.music.state}</span>
+                <strong>{data.now.music.track}</strong>
+                <span>{data.now.music.artist}</span>
+                {data.now.music.total && <span>{data.now.music.total}</span>}
+              </a>
+            </li>
+          )}
+          {data.now.tiles.map(({ count, unit, label, detail, href, away }) => (
+            <li>
+              <a
+                href={href}
+                target={away ? '_blank' : undefined}
+                rel={away ? 'noopener noreferrer' : undefined}
+              >
+                <strong>
+                  {numberFormatter.format(count)}
+                  {unit && <small>{unit}</small>}
+                </strong>
+                <span>{label}</span>
+                {detail && <span class="home-now-detail">{detail}</span>}
               </a>
             </li>
           ))}
         </ul>
+      ) : (
+        <HomeWaiting locale={locale} />
       )
     }
-    {noteRecords === null && <HomeWaiting locale={locale} />}
-    <a class="home-chapter-link" href={`/${locale}/notes`}>
-      {t('home.notes-all')}
-    </a>
   </div>
 </section>
 
 <section
-  class="home-chapter home-crowd"
-  data-tour-stop="penlight"
-  data-home-degraded={eventReport ? undefined : ''}
-  aria-labelledby="home-crowd"
->
-  <div class="home-panel">
-    <SectionHeading id="home-crowd" label={t('home.crowd-heading')} />
-    {
-      eventReport && eventReport.totalEvents > 0 && (
-        <dl class="home-figures">
-          <div>
-            <dt>{t('home.crowd-total').replace('{year}', firstEventYear ?? '')}</dt>
-            <dd>{numberFormatter.format(eventReport.totalEvents)}</dd>
-          </div>
-          <div>
-            <dt>{t('home.crowd-venues')}</dt>
-            <dd>{numberFormatter.format(eventReport.uniqueVenues)}</dd>
-          </div>
-          <div>
-            <dt>{t('home.crowd-upcoming')}</dt>
-            <dd>{numberFormatter.format(eventReport.nextEvents.length)}</dd>
-          </div>
-        </dl>
-      )
-    }
-    {
-      eventReport?.topArtists[0] &&
-        // prettier-ignore
-        <p class="home-chapter-note">{t('home.crowd-most-seen')} <span lang="ja">{eventReport.topArtists[0].name}</span>{mostSeenSuffix}</p>
-    }
-    {
-      eventReport?.nextEvents[0] && (
-        <p class="home-chapter-note">
-          {t('home.crowd-next')} <span lang="ja">{eventReport.nextEvents[0].title}</span>
-        </p>
-      )
-    }
-    {!eventReport && <HomeWaiting locale={locale} />}
-    <a class="home-chapter-link" href={`/${locale}/events`}>
-      {t('home.crowd-link')}
-    </a>
-  </div>
-</section>
-
-{
-  (recentPhotos.length > 0 || catalog === null) && (
-    <section
       class="home-chapter home-gallery"
-      data-tour-stop="photos"
+      data-tour-place={homeStops['home-photos']}
       data-home-degraded={catalog === null ? '' : undefined}
       aria-labelledby="home-photos"
     >
@@ -310,15 +234,148 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
   )
 }
 
-<section class="home-chapter home-outro" data-tour-stop="hobbies" aria-labelledby="home-outro">
+<section
+  class="home-chapter home-notes"
+  data-tour-place={homeStops['home-notes']}
+  data-home-degraded={noteRecords === null ? '' : undefined}
+  aria-labelledby="home-notes"
+>
+  <div class="home-panel">
+    <SectionHeading id="home-notes" label={t('home.notes-heading')} />
+    {
+      latestNotes.length > 0 && (
+        <ul class="home-note-list">
+          {latestNotes.map((note: any) => (
+            <li>
+              <a href={`/${locale}/notes/${note.id}`}>
+                <span class="home-note-title">{note.documentTitle}</span>
+                {noteDate(note) && (
+                  <span class="home-note-date">
+                    {dateFormatter.format(new Date(noteDate(note)!))}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {noteRecords === null && <HomeWaiting locale={locale} />}
+    <a class="home-chapter-link" href={`/${locale}/notes`}>
+      {t('home.notes-all')}
+    </a>
+  </div>
+</section>
+
+<section
+  class="home-chapter home-work"
+  data-tour-place={homeStops['home-work']}
+  data-home-degraded={careerRecords === null ? '' : undefined}
+  aria-labelledby="home-work"
+>
+  <div class="home-panel">
+    <SectionHeading id="home-work" label={t('home.work-heading')} />
+    {
+      experiences.length > 0 && (
+        <ol class="home-timeline">
+          {experiences.map((item: any) => (
+            <li>
+              <span class="home-timeline-role">{item.position}</span>
+              <span class="home-timeline-place">{item.title}</span>
+              <span class="home-timeline-years">
+                {Array.from(
+                  new Set([
+                    yearOf(item.start),
+                    item.end ? yearOf(item.end) : t('home.work-present')
+                  ])
+                ).join('–')}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    {careerRecords === null && <HomeWaiting locale={locale} />}
+    <a class="home-chapter-link" href={`/${locale}/about`}>
+      {t('home.work-about')}
+    </a>
+  </div>
+</section>
+
+<section
+  class="home-chapter home-crowd"
+  data-tour-place={homeStops['home-crowd']}
+  data-home-degraded={eventReport ? undefined : ''}
+  aria-labelledby="home-crowd"
+>
+  <div class="home-panel">
+    <SectionHeading id="home-crowd" label={t('home.crowd-heading')} />
+    {
+      eventReport && eventReport.totalEvents > 0 && (
+        <dl class="home-figures">
+          <div>
+            <dt>{t('home.crowd-total').replace('{year}', firstEventYear ?? '')}</dt>
+            <dd>{numberFormatter.format(eventReport.totalEvents)}</dd>
+          </div>
+          <div>
+            <dt>{t('home.crowd-venues')}</dt>
+            <dd>{numberFormatter.format(eventReport.uniqueVenues)}</dd>
+          </div>
+          <div>
+            <dt>{t('home.crowd-upcoming')}</dt>
+            <dd>{numberFormatter.format(eventReport.nextEvents.length)}</dd>
+          </div>
+        </dl>
+      )
+    }
+    {
+      eventReport?.topArtists[0] &&
+        // prettier-ignore
+        <p class="home-chapter-note">{t('home.crowd-most-seen')} <span lang="ja">{eventReport.topArtists[0].name}</span>{mostSeenSuffix}</p>
+    }
+    {
+      eventReport?.nextEvents[0] && (
+        <p class="home-chapter-note">
+          {t('home.crowd-next')} <span lang="ja">{eventReport.nextEvents[0].title}</span>
+        </p>
+      )
+    }
+    {!eventReport && <HomeWaiting locale={locale} />}
+    <a class="home-chapter-link" href={`/${locale}/events`}>
+      {t('home.crowd-link')}
+    </a>
+  </div>
+</section>
+
+<section
+  class="home-chapter home-outro"
+  data-tour-place={homeStops['home-outro']}
+  aria-labelledby="home-outro"
+>
   <div class="home-panel">
     <SectionHeading id="home-outro" label={t('home.outro-heading')} />
     <p class="home-chapter-note">{t('home.outro-body')}</p>
     <div class="home-actions">
-      <button type="button" class="home-hero-cta home-hero-cta-primary" data-room-enter>
+      <button type="button" class="action" data-room-enter>
         {t('home.enter-room')}
       </button>
-      <a href={`/${locale}/contact`} class="home-hero-cta cta-secondary">{t('common.contact')}</a>
+      <a href={`/${locale}/contact`} class="action action-quiet">{t('common.contact')}</a>
     </div>
+  </div>
+</section>
+
+<section
+  class="home-chapter home-practice"
+  data-tour-place={homeStops['home-practice']}
+  aria-labelledby="home-practice"
+>
+  <div class="home-panel">
+    <SectionHeading id="home-practice" label={t('home.practice-heading')} />
+    <ul class="home-word-list">
+      {practice.map((id) => <li>{room[id]}</li>)}
+    </ul>
+    <a class="home-chapter-link" href={`/${locale}/hobbies`}>
+      {t('home.explore-hobbies')}
+    </a>
   </div>
 </section>

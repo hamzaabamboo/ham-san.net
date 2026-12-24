@@ -11,11 +11,11 @@ const { lines, format: f } = Astro.props;
 const { t } = f;
 const title = t('common.events-report-cumulative-artist-attendance');
 const strokes = [
-  { color: 'var(--atelier-accent)', dash: 'none' },
+  { color: 'var(--atelier-signal)', dash: 'none' },
   { color: 'var(--atelier-fg)', dash: '7 4' },
   { color: 'var(--atelier-accent-soft)', dash: '2 4' },
   { color: 'var(--atelier-outline)', dash: '12 4 2 4' },
-  { color: 'var(--atelier-fg-muted)', dash: 'none' }
+  { color: 'var(--atelier-fg-muted)', dash: '18 5' }
 ];
 const strokeOf = (index: number) => {
   const { color, dash } = strokes[index % strokes.length];

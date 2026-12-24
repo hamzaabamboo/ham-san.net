@@ -23,8 +23,8 @@
   line-height: 1.1;
   color: var(--atelier-accent);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--atelier-accent) 40%, transparent);
-  text-decoration-thickness: 1px;
+  text-decoration-color: var(--atelier-signal);
+  text-decoration-thickness: 3px;
   text-underline-offset: 0.22em;
   transition: text-decoration-color var(--quick) ease-out;
 }
@@ -305,14 +305,16 @@
     border-color: var(--atelier-accent);
   }
   .contact-accounts a:hover > span:first-child {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
     translate: 0.35rem 0;
   }
   .contact-card:hover .contact-card-face::after {
     opacity: 1;
   }
   .contact-card:hover .contact-card-name {
-    color: var(--atelier-accent-soft);
+    color: var(--atelier-on-signal);
+    background-color: var(--atelier-signal);
   }
 }
 
@@ -357,20 +359,6 @@
 }
 
 @media (max-width: 720px) {
-  .masthead:has(+ .contact) .masthead-view::after {
-    background:
-      linear-gradient(
-        to top,
-        var(--atelier-bg) 14%,
-        color-mix(in srgb, var(--atelier-bg) 86%, transparent) 62%,
-        transparent 94%
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--atelier-surface-lowest) 80%, transparent),
-        transparent 7rem
-      );
-  }
   .contact-cards {
     --size: 0.8;
     display: flex;
