@@ -123,7 +123,7 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
   heroNotes: { height: 1.06 },
   heroHobbies: { height: 0.74 },
   heroEvents: { aim: [3.05, 1.3, 1.03] },
-  heroPhotos: { aim: [1.6, 1.08, 1.65], back: 1.42 },
+  heroPhotos: { aim: [1.6, 0.92, 1.65], back: 1.42 },
   heroAbout: { height: 1.12 },
   heroContact: { aim: [-1.79, 1, 0.42], back: 1.34 },
   heroTags: { height: 0.8 }

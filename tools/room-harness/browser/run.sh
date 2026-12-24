@@ -15,4 +15,5 @@ for _ in 1 2 3; do
   agent-browser open about:blank >/dev/null 2>&1 && break
   sleep 1
 done
-CDP_URL=$(agent-browser get cdp-url 2>/dev/null) timeout "${LIMIT:-60}" node "$here/$script.mjs" "$@"
+limit=$(command -v timeout || command -v gtimeout || true)
+CDP_URL=$(agent-browser get cdp-url 2>/dev/null) ${limit:+"$limit" "${LIMIT:-60}"} node "$here/$script.mjs" "$@"

@@ -5,7 +5,10 @@ import { steady } from './paper';
 export const windowView = (night: () => boolean, changed: () => void) => {
   const map = new THREE.Texture();
   map.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 5.38), steady(map));
+  map.wrapS = THREE.MirroredRepeatWrapping;
+  map.repeat.x = 2;
+  map.offset.x = -0.5;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(17.2, 5.38), steady(map));
   mesh.material.side = THREE.FrontSide;
   mesh.name = 'Window view';
   mesh.position.set(1.2, 1.62, -3.5);
