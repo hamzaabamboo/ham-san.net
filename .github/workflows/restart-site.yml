@@ -1,0 +1,32 @@
+name: Restart the site
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  restart:
+    runs-on: ubuntu-latest
+    environment: prod
+    timeout-minutes: 5
+    steps:
+      - name: Restart it and wait until it answers
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.PRIVATE_KEY }}
+          script: |
+            set -eu
+            docker restart -t 5 astro
+            for try in $(seq 1 40); do
+              if curl -fsS -m 5 -o /dev/null http://127.0.0.1:4125/en; then echo "answers after $try tries" && exit 0; fi
+              sleep 2
+            done
+            exit 1
