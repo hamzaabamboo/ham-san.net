@@ -97,7 +97,7 @@ export const models = {
   heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
   heroHobbies: hero(-50, [1.86, 0.74, -0.9], 2.95, 17),
   heroEvents: hero(-97, [3.05, 1.36, 0.36], 2.6, 8),
-  heroPhotos: hero(175, [1.52, 1.24, 1.65], 2.8, 7),
+  heroPhotos: hero(187, [1.32, 0.36, 1.36], 2.85, 24),
   heroAbout: hero(-15, [-0.12, 1.12, -1.3], 3.3, 9),
   heroContact: hero(57, [-1.5, 1.06, 0.27], 2.55, 13),
   heroTags: hero(-78, [1.8, 0.86, 0.02], 3.5, 9),
@@ -123,7 +123,7 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
   heroNotes: { height: 1.06 },
   heroHobbies: { height: 0.74 },
   heroEvents: { aim: [3.05, 1.3, 1.03] },
-  heroPhotos: { aim: [1.6, 0.92, 1.65], back: 1.42 },
+  heroPhotos: { aim: [1.28, 0.46, 1.4], back: 1.14 },
   heroAbout: { height: 1.12 },
   heroContact: { aim: [-1.79, 1, 0.42], back: 1.34 },
   heroTags: { height: 0.8 }

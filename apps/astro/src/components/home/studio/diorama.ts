@@ -29,7 +29,7 @@ const shelfWall = new Set([
 ]);
 const standing = new Set(['Taiko plush']);
 const onDartRack = ({ name }: THREE.Object3D, { x, z }: THREE.Vector3) =>
-  ['Darts', 'Dartboard', 'Dart banner', 'Juggling'].includes(name) ||
+  /^(Darts?\b|Dartboard|Juggling)/.test(name) ||
   (name.startsWith('Item ') && z < -1.4 && x > 0.45 && x < 1.15);
 export type Wall = 'desk' | 'shelf' | 'window' | 'door';
 
