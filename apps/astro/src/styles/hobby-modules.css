@@ -334,12 +334,15 @@
     color: var(--atelier-on-signal);
     background-color: var(--atelier-signal);
   }
+  .module-links a:hover small {
+    color: inherit;
+  }
   .piano-keys [data-tone='natural']:not([data-active='true'], :disabled):hover {
     color: var(--atelier-on-signal);
     background: var(--atelier-signal);
   }
   .piano-keys [data-tone='sharp']:not([data-active='true'], :disabled):hover {
-    background: var(--atelier-line);
+    background: color-mix(in srgb, var(--atelier-ink) 78%, var(--atelier-paper));
   }
   .cube-notation button:not([aria-pressed='true'], :disabled):hover {
     color: var(--atelier-on-signal);

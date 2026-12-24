@@ -52,7 +52,6 @@ export const explore = (
     from: Shot;
     started: number;
     duration: number;
-    dip: boolean;
     complete?: () => void;
   } | null = null;
   const enabled = () => entered && !reading && !resting && !play && !transition;
@@ -112,9 +111,8 @@ export const explore = (
     const to = entered ? (fixed ?? walk.view) : undefined;
     const work = to ? effort(active, to) : Infinity;
     const flying = Boolean(tour && (!to || active.frame));
-    const dip = work > 3.2 && !flying;
-    const duration = flying ? 1900 : dip ? 520 : THREE.MathUtils.clamp(320 + work * 330, 420, 1250);
-    transition = { from: active, started: performance.now(), duration, dip, complete };
+    const duration = flying ? 1900 : THREE.MathUtils.clamp(320 + work * 330, 420, 1900);
+    transition = { from: active, started: performance.now(), duration, complete };
     targets.setHint();
     redraw();
   };
@@ -379,9 +377,7 @@ export const explore = (
       if (transition) {
         const passed = reduced ? 1 : (now - transition.started) / transition.duration;
         const t = THREE.MathUtils.smootherstep(passed, 0, 1);
-        if (transition.dip) active = passed < 0.5 ? transition.from : to;
-        else active = mixShot(transition.from, to, t);
-        root.toggleAttribute('data-tour-cut', transition.dip && passed < 0.5);
+        active = mixShot(transition.from, to, t);
         if (passed >= 1) {
           const done = transition.complete;
           transition = null;

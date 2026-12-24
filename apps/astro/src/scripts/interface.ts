@@ -7,6 +7,7 @@ import {
   type Corner,
   type RoomModelName
 } from '~/utils/corners';
+import { scrolledInto } from '~/utils/page-scroll';
 
 const bar = () => document.getElementById('main-nav');
 const phone = window.matchMedia('(max-width: 720px)');
@@ -53,10 +54,6 @@ const light = () => {
 };
 window.setInterval(light, 60_000);
 
-const scrolledInto = () => {
-  const page = document.querySelector('.shell-main');
-  return Math.max(0, -(page?.getBoundingClientRect().top ?? 0));
-};
 let leftAt = 0;
 document.addEventListener('astro:before-preparation', () => {
   delete document.documentElement.dataset.pageArrived;

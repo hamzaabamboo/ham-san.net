@@ -298,6 +298,9 @@
     background-color: var(--atelier-signal);
     border-color: var(--atelier-accent);
   }
+  .photo-menu summary:hover .photo-menu-value {
+    color: inherit;
+  }
   .photo-menu-list a:hover {
     background: var(--atelier-surface-high);
   }

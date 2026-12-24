@@ -43,7 +43,7 @@ The sidebar, amber label chips above headings, uppercase tracked labels, monospa
 ## Phones (`styles/phone.css`, up to 720px)
 
 1. Content starts on the first screen: the page header is about 250px, with the title on the left and the room on the right.
-2. Lists are scanned, not scrolled past: projects are rows under one lead picture, hobbies two columns, photos three.
+2. Lists are scanned, not scrolled past: projects are rows under one lead picture, hobbies two columns, photos in low rows that keep each photo's own shape.
 3. The top bar slides away while scrolling down and returns on the way up. Anything sticky uses `--bar-top`, not `--bar`.
 4. The result count shows only while a filter is active. It is always announced.
 5. Clearing a filter never opens the keyboard.

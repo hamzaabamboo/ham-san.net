@@ -159,14 +159,11 @@ body:has(.room-tour):has(.home-experience) .shell-content {
 .room-tour-position button:focus-visible {
   outline: 3px solid var(--atelier-fg);
   outline-offset: -6px;
+  box-shadow: 0 0 0 2px var(--atelier-paper);
 }
 
 .room-tour-position [data-tour-track] {
   display: grid;
-}
-
-[data-tour-track] button {
-  height: 1.9rem;
 }
 
 [data-tour-track] button::before {
@@ -174,6 +171,7 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   width: 0.55rem;
   height: 0.55rem;
   background: currentColor;
+  outline: 2px solid var(--atelier-paper);
   transition: scale 200ms var(--ease);
 }
 
@@ -183,13 +181,15 @@ body:has(.room-tour):has(.home-experience) .shell-content {
 
 [data-tour-track] button[aria-current]::before {
   background: var(--atelier-signal);
-  outline: 2px solid var(--atelier-ink);
-  scale: 1.5;
+  scale: 1.6;
 }
 
 [data-room-motion] svg {
   width: 1.1rem;
   height: 1.1rem;
+  paint-order: stroke;
+  stroke: var(--atelier-paper);
+  stroke-width: 5px;
 }
 
 [data-room-motion][aria-pressed='true'] .motion-play,
@@ -278,10 +278,5 @@ html:has(.room-tour[data-room-entered]) {
   .room-tour-position [data-tour-track] {
     display: flex;
     align-items: center;
-  }
-
-  .room-tour-position [data-tour-track] button {
-    width: 1.9rem;
-    height: 2.75rem;
   }
 }

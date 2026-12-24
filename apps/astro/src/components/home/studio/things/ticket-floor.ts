@@ -154,7 +154,7 @@ export const ticketFloor = async (events: RoomEvents, words: TicketWords, mobile
   const local = new THREE.Vector3();
   let amount = 0;
   let drawn = -1;
-  let hidden = -1;
+  const hidden = new Set<number>();
   let sliding = false;
 
   const lay = () => {
@@ -173,7 +173,7 @@ export const ticketFloor = async (events: RoomEvents, words: TicketWords, mobile
         Math.cos(t * 11 + n) * left * 1.1,
         'YXZ'
       );
-      const size = n === hidden ? 1e-5 : Math.max(1e-5, Math.min(1, t * 6));
+      const size = hidden.has(n) ? 1e-5 : Math.max(1e-5, Math.min(1, t * 6));
       body.scale.set(wide * size, 1, deep * size);
       body.updateMatrix();
       mesh.setMatrixAt(n, body.matrix);
@@ -267,7 +267,8 @@ export const ticketFloor = async (events: RoomEvents, words: TicketWords, mobile
         href: tickets[n].url,
         away: true,
         hide(on) {
-          hidden = on ? n : -1;
+          if (on) hidden.add(n);
+          else hidden.delete(n);
           lay();
         }
       };

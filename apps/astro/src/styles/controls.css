@@ -164,6 +164,9 @@
     background-color: var(--atelier-signal);
     border-color: var(--atelier-accent);
   }
+  .chip:not([aria-current='true'], [aria-pressed='true']):hover > [data-facet-count] {
+    color: inherit;
+  }
   .back-link:hover {
     color: var(--atelier-on-signal);
     background-color: var(--atelier-signal);

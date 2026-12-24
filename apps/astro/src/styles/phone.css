@@ -177,13 +177,11 @@
   }
 
   .photos .photo-wall {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --row: 9.5rem;
     gap: 3px;
     margin-inline: calc(-1 * var(--gutter));
   }
 
-  .photos .photo-wall::after,
   .photos .photo-words,
   .photos .photo-event {
     display: none;
@@ -212,15 +210,6 @@
   .photos .photo-name {
     display: block;
     font-size: 0.8125rem;
-  }
-
-  .photos .photo-picture {
-    aspect-ratio: 1;
-    padding: 0.5rem;
-  }
-
-  .photos .photo-picture img {
-    object-position: 50% 22%;
   }
 }
 

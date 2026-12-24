@@ -148,7 +148,7 @@ export const photoWall = async (
     drawn: -1
   }));
   type Page = (typeof pages)[number];
-  let hidden = -1;
+  const hidden = new Set<number>();
 
   const lay = (page: Page) => {
     const { mesh, amount, from } = page;
@@ -157,7 +157,7 @@ export const photoWall = async (
       const n = from + k;
       const start = ((right - x) / wide) * 0.95 + dice(n) * 0.18;
       const t = clamp((amount * 1.55 - start) / 0.4, 0, 1);
-      const absent = n === hidden || page.lost.has(k);
+      const absent = hidden.has(n) || page.lost.has(k);
       if (t >= 1 && !absent) return mesh.setMatrixAt(k, spots3d[n]);
       const swing = (1 - overshoot(t)) * 1.75;
       const size = absent ? 0 : Math.min(1, t * 5);
@@ -308,7 +308,8 @@ export const photoWall = async (
         href: url,
         away: true,
         hide(on) {
-          hidden = on ? n : -1;
+          if (on) hidden.add(n);
+          else hidden.delete(n);
           lay(page);
         }
       };
