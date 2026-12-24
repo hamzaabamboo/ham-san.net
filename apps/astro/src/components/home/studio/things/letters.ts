@@ -17,7 +17,7 @@ export const letterSpots: Partial<Record<Model, Spot>> = {
   heroHobbies: { at: [1.14, 0.98, -1.5], turn: -0.78, tall: 0.34, wide: 1.25, ceiling: 2.34 },
   heroPhotos: { at: [1.32, 1.92, 1.853], turn: quarter * 2, tall: 0.24, wide: 1.5 },
   heroAbout: { at: [3.12, 1.22, 1.735], turn: quarter * 2, tall: 0.34, wide: 1.6 },
-  heroContact: { at: [-1.66, 0.731, 0.0], turn: 0.9, tall: 0.13, wide: 0.5 },
+  heroContact: { at: [-1.79, 1.2, 1.24], turn: quarter, tall: 0.32, wide: 1.1 },
   heroTags: { at: [1.12, 1.42, -1.42], turn: -0.95, tall: 0.42, wide: 1.2, ceiling: 2.34 }
 };
 

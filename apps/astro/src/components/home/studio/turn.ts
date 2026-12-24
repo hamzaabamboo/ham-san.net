@@ -95,10 +95,10 @@ export const models = {
   heroNow: hero(66, [-1.45, 0.92, -0.62], 1.4, 14),
   heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
   heroHobbies: hero(-50, [1.86, 0.74, -0.9], 2.95, 17),
-  heroEvents: hero(-97, [3.05, 1.34, 0.42], 2.7, 8),
-  heroPhotos: hero(197, [0.62, 1.34, 1.6], 2.9, 8),
+  heroEvents: hero(-97, [3.05, 1.36, 0.36], 2.6, 8),
+  heroPhotos: hero(197, [0.62, 1.52, 1.6], 3, 7),
   heroAbout: hero(172, [1.92, 1.2, 1.7], 3, 6),
-  heroContact: hero(52, [-1.36, 0.8, -0.22], 1.35, 20),
+  heroContact: hero(57, [-1.5, 1.06, 0.18], 2.5, 13),
   heroTags: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
   heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
