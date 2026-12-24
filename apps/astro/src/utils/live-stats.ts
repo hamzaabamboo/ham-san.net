@@ -149,7 +149,7 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
       count: typing.best,
       unit: 'wpm',
       label: t('home.now-typing'),
-      detail: typing.wins && fill(t('home.now-typing-more'), typing.wins),
+      detail: typing.wins ? fill(t('home.now-typing-more'), typing.wins) : undefined,
       href: `https://monkeytype.com/profile/${accounts.monkeytype}?isUid`,
       away: true
     },

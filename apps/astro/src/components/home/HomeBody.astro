@@ -136,9 +136,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
   </div>
 </section>
 
-{
-  (recentPhotos.length > 0 || catalog === null) && (
-    <section
+<section
   class="home-chapter home-now"
   data-tour-place={homeStops['home-now']}
   data-home-degraded={data.now ? undefined : ''}
@@ -186,7 +184,9 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
   </div>
 </section>
 
-<section
+{
+  (recentPhotos.length > 0 || catalog === null) && (
+    <section
       class="home-chapter home-gallery"
       data-tour-place={homeStops['home-photos']}
       data-home-degraded={catalog === null ? '' : undefined}
