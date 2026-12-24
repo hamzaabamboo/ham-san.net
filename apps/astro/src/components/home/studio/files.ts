@@ -1,8 +1,8 @@
 export const roomFile = (name: string) =>
   new URL(`../../../assets/room/${name}`, import.meta.url).href;
 
-const read = async (name: string) => {
-  const response = await fetch(roomFile(name));
+const read = async (name: string, priority: RequestPriority = 'auto') => {
+  const response = await fetch(roomFile(name), { priority });
   if (!response.ok) throw new Error(`Room file ${name} answered ${response.status}`);
   return response.blob();
 };
@@ -14,10 +14,11 @@ export const roomBlob = (name: string) => {
   return started ?? read(name);
 };
 
-const heavy = ['soft.bin', 'items.bin', 'itabag.avif', 'shag-normal.avif', 'towels.avif'];
-export const fetchEarly = (mobile: boolean) =>
-  [...heavy, mobile ? 'stands-small.avif' : 'stands.avif'].forEach((name) => {
-    const file = read(name);
+const first = ['oak.avif', 'oak-normal.avif', 'wallpaper-normal.avif', 'veneer.avif'];
+const heavy = ['items.bin', 'towels.avif', 'stands-small.avif', 'itabag.avif', 'soft.bin'];
+export const fetchEarly = () =>
+  [...first, ...heavy].forEach((name, at) => {
+    const file = read(name, at < first.length ? 'high' : 'low');
     file.catch(() => undefined);
     early.set(name, file);
   });

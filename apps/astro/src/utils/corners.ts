@@ -51,11 +51,12 @@ export const homeStops = {
   'home-work': 6,
   'home-crowd': 7,
   'home-practice': 9,
-  'home-outro': 9
+  'home-outro': 11
 } as const;
 export const roomStops: Partial<Record<RoomModelName, keyof typeof homeStops>> = {
   projects: 'home-builds',
   notes: 'home-notes',
   events: 'home-crowd',
+  hobbies: 'home-practice',
   photos: 'home-photos'
 };

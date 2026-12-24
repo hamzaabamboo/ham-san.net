@@ -1,17 +1,29 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { roundedBox } from './rounded-box';
 import type { Finishes } from './surfaces';
 
 export type Point = [number, number, number];
 
 let sliceStarted = 0;
-export const pause = async () => {
-  if (performance.now() - sliceStarted < 7) return;
-  await new Promise<void>((resolve) => {
+let watched = false;
+const channel = new MessageChannel();
+const nextTask = () =>
+  new Promise<void>((resolve) => {
+    channel.port1.onmessage = () => resolve();
+    channel.port2.postMessage(0);
+  });
+const nextFrame = () =>
+  new Promise<void>((resolve) => {
     if (document.hidden) setTimeout(resolve);
     else requestAnimationFrame(() => setTimeout(resolve));
   });
+export const keepFrames = (on: boolean) => {
+  watched = on;
+};
+export const pause = async () => {
+  if (performance.now() - sliceStarted < (watched ? 9 : 24)) return;
+  await (watched ? nextFrame() : nextTask());
   sliceStarted = performance.now();
 };
 type Surface = keyof Finishes | THREE.Material;
@@ -61,7 +73,7 @@ export class Parts {
 
   box(surface: Surface, center: Point, size: Point, radius = 0, bevel = 1) {
     const geometry = radius
-      ? new RoundedBoxGeometry(...size, bevel, Math.min(...size.map((n) => n / 2), radius))
+      ? roundedBox(size, bevel, Math.min(...size.map((n) => n / 2), radius))
       : new THREE.BoxGeometry(...size);
     return this.mesh(geometry, surface, center);
   }

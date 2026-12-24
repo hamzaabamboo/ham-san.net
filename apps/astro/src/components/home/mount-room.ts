@@ -41,7 +41,7 @@ const mount = () => {
     status.textContent = root.dataset.roomLoading ?? '';
     window.clearInterval(clockTimer);
     try {
-      fetchEarly(window.matchMedia('(pointer: coarse)').matches);
+      fetchEarly();
       const [{ initRoom }, able] = await Promise.all([
         import('./room-runtime'),
         readsRoomPictures()

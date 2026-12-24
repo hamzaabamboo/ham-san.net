@@ -38,13 +38,14 @@ export const finishes = (mobile: boolean) => {
     return flipped;
   };
   const cache = new Map<string, THREE.Texture>();
-  const loads: Promise<void>[] = [];
+  const loads = new Map<string, Promise<void>>();
   const texture = (name: string, colour: boolean) => {
     const existing = cache.get(name);
     if (existing) return existing;
     const map = new THREE.Texture();
     map.flipY = false;
-    loads.push(
+    loads.set(
+      name,
       open(name).then(
         (image) => {
           map.image = image;
@@ -74,9 +75,18 @@ export const finishes = (mobile: boolean) => {
     new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b) });
   const linen = { normal: 'linen-normal', double: true };
   const print = (name: string) => {
-    const map = texture(mobile && name === 'stands' ? 'stands-small' : name, true);
+    const map = texture(name === 'stands' ? 'stands-small' : name, true);
     map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
     return map;
+  };
+  const sharpen = async () => {
+    const stands = cache.get('stands-small');
+    if (mobile || !stands) return;
+    const image = await open('stands').catch(() => undefined);
+    if (!image) return;
+    stands.dispose();
+    stands.image = image;
+    stands.needsUpdate = true;
   };
   const palette = {
     plaster: finish(0xe9e7e1, 0, 0.93, {
@@ -157,7 +167,9 @@ export const finishes = (mobile: boolean) => {
     amber: glow(5.8, 2.17, 0.42),
     standby: glow(0.2, 1.4, 0.7)
   };
-  return { palette, print, settled: async () => void (await Promise.all(loads)) };
+  const settled = async (names = [...loads.keys()]) =>
+    void (await Promise.all(names.map((name) => loads.get(name))));
+  return { palette, print, sharpen, settled };
 };
 
 export type Finishes = ReturnType<typeof finishes>['palette'];

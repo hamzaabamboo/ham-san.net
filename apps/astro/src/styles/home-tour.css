@@ -58,7 +58,7 @@ body:has(.room-tour):has(.home-experience) .shell-content {
 
 @media screen {
   :root:has(.room-tour[data-room-live]) .room-tour-content {
-    height: 1240svh;
+    height: 1480svh;
   }
 
   :root:has(.room-tour[data-room-live]) .home-chapter:not(.home-intro) {

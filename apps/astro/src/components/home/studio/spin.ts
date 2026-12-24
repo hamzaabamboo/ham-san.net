@@ -4,24 +4,27 @@ import type { RoomEvents, RoomPhoto, RoomProject, RoomShelf } from '~/utils/room
 import type { Compile } from './fit-out';
 import { pause } from './parts';
 import { last, stopOf, turntable, type Target } from './turn';
+import { hobbyLabels, type HobbyLabels } from './things/hobby-labels';
 import { hands } from './things/hold';
 import { laptopScreen, type LaptopScreen } from './things/laptop-screen';
 import { noteShelf, type NoteShelf } from './things/note-shelf';
 import { clamp, lightLevel, readyFaces, type Card } from './things/paper';
 import { albumTurns, photoAlbum, type PhotoAlbum } from './things/photo-album';
 import { projectScreen, type ProjectScreen } from './things/project-screen';
-import { ticketFloor, type TicketFloor } from './things/ticket-floor';
+import { ticketBox, type TicketBox } from './things/ticket-box';
 import type { World } from './world';
 
 export type SpinWords = {
   projects: string;
   photos: string;
+  photoTag: string;
   allPhotos: string;
   shows: string;
   venues: string;
   next: string;
   favourite: string;
   shelf: string;
+  allHobbies: string;
   present: string;
   onX: string;
   openNote: string;
@@ -62,19 +65,16 @@ export const spin = (site: Site) => {
   const hand = hands(scene, camera);
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.02);
-  const touching = new THREE.Vector3();
-  const previous = new THREE.Vector3();
-  const speed = new THREE.Vector3();
   let screen: ProjectScreen | undefined;
   let photos: PhotoAlbum | undefined;
-  let tickets: TicketFloor | undefined;
+  let tickets: TicketBox | undefined;
   let shelf: NoteShelf | undefined;
   let laptop: LaptopScreen | undefined;
+  let labels: HobbyLabels | undefined;
   let latest: RoomFeed['latest'] | undefined;
   let sinceLatest = 0;
   let mouse = false;
-  let fresh = false;
+  let riffled = false;
   let over = -1;
   let chosen = false;
   let watching = false;
@@ -136,14 +136,19 @@ export const spin = (site: Site) => {
       const n = shelf.find(ray);
       return n < 0 ? undefined : { cursor: true, over: n, press: () => lift(shelf!.take(n)) };
     }
-    if (stop >= stopOf.events && stop < last) {
+    if (stop >= stopOf.events && stop < stopOf.hobbies) {
       if (!tickets) return missing('events');
-      if (!tickets.settled) return;
       if (tickets.onSign(ray)) return { cursor: true, press: page('events') };
-      if (!ray.ray.intersectPlane(ground, touching)) return;
-      const n = tickets.find(touching);
-      return n < 0 ? undefined : { cursor: true, press: () => lift(tickets!.take(n)) };
+      const at = tickets.at(ray);
+      if (at < 0) return;
+      const year = tickets.yearAt(at);
+      return {
+        cursor: true,
+        press: year ? page(`events?year=${year}`) : () => lift(tickets!.take(at))
+      };
     }
+    if (stop >= stopOf.hobbies && stop < last && labels?.onSign(ray))
+      return { cursor: true, press: page('hobbies') };
   };
 
   const aim = (event: PointerEvent | MouseEvent) => {
@@ -152,6 +157,10 @@ export const spin = (site: Site) => {
       (2 * (event.clientX - box.left)) / box.width - 1,
       1 - (2 * (event.clientY - box.top)) / box.height
     );
+  };
+  const touchable = () => {
+    const stop = Math.round(table.place);
+    return home && (stop % last === 0 || stop >= stopOf.hobbies);
   };
   const choose = (thumb: number) => {
     chosen = true;
@@ -162,7 +171,7 @@ export const spin = (site: Site) => {
     over = hit?.over ?? -1;
     watching = Boolean(hit) && Math.round(table.place) === stopOf.projects;
     if (hit?.thumb !== undefined) choose(hit.thumb);
-    const free = home && !hand.open && Math.round(table.place) % last === 0;
+    const free = touchable() && !hand.open;
     canvas.style.cursor = hit?.cursor || (free && site.touch(event, false)) ? 'pointer' : '';
   };
   canvas.addEventListener(
@@ -170,7 +179,7 @@ export const spin = (site: Site) => {
     (event) => {
       if (!enabled() || event.pointerType !== 'mouse') return;
       aim(event);
-      mouse = fresh = true;
+      mouse = true;
       consider(event);
       redraw();
     },
@@ -185,8 +194,7 @@ export const spin = (site: Site) => {
       const hit = find();
       if (hit?.thumb !== undefined) choose(hit.thumb);
       else if (hit?.press) hit.press();
-      else if (home && Math.round(table.place) % last === 0)
-        site.touch(event as PointerEvent, true);
+      else if (touchable()) site.touch(event as PointerEvent, true);
       redraw();
     },
     { signal }
@@ -220,6 +228,9 @@ export const spin = (site: Site) => {
       home.add(group);
       redraw();
     };
+    const named = hobbyLabels(locale, words.allHobbies, mobile);
+    await place(named.group, room);
+    labels = named;
     await Promise.all([
       inTurn(feed.projects, async (projects) => {
         if (!projects.length) return;
@@ -255,8 +266,15 @@ export const spin = (site: Site) => {
       }),
       inTurn(feed.photos, async (pictures) => {
         if (!pictures.length) return;
-        const { photos: caption, allPhotos: all, onX } = words;
-        const made = photoAlbum(pictures, { photos: caption, all, onX }, mobile, signal, redraw);
+        const { photos: caption, photoTag: tag, allPhotos: all, onX } = words;
+        const made = photoAlbum(
+          pictures,
+          { photos: caption, tag, all, onX },
+          mobile,
+          signal,
+          redraw
+        );
+        made.stand(camera.aspect > 1.05);
         await place(made.group, room);
         if (signal.aborted) return;
         photos = made;
@@ -266,28 +284,27 @@ export const spin = (site: Site) => {
         if (!events.tickets.length) return;
         const { venues, next, favourite, openTicket: open } = words;
         const shows = words.shows.replace('{year}', events.tickets.at(-1)!.date.slice(0, 4));
-        const made = await ticketFloor(events, { shows, venues, next, favourite, open }, mobile);
-        made.group.visible = true;
-        await place(made.group, scene);
-        made.group.visible = false;
+        const made = await ticketBox(
+          events,
+          { shows, venues, next, favourite, open },
+          world.palette,
+          mobile
+        );
+        await place(made.group, room);
+        if (signal.aborted) return;
         tickets = made;
+        site.shade();
       })
     ]);
     built = true;
     redraw();
   };
 
-  const sweep = (delta: number) => {
-    if (!tickets?.settled || !mouse || !fresh || hand.busy || !enabled()) {
-      previous.set(0, 0, 0);
-      return;
-    }
-    fresh = false;
+  const pointed = (place: number) => {
+    const near = place > stopOf.events - 0.4 && place < stopOf.hobbies - 0.4;
+    if (!tickets || !mouse || !near || !enabled()) return -1;
     ray.setFromCamera(pointer, camera);
-    if (!ray.ray.intersectPlane(ground, touching)) return;
-    speed.copy(touching).sub(previous).divideScalar(Math.max(delta, 0.008)).clampLength(0, 3);
-    if (previous.lengthSq() && speed.length() > 0.02) tickets.push(touching, speed);
-    previous.copy(touching);
+    return tickets.at(ray);
   };
 
   return {
@@ -295,11 +312,6 @@ export const spin = (site: Site) => {
     build,
     get resting() {
       return resting && table.steady;
-    },
-    dressed({ model }: Target) {
-      if (model === 'photos') return photos ? photos.ready && !photos.moving : built;
-      if (model === 'events') return tickets ? tickets.settled : built;
-      return true;
     },
     update(delta: number, target: Target, reduced: boolean, outside: boolean) {
       home = !target.model;
@@ -311,13 +323,14 @@ export const spin = (site: Site) => {
       const pagesTurned = home
         ? album < 0.3
           ? 0
-          : album > stopOf.notes - stopOf.photos - 0.35
-            ? albumTurns + 1
-            : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (1.8 / (albumTurns - 1))))
+          : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (2.1 / (albumTurns - 1))))
         : target.model === 'photos'
           ? 3
           : 0;
-      const wantsTickets = home ? heading > stopOf.events - 0.55 : target.model === 'events';
+      const filed = home
+        ? clamp((heading - stopOf.events - 0.14) / 0.74, 0, 1)
+        : Number(target.model === 'events');
+      const albumAway = home && !table.leaping && Math.abs(album - 1.2) > 2.8;
       if (hand.open && (Math.abs(goal - place) > 0.12 || !outside || !home)) hand.drop();
       if (heading > 0.3 || target.model === 'projects') void screen?.load();
       if ((home && Math.abs(album - 1) < 2.6) || target.model === 'photos') photos?.ask();
@@ -339,14 +352,15 @@ export const spin = (site: Site) => {
         }
       }
       photos?.stand(camera.aspect > 1.05);
-      if (photos?.update(outside ? pagesTurned : 0, delta, reduced)) {
+      if (photos?.update(outside && !albumAway ? pagesTurned : 0, delta, reduced || albumAway)) {
         moving = true;
         site.shade();
       }
-      sweep(delta);
-      if (tickets?.update(outside && wantsTickets, delta, reduced)) {
-        moving = true;
-        if (tickets.landing || reduced) site.shade();
+      if (tickets?.update(outside ? filed : 0, outside ? pointed(place) : -1, delta, reduced)) {
+        moving = riffled = true;
+      } else if (riffled) {
+        riffled = false;
+        site.shade();
       }
       const atLaptop = outside && home && Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45);
       if (laptop?.update(atLaptop, delta, reduced)) moving = true;

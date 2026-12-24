@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDiorama } from '~/components/home/studio/diorama';
+import { createDiorama, type Diorama } from '~/components/home/studio/diorama';
 import { fitOut } from '~/components/home/studio/fit-out';
 import { createLens } from '~/components/home/studio/lens';
 import { frameShot, shot } from '~/components/home/studio/shots';
@@ -8,7 +8,8 @@ import { noteShelf } from '~/components/home/studio/things/note-shelf';
 import { lightLevel, readyFaces } from '~/components/home/studio/things/paper';
 import { photoAlbum } from '~/components/home/studio/things/photo-album';
 import { projectScreen } from '~/components/home/studio/things/project-screen';
-import { ticketFloor } from '~/components/home/studio/things/ticket-floor';
+import { hobbyLabels } from '~/components/home/studio/things/hobby-labels';
+import { ticketBox } from '~/components/home/studio/things/ticket-box';
 import { compass, modelView, models, type Model } from '~/components/home/studio/turn';
 import { createWorld } from '~/components/home/studio/world';
 
@@ -25,11 +26,17 @@ const camera = new THREE.PerspectiveCamera();
 const lens = createLens(renderer, camera, 4, world.dust);
 renderer.setDrawingBufferSize(...(sizeOf('projects') as [number, number]), 1);
 world.setLighting(false, false, false, true);
-await Promise.all([world.assemble(fitOut, lens.compile, () => {}), readyFaces()]);
+let diorama: Diorama | undefined;
+const open = async (part: THREE.Object3D) => {
+  diorama ??= await createDiorama(world, renderer, lens.compile);
+  diorama.adopt(part);
+};
+await Promise.all([world.assemble(fitOut, lens.compile, () => {}, open), readyFaces()]);
+await world.sharpen();
 for (let i = 0; i < 80 && !world.room.getObjectByName('Item cap'); i++)
   await new Promise((resolve) => setTimeout(resolve, 100));
 for (let i = 0; i < 80; i++) world.tick(0.05, 1, true, false, true, false);
-const model = await createDiorama(world, renderer, lens.compile);
+const model = diorama!;
 const [projects, pictures, events, shelf, now] = await Promise.all(
   ['projects', 'photos', 'events', 'shelf', 'now'].map(read)
 );
@@ -46,7 +53,7 @@ books.fit();
 world.room.add(books.group);
 const album = photoAlbum(
   pictures,
-  { photos: 'photos I took', all: 'All photos', onX: '' },
+  { photos: 'photos I took', tag: '#カメコしてみた', all: 'All photos', onX: '' },
   false,
   never,
   () => {}
@@ -56,7 +63,7 @@ album.update(3, 0, true);
 album.ask();
 world.room.add(album.group);
 while (!album.ready) await new Promise((resolve) => setTimeout(resolve, 100));
-const floor = await ticketFloor(
+const tickets = await ticketBox(
   events,
   {
     shows: 'shows since 2014',
@@ -65,9 +72,10 @@ const floor = await ticketFloor(
     favourite: '{count} times',
     open: ''
   },
+  world.palette,
   false
 );
-world.scene.add(floor.group);
+world.room.add(tickets.group, hobbyLabels('en', 'All hobbies', false).group);
 
 const take = (name: Model, night: boolean) => {
   const [width, height] = sizeOf(name);
@@ -76,7 +84,7 @@ const take = (name: Model, night: boolean) => {
   lightLevel.value = night ? 0.86 : 0.78;
   model.show(true);
   album.update(name === 'photos' ? 3 : 0, 1, true);
-  floor.update(name === 'events', 1, true);
+  tickets.update(Number(name === 'events'), -1, 1, true);
   world.tick(1, 1, true, false, true, false);
   const { yaw, pitch, reach, fov, aim, shift } = modelView(
     name,

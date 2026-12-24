@@ -8,17 +8,18 @@ import type { RoomFeed, SpinWords } from './studio/spin';
 import type { Target } from './studio/turn';
 
 const wordsLeave = 380;
-const pictureTakes = 2500;
 
 const signWords = ({ dataset }: HTMLElement): SpinWords => ({
   projects: dataset.signProjects ?? '',
   photos: dataset.signPhotos ?? '',
+  photoTag: dataset.signPhotoTag ?? '',
   allPhotos: dataset.signAllPhotos ?? '',
   shows: dataset.signShows ?? '',
   venues: dataset.signVenues ?? '',
   next: dataset.signNext ?? '',
   favourite: dataset.signFavourite ?? '',
   shelf: dataset.signShelf ?? '',
+  allHobbies: dataset.signAllHobbies ?? '',
   present: dataset.signPresent ?? '',
   onX: dataset.signOnX ?? '',
   openNote: dataset.signOpenNote ?? '',
@@ -68,8 +69,13 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     wait(false);
     delete root.dataset.roomLive;
     root.toggleAttribute('data-room-refused', asked);
+    showStills();
     status.textContent = root.dataset.roomError ?? '';
   };
+  const showStills = () =>
+    document
+      .querySelectorAll<HTMLTemplateElement>('template[data-still]')
+      .forEach((still) => still.replaceWith(still.content.cloneNode(true)));
   const goLive = () => {
     if (root.dataset.roomPage === 'home') root.dataset.roomLive = '';
   };
@@ -89,7 +95,9 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (runtime || starting || broken) return;
     starting = true;
     status.textContent = root.dataset.roomLoading ?? '';
-    fetchEarly(window.matchMedia('(pointer: coarse)').matches);
+    const code = Promise.all([import('./room-runtime'), import('./studio/indoors')]);
+    code.catch(() => undefined);
+    fetchEarly();
     const able = readsRoomPictures();
     const feed: RoomFeed = {
       projects: load('projects'),
@@ -100,7 +108,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       latest: () => load('now', 1)
     };
     try {
-      const { initRoom } = await import('./room-runtime');
+      const [{ initRoom }] = await code;
       if (!(await able)) throw new Error('This browser cannot read AVIF pictures');
       if (life.signal.aborted) return;
       runtime = initRoom(root, false, {
@@ -197,14 +205,10 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (!traversing) home?.seek();
     traversing = false;
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
-    if (slow || !(content || (dock && desk))) return;
-    const picture = content?.querySelector<HTMLImageElement>('[data-front-still]');
-    if (!picture || runtime) return begin(content ? 0 : 1200);
-    const { signal } = visitLife;
-    void Promise.race([
-      picture.decode().catch(() => undefined),
-      new Promise((resolve) => setTimeout(resolve, pictureTakes))
-    ]).then(() => signal.aborted || begin(0));
+    const wanted = content || (dock && desk);
+    if (runtime && !broken) return;
+    if (broken || slow || !wanted) return showStills();
+    begin(0);
   };
   window.addEventListener('pageshow', ({ persisted }) => persisted && arrive(), {
     signal: life.signal

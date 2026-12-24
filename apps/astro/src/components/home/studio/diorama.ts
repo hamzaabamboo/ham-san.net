@@ -44,24 +44,30 @@ export const createDiorama = async (
   compile: Compile
 ) => {
   const { scene, room } = world;
-  room.updateMatrixWorld(true);
-  const shell = room.getObjectByName('Room')!;
-  const hidden = new Set<THREE.Object3D>(
-    shell.children.filter(({ name }) => !['Floor', 'Window wall', 'Entry'].includes(name))
-  );
-  scene.traverse((object) => {
-    if (object.name === 'Penlight halos') return;
-    const drawn = object instanceof THREE.Mesh && !Array.isArray(object.material);
-    if (
-      away.has(object.name) ||
-      object instanceof THREE.Points ||
-      (drawn &&
-        object.material instanceof THREE.ShaderMaterial &&
-        !['key', 'steady'].includes(object.material.name) &&
-        !object.layers.isEnabled(1))
-    )
-      hidden.add(object);
-  });
+  const hidden = new Set<THREE.Object3D>();
+  let shown: Map<THREE.Object3D, boolean> | undefined;
+  let before = '';
+  const hide = (object: THREE.Object3D) => {
+    if (hidden.has(object)) return;
+    hidden.add(object);
+    if (!shown) return;
+    shown.set(object, object.visible);
+    object.visible = false;
+  };
+  const hideBackdrop = (part: THREE.Object3D) =>
+    part.traverse((object) => {
+      if (object.name === 'Penlight halos') return;
+      const drawn = object instanceof THREE.Mesh && !Array.isArray(object.material);
+      if (
+        away.has(object.name) ||
+        object instanceof THREE.Points ||
+        (drawn &&
+          object.material instanceof THREE.ShaderMaterial &&
+          !['key', 'steady'].includes(object.material.name) &&
+          !object.layers.isEnabled(1))
+      )
+        hide(object);
+    });
 
   const hung: Hung[] = [];
   const known = new Set<THREE.Object3D>();
@@ -93,29 +99,30 @@ export const createDiorama = async (
   const fold = (object: THREE.Object3D | undefined, side: Wall) => {
     if (object) sheets.push({ object, side, y: object.position.y, tall: object.scale.y });
   };
-  fold(room.getObjectByName('Window wall'), 'window');
-  fold(room.getObjectByName('Entry'), 'door');
-  for (const wing of ['Desk side', 'Shelf side'])
-    for (const child of room.getObjectByName(wing)?.children ?? [])
-      if (child instanceof THREE.Mesh && !child.name && !hidden.has(child)) fold(child, 'window');
-  const gather = () => {
-    for (const wing of ['Desk side', 'Shelf side'])
-      for (const child of room.getObjectByName(wing)?.children ?? []) {
-        if (child === shell || (child instanceof THREE.Mesh && !child.name)) continue;
-        if (child.name === 'Wall prints')
-          child.children.forEach((print, index) => {
-            if (index) hang(print, true);
-            else {
-              deskWall.add(print.name);
-              hang(print);
-            }
-          });
-        else hang(child);
-      }
+  const adopt = (part: THREE.Object3D) => {
+    const shell = part.getObjectByName('Room');
+    shell?.children
+      .filter(({ name }) => !['Floor', 'Window wall', 'Entry'].includes(name))
+      .forEach(hide);
+    hideBackdrop(part);
+    fold(part.getObjectByName('Window wall'), 'window');
+    fold(part.getObjectByName('Entry'), 'door');
+    for (const child of part.children) {
+      if (child === shell || hidden.has(child)) continue;
+      if (child instanceof THREE.Mesh && !child.name) fold(child, 'window');
+      else if (child.name === 'Wall prints')
+        child.children.forEach((print, index) => {
+          if (!index) deskWall.add(print.name);
+          hang(print, Boolean(index));
+        });
+      else hang(child);
+    }
+    before = '';
+  };
+  const gather = () =>
     room.children
       .filter(({ name }) => name.startsWith('Item ') || name === 'Note shelf')
       .forEach((child) => hang(child));
-  };
 
   const stand = new THREE.Group();
   stand.name = 'Diorama';
@@ -136,6 +143,7 @@ export const createDiorama = async (
   };
   const [slab, desk, shelf, door] = [solid(lip), solid(plaster), solid(plaster), solid(plaster)];
   await compile(stand, scene);
+  scene.children.filter((child) => child !== room).forEach(hideBackdrop);
   scene.add(stand);
 
   const key = scene.children.find(
@@ -150,10 +158,8 @@ export const createDiorama = async (
     top: reach.top,
     far: reach.far
   };
-  let shown: Map<THREE.Object3D, boolean> | undefined;
   let backdrop: THREE.Scene['background'] = null;
   let levels = { key: 0, lamps: [0], air: 0 };
-  let before = '';
 
   const aimShadow = (area: typeof narrow) => {
     Object.assign(reach, area);
@@ -162,6 +168,7 @@ export const createDiorama = async (
   };
 
   const model = {
+    adopt,
     get on() {
       return Boolean(shown);
     },
@@ -241,7 +248,7 @@ export const createDiorama = async (
   };
   world.keepWhole((change) => {
     if (!shown) return change();
-    const extras = ['Photo album', 'Ticket floor'].flatMap((name) => {
+    const extras = ['Photo album', 'Ticket box'].flatMap((name) => {
       const group = scene.getObjectByName(name);
       return group?.visible ? [group] : [];
     });

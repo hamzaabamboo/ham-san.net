@@ -3,7 +3,7 @@ import type { RoomPhoto } from '~/utils/room-things';
 import {
   blue,
   clamp,
-  cream,
+  dice,
   face,
   fetchPicture,
   ink,
@@ -14,396 +14,285 @@ import {
   type Card,
   type Pen
 } from './paper';
-import { arrange, type Print } from './album-page';
+import { deal, paintGloss, paintPage, pick, type Page } from './album-page';
+import { binding, book, cloth, cover, leaves, page as size, weave } from './album-book';
+import { paintCover, paintLining } from './album-cover';
 
-const leaves = 8;
-const side = 0.32;
-const cover = { wide: side * 1.03, tall: side * 1.05, thick: 0.005 };
-const gap = 0.0012;
-const bends = 14;
-const turnTime = 0.75;
-const paper = '#f7eddb';
-export const albumAt = { x: 0.75, z: 1, side };
+const turnTime = 0.9;
+const slideTime = 0.8;
+const leaning = 1.31;
+const shelf = 1.412;
+const lidRoom = book.across + 0.02;
 export const albumTurns = leaves + 1;
+export const albumSpot = (landscape: boolean) =>
+  landscape ? { x: 0.79, z: shelf - book.along / 2 } : { x: 0.47, z: shelf - lidRoom };
 
-type Post = { photos: RoomPhoto[] };
-type Face = {
-  post?: Post;
-  prints: Print[];
-  map: THREE.Texture;
+type Sheet = {
   look: THREE.MeshStandardMaterial;
-  asked: boolean;
+  page?: Page;
+  own?: { map: THREE.CanvasTexture; gloss: THREE.CanvasTexture };
   ready: boolean;
   pictures: Map<number, ImageBitmap>;
   lifted: Set<number>;
 };
-type Leaf = {
-  front: THREE.Mesh;
-  back: THREE.Mesh;
-  faces: [Face, Face];
-  place: THREE.BufferAttribute;
-  lean: THREE.BufferAttribute;
-};
-export type AlbumWords = { photos: string; all: string; onX: string };
-export type AlbumHit = { sign: true } | { sign: false; face: Face; print: number; left: boolean };
+export type AlbumWords = { photos: string; tag: string; all: string; onX: string };
+export type AlbumHit = { sign: true } | { sign: false; at: number; print: number };
 
-const groupPosts = (photos: RoomPhoto[]) => {
-  const posts: Post[] = [];
-  for (const photo of photos) {
-    const latest = posts.at(-1);
-    if (latest?.photos[0].url === photo.url && latest.photos.length < 4) latest.photos.push(photo);
-    else posts.push({ photos: [photo] });
+const source = (src: string, name: string) => `${src}?format=webp&name=${name}`;
+
+const blackCard = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const pen = canvas.getContext('2d')!;
+  pen.fillStyle = '#2b231c';
+  pen.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const light = dice(i + 5) > 0.5;
+    pen.fillStyle = light ? 'rgb(255 236 210 / .045)' : 'rgb(0 0 0 / .1)';
+    pen.fillRect(dice(i) * 256, dice(i + 0.5) * 256, 1 + dice(i + 9) * 3, 1);
   }
-  return posts;
-};
-
-const varied = (posts: Post[], count: number) => {
-  const seen = new Set<string>();
-  const [first, rest]: Post[][] = [[], []];
-  for (const post of posts) {
-    const { name, event } = post.photos[0];
-    const fresh = !seen.has(name) || !seen.has(event);
-    (fresh ? first : rest).push(post);
-    seen.add(name).add(event);
-  }
-  return [...first, ...rest].slice(0, count);
-};
-
-const source = (src: string, size: string) => `${src}?format=webp&name=${size}`;
-
-const leafShape = (flip: boolean) => {
-  const geometry = new THREE.BufferGeometry();
-  const spots = (bends + 1) * 2;
-  const uv = new Float32Array(spots * 2);
-  const index: number[] = [];
-  for (let i = 0; i <= bends; i++)
-    for (let row = 0; row < 2; row++) {
-      const across = i / bends;
-      uv.set([flip ? 1 - across : across, row], (i * 2 + row) * 2);
-      if (i < bends && !row) {
-        const [a, b, c, d] = [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 3];
-        index.push(a, c, b, b, c, d);
-      }
-    }
-  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geometry.setIndex(index);
-  return geometry;
+  return canvas;
 };
 
 export const photoAlbum = (
   photos: RoomPhoto[],
-  { photos: caption, all, onX }: AlbumWords,
+  words: AlbumWords,
   small: boolean,
   signal: AbortSignal,
   changed: () => void
 ) => {
-  const size = small ? 768 : 1024;
-  const posts = varied(groupPosts(photos), leaves * 2);
+  const fine = small ? 2300 : 3900;
+  const chosen = pick(photos, leaves * 2 + 1);
+  const [front] = (chosen.find((post) => post.photos.length > 1) ?? chosen[0]).photos;
+  const years = photos.map(({ date }) => date.slice(0, 4)).filter(Boolean);
+  const [from, to] = [
+    years.reduce((a, b) => (a < b ? a : b)),
+    years.reduce((a, b) => (a > b ? a : b))
+  ];
   const group = new THREE.Group();
   group.name = 'Photo album';
   group.userData.roomTarget = 'photos';
-  group.position.set(albumAt.x, 0.001, albumAt.z);
   let turned = false;
+  let placed = false;
+  let laid = 0;
 
-  const upright = (pen: Pen, draw: () => void) => {
-    pen.save();
-    if (turned) {
-      pen.translate(0, size);
-      pen.rotate(-Math.PI / 2);
-    }
-    draw();
-    pen.restore();
-  };
   const penOf = (map: THREE.Texture) => (map.image as HTMLCanvasElement).getContext('2d')!;
-  const lit = (map: THREE.Texture, which: THREE.Side) =>
-    new THREE.MeshStandardMaterial({
-      map,
-      side: which,
-      roughness: 0.78,
-      emissive: 0xffffff,
-      emissiveMap: map,
-      emissiveIntensity: 0.22
-    });
-
-  const paint = (page: Face) => {
-    const pen = penOf(page.map);
-    upright(pen, () => {
-      pen.fillStyle = paper;
-      pen.fillRect(0, 0, size, size);
-      if (!page.post) return;
-      page.prints.forEach(({ x, y, w, h, tilt }, i) => {
-        const picture = page.pictures.get(i);
-        pen.save();
-        pen.translate((x + w / 2) * size, (y + h / 2) * size);
-        pen.rotate(tilt);
-        const [across, down] = [w * size, h * size];
-        const rim = size * 0.011;
-        if (page.lifted.has(i) || !picture) {
-          pen.strokeStyle = 'rgb(23 19 10 / .16)';
-          pen.lineWidth = size * 0.003;
-          pen.strokeRect(-across / 2, -down / 2, across, down);
-        } else {
-          pen.shadowColor = 'rgb(40 24 8 / .38)';
-          pen.shadowBlur = size * 0.014;
-          pen.shadowOffsetY = size * 0.005;
-          pen.fillStyle = white;
-          pen.fillRect(-across / 2, -down / 2, across, down);
-          pen.shadowColor = 'transparent';
-          const ratio = page.post!.photos[i].ratio;
-          const wide = Math.min(across - rim * 2, (down - rim * 2) * ratio);
-          pen.drawImage(picture, -wide / 2, -wide / ratio / 2, wide, wide / ratio);
-        }
-        pen.restore();
-      });
-      const [{ name, event, date }] = page.post.photos;
-      const [edge, inner] = [size * 0.07, size * 0.86];
-      pen.fillStyle = ink;
-      face(pen, size * 0.034, 800, 0.02);
-      pen.fillText(name, edge, size * 0.885, inner * 0.7);
-      face(pen, size * 0.026, 700);
-      pen.textAlign = 'right';
-      pen.fillText(date.replaceAll('-', '.'), size - edge, size * 0.885);
-      pen.textAlign = 'left';
-      face(pen, size * 0.026, 500);
-      const [line] = wrap(pen, event, inner, 1);
-      pen.fillText(line ?? '', edge, size * 0.93, inner);
-    });
-    page.map.needsUpdate = true;
-    changed();
-  };
-  const blank = (post: Post | undefined, which: THREE.Side): Face => {
-    const map = sheet(size, size, () => {});
-    const page: Face = {
-      post,
-      prints: post ? arrange(post.photos.map(({ ratio }) => ratio)) : [],
-      map,
-      look: lit(map, which),
-      asked: false,
+  const canvasOf = (across: number, along: number, scale: number) =>
+    sheet(Math.round(across * scale), Math.round(along * scale), () => {});
+  const fibre = blackCard();
+  const card = document.createElement('canvas').getContext('2d')!.createPattern(fibre, 'repeat')!;
+  const plainMap = sheet(256, 256, (pen) => pen.drawImage(fibre, 0, 0));
+  const plainGloss = sheet(4, 4, (pen) => {
+    pen.fillStyle = '#fff';
+    pen.fillRect(0, 0, 4, 4);
+  });
+  plainGloss.colorSpace = THREE.NoColorSpace;
+  const sheets = Array.from(
+    { length: leaves * 2 },
+    (): Sheet => ({
+      look: new THREE.MeshStandardMaterial({
+        map: plainMap,
+        roughness: 0.94,
+        roughnessMap: plainGloss,
+        emissive: 0xffffff,
+        emissiveMap: plainMap,
+        emissiveIntensity: 0.2
+      }),
       ready: false,
       pictures: new Map(),
       lifted: new Set()
-    };
-    return page;
+    })
+  );
+
+  const threads = weave(small ? 256 : 512, 72);
+  const lid = canvasOf(cover.across, cover.along, fine * 0.7);
+  const [opening, closing] = [0, 1].map(() => canvasOf(cover.across, cover.along, fine * 0.5));
+  const printed = (map: THREE.Texture, roughness: number) =>
+    new THREE.MeshStandardMaterial({ map, roughness });
+  const parts = binding({
+    blue: cloth(threads, new THREE.Color(blue).getHex()),
+    linen: cloth(threads, 0xe6d3b1),
+    edge: new THREE.MeshStandardMaterial({ color: 0xf3e6cf, roughness: 0.95 }),
+    lid: printed(lid, 0.9),
+    opening: printed(opening, 0.85),
+    closing: printed(closing, 0.85),
+    faces: Array.from({ length: leaves }, (_, n) => [sheets[n * 2].look, sheets[n * 2 + 1].look])
+  });
+  group.add(parts.group);
+
+  let frontPicture: ImageBitmap | undefined;
+  const paintBoards = () => {
+    const shown = { fine: fine * 0.7, turned, threads, caption: words.photos };
+    paintCover(penOf(lid), {
+      ...shown,
+      count: String(photos.length),
+      ratio: front.ratio,
+      picture: frontPicture
+    });
+    const lined = { fine: fine * 0.5, turned };
+    const span = from === to ? from : `${from}–${to}`;
+    paintLining(penOf(opening), { ...lined, words: [words.tag, span], sign: false });
+    paintLining(penOf(closing), { ...lined, words: [words.all], sign: true });
+    lid.needsUpdate = opening.needsUpdate = closing.needsUpdate = true;
+    changed();
   };
-  const load = async (page: Face) => {
-    if (page.asked) return;
-    page.asked = true;
-    paint(page);
-    await Promise.all(
-      (page.post?.photos ?? []).map(async ({ src }, i) => {
-        const picture = await fetchPicture(source(src, 'small'), signal).catch(() => undefined);
-        if (signal.aborted) return picture?.close();
-        if (picture) page.pictures.set(i, picture);
-      })
+
+  const paint = (page: Sheet) => {
+    if (!page.own) return;
+    const { pictures, lifted } = page;
+    const back = sheets.indexOf(page) % 2 === 1;
+    paintPage(penOf(page.own.map), page.page, { fine, turned, back, card, pictures, lifted });
+    page.own.map.needsUpdate = true;
+    changed();
+  };
+  const dress = ({ look }: Sheet, map: THREE.Texture, gloss: THREE.Texture) => {
+    look.map = look.emissiveMap = map;
+    look.roughnessMap = gloss;
+  };
+  const release = (page: Sheet) => {
+    dress(page, plainMap, plainGloss);
+    page.own?.map.dispose();
+    page.own?.gloss.dispose();
+    page.own = undefined;
+    page.ready = false;
+    page.pictures.forEach((picture) => picture.close());
+    page.pictures.clear();
+  };
+  const load = async (page: Sheet) => {
+    if (page.own || !page.page) return;
+    const own = {
+      map: canvasOf(size.across, size.along, fine),
+      gloss: canvasOf(size.across, size.along, 500)
+    };
+    own.gloss.colorSpace = THREE.NoColorSpace;
+    paintGloss(penOf(own.gloss), page.page, 500, turned);
+    page.own = own;
+    const pictures = await Promise.all(
+      page.page.photos.map(({ src }) =>
+        fetchPicture(source(src, small ? 'small' : 'medium'), signal).catch(() => undefined)
+      )
     );
-    if (signal.aborted) return;
+    if (signal.aborted || page.own !== own) return pictures.forEach((picture) => picture?.close());
+    pictures.forEach((picture, i) => picture && page.pictures.set(i, picture));
+    dress(page, own.map, own.gloss);
     page.ready = true;
     paint(page);
   };
 
-  const pages = Array.from({ length: leaves }, (_, i): Leaf => {
-    const faces: Leaf['faces'] = [
-      blank(posts[i * 2], THREE.FrontSide),
-      blank(posts[i * 2 + 1], THREE.BackSide)
-    ];
-    const place = new THREE.BufferAttribute(new Float32Array((bends + 1) * 6), 3);
-    const lean = new THREE.BufferAttribute(new Float32Array((bends + 1) * 6), 3);
-    const [front, back] = faces.map((page, which) => {
-      const shape = leafShape(Boolean(which));
-      shape.setAttribute('position', place);
-      shape.setAttribute('normal', lean);
-      const mesh = new THREE.Mesh(shape, page.look);
-      mesh.frustumCulled = false;
-      mesh.receiveShadow = true;
-      mesh.castShadow = !which;
-      group.add(mesh);
-      return mesh;
-    });
-    return { front, back, faces, place, lean };
-  });
-
-  const cloth = new THREE.MeshStandardMaterial({ color: blue, roughness: 0.85 });
-  const block = new THREE.BoxGeometry(cover.wide, cover.thick, cover.tall).translate(
-    cover.wide / 2,
-    0,
-    0
-  );
-  const art = sheet(size, size, () => {});
-  const inside = sheet(size, size, () => {});
-  const emboss = (map: THREE.Texture, big: string, small: string) => {
-    const pen = penOf(map);
-    upright(pen, () => {
-      pen.fillStyle = blue;
-      pen.fillRect(0, 0, size, size);
-      pen.fillStyle = cream;
-      face(pen, size * 0.34, 800, 0.055);
-      if (big) pen.fillText(big, size * 0.08, size * 0.42, size * 0.84);
-      face(pen, size * (big ? 0.105 : 0.15), 800, 0.03);
-      wrap(pen, small, size * 0.84, 2).forEach((line, i) =>
-        pen.fillText(line, size * 0.088, size * ((big ? 0.58 : 0.48) + i * 0.15), size * 0.84)
-      );
-    });
-    map.needsUpdate = true;
-  };
-  const signs = () => {
-    emboss(art, String(photos.length), caption);
-    emboss(inside, '', all);
-  };
-  signs();
-  const board = (top: THREE.Texture | undefined) => {
-    const mesh = new THREE.Mesh(
-      block,
-      [0, 1, 2, 3, 4, 5].map((i) => (i === 2 && top ? lit(top, THREE.FrontSide) : cloth))
-    );
-    mesh.castShadow = mesh.receiveShadow = true;
-    group.add(mesh);
-    return mesh;
-  };
-  const [lid, base] = [board(art), board(inside)];
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.003, cover.tall), cloth);
-  spine.position.y = 0.0016;
-  spine.receiveShadow = true;
-  group.add(spine);
-
-  const bottom = cover.thick + 0.001;
-  const edges = new THREE.MeshStandardMaterial({ color: 0xefe3cd, roughness: 0.95 });
-  const [unread, read] = [1, -1].map((way) => {
-    const pile = new THREE.Mesh(
-      new THREE.BoxGeometry(side * 0.995, 1, side * 0.99).translate((way * side) / 2, 0.5, 0),
-      edges
-    );
-    pile.position.y = bottom;
-    pile.castShadow = pile.receiveShadow = true;
-    group.add(pile);
-    return pile;
-  });
-
-  const total = leaves + 2;
-  const turns = Array.from({ length: total }, () => 0);
-  let laid = '';
-
-  const lay = (leaf: Leaf, i: number, t: number) => {
-    const rest = THREE.MathUtils.lerp(
-      bottom + (leaves - i) * gap,
-      bottom + (i + 1) * gap,
-      smootherstep(t, 0, 1)
-    );
-    let [x, y] = [0, rest];
-    for (let k = 0; k <= bends; k++) {
-      const u = k / bends;
-      const angle = Math.PI * smootherstep(clamp(t * 1.32 - 0.32 * (1 - u), 0, 1), 0, 1);
-      if (k) {
-        x += (Math.cos(angle) * side) / bends;
-        y += (Math.sin(angle) * side) / bends;
-      }
-      for (let row = 0; row < 2; row++) {
-        leaf.place.setXYZ(k * 2 + row, x, y, side * (row ? -0.5 : 0.5));
-        leaf.lean.setXYZ(k * 2 + row, -Math.sin(angle), Math.cos(angle), 0);
-      }
-    }
-    leaf.place.needsUpdate = leaf.lean.needsUpdate = true;
-  };
-  const swing = (mesh: THREE.Mesh, t: number, from: number, to: number) => {
-    const share = smootherstep(t, 0, 1);
-    mesh.rotation.z = Math.PI * share;
-    mesh.position.y = THREE.MathUtils.lerp(from, to, share) + Math.sin(Math.PI * share) * 0.002;
-  };
+  const turns = Array.from({ length: albumTurns }, () => 0);
   const settle = () => {
-    pages.forEach((leaf, i) => lay(leaf, i, turns[i + 1]));
-    const inside = turns.slice(1, -1);
-    const waiting = inside.filter((t) => t === 0).length;
-    const done = inside.filter((t) => t === 1).length;
-    unread.scale.y = Math.max(0.0002, (waiting - 0.5) * gap);
-    read.scale.y = Math.max(0.0002, (done - 0.5) * gap);
-    unread.visible = turns[total - 1] === 0;
-    read.visible = turns[0] === 1;
-    const half = cover.thick / 2;
-    swing(lid, turns[0], bottom + (leaves + 1) * gap + half, half);
-    swing(base, turns[total - 1], half, bottom + (leaves + 1) * gap + half);
+    parts.lay(turns);
+    const share = smootherstep(laid, 0, 1);
+    const angle = leaning * (1 - share);
+    const deep = turned ? book.across : book.along;
+    const foot = shelf - deep * Math.cos(angle) - (turned ? lidRoom * share : 0);
+    group.position.set(albumSpot(!turned).x, 0.0008, foot);
+    group.rotation.x = -angle;
+    group.updateMatrixWorld(true);
   };
-  settle();
 
-  const top = () => turns.filter((t) => t > 0.5).length;
-  const near = () => {
-    const open = top() - 1;
-    return pages.filter((_, i) => i >= open - 1 && i <= open + 2);
+  const opened = () => turns.filter((t) => t > 0.5).length;
+  const facing = () => {
+    const right = (opened() - 1) * 2;
+    return [sheets[right - 1], sheets[right]].filter((page) => !!page);
   };
-  const shown = () => {
-    const open = top() - 1;
-    return [pages[open - 1]?.faces[1], pages[open]?.faces[0]].filter((page) => !!page);
-  };
+
+  void fetchPicture(source(front.src, 'small'), signal)
+    .then((picture) => {
+      frontPicture = picture;
+      paintBoards();
+    })
+    .catch(() => undefined);
 
   return {
     group,
     ask() {
-      near().forEach((leaf) => leaf.faces.forEach((page) => void load(page)));
+      const right = Math.max(0, (opened() - 1) * 2);
+      sheets.forEach((page, at) => {
+        if (at >= right - 3 && at <= right + 4) void load(page);
+        else if (page.ready && (at < right - 5 || at > right + 6)) release(page);
+      });
     },
     get ready() {
-      return shown().every((page) => page.ready);
+      return facing().every((page) => page.ready || !page.page);
     },
     get moving() {
-      return turns.some((t) => t > 0 && t < 1);
+      return (laid > 0 && laid < 1) || turns.some((t) => t > 0 && t < 1);
     },
     stand(landscape: boolean) {
-      if (turned === !landscape && laid) return;
+      if (placed && turned === !landscape) return;
+      placed = true;
       turned = !landscape;
-      laid = String(turned);
-      group.rotation.y = Math.PI + (turned ? -Math.PI / 2 : 0);
-      group.updateMatrixWorld(true);
-      signs();
-      pages.forEach((leaf) => leaf.faces.forEach((page) => page.asked && paint(page)));
+      parts.group.rotation.y = turned ? Math.PI / 2 : Math.PI;
+      parts.group.position.z = turned ? book.across : book.along / 2;
+      const dealt = deal(chosen, sheets.length, turned);
+      sheets.forEach((page, at) => {
+        release(page);
+        page.page = dealt[at];
+      });
+      paintBoards();
+      settle();
     },
-    update(goal: number, delta: number, reduced: boolean) {
+    update(goal: number, delta: number, instant: boolean) {
       let moved = false;
-      for (let i = 0; i < total; i++) {
+      const flat = goal > 0 || turns[0] > 0;
+      const now = instant
+        ? Number(goal > 0)
+        : clamp(laid + (flat ? delta : -delta) / slideTime, 0, 1);
+      if (now !== laid) {
+        laid = now;
+        moved = true;
+      }
+      for (let i = 0; i < albumTurns; i++) {
         const on = i < goal;
         if (turns[i] === Number(on)) continue;
-        const before = on ? turns[i - 1] : 1 - (turns[i + 1] ?? 0);
-        if (!reduced && before !== undefined && before < 0.22) continue;
-        turns[i] = reduced ? Number(on) : clamp(turns[i] + (on ? delta : -delta) / turnTime, 0, 1);
+        const before = on ? (turns[i - 1] ?? (laid - 0.72) * 2) : 1 - (turns[i + 1] ?? 0);
+        if (!instant && before < 0.22) continue;
+        turns[i] = instant ? Number(on) : clamp(turns[i] + (on ? delta : -delta) / turnTime, 0, 1);
         moved = true;
       }
       if (moved) settle();
       return moved;
     },
     find(ray: THREE.Raycaster): AlbumHit | undefined {
-      const open = top() - 1;
-      if (open < 0) return ray.intersectObject(lid, false).length ? { sign: true } : undefined;
-      if (open > leaves)
-        return ray.intersectObject(base, false).length ? { sign: true } : undefined;
-      for (const [leaf, which] of [
-        [pages[open], 0],
-        [pages[open - 1], 1]
-      ] as const) {
-        if (!leaf) continue;
-        const [hit] = ray.intersectObject(which ? leaf.back : leaf.front, false);
+      const open = opened();
+      if (!open) return ray.intersectObject(parts.lid, false).length ? { sign: true } : undefined;
+      for (const [n, back] of [
+        [open - 1, 0],
+        [open - 2, 1]
+      ]) {
+        const mesh = parts.leaves[n];
+        const hit =
+          mesh &&
+          ray.intersectObject(mesh, false).find((touch) => touch.face?.materialIndex === back);
         if (!hit?.uv) continue;
+        const at = n * 2 + back;
+        const { page, pictures, lifted } = sheets[at];
         const [px, py] = [hit.uv.x, 1 - hit.uv.y];
-        const [x, y] = turned ? [1 - py, px] : [px, py];
-        const page = leaf.faces[which];
-        const print = page.prints.findIndex(
+        const [x, y] = turned
+          ? [(1 - py) * size.along, px * size.across]
+          : [px * size.across, py * size.along];
+        const print = (page?.prints ?? []).findIndex(
           (spot) => x >= spot.x && x <= spot.x + spot.w && y >= spot.y && y <= spot.y + spot.h
         );
-        if (print >= 0 && page.pictures.has(print) && !page.lifted.has(print))
-          return { sign: false, face: page, print, left: Boolean(which) };
+        if (print >= 0 && pictures.has(print) && !lifted.has(print))
+          return { sign: false, at, print };
         return;
       }
-      return open === leaves && ray.intersectObject(base, false).length
+      return open === albumTurns && ray.intersectObject(parts.base, false).length
         ? { sign: true }
         : undefined;
     },
-    take(
-      { face: page, print, left }: Extract<AlbumHit, { sign: false }>,
-      sharper: () => void
-    ): Card {
-      const { name, event, date, url, src, ratio } = page.post!.photos[print];
-      const { x, y, w, h, tilt } = page.prints[print];
+    take({ at, print }: Extract<AlbumHit, { sign: false }>, sharper: () => void): Card {
+      const held = sheets[at];
+      const { name, event, date, url, src, ratio } = held.page!.photos[print];
+      const { x, y, w, h, tilt } = held.page!.prints[print];
       const width = ratio > 1.1 ? 1300 : 900;
       const edge = width * 0.045;
       const inner = width - edge * 2;
       const down = Math.round(inner / ratio);
       const height = Math.round(down + edge + 250);
-      const map = sheet(width, height, (pen) => {
+      const map = sheet(width, height, (pen: Pen) => {
         pen.fillStyle = white;
         pen.fillRect(0, 0, width, height);
         pen.fillStyle = ink;
@@ -415,10 +304,10 @@ export const photoAlbum = (
         pen.fillText(date.replaceAll('-', '.'), width - edge, line);
         pen.textAlign = 'left';
         for (const row of wrap(pen, event, inner, 2)) pen.fillText(row, edge, (line += 44), inner);
-        const link = pen.measureText(onX).width;
-        pen.fillText(onX, edge, height - 34);
+        const link = pen.measureText(words.onX).width;
+        pen.fillText(words.onX, edge, height - 34);
         pen.fillRect(edge, height - 27, link, 3);
-        pen.drawImage(page.pictures.get(print)!, edge, edge, inner, down);
+        pen.drawImage(held.pictures.get(print)!, edge, edge, inner, down);
       });
       void fetchPicture(source(src, 'medium'), signal)
         .then((picture) => {
@@ -428,38 +317,37 @@ export const photoAlbum = (
           sharper();
         })
         .catch(() => undefined);
-      const [across, along] = [(x + w / 2 - (left ? 1 : 0)) * side, (y + h / 2 - 0.5) * side];
-      const spot = turned
-        ? new THREE.Vector3((y + h / 2 - (left ? 1 : 0)) * side, 0, (0.5 - x - w / 2) * side)
-        : new THREE.Vector3(across, 0, along);
-      spot.y = bottom + leaves * gap + 0.002;
+      const [cx, cy] = [x + w / 2, y + h / 2];
+      const [px, py] = turned
+        ? [cy / size.across, 1 - cx / size.along]
+        : [cx / size.across, cy / size.along];
+      const spot = parts.spot(at >> 1, Boolean(at % 2), px, py);
       group.updateMatrixWorld(true);
-      const from = group.matrixWorld
+      const start = parts.group.matrixWorld
         .clone()
         .multiply(new THREE.Matrix4().makeTranslation(spot))
         .multiply(new THREE.Matrix4().makeRotationY((turned ? Math.PI / 2 : 0) - tilt))
         .multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2))
-        .multiply(new THREE.Matrix4().makeScale(w * side, h * side, 1));
+        .multiply(new THREE.Matrix4().makeScale(w, h, 1));
       return {
         key: url + print,
         map,
         width,
         height,
         thick: 0.004,
-        from,
+        from: start,
         href: url,
         away: true,
         hide(on) {
-          if (on) page.lifted.add(print);
-          else page.lifted.delete(print);
-          paint(page);
+          if (on) held.lifted.add(print);
+          else held.lifted.delete(print);
+          paint(held);
         }
       };
     },
     dispose() {
-      pages.forEach((leaf) =>
-        leaf.faces.forEach((page) => page.pictures.forEach((picture) => picture.close()))
-      );
+      sheets.forEach(({ pictures }) => pictures.forEach((picture) => picture.close()));
+      frontPicture?.close();
     }
   };
 };

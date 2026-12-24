@@ -6,7 +6,7 @@ import { keyboard as buildKeyboard } from './keyboard';
 import { floorplan } from './floorplan';
 import { motes } from './motes';
 import { discard } from './discard';
-import type { Ambience, Compile, fitOut } from './fit-out';
+import type { Ambience, Compile, fitOut, Opened } from './fit-out';
 
 export type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 export type Navigation = {
@@ -39,12 +39,14 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
     opener: opener.root,
     keyboard,
     dust,
+    palette: surfaces.palette,
     navigation: floorplan,
-    async assemble(fit: typeof fitOut, compile: Compile, changed: () => void) {
+    async assemble(fit: typeof fitOut, compile: Compile, changed: () => void, opened?: Opened) {
       indoors = fit({ scene, room, opener: opener.root, renderer, mobile, surfaces });
       indoors.set(ambience);
-      await indoors.build(compile, changed);
+      await indoors.build(compile, changed, opened);
     },
+    sharpen: surfaces.sharpen,
     setLighting(night: boolean, left: boolean, right: boolean, open: boolean) {
       ambience = { night, left, right, open };
       whole(() => {

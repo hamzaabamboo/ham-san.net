@@ -9,6 +9,7 @@ import { pointedHat } from './hat';
 import { itabag } from './itabag';
 import { photobag } from './photobag';
 import { shelfware } from './shelfware';
+import { taiko } from './taiko';
 import { wallgoods } from './wallgoods';
 import { whiteCat } from './whitecat';
 
@@ -114,29 +115,7 @@ const floorThings = (room: Parts) => {
         ).rotation.y = turn;
   });
 
-  const bolster = room.group('Aqua bolster', 'nesoberi');
-  bolster.root.position.set(3.1, 0.1, 1.2);
-  const aqua = bolster.mesh(
-    new THREE.CapsuleGeometry(0.092, 0.36, 18, 48),
-    matte(0x53d3d6, 0.9),
-    [0, 0, 0]
-  );
-  aqua.rotation.x = Math.PI / 2;
-  const cap = bolster.mesh(
-    new THREE.SphereGeometry(0.0935, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
-    matte(0xf5f3ee, 0.9),
-    [0, 0, 0.175]
-  );
-  cap.rotation.x = Math.PI / 2;
-  cap.scale.y = 1.02;
-  bolster.drum(matte(0xf5f3ee, 0.9), [0, 0, 0.145], 0.0935, 0.062, 'z', 48);
-  for (const x of [-1, 1])
-    for (const z of [-0.17, 0.17])
-      bolster.mesh(new THREE.SphereGeometry(0.026, 24, 16), matte(0xf5f3ee, 0.9), [
-        x * 0.062,
-        -0.074,
-        z
-      ]);
+  taiko(room);
 
   const board = room.group('Shogi board', 'hobbies');
   board.root.position.set(1.985, 0, -0.61);

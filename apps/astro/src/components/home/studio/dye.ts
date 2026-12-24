@@ -30,10 +30,16 @@ export const dye = (source: THREE.BufferGeometry, hue: Hue, where: Place = {}) =
   const { position, uv } = geometry.attributes;
   const colours = new Float32Array(position.count * 3);
   const tint = new THREE.Color();
+  if (typeof hue === 'number') {
+    tint.set(hue);
+    for (let i = 0; i < colours.length; i += 3) tint.toArray(colours, i);
+    geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+    return place(geometry, where);
+  }
   for (let face = 0; face < position.count; face += 3) {
     const middle = (axis: 'getX' | 'getY') =>
       (uv[axis](face) + uv[axis](face + 1) + uv[axis](face + 2)) / 3;
-    tint.set(typeof hue === 'number' ? hue : hue(middle('getX'), middle('getY')));
+    tint.set(hue(middle('getX'), middle('getY')));
     for (let i = face; i < face + 3; i++) tint.toArray(colours, i * 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));

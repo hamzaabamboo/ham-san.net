@@ -7,7 +7,7 @@ import { daylightAt, fieldColour } from '../utils/corners';
 import '../index.css';
 
 const lang = getLangFromUrl(Astro.url);
-const { title = 'Ham', description, image, firstPicture } = Astro.props;
+const { title = 'Ham', description, image } = Astro.props;
 const canonicalUrl = Astro.url.href;
 const socialImage = new URL(image ?? '/og-default.png', Astro.url).href;
 const siteName = 'Ham';
@@ -24,18 +24,6 @@ const localeFonts = localeFontHref(lang);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {
-      firstPicture && (
-        <link
-          rel="preload"
-          as="image"
-          type="image/avif"
-          imagesrcset={firstPicture.srcset}
-          imagesizes={firstPicture.sizes}
-          fetchpriority="high"
-        />
-      )
-    }
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -268,7 +268,8 @@ export const explore = (
     photos: stopOf.photos,
     notes: stopOf.notes,
     events: stopOf.events,
-    penlight: stopOf.events
+    penlight: stopOf.events,
+    hobbies: stopOf.hobbies
   };
   const touch = (event: PointerEvent, press: boolean) => {
     const id = targets.targetFromPointer(event);

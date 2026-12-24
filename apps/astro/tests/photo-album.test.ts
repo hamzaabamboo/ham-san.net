@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { arrange } from '../src/components/home/studio/things/album-page';
+import { arrange, deal, pageArea, pick } from '../src/components/home/studio/things/album-page';
+
+const photo = (post: number, name: string, event: string, ratio = 0.667) => ({
+  src: `https://pictures.example/${post}`,
+  url: `https://x.example/${post}`,
+  date: '2026-01-01',
+  name,
+  event,
+  ratio
+});
 
 describe('an album page', () => {
   const pages = [
@@ -14,27 +23,66 @@ describe('an album page', () => {
   ];
 
   test('keeps every photo whole, on the page and clear of the others', () => {
-    for (const ratios of pages) {
-      const prints = arrange(ratios);
-      expect(prints).toHaveLength(ratios.length);
-      prints.forEach(({ x, y, w, h }, i) => {
-        expect(w / h).toBeCloseTo(ratios[i]);
-        expect(x).toBeGreaterThan(0.05);
-        expect(x + w).toBeLessThan(0.95);
-        expect(y).toBeGreaterThan(0.05);
-        expect(y + h).toBeLessThan(0.84);
-        for (const other of prints.slice(i + 1))
-          expect(
-            x + w <= other.x || other.x + other.w <= x || y + h <= other.y || other.y + other.h <= y
-          ).toBe(true);
-      });
+    for (const area of Object.values(pageArea))
+      for (const ratios of pages) {
+        const prints = arrange(ratios, area);
+        expect(prints).toHaveLength(ratios.length);
+        prints.forEach(({ x, y, w, h }, i) => {
+          expect(w / h).toBeCloseTo(ratios[i]);
+          expect(x).toBeGreaterThan(area.x - 1e-6);
+          expect(x + w).toBeLessThan(area.x + area.w + 1e-6);
+          expect(y).toBeGreaterThan(area.y - 1e-6);
+          expect(y + h).toBeLessThan(area.y + area.h + 1e-6);
+          for (const other of prints.slice(i + 1))
+            expect(
+              x + w <= other.x ||
+                other.x + other.w <= x ||
+                y + h <= other.y ||
+                other.y + other.h <= y
+            ).toBe(true);
+        });
+      }
+  });
+});
+
+describe('the album', () => {
+  const photos = Array.from({ length: 40 }, (_, post) =>
+    Array.from({ length: post % 9 === 5 ? 1 : 2 }, () =>
+      photo(post, `Person ${post % 5}`, `Show ${post % 7}`)
+    )
+  ).flat();
+  const chosen = pick(photos, 17);
+
+  test('gives a post its own spread, with a photo on each side', () => {
+    const pages = deal(chosen, 16, false);
+    expect(pages).toHaveLength(16);
+    for (let left = 1; left < 15; left += 2) {
+      const [a, b] = [pages[left]!, pages[left + 1]!];
+      expect(a.photos[0].url).toBe(b.photos[0].url);
+      expect(a.photos).toHaveLength(1);
+      expect(b.photos).toHaveLength(1);
     }
   });
 
-  test('uses the page: three portraits are not three small ones in a row', () => {
-    const [largest] = arrange([0.667, 0.667, 0.667])
-      .map(({ h }) => h)
-      .sort((a, b) => b - a);
-    expect(largest).toBeGreaterThan(0.7);
+  test('opens and ends on a photo that stands alone', () => {
+    const pages = deal(chosen, 16, false);
+    expect(pages[0]!.photos).toHaveLength(1);
+    expect(pages[15]!.photos).toHaveLength(1);
+  });
+
+  test('keeps a post together on one page when it is held upright', () => {
+    const pages = deal(chosen, 16, true);
+    expect(pages).toHaveLength(16);
+    for (const page of pages) expect(page!.photos).toHaveLength(2);
+  });
+
+  test('does not show the same person twice in a row', () => {
+    const names = chosen.slice(2).map((post) => post.photos[0].name);
+    names.slice(1, 5).forEach((name, i) => expect(name).not.toBe(names[i]));
+  });
+
+  test('still opens when there are few photos', () => {
+    const pages = deal(pick(photos.slice(0, 4), 17), 16, false);
+    expect(pages.filter(Boolean).length).toBeGreaterThan(0);
   });
 });

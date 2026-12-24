@@ -19,7 +19,7 @@ const panels = [
   { cloth: 'powder', open: 2.94, closed: 2.64, width: 0.42, top: 2.205, bottom: 0.32, z: -1.752 }
 ] as const;
 
-export const hangCurtains = (room: THREE.Object3D, palette: Finishes) => {
+export const hangCurtains = (side: THREE.Object3D, palette: Finishes, room: THREE.Object3D) => {
   const time = { value: 0 };
   const sway = (material: THREE.Material) => {
     material.onBeforeCompile = (shader) => {
@@ -49,7 +49,7 @@ export const hangCurtains = (room: THREE.Object3D, palette: Finishes) => {
     const panel = new THREE.Mesh(pleats(width, top - bottom, folds, depth), material);
     panel.position.set(x, (top + bottom) / 2, z);
     panel.receiveShadow = true;
-    room.add(panel);
+    side.add(panel);
     return panel;
   };
   const veil = hang(palette.sheer, -0.2, -1.83, 0.3, 2.19, 0.03, 9, 0.014);

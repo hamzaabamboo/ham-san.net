@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { homeStops } from '~/utils/corners';
 import type { Shot } from './shots';
-import { albumAt } from './things/photo-album';
-import { mainSign } from './things/ticket-floor';
+import { albumSpot } from './things/photo-album';
+import { boxAt } from './things/ticket-box';
 
 const { clamp, degToRad, euclideanModulo, lerp, radToDeg, smootherstep } = THREE.MathUtils;
 type Triple = [number, number, number];
@@ -21,7 +21,8 @@ export const stopOf = {
   now: homeStops['home-now'],
   photos: homeStops['home-photos'],
   notes: homeStops['home-notes'],
-  events: homeStops['home-crowd']
+  events: homeStops['home-crowd'],
+  hobbies: homeStops['home-practice']
 };
 const half = Math.tan(degToRad(13));
 type Angle = { yaw: number; pitch: number; aim: Triple; reach: number; middle: [number, number] };
@@ -109,21 +110,20 @@ const views = (width: number, height: number, box: Box): View[] => {
     aim: Triple
   ): View => ({ yaw, pitch, reach: fit(wide, tall, fov), fov, aim, shift: [0, 0] });
   const front = modelView('front', box, width, height);
-  const inward = albumAt.side / 2;
-  const open: Triple = [albumAt.x, 0.02, albumAt.z];
-  const closed: Triple = landscape
-    ? [albumAt.x - inward, 0.02, albumAt.z]
-    : [albumAt.x, 0.02, albumAt.z - inward];
+  const album = albumSpot(landscape);
+  const open: Triple = [album.x, 0.02, album.z];
   return [
     front,
     view(74, 5, [0.74, 0.54], 30, [-1.66, 1.15, -0.84]),
     view(84, 17, [landscape ? 0.42 : 0.37, 0.29], 30, [-1.45, 0.815, landscape ? -0.55 : -0.562]),
-    view(158, 29, landscape ? [1.55, 0.98] : [0.7, 1], 30, closed),
-    view(176, 53, landscape ? [0.92, 0.52] : [0.4, 0.8], 30, open),
-    view(188, 53, landscape ? [0.92, 0.52] : [0.4, 0.8], 30, open),
+    view(161, 13, landscape ? [1.25, 0.95] : [0.7, 1.2], 30, [0.58, 0.45, 1.4]),
+    view(176, 53, landscape ? [0.66, 0.4] : [0.4, 0.68], 30, open),
+    view(185, 53, landscape ? [0.66, 0.4] : [0.4, 0.68], 30, open),
     view(281, 3, [0.76, 0.45], 30, [2.94, 1.215, -1.3]),
-    view(308, 58, [5.6, 4.1], 26, [0.75, 0.1, 0.05]),
-    view(318, 50, [1.9, 1.5], 30, [mainSign.x, 0, mainSign.z]),
+    view(289, 21, [1.2, 1.36], 30, [boxAt.x + 0.3, 0.42, boxAt.z - 0.1]),
+    view(284, 32, [0.56, 0.6], 30, [boxAt.x + 0.34, 0.12, boxAt.z]),
+    view(300, 42, [0.92, 0.66], 30, [1.985, 0.37, -0.59]),
+    view(326, 13, [1.2, 2], 30, [0.9, 1.02, -1.55]),
     { ...front, yaw: 308 }
   ];
 };

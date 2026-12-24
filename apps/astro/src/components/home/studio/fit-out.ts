@@ -18,6 +18,7 @@ import { discard } from './discard';
 
 export type Compile = (object: THREE.Object3D, scene: THREE.Scene) => Promise<void>;
 export type Ambience = { night: boolean; left: boolean; right: boolean; open: boolean };
+export type Opened = (part: THREE.Object3D) => Promise<void> | void;
 type Site = {
   scene: THREE.Scene;
   room: THREE.Object3D;
@@ -27,6 +28,9 @@ type Site = {
   surfaces: ReturnType<typeof finishes>;
 };
 type Step = (parts: Parts) => unknown;
+
+const riseTime = 0.5;
+const spring = (t: number) => 1 - (1 - t) ** 3 * Math.cos(t * 4.2);
 
 export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site) => {
   const { palette, print, settled } = surfaces;
@@ -44,6 +48,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   let rotor: THREE.Object3D | undefined;
   let pulseBlades: ((seconds: number) => void) | undefined;
   const arrivals: { object: THREE.Object3D; scale: THREE.Vector3; wait: number }[] = [];
+  const rising: { part: THREE.Object3D; t: number }[] = [];
 
   const apply = () => {
     const { night, left, right, open } = ambience;
@@ -54,21 +59,27 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     light.set(night, left, right, open, complete);
   };
 
-  const wing = async (name: string, steps: Step[], finishing: Step[], compile: Compile) => {
+  const batch: Step = (parts) => batchParts(parts.root);
+  const wing = async (name: string, steps: Step[], compile: Compile, opened?: Opened) => {
     const parts = new Parts(palette, name);
-    for (const step of [...steps, () => batchParts(parts.root), settled, ...finishing]) {
+    const { root } = parts;
+    for (const step of steps) {
       await step(parts);
       await pause();
-      if (disposed) return discard(parts.root);
+      if (disposed) return discard(root);
     }
-    await compile(parts.root, scene);
-    if (disposed) return discard(parts.root);
-    room.add(parts.root);
+    await compile(root, scene);
+    if (disposed) return discard(root);
+    room.add(root);
     room.updateMatrixWorld(true);
     renderer.shadowMap.needsUpdate = true;
+    await opened?.(root);
+    if (!opened) return;
+    root.scale.y = 0.0001;
+    rising.push({ part: root, t: 0 });
   };
 
-  const deskSide: Step[] = [
+  const shell: Step[] = [
     (parts) => {
       const fixtures = architecture(parts);
       doors = fixtures.doors;
@@ -76,18 +87,40 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       apply();
       return light.restore(ambience.night);
     },
+    batch,
+    () => settled(['oak', 'oak-normal', 'wallpaper-normal', 'veneer'])
+  ];
+  const deskSide: Step[] = [
     workbench,
     deskware,
     (parts) => hangPrints(parts, print),
+    batch,
     (parts) => {
-      outdoors = outside(parts, print);
-    }
+      drapes = hangCurtains(parts.root, palette, room);
+      rotor = parts.root.getObjectByName('Desk fan rotor');
+    },
+    (parts) => furnish(parts.root, 'items', furniture),
+    () => settled()
   ];
   const shelfSide: Step[] = [
     (parts) => gallery(parts, print),
     toys,
+    (parts) => keepsakes(parts, print),
+    batch,
+    (parts) => {
+      pulseBlades = lightBlades(parts.root);
+    },
+    () => settled()
+  ];
+  const outOfSight: Step[] = [
     closet,
-    (parts) => keepsakes(parts, print)
+    (parts) => {
+      outdoors = outside(parts, room);
+      batchParts(parts.root);
+      parts.root.add(...outdoors.objects);
+      outdoors.set(ambience.night);
+    },
+    () => settled()
   ];
 
   const bringSoftThings = async (compile: Compile, changed: () => void) => {
@@ -96,7 +129,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     if (!disposed) await compile(soft, scene);
     if (disposed) return discard(soft);
     for (const [index, object] of [...soft.children].entries()) {
-      arrivals.push({ object, scale: object.scale.clone(), wait: index * 0.035 });
+      arrivals.push({ object, scale: object.scale.clone(), wait: index * 0.02 });
       object.scale.setScalar(0.0001);
       room.add(object);
     }
@@ -104,12 +137,17 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   };
 
   const settleArrivals = (delta: number, reduced: boolean) => {
-    if (!arrivals.length) return;
+    if (!arrivals.length && !rising.length) return;
+    for (let i = rising.length - 1; i >= 0; i--) {
+      const { part } = rising[i];
+      const t = reduced ? 1 : Math.min(1, (rising[i].t += delta / riseTime));
+      part.scale.y = t === 1 ? 1 : Math.max(0.0001, spring(t));
+      if (t === 1) rising.splice(i, 1);
+    }
     for (let i = arrivals.length - 1; i >= 0; i--) {
       const { object, scale } = arrivals[i];
       const t = reduced ? 1 : THREE.MathUtils.clamp(-(arrivals[i].wait -= delta) / 0.4, 0, 1);
-      const spring = 1 - (1 - t) ** 3 * Math.cos(t * 4.2);
-      object.scale.copy(scale).multiplyScalar(Math.max(0.0001, spring));
+      object.scale.copy(scale).multiplyScalar(Math.max(0.0001, spring(t)));
       if (t === 1) arrivals.splice(i, 1);
     }
     room.updateMatrixWorld(true);
@@ -117,43 +155,26 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   };
 
   return {
-    async build(compile: Compile, changed: () => void) {
-      await wing(
-        'Desk side',
-        deskSide,
-        [
-          (parts) => {
-            if (outdoors) parts.root.add(...outdoors.objects);
-            outdoors?.set(ambience.night);
-            drapes = hangCurtains(parts.root, palette);
-            rotor = parts.root.getObjectByName('Desk fan rotor');
-          },
-          (parts) => furnish(parts.root, 'items', furniture),
-          () => compile(opener, scene)
-        ],
-        compile
-      );
-      changed();
+    async build(compile: Compile, changed: () => void, opened?: Opened) {
+      await wing('Shell', shell, compile, opened);
       if (disposed) return;
-      await wing(
-        'Shelf side',
-        shelfSide,
-        [
-          (parts) => {
-            pulseBlades = lightBlades(parts.root);
-          }
-        ],
-        compile
+      await wing('Desk side', deskSide, compile, opened);
+      if (disposed) return;
+      await compile(opener, scene);
+      changed();
+      await wing('Shelf side', shelfSide, compile, opened);
+      if (disposed) return;
+      const soft = bringSoftThings(compile, changed).catch((error: unknown) =>
+        console.error('Soft items did not load', error)
       );
+      await wing('Out of sight', outOfSight, compile, opened);
       if (disposed) return;
       complete = true;
       const { night, left, right, open } = ambience;
       if (light?.restored) baked = `${night} ${left} ${right} ${open}`;
       apply();
       changed();
-      void bringSoftThings(compile, changed).catch((error: unknown) =>
-        console.error('Soft items did not load', error)
-      );
+      void soft;
     },
     set(next: Ambience) {
       ambience = next;
@@ -163,24 +184,24 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       baked = '';
     },
     get arriving() {
-      return arrivals.length > 0;
+      return arrivals.length + rising.length > 0;
     },
     tick(delta: number, seconds: number, reduced: boolean, closetOpen: boolean, fan: boolean) {
       settleArrivals(delta, reduced);
-      if (!light || !drapes || !outdoors) return;
+      if (!light) return;
       const { damp } = THREE.MathUtils;
-      drapes.time.value = seconds;
+      if (drapes) drapes.time.value = seconds;
       const previous = opening;
       opening = reduced ? Number(closetOpen) : damp(opening, Number(closetOpen), 6, delta);
       for (const [i, door] of doors.entries()) door.position.x = (i ? -0.43 : 0.43) * opening;
       if (Math.abs(opening - previous) > 0.0001) renderer.shadowMap.needsUpdate = true;
       curtain = reduced ? Number(!ambience.open) : damp(curtain, Number(!ambience.open), 5, delta);
-      drapes.draw(curtain);
+      drapes?.draw(curtain);
       fanSpeed = damp(fanSpeed, Number(fan), 2, delta);
       if (!reduced) rotor?.rotateX(fanSpeed * 14 * delta);
       if (!reduced) pulseBlades?.(seconds);
       light.tick(seconds);
-      outdoors.tick(seconds);
+      outdoors?.tick(seconds);
     },
     dispose() {
       disposed = true;

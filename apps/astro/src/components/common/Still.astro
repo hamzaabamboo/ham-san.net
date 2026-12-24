@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'img'> & { still: { src: string; srcset: string } };
+
+const { still, sizes, ...rest } = Astro.props;
+const shelters = ['template', 'noscript'] as const;
+---
+
+{
+  shelters.map((Shelter) => (
+    <Shelter data-still={Shelter === 'template' ? '' : undefined}>
+      <picture>
+        <source type="image/avif" srcset={still.srcset} sizes={sizes} />
+        <img src={still.src} alt="" decoding="async" draggable="false" {...rest} />
+      </picture>
+    </Shelter>
+  ))
+}

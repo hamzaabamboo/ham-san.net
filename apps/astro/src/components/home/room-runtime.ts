@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { bind } from './studio/bindings';
 import { createWorld } from './studio/world';
 import { createLens } from './studio/lens';
-import type { Point } from './studio/parts';
+import { keepFrames, type Point } from './studio/parts';
 import type { Explore } from './studio/explore';
 import type { Switches } from './studio/switches';
 import { entrance, frameShot, shot } from './studio/shots';
@@ -26,6 +26,7 @@ export type RoomTour = {
 
 const indoors = import('./studio/indoors');
 indoors.catch(() => {});
+const sharpenAfter = 4000;
 
 type FreeView = { eye: Point; aim: Point; fov?: number };
 
@@ -207,7 +208,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     });
     room?.drawn();
     if (room?.entered || !ui.targetLabelsRoot.hidden) room?.updateLabels(now);
-    if (ready && !revealed && (!turning || !target || turning.dressed(target))) {
+    if (!revealed && (turning || ready)) {
       root.dataset.roomRevealed = '';
       preview.hidden = true;
     }
@@ -259,10 +260,8 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     controls = switches(ui, world, redraw);
     const explored = explore(ui, world, camera, renderer, controls, tour?.visit, redraw);
     room = explored;
-    await world.assemble(fitOut, lens.compile, redraw);
-    if (!tour || signal.aborted) return;
-    diorama = await createDiorama(world, renderer, lens.compile);
-    turning = spin({
+    if (!tour) return world.assemble(fitOut, lens.compile, redraw);
+    const spinning = spin({
       world,
       camera,
       canvas,
@@ -270,7 +269,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       words: tour.words,
       mobile,
       signal,
-      enabled: () => ready && !explored.entered,
+      enabled: () => opened && !explored.entered,
       go: tour.go,
       touch: explored.touch,
       redraw,
@@ -278,7 +277,22 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
         renderer.shadowMap.needsUpdate = true;
       }
     });
-    void turning.build(tour.feed, lens.compile);
+    await world.assemble(fitOut, lens.compile, redraw, async (part) => {
+      diorama ??= await createDiorama(world, renderer, lens.compile);
+      diorama.adopt(part);
+      if (opened) return redraw();
+      turning = spinning;
+      show();
+      keepFrames(true);
+    });
+    if (signal.aborted) return;
+    void spinning.build(tour.feed, lens.compile).then(() => {
+      window.setTimeout(() => {
+        const sharpen = () => void world.sharpen().then(redraw);
+        if ('requestIdleCallback' in window) requestIdleCallback(sharpen);
+        else sharpen();
+      }, sharpenAfter);
+    });
   };
   assemble()
     .then(() => {
