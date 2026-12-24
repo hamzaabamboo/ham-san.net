@@ -109,7 +109,9 @@ const spread = ({ photos }: Post): [Page, Page] => {
 };
 
 export const deal = (posts: Post[], pages: number, turned: boolean): (Page | undefined)[] => {
-  const several = posts.filter(({ photos }) => photos.length > 1);
+  const several = posts
+    .filter(({ photos }) => photos.length > 1)
+    .sort((a, b) => (turned ? a.photos.length - b.photos.length : 0));
   if (turned) return several.slice(0, pages).map((post) => whole(post, pageArea.wide));
   const uneven = ({ photos }: Post) => Number(photos.length === 3);
   const pairs = several.sort((a, b) => uneven(a) - uneven(b));

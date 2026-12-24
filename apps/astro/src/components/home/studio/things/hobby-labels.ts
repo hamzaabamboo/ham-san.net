@@ -14,7 +14,7 @@ const facing = -Math.PI / 3;
 const top = 0.3612;
 const spots: Spot[] = [
   { id: 'rubik', at: [1.957, top, -0.553], turn: facing, flat: true },
-  { id: 'kendama', at: [2.09, top, -0.352], turn: facing, flat: true },
+  { id: 'kendama', at: [2.245, top, -0.575], turn: facing, flat: true },
   { id: 'yoyo', at: [1.93, top, -0.312], turn: facing, flat: true },
   { id: 'penspinning', at: [2.036, top, -0.4], turn: facing, flat: true },
   { id: 'cardistry', at: [1.686, top, -0.494], turn: facing, flat: true },
@@ -26,7 +26,7 @@ export const hobbyLabels = (locale: string, all: string, mobile: boolean) => {
   const names = roomCopy[locale as keyof typeof roomCopy] ?? roomCopy.en;
   const group = new THREE.Group();
   group.name = 'Hobby labels';
-  const type = mobile ? 0.019 : 0.0135;
+  const type = mobile ? 0.0175 : 0.0135;
   const fine = 9000;
   const label = (words: string, size: number, { id, at, turn, flat }: Spot) => {
     const probe = document.createElement('canvas').getContext('2d')!;

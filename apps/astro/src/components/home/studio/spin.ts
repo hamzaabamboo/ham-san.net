@@ -139,8 +139,9 @@ export const spin = (site: Site) => {
     if (stop >= stopOf.events && stop < stopOf.hobbies) {
       if (!tickets) return missing('events');
       if (tickets.onSign(ray)) return { cursor: true, press: page('events') };
-      const at = tickets.at(ray);
-      if (at < 0) return;
+      const touched = tickets.at(ray);
+      if (touched < 0) return;
+      const at = tickets.facing(touched);
       const year = tickets.yearAt(at);
       return {
         cursor: true,

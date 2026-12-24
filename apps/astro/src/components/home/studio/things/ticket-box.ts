@@ -31,6 +31,7 @@ const inner = { wide: 0.262, front: 0.09, back: 0.075 };
 const rise = { front: 0.088, side: 0.066, back: 0.09 };
 const tab = { wide: 0.05, tall: 0.0215 };
 const swing = 5;
+const facesOver = 60;
 const ahead = new THREE.Matrix4().makeTranslation(0, 0, 0.0004);
 const stubOf = (date: string) => Number(date.slice(0, 4)) % stubs.length;
 export const boxAt = { x: 2.33, z: 1.29, turn: -Math.PI / 2 + 0.05 };
@@ -308,9 +309,6 @@ export const ticketBox = async (
   const count = entries.length;
   return {
     group,
-    get place() {
-      return place / (count - 1);
-    },
     update(share: number, at: number, delta: number, instant: boolean) {
       const goal = at >= 0 ? at : clamp(share, 0, 1) * (count - 1);
       const gap = goal - place;
@@ -333,6 +331,7 @@ export const ticketBox = async (
         : -1;
     },
     onSign: (ray: THREE.Raycaster) => ray.intersectObjects(signs, false).length > 0,
+    facing: (at: number) => (Math.abs(at - place) < facesOver ? Math.round(place) : at),
     yearAt: (at: number) => entries[at]?.year?.year,
     take(at: number): Card {
       const { ticket: one, order } = entries[at];
