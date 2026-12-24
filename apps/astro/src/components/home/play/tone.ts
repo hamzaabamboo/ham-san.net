@@ -25,6 +25,10 @@ export const audioContext = () => {
   return audio;
 };
 
+export const wakeSound = () => {
+  if (!muted()) audioContext();
+};
+
 export const playTone = (
   frequency: number,
   duration = 0.08,

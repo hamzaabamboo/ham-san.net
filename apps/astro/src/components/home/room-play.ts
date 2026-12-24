@@ -1,6 +1,7 @@
 import { cardistry } from './play/cardistry';
 import { darts } from './play/darts';
 import { dog } from './play/dog';
+import { cheerfan, itabag, photobag } from './play/held';
 import { juggling } from './play/juggling';
 import { kendama } from './play/kendama';
 import { penlight } from './play/penlight';
@@ -30,7 +31,10 @@ const sessions: Record<PlayId, (context: PlayContext) => PlaySession> = {
   kendama,
   juggling,
   photos: photo,
-  dog
+  dog,
+  itabag,
+  photobag,
+  cheerfan
 };
 
 export const startPlay = (id: PlayId, context: PlayContext) => {
@@ -38,6 +42,7 @@ export const startPlay = (id: PlayId, context: PlayContext) => {
   const sound = toggle(context.copy.sound, !muted(), (on) => setMuted(!on));
   sound.classList.add('room-play-sound');
   context.controls.append(sound);
-  if (import.meta.env.DEV) Object.assign(window, { roomGame: session, roomScene: context.scene });
+  if (import.meta.env.DEV || import.meta.env.PUBLIC_ROOM_FREE_VIEW)
+    Object.assign(window, { roomGame: session, roomScene: context.scene });
   return session;
 };

@@ -53,6 +53,7 @@ export const illuminate = (
   screen.position.set(-1.44, 1.16, -0.84);
   scene.add(screen);
   const rim = new THREE.SpotLight(0xcfe2ff, 0.7, 1.6, 0.6, 0.9, 1.6);
+  rim.name = 'Rim light';
   rim.position.set(0.95, 1.32, 1.72);
   rim.target.position.set(0.38, 0.78, 1.72);
   scene.add(rim, rim.target);

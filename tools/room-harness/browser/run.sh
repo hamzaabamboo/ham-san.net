@@ -3,7 +3,11 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 script=$1
 shift
-export AGENT_BROWSER_SESSION=room-check
+for _ in $(seq 1 60); do
+  agent-browser session list 2>/dev/null | grep -q room-check || break
+  sleep 1
+done
+export AGENT_BROWSER_SESSION=room-check-$$
 export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio,--use-angle=metal,--enable-gpu"
 unset AGENT_BROWSER_HEADED || true
 trap 'agent-browser close >/dev/null 2>&1 || true' EXIT

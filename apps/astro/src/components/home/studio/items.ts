@@ -23,7 +23,7 @@ const plush = (id: string, at: Point, height: number, turn = 0): Placement => ({
 });
 
 export const furniture: Placement[] = [
-  { id: 'chair', at: [-0.62, 0.018, -0.78], height: 0.84, turn: left - 0.16 },
+  { id: 'chair', at: [-0.62, 0.018, -0.78], height: 0.84, turn: left - 0.16, target: 'chair' },
   { id: 'beanbag', at: [1.99, 0, 0.557], height: 0.6, turn: left + 0.35 }
 ];
 

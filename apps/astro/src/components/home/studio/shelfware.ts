@@ -202,7 +202,7 @@ const noodleCup = (room: Parts) => {
 };
 
 const cheerFan = (room: Parts) => {
-  const fan = room.group('Cheer fan', 'events');
+  const fan = room.group('Cheer fan', 'cheerfan');
   fan.root.position.set(3.215, 0.47, 1.08);
   fan.root.rotation.set(0.25, -Math.PI / 2, 0, 'YXZ');
   const orange = matte(0xf58a1f);
@@ -215,8 +215,10 @@ const cheerFan = (room: Parts) => {
     }),
     true
   );
-  fan.mesh(new THREE.TubeGeometry(frill, 540, 0.0075, 7, true), matte(0xe3b04a, 0.45), [0, 0, 0]);
+  fan.mesh(new THREE.TubeGeometry(frill, 720, 0.0075, 10, true), matte(0xe3b04a, 0.45), [0, 0, 0]);
   fan.box(orange, [0, -0.19, 0], [0.022, 0.14, 0.009], 0.004, 3);
+  const bothSides = (piece: THREE.BufferGeometry, x: number, y: number) =>
+    [-1, 1].forEach((side) => fan.mesh(piece.clone(), orange, [x, y, side * 0.0045]));
   const star = (x: number, y: number, r: number) => {
     const shape = new THREE.Shape();
     for (let i = 0; i < 10; i++) {
@@ -224,14 +226,14 @@ const cheerFan = (room: Parts) => {
       const reach = i % 2 ? r * 0.46 : r;
       shape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * reach, Math.sin(a) * reach);
     }
-    fan.mesh(slab(shape, 0.003, 0.0006, 2), orange, [x, y, 0.0045]);
+    bothSides(slab(shape, 0.003, 0.0006, 2), x, y);
   };
   const heart = (x: number, y: number, s: number) => {
     const shape = new THREE.Shape();
     shape.moveTo(0, -s);
     shape.bezierCurveTo(-s * 1.5, 0, -s * 0.9, s * 1.1, 0, s * 0.4);
     shape.bezierCurveTo(s * 0.9, s * 1.1, s * 1.5, 0, 0, -s);
-    fan.mesh(slab(shape, 0.003, 0.0006, 2), orange, [x, y, 0.0045]);
+    bothSides(slab(shape, 0.003, 0.0006, 2), x, y);
   };
   star(0, 0, 0.036);
   for (let i = 0; i < 8; i++) {

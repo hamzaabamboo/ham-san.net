@@ -73,6 +73,8 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
     if (id === 'juggling') return copy.juggling;
     if (id === 'nesoberi') return copy.nesoberi;
     if (id === 'dog') return copy.dog;
+    if (id === 'chair') return copy.chair;
+    if (id === 'itabag' || id === 'photobag' || id === 'cheerfan') return copy[id];
     if (id === 'closet') return copy.closet;
     if (id === 'balcony') return copy.balcony;
     if (id === 'fan') return copy.fan;

@@ -9,9 +9,10 @@ import { discard } from './discard';
 import type { Ambience, fitOut, Stages } from './fit-out';
 
 export type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
+export type Solid = Bounds & { id: string; round?: boolean };
 export type Navigation = {
   bounds: Bounds;
-  colliders: (Bounds & { id: string })[];
+  colliders: Solid[];
   targets: Record<string, { position: Point; camera?: Point }>;
   entry: Point;
   lookAt: Point;
