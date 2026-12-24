@@ -1,10 +1,10 @@
 {
  "file": "/Users/vittayapalotai.tanyawat/code/ham-san.net/assets/room/room-v2.blend",
  "source_file": "/Users/vittayapalotai.tanyawat/code/ham-san.net/assets/room/room-v2.blend",
- "source_sha256": "f6713cc1a77b94c7781b532fc5a6543fe105d1e69dbb8b38c295931e73441e93",
+ "source_sha256": "715687d2fba50bfa1cdbf595f9ac5cbe43d5fa7f741d555d8a702f0c4d7a9d8c",
  "source_is_dirty": false,
- "generated_at": "2026-10-21T16:18:50.618783+00:00",
- "blender": "5.2.2 LTS",
+ "generated_at": "2026-11-05T10:33:15.452827+00:00",
+ "blender": "5.2.3 LTS",
  "source_collection": "Scene Collection",
  "source_scope": "scene",
  "source_present": true,
@@ -824,7 +824,9 @@
     "Ceiling light 1 rim",
     "Ceiling light 1 diffuser",
     "Ceiling light 2 rim",
-    "Ceiling light 2 diffuser"
+    "Ceiling light 2 diffuser",
+    "Room practical ceiling 1",
+    "Room practical ceiling 2"
    ]
   },
   {
@@ -1793,7 +1795,7 @@
    ]
   }
  ],
- "object_count": 1582,
+ "object_count": 1584,
  "triangles_renderable": 671688,
  "objects": [
   {
@@ -1991,11 +1993,11 @@
    ],
    "light": {
     "kind": "SUN",
-    "energy": 11.0,
+    "energy": 0.15,
     "color": [
-     1.0,
-     0.94,
-     0.86
+     0.48,
+     0.62,
+     1.0
     ]
    }
   },
@@ -2007,7 +2009,7 @@
    "hide_render": false,
    "hide_viewport": false,
    "props": {
-    "roomNavigation": "{\"entry\": [-1.1, 1.45, 1.35], \"lookAt\": [0.3, 1.0, -1.4], \"bounds\": {\"minX\": -1.78, \"maxX\": 3.27, \"minZ\": -1.9, \"maxZ\": 1.85, \"minY\": 0.02, \"maxY\": 2.35}, \"targets\": {\"hobbies\": {\"position\": [3.0775, 1.0628, -0.495], \"camera\": [1.4636, 1.4128, -0.1518]}, \"photos\": {\"position\": [0.4365, 0.9184, 1.7034], \"camera\": [0.5764, 1.2684, 0.9431]}, \"events\": {\"position\": [3.0588, 1.3375, 1.2309], \"camera\": [1.6878, 1.6875, 0.5]}, \"closet\": {\"position\": [2.31, 1.075, 1.8059]}, \"darts\": {\"position\": [0.795, 1.4799, -1.6652], \"camera\": [0.7688, 1.8299, -0.6974]}, \"juggling\": {\"position\": [0.9448, 0.2867, -1.6265], \"camera\": [0.8697, 0.95, -0.9999]}, \"kendama\": {\"position\": [2.1599, 0.4013, -0.4044], \"camera\": [1.5104, 0.95, -0.2181]}, \"typing\": {\"position\": [-1.3662, 0.8347, -0.8717], \"camera\": [-0.4389, 1.1847, -0.4897]}, \"piano\": {\"position\": [-1.48, 0.795, 0.58], \"camera\": [-0.4367, 1.145, 0.3087]}, \"projects\": {\"position\": [-1.583, 1.027, -0.88], \"camera\": [-0.456, 1.377, -0.4549]}, \"nesoberi\": {\"position\": [0.64, 0.5798, -1.75], \"camera\": [0.682, 0.95, -1.0825]}, \"penlight\": {\"position\": [3.209, 1.651, 1.1561], \"camera\": [2.2634, 2.001, 0.7115]}, \"notes\": {\"position\": [-1.771, 1.39, -1.582], \"camera\": [-1.0163, 1.74, -1.1084]}, \"rubik\": {\"position\": [2.0594, 0.3885, -0.5356], \"camera\": [1.5205, 0.95, -0.3152]}, \"cardistry\": {\"position\": [1.79, 0.3695, -0.522], \"camera\": [1.1188, 0.95, -0.1851]}, \"penspinning\": {\"position\": [1.951, 0.3785, -0.44], \"camera\": [1.3304, 0.95, -0.2126]}, \"yoyo\": {\"position\": [1.8535, 0.3965, -0.3434], \"camera\": [1.2503, 0.95, -0.1557]}}, \"colliders\": [{\"id\": \"desk\", \"minX\": -1.81, \"maxX\": -1.04, \"minZ\": -1.58, \"maxZ\": 0.01}, {\"id\": \"chair\", \"minX\": -0.8774, \"maxX\": -0.3626, \"minZ\": -1.0508, \"maxZ\": -0.5092}, {\"id\": \"shelf\", \"minX\": 2.875, \"maxX\": 3.28, \"minZ\": -1.7, \"maxZ\": 0.71}, {\"id\": \"floor-table\", \"minX\": 1.645, \"maxX\": 2.325, \"minZ\": -0.95, \"maxZ\": -0.27}, {\"id\": \"darts-stand\", \"minX\": 0.46, \"maxX\": 1.3556, \"minZ\": -1.86, \"maxZ\": -1.2831}, {\"id\": \"piano\", \"minX\": -1.7, \"maxX\": -1.26, \"minZ\": 0.07, \"maxZ\": 1.09}, {\"id\": \"beanbag\", \"minX\": 1.3768, \"maxX\": 2.5862, \"minZ\": -0.0151, \"maxZ\": 1.1345}, {\"id\": \"penlight-rack\", \"minX\": 3.2127, \"maxX\": 3.2772, \"minZ\": 0.6545, \"maxZ\": 1.6456}, {\"id\": \"closet\", \"minX\": 1.39, \"maxX\": 3.23, \"minZ\": 1.7418, \"maxZ\": 1.87}]}"
+    "roomNavigation": "{\"entry\": [-1.1, 1.45, 1.35], \"lookAt\": [0.3, 1.0, -1.4], \"bounds\": {\"minX\": -1.78, \"maxX\": 3.27, \"minZ\": -1.9, \"maxZ\": 1.85, \"minY\": 0.02, \"maxY\": 2.35}, \"targets\": {\"hobbies\": {\"position\": [3.0775, 1.0675, -0.495], \"camera\": [1.4636, 1.4175, -0.1518]}, \"photos\": {\"position\": [0.4365, 0.9184, 1.7034], \"camera\": [0.5764, 1.2684, 0.9431]}, \"events\": {\"position\": [3.0588, 1.3375, 1.2309], \"camera\": [1.6878, 1.6875, 0.5]}, \"closet\": {\"position\": [2.31, 1.075, 1.8059]}, \"darts\": {\"position\": [0.795, 1.4799, -1.6652], \"camera\": [0.7688, 1.8299, -0.6974]}, \"juggling\": {\"position\": [0.9448, 0.2867, -1.6265], \"camera\": [0.8697, 0.95, -0.9999]}, \"kendama\": {\"position\": [2.1599, 0.4013, -0.4044], \"camera\": [1.5104, 0.95, -0.2181]}, \"typing\": {\"position\": [-1.3662, 0.8347, -0.8717], \"camera\": [-0.4389, 1.1847, -0.4897]}, \"piano\": {\"position\": [-1.48, 0.795, 0.58], \"camera\": [-0.4367, 1.145, 0.3087]}, \"projects\": {\"position\": [-1.583, 1.027, -0.88], \"camera\": [-0.456, 1.377, -0.4549]}, \"nesoberi\": {\"position\": [0.64, 0.5798, -1.75], \"camera\": [0.682, 0.95, -1.0825]}, \"penlight\": {\"position\": [3.209, 1.651, 1.1561], \"camera\": [2.2634, 2.001, 0.7115]}, \"notes\": {\"position\": [-1.771, 1.39, -1.582], \"camera\": [-1.0163, 1.74, -1.1084]}, \"rubik\": {\"position\": [2.0594, 0.3885, -0.5356], \"camera\": [1.5205, 0.95, -0.3152]}, \"cardistry\": {\"position\": [1.79, 0.3695, -0.522], \"camera\": [1.1188, 0.95, -0.1851]}, \"penspinning\": {\"position\": [1.951, 0.3785, -0.44], \"camera\": [1.3304, 0.95, -0.2126]}, \"yoyo\": {\"position\": [1.8535, 0.3965, -0.3434], \"camera\": [1.2503, 0.95, -0.1557]}}, \"colliders\": [{\"id\": \"desk\", \"minX\": -1.81, \"maxX\": -1.04, \"minZ\": -1.58, \"maxZ\": 0.01}, {\"id\": \"chair\", \"minX\": -0.8774, \"maxX\": -0.3626, \"minZ\": -1.0508, \"maxZ\": -0.5092}, {\"id\": \"shelf\", \"minX\": 2.875, \"maxX\": 3.28, \"minZ\": -1.7, \"maxZ\": 0.71}, {\"id\": \"floor-table\", \"minX\": 1.645, \"maxX\": 2.325, \"minZ\": -0.95, \"maxZ\": -0.27}, {\"id\": \"darts-stand\", \"minX\": 0.46, \"maxX\": 1.3556, \"minZ\": -1.86, \"maxZ\": -1.2831}, {\"id\": \"piano\", \"minX\": -1.7, \"maxX\": -1.26, \"minZ\": 0.07, \"maxZ\": 1.09}, {\"id\": \"beanbag\", \"minX\": 1.3768, \"maxX\": 2.5862, \"minZ\": -0.0151, \"maxZ\": 1.1345}, {\"id\": \"penlight-rack\", \"minX\": 3.2127, \"maxX\": 3.2772, \"minZ\": 0.6545, \"maxZ\": 1.6456}, {\"id\": \"closet\", \"minX\": 1.39, \"maxX\": 3.23, \"minZ\": 1.7418, \"maxZ\": 1.87}]}"
    },
    "location": [
     0.0,
@@ -2207,7 +2209,7 @@
    "type": "LIGHT",
    "collection": "Scene Collection",
    "parent": null,
-   "hide_render": false,
+   "hide_render": true,
    "hide_viewport": false,
    "props": {},
    "location": [
@@ -2745,7 +2747,7 @@
    "type": "LIGHT",
    "collection": "Blockout",
    "parent": null,
-   "hide_render": false,
+   "hide_render": true,
    "hide_viewport": false,
    "props": {},
    "location": [
@@ -2768,7 +2770,7 @@
    "type": "LIGHT",
    "collection": "Blockout",
    "parent": null,
-   "hide_render": false,
+   "hide_render": true,
    "hide_viewport": false,
    "props": {},
    "location": [
@@ -24671,6 +24673,52 @@
    ]
   },
   {
+   "name": "Room practical ceiling 1",
+   "type": "LIGHT",
+   "collection": "Ceiling lights",
+   "parent": null,
+   "hide_render": false,
+   "hide_viewport": false,
+   "props": {},
+   "location": [
+    -0.55,
+    0.55,
+    2.25
+   ],
+   "light": {
+    "kind": "AREA",
+    "energy": 65.0,
+    "color": [
+     1.0,
+     0.74,
+     0.46
+    ]
+   }
+  },
+  {
+   "name": "Room practical ceiling 2",
+   "type": "LIGHT",
+   "collection": "Ceiling lights",
+   "parent": null,
+   "hide_render": false,
+   "hide_viewport": false,
+   "props": {},
+   "location": [
+    1.95,
+    0.1,
+    2.25
+   ],
+   "light": {
+    "kind": "AREA",
+    "energy": 55.0,
+    "color": [
+     1.0,
+     0.74,
+     0.46
+    ]
+   }
+  },
+  {
    "name": "Keyboard body",
    "type": "MESH",
    "collection": "Keyboard",
@@ -28769,7 +28817,7 @@
    ],
    "light": {
     "kind": "POINT",
-    "energy": 3.0,
+    "energy": 8.0,
     "color": [
      1.0,
      0.55,
@@ -28792,7 +28840,7 @@
    ],
    "light": {
     "kind": "POINT",
-    "energy": 3.0,
+    "energy": 8.0,
     "color": [
      0.6,
      0.7,
@@ -28815,7 +28863,7 @@
    ],
    "light": {
     "kind": "POINT",
-    "energy": 3.0,
+    "energy": 8.0,
     "color": [
      0.85,
      0.65,
@@ -29698,7 +29746,7 @@
    "type": "MESH",
    "collection": "Exterior",
    "parent": null,
-   "hide_render": false,
+   "hide_render": true,
    "hide_viewport": false,
    "props": {},
    "location": [
@@ -29729,7 +29777,7 @@
    "type": "MESH",
    "collection": "Exterior",
    "parent": null,
-   "hide_render": true,
+   "hide_render": false,
    "hide_viewport": false,
    "props": {},
    "location": [
@@ -50360,11 +50408,12 @@
    "name": "Oak floor",
    "blend": "DITHERED",
    "images": [
-    "floor-oak-baked"
+    "floor-oak-baked",
+    "wood-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.72,
+   "roughness": 0.64,
    "emission": 0.0
   },
   "Monitor strip satin plastic": {
@@ -50639,10 +50688,12 @@
   "Chair v2 cushion linen": {
    "name": "Chair v2 cushion linen",
    "blend": "DITHERED",
-   "images": [],
+   "images": [
+    "fabric-normal.png"
+   ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.91,
    "emission": 0.0
   },
   "Chair v2 leg black": {
@@ -51980,10 +52031,12 @@
   "Beanbag pale cream canvas": {
    "name": "Beanbag pale cream canvas",
    "blend": "DITHERED",
-   "images": [],
+   "images": [
+    "fabric-normal.png"
+   ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.95,
+   "roughness": 0.91,
    "emission": 0.0
   },
   "Beanbag subtle cream seam": {
@@ -52007,19 +52060,23 @@
   "Curtain mustard": {
    "name": "Curtain mustard",
    "blend": "DITHERED",
-   "images": [],
+   "images": [
+    "fabric-normal.png"
+   ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.95,
+   "roughness": 0.93,
    "emission": 0.0
   },
   "Curtain powder blue": {
    "name": "Curtain powder blue",
    "blend": "DITHERED",
-   "images": [],
+   "images": [
+    "fabric-normal.png"
+   ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.95,
+   "roughness": 0.93,
    "emission": 0.0
   },
   "AC white plastic": {
@@ -52047,7 +52104,7 @@
    "alpha": 1.0,
    "transmission": 0.0,
    "roughness": 0.3,
-   "emission": 3.0
+   "emission": 2.5
   },
   "Light rim dark": {
    "name": "Light rim dark",
@@ -52134,11 +52191,12 @@
    "name": "Closet wood grain",
    "blend": "DITHERED",
    "images": [
-    "closet-wood.png"
+    "closet-wood.png",
+    "wood-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.5,
+   "roughness": 0.58,
    "emission": 0.0
   },
   "Closet pull silver": {
@@ -52811,77 +52869,84 @@
    "name": "Art towel 1",
    "blend": "DITHERED",
    "images": [
-    "towel-4.png"
+    "towel-4.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Art towel 2": {
    "name": "Art towel 2",
    "blend": "DITHERED",
    "images": [
-    "towel-3.png"
+    "towel-3.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Art towel 3": {
    "name": "Art towel 3",
    "blend": "DITHERED",
    "images": [
-    "towel-2.png"
+    "towel-2.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Art towel 4": {
    "name": "Art towel 4",
    "blend": "DITHERED",
    "images": [
-    "towel-1.png"
+    "towel-1.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Art Live towel fold 1": {
    "name": "Art Live towel fold 1",
    "blend": "DITHERED",
    "images": [
-    "towel-1.png"
+    "towel-1.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Art Live towel fold 2": {
    "name": "Art Live towel fold 2",
    "blend": "DITHERED",
    "images": [
-    "towel-5.png"
+    "towel-5.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Art towel 5": {
    "name": "Art towel 5",
    "blend": "DITHERED",
    "images": [
-    "towel-6.png"
+    "towel-6.png",
+    "fabric-normal.png"
    ],
    "alpha": 1.0,
    "transmission": 0.0,
-   "roughness": 0.9,
+   "roughness": 0.94,
    "emission": 0.0
   },
   "Concrete": {

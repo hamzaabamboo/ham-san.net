@@ -50,6 +50,7 @@ tools/room-harness/browser/run.sh walk http://127.0.0.1:4321 '[["go","/en/room"]
 - `first-load` is a true first visit: it disables the HTTP cache and gives every shader a new text, because the graphics driver keeps compiled shaders and a second visit in the same browser hides several seconds. `--warm` leaves the caches on. It prints when the text, the first part and the whole room appeared, and lists everything that was drawn and then went away again, which is how a flash shows up. `--at 2026-12-25T12:30:00+09:00` sets the clock for the day look, `--phone` the size.
 - `frames` counts late frames while the home page scrolls and while pages change. Repeat a bad result before believing it: other work on the computer shows up as single long frames.
 - `walk` plays steps (`go`, `ready`, `wait`, `click`, `eval`, `scroll`, `key`, `hold`, `letgo`, `move`, `down`, `up`, `swipe`, `shot`).
+- `preview.sh <port>` builds the site with the free camera and serves the copy, so the checkout can change meanwhile. `look.sh <base> <folder> <time> name:eyeX,eyeY,eyeZ,aimX,aimY,aimZ,fov …` photographs the room from any spot of such a build. Metres; the floor is at y 0, the room spans x -1.8 to 3.3 and z -1.9 to 1.9.
 - Measure a production build. The development server reloads itself and is several times slower.
 
 ## Authority and mapping

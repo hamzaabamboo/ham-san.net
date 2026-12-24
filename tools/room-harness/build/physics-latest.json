@@ -1,11 +1,11 @@
 {
  "source_file": "/Users/vittayapalotai.tanyawat/code/ham-san.net/assets/room/room-v2.blend",
- "source_sha256": "f6713cc1a77b94c7781b532fc5a6543fe105d1e69dbb8b38c295931e73441e93",
+ "source_sha256": "715687d2fba50bfa1cdbf595f9ac5cbe43d5fa7f741d555d8a702f0c4d7a9d8c",
  "source_is_dirty": false,
  "source_scope": "scene",
  "source_collection": "Scene Collection",
  "source_present": true,
- "generated_at": "2026-10-21T16:18:59.980738+00:00",
+ "generated_at": "2026-11-05T10:33:13.602391+00:00",
  "method": "aabb-screening",
  "room_bounds": {
   "xmin": -1.78000009059906,
@@ -4440,7 +4440,7 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Desk column 2",
    "frac": 0.06,
    "kind": "furniture"
@@ -4458,7 +4458,7 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Desk crossbar",
    "frac": 0.04,
    "kind": "furniture"
@@ -4476,7 +4476,7 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Desk foot 2",
    "frac": 0.036,
    "kind": "furniture"
@@ -4494,13 +4494,13 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Desk top bracket 2",
    "frac": 0.03,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase plinth",
    "frac": 0.03,
    "kind": "furniture"
@@ -4512,7 +4512,7 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Desk top",
    "frac": 0.025,
    "kind": "furniture"
@@ -4554,25 +4554,25 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack post 1",
    "frac": 0.024,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack post 2",
    "frac": 0.024,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack post 3",
    "frac": 0.024,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack post 4",
    "frac": 0.024,
    "kind": "furniture"
@@ -4584,7 +4584,7 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Monitor riser leg 2",
    "frac": 0.02,
    "kind": "furniture"
@@ -4890,55 +4890,55 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Monitor riser top",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase side L",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase side R",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase top",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase bottom",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase shelf 1",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase shelf 2",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase shelf 3",
    "frac": 0.018,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U4 teal side R",
    "frac": 0.018,
    "kind": "furniture"
@@ -5196,25 +5196,25 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf frame 1",
    "frac": 0.012,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf frame 2",
    "frac": 0.012,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf frame 3",
    "frac": 0.012,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf frame 4",
    "frac": 0.012,
    "kind": "furniture"
@@ -5346,31 +5346,31 @@
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf rods 1",
    "frac": 0.006,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf rods 2",
    "frac": 0.006,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf rods 3",
    "frac": 0.006,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Dart rack shelf rods 4",
    "frac": 0.006,
    "kind": "furniture"
   },
   {
-   "a": "Backdrop day",
+   "a": "Backdrop night",
    "b": "Shelf U1 bookcase back",
    "frac": 0.006,
    "kind": "furniture"
