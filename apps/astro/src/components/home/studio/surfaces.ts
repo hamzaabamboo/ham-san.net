@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { roomFile } from './files';
+import { roomBlob } from './files';
 
 type Look = {
   map?: string;
@@ -19,13 +19,17 @@ const flipsBitmaps = () => {
 
 export const finishes = (mobile: boolean) => {
   const flips = flipsBitmaps();
-  const loader = flips
-    ? new THREE.ImageBitmapLoader().setOptions({
+  const open = async (name: string) => {
+    const blob = await roomBlob(`${name}.avif`);
+    if (flips)
+      return createImageBitmap(blob, {
         imageOrientation: 'flipY',
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none'
-      })
-    : new THREE.ImageLoader();
+      });
+    const url = URL.createObjectURL(blob);
+    return new THREE.ImageLoader().loadAsync(url).finally(() => URL.revokeObjectURL(url));
+  };
   const cache = new Map<string, THREE.Texture>();
   const loads: Promise<void>[] = [];
   const texture = (name: string, colour: boolean) => {
@@ -34,18 +38,13 @@ export const finishes = (mobile: boolean) => {
     const map = new THREE.Texture();
     map.flipY = !flips;
     loads.push(
-      new Promise((resolve) => {
-        loader.load(
-          roomFile(`${name}.avif`),
-          (image: ImageBitmap | HTMLImageElement) => {
-            map.image = image;
-            map.needsUpdate = true;
-            resolve();
-          },
-          undefined,
-          () => resolve()
-        );
-      })
+      open(name).then(
+        (image) => {
+          map.image = image;
+          map.needsUpdate = true;
+        },
+        () => undefined
+      )
     );
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
     map.anisotropy = 8;

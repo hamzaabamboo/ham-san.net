@@ -1,10 +1,25 @@
 export const roomFile = (name: string) =>
   new URL(`../../../assets/room/${name}`, import.meta.url).href;
 
-const heavy = ['soft.bin', 'items.bin', 'itabag.avif', 'shag-normal.avif'];
+const read = async (name: string) => {
+  const response = await fetch(roomFile(name));
+  if (!response.ok) throw new Error(`Room file ${name} answered ${response.status}`);
+  return response.blob();
+};
+
+const early = new Map<string, Promise<Blob>>();
+export const roomBlob = (name: string) => {
+  const started = early.get(name);
+  early.delete(name);
+  return started ?? read(name);
+};
+
+const heavy = ['soft.bin', 'items.bin', 'itabag.avif', 'shag-normal.avif', 'towels.avif'];
 export const fetchEarly = (mobile: boolean) =>
   [...heavy, mobile ? 'stands-small.avif' : 'stands.avif'].forEach((name) => {
-    fetch(roomFile(name)).catch(() => undefined);
+    const file = read(name);
+    file.catch(() => undefined);
+    early.set(name, file);
   });
 
 const dot =
