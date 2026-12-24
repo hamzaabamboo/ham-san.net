@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { cloth } from './cloth';
 import { roomBlob } from './files';
 import type { Point } from './parts';
 
@@ -90,5 +91,9 @@ export const furnish = async (room: THREE.Object3D, file: string, placements: Pl
     holder.rotation.set(...(spin ?? ([0, turn, 0] as Point)));
     holder.scale.setScalar(height);
     room.add(holder);
+    if (id === 'beanbag')
+      item.traverse((object) => {
+        if (object instanceof THREE.Mesh) cloth(object);
+      });
   }
 };

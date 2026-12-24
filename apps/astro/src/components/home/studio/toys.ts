@@ -263,8 +263,18 @@ const juggling = (room: Parts, coat: THREE.Material) => {
     const ball = group.mesh(fuse(panels), coat, [x + (i - 0.5) * 0.0716, floor + 0.0329, z]);
     ball.name = `Juggling ball ${i}`;
   });
-  const box = new RoundedBoxGeometry(0.2, 0.17, 0.2, 4, 0.012).translate(x, floor - 0.085, z);
-  group.mesh(paint(box, 0xeceae5, 'satin'), coat, origin);
+  const block = (wide: number, tall: number, deep: number, up: number, ahead = 0) =>
+    new RoundedBoxGeometry(wide, tall, deep, 3, Math.min(0.005, tall * 0.3, deep * 0.3)).translate(
+      x,
+      floor - up - tall / 2,
+      z + ahead
+    );
+  const box = [
+    paint(block(0.19, 0.132, 0.19, 0.038), 0xd9cbb2, 'satin'),
+    paint(block(0.202, 0.046, 0.202, 0), 0xf1ede4, 'satin'),
+    paint(block(0.012, 0.03, 0.006, 0.03, 0.1015), 0xb98a55, 'satin')
+  ];
+  group.mesh(fuse(box), coat, origin);
 };
 
 const yoyo = (room: Parts, coat: THREE.Material, cord: THREE.Material) => {
