@@ -7,6 +7,7 @@ import { Glyph } from '~/components/ui/glyph';
 import { graphQLSdk } from '~/graphql';
 import type { ProjectFragment, TagFragment } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
+import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
 import { withinLastGood, withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
@@ -155,6 +156,7 @@ if (projectUnavailable) {
 ---
 
 <MainLayout title={pageTitle} description={description || title || t('project.page-heading')}>
+  {project && <RoomScene scene="screen" project={slug} />}
   <div class="page project">
     <a class="back-link" href={`/${locale}/projects`} data-back-to-list>
       <Glyph name="arrow_back" />

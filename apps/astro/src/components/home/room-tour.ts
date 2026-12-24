@@ -236,7 +236,10 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     visitLife = new AbortController();
     stay();
     const content = document.querySelector<HTMLElement>('.room-tour-content');
-    const dock = document.querySelector<HTMLElement>('[data-room-dock]');
+    const corners = wantsCorners(root);
+    const dock = document.querySelector<HTMLElement>(
+      corners ? '[data-room-dock], [data-room-scene]' : '[data-room-dock]'
+    );
     const slow = slowLink();
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     if (content && !broken && (!slow || runtime)) root.dataset.roomLive = '';
@@ -246,7 +249,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         ? flowPage(flow, root, content, visitLife.signal)
         : homePage(root, content, visitLife.signal)
       : undefined;
-    const corner = wantsCorners(root) && dock && !content;
+    const corner = corners && dock && !content;
     if (!corner) openWindow(root);
     const here = (
       home ??

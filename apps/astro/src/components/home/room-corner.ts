@@ -13,6 +13,24 @@ const corners: Record<string, { model: Model; scene?: Model }> = {
   tags: { model: 'heroTags' }
 };
 
+const scenes: Record<string, { model: Model; scene?: Model }> = {
+  screen: { model: 'heroScreen', scene: 'projects' },
+  notebook: { model: 'heroPage' },
+  camera: { model: 'heroCamera' },
+  typing: { model: 'heroTyping', scene: 'projects' },
+  music: { model: 'heroMusic' },
+  darts: { model: 'heroBoard' },
+  rubiks: { model: 'heroRubiks' },
+  penspinning: { model: 'heroPen' },
+  kendama: { model: 'heroKendama' },
+  cardistry: { model: 'heroCards' },
+  yoyo: { model: 'heroYoyo' },
+  posture: { model: 'heroRoller' },
+  shogi: { model: 'heroShogi' },
+  books: { model: 'heroBooks' },
+  desk: { model: 'heroNow', scene: 'projects' }
+};
+
 export const wantsCorners = (root: HTMLElement) => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return false;
   const flow = keptFlow();
@@ -28,7 +46,12 @@ export const openWindow = (root: HTMLElement, sides?: number[]) => {
 
 export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSignal) => {
   const page = pageOf(location.pathname);
-  const { model, scene } = corners[dock.dataset.roomDock ?? 'about'] ?? corners.about;
+  const { roomDock, roomScene, roomProject } = dock.dataset;
+  const { model, scene } = corners[roomDock ?? ''] ?? scenes[roomScene ?? ''] ?? corners.about;
+  if (roomProject) {
+    root.dataset.roomProject = roomProject;
+    document.dispatchEvent(new CustomEvent('room-project', { detail: { slug: roomProject } }));
+  } else delete root.dataset.roomProject;
   let box: Box = { x: 0, y: 0, side: 1 };
   const measure = () => {
     const { x: left, y, side: width } = boxOf(dock);

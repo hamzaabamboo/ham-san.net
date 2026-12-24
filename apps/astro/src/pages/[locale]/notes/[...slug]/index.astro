@@ -5,6 +5,7 @@ import { Markdown } from '~/components/lib/Markdown';
 import NoteContents from '~/components/notes/NoteContents.astro';
 import ScriptText from '~/components/notes/ScriptText.astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
+import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
 import { withQuickLastGood } from '~/utils/cms-cache';
 import { detectContentLang } from '~/utils/content-lang';
@@ -277,6 +278,7 @@ const tags: string[] = (note as any)?.tags ?? [];
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>
+  {note && <RoomScene scene="notebook" />}
   {
     !note ? (
       <div class="page notice">

@@ -225,3 +225,34 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
 :root:has(.room-tour[data-room-corners]) .shell-main > :not(.masthead) {
   pointer-events: auto;
 }
+
+.room-scene {
+  display: none;
+}
+
+:root:has(.room-tour[data-room-corners]) .room-scene {
+  display: block;
+  height: 58svh;
+}
+
+:root:has(.room-tour[data-room-corners]) .room-scene + .page {
+  padding-top: 1.75rem;
+}
+
+:root:has(.room-tour[data-room-corners]) .shell-content:has(.room-scene) {
+  pointer-events: none;
+}
+
+:root:has(.room-tour[data-room-corners]) .shell-content:has(.room-scene) .page {
+  pointer-events: auto;
+}
+
+@media (max-width: 720px) {
+  :root:has(.room-tour[data-room-corners]) .room-scene {
+    height: 40svh;
+  }
+}
+
+:root:has(.room-tour[data-room-corners]) .room-scene + .hobby .hobby-head .hobby-picture {
+  display: none;
+}

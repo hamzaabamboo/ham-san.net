@@ -100,6 +100,20 @@ export const models = {
   heroAbout: hero(-15, [-0.12, 1.12, -1.3], 3.3, 9),
   heroContact: hero(57, [-1.5, 1.06, 0.18], 2.5, 13),
   heroTags: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
+  heroScreen: hero(76, [-1.66, 1.15, -0.84], 1.15, 5),
+  heroPage: hero(-52, [1.95, 0.38, -0.75], 0.95, 38),
+  heroCamera: hero(168, [0.45, 0.84, 1.62], 1.05, 14),
+  heroTyping: hero(72, [-1.36, 0.76, -0.95], 0.95, 30),
+  heroMusic: hero(62, [-1.46, 0.8, 0.55], 1.7, 26),
+  heroRubiks: hero(-58, [2.06, 0.4, -0.53], 0.62, 24),
+  heroPen: hero(-58, [1.96, 0.38, -0.45], 0.62, 34),
+  heroKendama: hero(-54, [2.18, 0.42, -0.42], 0.66, 24),
+  heroCards: hero(-54, [1.8, 0.37, -0.52], 0.74, 38),
+  heroYoyo: hero(-60, [1.87, 0.39, -0.335], 0.6, 28),
+  heroRoller: hero(-12, [1.42, 0.3, -1.6], 1.3, 14),
+  heroBoard: hero(12, [0.83, 1.46, -1.76], 1.35, 4),
+  heroShogi: hero(-68, [2.0, 0.16, -0.6], 1.25, 14),
+  heroBooks: hero(-76, [3.05, 1.25, -1.22], 1.1, 8),
   heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;

@@ -1,0 +1,20 @@
+---
+interface Props {
+  scene: string;
+  project?: string;
+}
+
+const { scene, project } = Astro.props;
+const shown = import.meta.env.PUBLIC_ROOM_FREE_VIEW;
+---
+
+{
+  shown && (
+    <div
+      class="room-scene"
+      data-room-scene={scene}
+      data-room-project={project}
+      aria-hidden="true"
+    />
+  )
+}

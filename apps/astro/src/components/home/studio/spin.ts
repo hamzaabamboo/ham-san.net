@@ -283,6 +283,8 @@ export const spin = (site: Site) => {
         if (!projects.length) return;
         slugs = projects.map(({ slug }) => slug);
         screen = projectScreen(projects, words.projects, locale, mobile, signal, redraw);
+        const wanted = document.querySelector<HTMLElement>('[data-room-project]')?.dataset;
+        if (wanted?.roomProject) choose(Math.max(0, slugs.indexOf(wanted.roomProject)));
         const old = room.getObjectByName('Monitor picture');
         await place(screen.mesh, room);
         if (old) old.visible = false;

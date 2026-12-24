@@ -4,6 +4,7 @@ import HobbyPicture from '~/components/hobbies/HobbyPicture.astro';
 import { Markdown } from '~/components/lib/Markdown';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
+import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
 import {
   getHobbyBodyIntro,
@@ -244,6 +245,7 @@ Astro.response.headers.set('CDN-Cache-Control', responseState.cacheControl);
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>
+  {!cmsUnavailable && <RoomScene scene={object ?? 'notebook'} />}
   {
     cmsUnavailable ? (
       <div class="page notice">
