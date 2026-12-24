@@ -63,7 +63,10 @@ export const photoAlbum = (
 ) => {
   const fine = small ? 2300 : 3900;
   const chosen = pick(photos, leaves * 2 + 1);
-  const [front] = (chosen.find((post) => post.photos.length > 1) ?? chosen[0]).photos;
+  const candidates = chosen.filter(({ photos: { length } }) => length > 1).concat(chosen);
+  const front =
+    candidates.flatMap((post) => post.photos).find(({ ratio }) => ratio >= 0.64 && ratio <= 1) ??
+    candidates[0].photos[0];
   const years = photos.map(({ date }) => date.slice(0, 4)).filter(Boolean);
   const [from, to] = [
     years.reduce((a, b) => (a < b ? a : b)),
@@ -204,6 +207,11 @@ export const photoAlbum = (
     })
     .catch(() => undefined);
 
+  signal.addEventListener('abort', () => {
+    sheets.forEach(({ pictures }) => pictures.forEach((picture) => picture.close()));
+    frontPicture?.close();
+  });
+
   return {
     group,
     ask() {
@@ -215,9 +223,6 @@ export const photoAlbum = (
     },
     get ready() {
       return facing().every((page) => page.ready || !page.page);
-    },
-    get moving() {
-      return (laid > 0 && laid < 1) || turns.some((t) => t > 0 && t < 1);
     },
     stand(landscape: boolean) {
       if (placed && turned === !landscape) return;
@@ -330,7 +335,7 @@ export const photoAlbum = (
         .multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2))
         .multiply(new THREE.Matrix4().makeScale(w, h, 1));
       return {
-        key: url + print,
+        key: `photo-${at}-${print}`,
         map,
         width,
         height,
@@ -344,10 +349,6 @@ export const photoAlbum = (
           paint(held);
         }
       };
-    },
-    dispose() {
-      sheets.forEach(({ pictures }) => pictures.forEach((picture) => picture.close()));
-      frontPicture?.close();
     }
   };
 };

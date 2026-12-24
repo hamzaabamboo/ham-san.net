@@ -101,9 +101,8 @@ export const atlas = async (cells: Cell[], width: number, rest?: () => Promise<v
   return { map: texture(canvas), rects };
 };
 
-export const printed = (map: THREE.Texture, rects: Rect[], floor = false) => {
+export const printed = (map: THREE.Texture, rects: Rect[]) => {
   const geometry = new THREE.PlaneGeometry(1, 1);
-  if (floor) geometry.rotateX(-Math.PI / 2);
   geometry.setAttribute(
     'rect',
     new THREE.InstancedBufferAttribute(new Float32Array(rects.flat()), 4)

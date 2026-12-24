@@ -84,8 +84,10 @@ export const finishes = (mobile: boolean) => {
     if (mobile || !stands) return;
     const image = await open('stands').catch(() => undefined);
     if (!image) return;
+    const small = stands.image;
     stands.dispose();
     stands.image = image;
+    if (small instanceof ImageBitmap) small.close();
     stands.needsUpdate = true;
   };
   const palette = {

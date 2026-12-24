@@ -112,14 +112,18 @@ export const deal = (posts: Post[], pages: number, turned: boolean): (Page | und
   const several = posts
     .filter(({ photos }) => photos.length > 1)
     .sort((a, b) => (turned ? a.photos.length - b.photos.length : 0));
-  if (turned) return several.slice(0, pages).map((post) => whole(post, pageArea.wide));
+  if (turned)
+    return [...several, ...posts.filter((post) => !several.includes(post))]
+      .slice(0, pages)
+      .map((post) => whole(post, pageArea.wide));
   const uneven = ({ photos }: Post) => Number(photos.length === 3);
   const pairs = several.sort((a, b) => uneven(a) - uneven(b));
   const spreads = pairs.slice(0, pages / 2 - 1);
-  const [first, last] = posts
+  const [first, last, ...others] = posts
     .filter((post) => !spreads.includes(post))
     .map((post) => whole(post, pageArea.upright));
-  return [first, ...spreads.flatMap(spread), last];
+  const middle = [...spreads.flatMap(spread), ...others].slice(0, pages - 2);
+  return [first, ...middle, last];
 };
 
 export const upright = (pen: Pen, turned: boolean, draw: () => void) => {

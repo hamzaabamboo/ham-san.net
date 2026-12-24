@@ -41,6 +41,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   let fanSpeed = 0;
   let complete = false;
   let baked = '';
+  let filed = '';
   let light: ReturnType<typeof illuminate> | undefined;
   let outdoors: ReturnType<typeof outside> | undefined;
   let drapes: ReturnType<typeof hangCurtains> | undefined;
@@ -50,15 +51,17 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   const arrivals: { object: THREE.Object3D; scale: THREE.Vector3; wait: number }[] = [];
   const rising: { part: THREE.Object3D; t: number }[] = [];
 
+  const stateNow = () => Object.values(ambience).join(' ');
   const apply = () => {
     const { night, left, right, open } = ambience;
     outdoors?.set(night);
-    const state = `${night} ${left} ${right} ${open}`;
+    const state = stateNow();
     if (!light || state === baked) return;
     if (complete) baked = state;
     light.set(night, left, right, open, complete);
   };
 
+  opener.removeFromParent();
   const batch: Step = (parts) => batchParts(parts.root);
   const wing = async (name: string, steps: Step[], compile: Compile, opened?: Opened) => {
     const parts = new Parts(palette, name);
@@ -85,6 +88,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       doors = fixtures.doors;
       light = illuminate(scene, renderer, fixtures.lights, fixtures.ceiling, mobile);
       apply();
+      filed = stateNow();
       return light.restore(ambience.night);
     },
     batch,
@@ -96,6 +100,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     (parts) => hangPrints(parts, print),
     batch,
     (parts) => {
+      parts.root.add(opener);
       drapes = hangCurtains(parts.root, palette, room);
       rotor = parts.root.getObjectByName('Desk fan rotor');
     },
@@ -160,8 +165,6 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       if (disposed) return;
       await wing('Desk side', deskSide, compile, opened);
       if (disposed) return;
-      await compile(opener, scene);
-      changed();
       await wing('Shelf side', shelfSide, compile, opened);
       if (disposed) return;
       const soft = bringSoftThings(compile, changed).catch((error: unknown) =>
@@ -169,19 +172,20 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       );
       await wing('Out of sight', outOfSight, compile, opened);
       if (disposed) return;
-      complete = true;
-      const { night, left, right, open } = ambience;
-      if (light?.restored) baked = `${night} ${left} ${right} ${open}`;
-      apply();
-      changed();
       void soft;
+    },
+    finish() {
+      if (disposed) return;
+      complete = true;
+      if (light?.restored && filed === stateNow()) baked = filed;
+      apply();
     },
     set(next: Ambience) {
       ambience = next;
       apply();
     },
     rebake() {
-      baked = '';
+      baked = filed = '';
     },
     get arriving() {
       return arrivals.length + rising.length > 0;

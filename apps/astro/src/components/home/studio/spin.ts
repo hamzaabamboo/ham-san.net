@@ -324,7 +324,7 @@ export const spin = (site: Site) => {
       const pagesTurned = home
         ? album < 0.3
           ? 0
-          : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (2.1 / (albumTurns - 1))))
+          : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (1.65 / (albumTurns - 1))))
         : target.model === 'photos'
           ? 3
           : 0;

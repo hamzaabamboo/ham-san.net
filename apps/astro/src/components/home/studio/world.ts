@@ -45,6 +45,8 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
       indoors = fit({ scene, room, opener: opener.root, renderer, mobile, surfaces });
       indoors.set(ambience);
       await indoors.build(compile, changed, opened);
+      whole(() => indoors?.finish());
+      changed();
     },
     sharpen: surfaces.sharpen,
     setLighting(night: boolean, left: boolean, right: boolean, open: boolean) {

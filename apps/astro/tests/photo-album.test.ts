@@ -81,8 +81,21 @@ describe('the album', () => {
     names.slice(1, 5).forEach((name, i) => expect(name).not.toBe(names[i]));
   });
 
+  test('fills its pages when most posts have one photo', () => {
+    const singles = Array.from({ length: 30 }, (_, post) =>
+      photo(post, `Person ${post}`, `Show ${post}`)
+    );
+    for (const turned of [false, true]) {
+      const pages = deal(pick(singles, 17), 16, turned);
+      expect(pages.filter(Boolean)).toHaveLength(16);
+    }
+  });
+
   test('still opens when there are few photos', () => {
-    const pages = deal(pick(photos.slice(0, 4), 17), 16, false);
-    expect(pages.filter(Boolean).length).toBeGreaterThan(0);
+    for (const count of [1, 2, 4])
+      for (const turned of [false, true]) {
+        const pages = deal(pick(photos.slice(0, count), 17), 16, turned);
+        expect(pages.filter(Boolean).length).toBeGreaterThan(0);
+      }
   });
 });

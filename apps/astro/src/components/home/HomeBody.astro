@@ -348,6 +348,22 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 </section>
 
 <section
+  class="home-chapter home-practice"
+  data-tour-place={homeStops['home-practice']}
+  aria-labelledby="home-practice"
+>
+  <div class="home-panel">
+    <SectionHeading id="home-practice" label={t('home.practice-heading')} />
+    <ul class="home-word-list">
+      {practice.map((id) => <li>{room[id]}</li>)}
+    </ul>
+    <a class="home-chapter-link" href={`/${locale}/hobbies`}>
+      {t('home.explore-hobbies')}
+    </a>
+  </div>
+</section>
+
+<section
   class="home-chapter home-outro"
   data-tour-place={homeStops['home-outro']}
   aria-labelledby="home-outro"
@@ -361,21 +377,5 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
       </button>
       <a href={`/${locale}/contact`} class="action action-quiet">{t('common.contact')}</a>
     </div>
-  </div>
-</section>
-
-<section
-  class="home-chapter home-practice"
-  data-tour-place={homeStops['home-practice']}
-  aria-labelledby="home-practice"
->
-  <div class="home-panel">
-    <SectionHeading id="home-practice" label={t('home.practice-heading')} />
-    <ul class="home-word-list">
-      {practice.map((id) => <li>{room[id]}</li>)}
-    </ul>
-    <a class="home-chapter-link" href={`/${locale}/hobbies`}>
-      {t('home.explore-hobbies')}
-    </a>
   </div>
 </section>

@@ -5,7 +5,7 @@
 - 規則：部屋は常に主役。内容は部屋の実物に印刷する。トップは強く、他は落ち着かせ、同じ地色・書体・部屋でつなぐ。設計の詳細は `docs/design/pages/home.md`、`docs/design/README.md`、ADR 0008。
 - 実装済み（ブランチのみ、本番未公開）
   - トップ：部屋が一周する。モニターに制作93件、カメラ棚に立て掛けた布張りアルバム（1投稿1見開き、滑り降りて開く）、棚にノートと職歴の本、タオルの下に年別のチケット箱、低い机とダーツ棚に趣味の名札。手に取る、押すと該当ページか遊びへ（`studio/spin.ts`、`turn.ts`、`things/*`、`diorama.ts`）。停止位置は0〜11（`corners.ts`）。
-  - 全ページ共通の1つの部屋：`MainLayout` が描画し、`mount-room.ts` と `room-tour.ts` がページ移動をまたいで維持。見出しの右に収まり、そのページの壁へ回る。リンクを押した瞬間に動き始める。3D準備前は静止画 `public/images/room/model-*.webp`（`scripts/room-models/make.sh` で再生成）が同じ動きをする。
+  - 全ページ共通の1つの部屋：`MainLayout` が描画し、`mount-room.ts` と `room-tour.ts` がページ移動をまたいで維持。見出しの右に収まり、そのページの壁へ回る。リンクを押した瞬間に動き始める。3Dを読まない端末だけ静止画（`scripts/room-models/make.sh`）。
   - 配色：全ページの地が柔らかいオレンジ（昼 `#ffb877`、夜 `#eea468`、`index.css` と `corners.ts` の `fieldColour`）。青 `#2f5bb7` は押せる物、選択中、下線、グラフ、部屋の中の看板。文字は墨。見出しは Manrope 800。Newsreader は撤去。入室中の操作部と404は `.scene` で暗い。静止画18枚、共有画像、アイコンも新配色で再生成済み。
   - 机のノートPC（2番目の停止位置）：タイピング、コーディング時間、GitHub、今年の参戦数、再生中の曲（`utils/live-stats.ts`、`studio/things/laptop-screen.ts`）。曲だけは Last.fm の `LASTFM_API_KEY`（`apps/astro/.env`、本番はサーバーの環境変数）が必要で未入手。無い場合は数字だけを表示。
   - データ：`/{locale}/room-things/{projects,photos,events,shelf,now}.json`。制作の取得上限75件で18件が一覧・検索・サイトマップから漏れていたのを100件に修正。

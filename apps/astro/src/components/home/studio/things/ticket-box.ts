@@ -44,10 +44,6 @@ export type TicketWords = {
   open: string;
 };
 type Entry = { ticket?: RoomTicket; order: number; year?: Year };
-export type TicketHit =
-  | { sign: true }
-  | { sign: false; year: string }
-  | { sign: false; at: number };
 
 const filed = (tickets: RoomTicket[]) => {
   const oldest = [...tickets].reverse();
@@ -126,6 +122,7 @@ export const ticketBox = async (
     )
   );
   pack.castShadow = true;
+  pack.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, -deep / 2), deep);
   group.add(pack);
   const tabCell = { width: 128, height: 55 };
   const tabs = await atlas(
@@ -330,7 +327,10 @@ export const ticketBox = async (
         ? Math.round(clamp(at, 0, count - 1))
         : -1;
     },
-    onSign: (ray: THREE.Raycaster) => ray.intersectObjects(signs, false).length > 0,
+    onSign(ray: THREE.Raycaster) {
+      const [hit] = ray.intersectObjects([...signs, pack], false);
+      return Boolean(hit) && hit.object !== pack;
+    },
     facing: (at: number) => (Math.abs(at - place) < facesOver ? Math.round(place) : at),
     yearAt: (at: number) => entries[at]?.year?.year,
     take(at: number): Card {

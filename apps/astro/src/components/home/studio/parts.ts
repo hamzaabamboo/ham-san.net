@@ -7,11 +7,13 @@ export type Point = [number, number, number];
 
 let sliceStarted = 0;
 let stirredAt = -Infinity;
-const channel = new MessageChannel();
+const { port1, port2 } = new MessageChannel();
+const waiting: (() => void)[] = [];
+port1.onmessage = () => waiting.shift()?.();
 const nextTask = () =>
   new Promise<void>((resolve) => {
-    channel.port1.onmessage = () => resolve();
-    channel.port2.postMessage(0);
+    waiting.push(resolve);
+    port2.postMessage(0);
   });
 const nextFrame = () =>
   new Promise<void>((resolve) => {

@@ -209,7 +209,8 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
     });
     room?.drawn();
     if (room?.entered || !ui.targetLabelsRoot.hidden) room?.updateLabels(now);
-    if (!revealed && (turning || ready)) {
+    const plain = root.dataset.roomPage === 'home' && !root.hasAttribute('data-room-live');
+    if (!revealed && (ready || (turning && !plain))) {
       root.dataset.roomRevealed = '';
       preview.hidden = true;
     }
@@ -286,17 +287,20 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       show();
     });
     if (signal.aborted) return;
-    void spinning.build(tour.feed, lens.compile).then(() => {
-      window.setTimeout(() => {
-        const sharpen = () => void world.sharpen().then(redraw);
-        if ('requestIdleCallback' in window) requestIdleCallback(sharpen);
-        else sharpen();
-      }, sharpenAfter);
-    });
+    void spinning.build(tour.feed, lens.compile);
+  };
+  const sharpenLater = () => {
+    const sharpen = () => signal.aborted || void world.sharpen().then(redraw);
+    const timer = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(sharpen);
+      else sharpen();
+    }, sharpenAfter);
+    signal.addEventListener('abort', () => window.clearTimeout(timer));
   };
   assemble()
     .then(() => {
       if (signal.aborted || !room) return;
+      sharpenLater();
       controls?.update();
       room.prepare();
       ready = true;
