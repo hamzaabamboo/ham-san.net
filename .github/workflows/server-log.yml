@@ -38,6 +38,12 @@ jobs:
             case "$MINUTES" in ''|*[!0-9]*) exit 1 ;; esac
             case "$CONTAINER" in astro|strapi) ;; *) exit 1 ;; esac
             docker inspect --format '{{.State.Status}} since {{.State.StartedAt}}, restarts {{.RestartCount}}, out of memory {{.State.OOMKilled}}' "$CONTAINER"
+            uptime
+            free -m
+            df -h / | tail -1
+            vmstat 1 5 | tail -5
+            ps -eo pcpu,pmem,rss,comm --sort=-pcpu | head -12
+            docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' | sort -k2 -rn | head -20
             docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' astro strapi
             docker logs --since "${MINUTES}m" "$CONTAINER" 2>&1 |
               grep -iE 'error|warn|fail|stopped|    at |unhandled' |
