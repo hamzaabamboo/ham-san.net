@@ -28,6 +28,9 @@ const shelfWall = new Set([
   'Note shelf'
 ]);
 const standing = new Set(['Taiko plush']);
+const onDartRack = ({ name }: THREE.Object3D, { x, z }: THREE.Vector3) =>
+  ['Darts', 'Dartboard', 'Dart banner', 'Juggling'].includes(name) ||
+  (name.startsWith('Item ') && z < -1.4 && x > 0.45 && x < 1.15);
 export type Wall = 'desk' | 'shelf' | 'window' | 'door';
 
 type Hung = {
@@ -80,7 +83,7 @@ export const createDiorama = async (
       ? 'door'
       : deskWall.has(object.name)
         ? 'desk'
-        : object.name === 'Tapestry'
+        : object.name === 'Tapestry' || onDartRack(object, centre)
           ? 'window'
           : shelfWall.has(object.name) || centre.x > 2.85
             ? 'shelf'
@@ -107,7 +110,9 @@ export const createDiorama = async (
     hideBackdrop(part);
     fold(part.getObjectByName('Window wall'), 'window');
     fold(part.getObjectByName('Entry'), 'door');
-    for (const child of part.children) {
+    const mat = part.getObjectByName('Throw mat');
+    if (mat) part.attach(mat);
+    for (const child of [...part.children]) {
       if (child === shell || hidden.has(child)) continue;
       if (child instanceof THREE.Mesh && !child.name) fold(child, 'window');
       else if (child.name === 'Wall prints')
@@ -121,7 +126,7 @@ export const createDiorama = async (
   };
   const gather = () =>
     room.children
-      .filter(({ name }) => name.startsWith('Item ') || name === 'Note shelf')
+      .filter(({ name }) => /^Item |^Note shelf$/.test(name))
       .forEach((child) => hang(child));
 
   const stand = new THREE.Group();

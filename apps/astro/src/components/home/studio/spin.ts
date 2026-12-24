@@ -429,7 +429,8 @@ export const spin = (site: Site) => {
         site.shade();
       }
       clock += delta;
-      street.show(outside && Boolean(target.model?.startsWith('hero')));
+      street.show(outside && table.reach < 8.6 && Boolean(target.model?.startsWith('hero')));
+      if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
       const named = outside && (reduced || !table.travelling) ? target.model : undefined;
       if (title.update(named, clock, delta, reduced, Boolean(target.fixed))) site.shade();
       const showing = outside && target.scene === 'events';

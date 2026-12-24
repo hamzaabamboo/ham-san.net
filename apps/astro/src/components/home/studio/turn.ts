@@ -267,6 +267,9 @@ export const turntable = () => {
       for (const view of [now, leap?.from])
         if (view) view.shift = [view.shift[0], view.shift[1] + share];
     },
+    get reach() {
+      return now?.reach ?? Infinity;
+    },
     get yaw() {
       return now ? degToRad(now.yaw) + lean.x * 0.07 : degToRad(models.front.yaw);
     },
