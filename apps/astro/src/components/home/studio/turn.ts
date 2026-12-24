@@ -130,8 +130,8 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
 };
 const tall: Partial<Record<Model, Angle>> = {
   heroProjects: hero(92, [-1.6, 0.64, 0.8], 4.1, 14),
-  heroHobbies: hero(-50, [1.62, 0.74, -1.01], 3.75, 18),
-  heroNotes: hero(-58, [1.47, 0.9, -0.93], 3.5, 14),
+  heroHobbies: hero(-50, [1.52, 0.74, -1.08], 3.5, 18),
+  heroNotes: hero(-58, [1.38, 0.9, -1.02], 3.5, 14),
   heroEvents: hero(-93, [3.05, 1.12, 1.05], 2.7, 10),
   heroPhotos: hero(183, [1.4, 0.46, 1.4], 4.7, 28)
 };
