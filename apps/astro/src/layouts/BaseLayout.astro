@@ -18,6 +18,12 @@ const alternateUrl = (code: string) => `${origin}/${code}${localePath}${Astro.ur
 
 const light = daylightAt();
 const localeFonts = localeFontHref(lang);
+const flowScript = `(() => {
+  const asked = new URLSearchParams(location.search).get('flow');
+  if (asked) sessionStorage.setItem('room-flow', asked);
+  const flow = sessionStorage.getItem('room-flow');
+  if (flow && flow !== 'now') document.documentElement.dataset.corners = '';
+})();`;
 ---
 
 <html lang={lang} class="dark" data-light={light}>
@@ -65,18 +71,7 @@ const localeFonts = localeFontHref(lang);
     }
     <title>{title}</title>
     <slot name="head" />
-    {
-      import.meta.env.PUBLIC_ROOM_FREE_VIEW && (
-        <script is:inline>
-          (() => {
-            const asked = new URLSearchParams(location.search).get('flow');
-            if (asked) sessionStorage.setItem('room-flow', asked);
-            const flow = sessionStorage.getItem('room-flow');
-            if (flow && flow !== 'now') document.documentElement.dataset.corners = '';
-          })();
-        </script>
-      )
-    }
+    {import.meta.env.PUBLIC_ROOM_FREE_VIEW && <script is:inline set:html={flowScript} />}
   </head>
   <body>
     <slot />
