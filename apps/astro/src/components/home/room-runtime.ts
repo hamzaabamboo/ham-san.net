@@ -131,8 +131,11 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     else startWhenReady = true;
   };
 
-  const outOfView = ({ model, box }: Target) =>
-    Boolean(model) && !root.hasAttribute('data-room-flying') && box.y + box.side < window.scrollY;
+  const outOfView = ({ model, box, fixed }: Target) =>
+    Boolean(model) &&
+    !fixed &&
+    !root.hasAttribute('data-room-flying') &&
+    box.y + box.side < window.scrollY;
   let frame = 0;
   let clock = 0;
   let last = 0;

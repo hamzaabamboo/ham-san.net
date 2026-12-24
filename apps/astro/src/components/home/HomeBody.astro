@@ -356,7 +356,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
   <div class="home-panel">
     <SectionHeading id="home-practice" label={t('home.practice-heading')} />
     <ul class="home-word-list">
-      {practice.map((id) => <li>{room[id]}</li>)}
+      {practice.map((id) => <li data-room-thing={id}>{room[id]}</li>)}
     </ul>
     <a class="home-chapter-link" href={`/${locale}/hobbies`}>
       {t('home.explore-hobbies')}

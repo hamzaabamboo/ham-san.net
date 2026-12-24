@@ -349,6 +349,10 @@ export const explore = (
     const id = targets.targetFromPointer(event);
     const poked = targets.pokable;
     if (!id && !poked) return false;
+    if (root.dataset.homeFlow === 'menu') {
+      root.dispatchEvent(new CustomEvent('room-over', { detail: id ?? '' }));
+      targets.glow(id);
+    }
     if (id === 'dog') void wakeDog().catch(() => undefined);
     if (!press) return true;
     const stop = id && stops[id];
@@ -402,6 +406,16 @@ export const explore = (
       if (detail && play && document.activeElement instanceof HTMLButtonElement)
         canvas.focus({ preventScroll: true });
     },
+    { signal }
+  );
+  root.addEventListener(
+    'room-look',
+    (event) => targets.glow(((event as CustomEvent<string>).detail || undefined) as TargetId),
+    { signal }
+  );
+  root.addEventListener(
+    'room-touch',
+    (event) => enter(null, (event as CustomEvent<TargetId>).detail),
     { signal }
   );
   playExit.addEventListener('click', stopPlay, { signal });

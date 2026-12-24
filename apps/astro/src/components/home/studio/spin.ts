@@ -11,6 +11,7 @@ import { noteShelf, type NoteShelf } from './things/note-shelf';
 import { clamp, lightLevel, readyFaces, type Card } from './things/paper';
 import { albumTurns, photoAlbum, type PhotoAlbum } from './things/photo-album';
 import { projectScreen, type ProjectScreen } from './things/project-screen';
+import { showLights, type ShowLights } from './things/show-lights';
 import { ticketBox, type TicketBox } from './things/ticket-box';
 import type { World } from './world';
 
@@ -68,6 +69,7 @@ export const spin = (site: Site) => {
   let screen: ProjectScreen | undefined;
   let photos: PhotoAlbum | undefined;
   let tickets: TicketBox | undefined;
+  let lights: ShowLights | undefined;
   let shelf: NoteShelf | undefined;
   let laptop: LaptopScreen | undefined;
   let labels: HobbyLabels | undefined;
@@ -77,6 +79,7 @@ export const spin = (site: Site) => {
   let riffled = false;
   let over = -1;
   let chosen = false;
+  let slugs: string[] = [];
   let watching = false;
   let built = false;
   let waited = 0;
@@ -97,6 +100,7 @@ export const spin = (site: Site) => {
   };
 
   let home = true;
+  let anywhere = false;
   const find = (): Hit | undefined => {
     if (!home) return;
     ray.setFromCamera(pointer, camera);
@@ -161,7 +165,7 @@ export const spin = (site: Site) => {
   };
   const touchable = () => {
     const stop = Math.round(table.place);
-    return home && (stop % last === 0 || stop >= stopOf.hobbies);
+    return anywhere || (home && (stop % last === 0 || stop >= stopOf.hobbies));
   };
   const choose = (thumb: number) => {
     chosen = true;
@@ -210,6 +214,15 @@ export const spin = (site: Site) => {
     { signal }
   );
 
+  const ask = (event: Event) => {
+    const { slug } = (event as CustomEvent<{ slug: string }>).detail;
+    const index = slugs.indexOf(slug);
+    if (index < 0 || !screen) return;
+    chosen = true;
+    screen.show(index);
+  };
+  document.addEventListener('room-project', ask, { signal });
+
   const build = async (feed: RoomFeed, ready: Compile) => {
     await readyFaces();
     let queue: Promise<unknown> = Promise.resolve();
@@ -235,6 +248,7 @@ export const spin = (site: Site) => {
     await Promise.all([
       inTurn(feed.projects, async (projects) => {
         if (!projects.length) return;
+        slugs = projects.map(({ slug }) => slug);
         screen = projectScreen(projects, words.projects, locale, mobile, signal, redraw);
         const old = room.getObjectByName('Monitor picture');
         await place(screen.mesh, room);
@@ -294,6 +308,10 @@ export const spin = (site: Site) => {
         await place(made.group, room);
         if (signal.aborted) return;
         tickets = made;
+        const board = showLights(events);
+        board.group.visible = false;
+        await place(board.group, room);
+        lights = board;
         site.shade();
       })
     ]);
@@ -315,7 +333,9 @@ export const spin = (site: Site) => {
       return resting && table.steady;
     },
     update(delta: number, target: Target, reduced: boolean, outside: boolean) {
+      const scene = target.scene ?? target.model;
       home = !target.model;
+      anywhere = Boolean(target.fixed);
       const goal = target.stop ?? 0;
       lightLevel.value = world.night ? 0.86 : 0.78;
       const { place } = table;
@@ -325,25 +345,25 @@ export const spin = (site: Site) => {
         ? album < 0.3
           ? 0
           : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (1.65 / (albumTurns - 1))))
-        : target.model === 'photos'
+        : scene === 'photos'
           ? 3
           : 0;
       const filed = home
         ? clamp((heading - stopOf.events - 0.14) / 0.74, 0, 1)
-        : Number(target.model === 'events');
+        : Number(scene === 'events');
       const albumAway = home && !table.leaping && Math.abs(album - 1.2) > 2.8;
       if (hand.open && (Math.abs(goal - place) > 0.12 || !outside || !home)) hand.drop();
-      if (heading > 0.3 || target.model === 'projects') void screen?.load();
-      if ((home && Math.abs(album - 1) < 2.6) || target.model === 'photos') photos?.ask();
+      if (heading > 0.3 || scene === 'projects') void screen?.load();
+      if ((home && Math.abs(album - 1) < 2.6) || scene === 'photos') photos?.ask();
       let moving = false;
       if (
         outside &&
-        home &&
+        (home || anywhere) &&
         screen &&
         !reduced &&
         !chosen &&
         !watching &&
-        Math.abs(place - stopOf.projects) < 0.5
+        (home ? Math.abs(place - stopOf.projects) < 0.5 : scene === 'projects')
       ) {
         waited += delta;
         if (waited > linger) {
@@ -363,7 +383,16 @@ export const spin = (site: Site) => {
         riffled = false;
         site.shade();
       }
-      const atLaptop = outside && home && Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45);
+      const showing = outside && target.scene === 'events';
+      if (lights) {
+        lights.group.visible = showing;
+        ray.setFromCamera(pointer, camera);
+        const month = showing && mouse ? lights.under(ray) : -1;
+        if (lights.update(showing, month, delta, reduced)) moving = true;
+      }
+      const atLaptop =
+        outside &&
+        (home ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45) : scene === 'projects');
       if (laptop?.update(atLaptop, delta, reduced)) moving = true;
       if (atLaptop && latest) {
         sinceLatest += delta;

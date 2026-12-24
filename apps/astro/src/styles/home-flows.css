@@ -1,0 +1,204 @@
+@media screen {
+  :root:has(.room-tour[data-room-live]:is([data-home-flow='turns'], [data-home-flow='menu']))
+    .room-tour-content {
+    height: auto;
+  }
+
+  :root:has(.room-tour[data-room-live][data-home-flow='hero']) .room-tour-content {
+    height: 760svh;
+  }
+
+  .room-tour:is([data-home-flow='turns'], [data-home-flow='menu']) .room-tour-position {
+    display: none;
+  }
+
+  :root:has(.room-tour[data-room-live][data-home-flow='turns']) .home-chapter:not(.home-intro) {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    width: min(40vw, 36rem);
+    height: auto;
+    min-height: 96svh;
+    margin: 0 0 0 clamp(1.25rem, 4vw, 4.5rem);
+    padding: 6rem 0;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  :root:has(.room-tour[data-room-live][data-home-flow='turns']) .home-chapter.home-intro {
+    height: 100svh;
+  }
+
+  :root:has(.room-tour[data-home-flow='menu']) .home-front {
+    --shift: -5vw;
+  }
+
+  :root:has(.room-tour[data-home-flow='menu']) .front-room {
+    translate: var(--shift) 0;
+  }
+
+  :root:has(.room-tour[data-home-flow='turns']) [data-room-thing] button {
+    width: 100%;
+    padding: 0;
+    text-align: start;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: translate 200ms var(--ease);
+  }
+
+  :root:has(.room-tour[data-home-flow='turns'])
+    [data-room-thing]
+    button:is(:hover, :focus-visible) {
+    color: var(--atelier-signal);
+    translate: 0.4rem 0;
+  }
+
+  :root:has(.room-tour[data-home-flow='turns']) .home-project-grid,
+  :root:has(.room-tour[data-home-flow='turns']) .home-now-tiles,
+  :root:has(.room-tour[data-home-flow='turns']) .home-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-aspect-ratio: 21/20) {
+  :root:has(.room-tour[data-room-live][data-home-flow='turns']) .home-chapter:not(.home-intro) {
+    width: auto;
+    min-height: 90svh;
+    margin: 0 1.25rem;
+    padding: 52svh 0 3rem;
+    align-content: start;
+  }
+}
+
+.flow-menu {
+  position: fixed;
+  z-index: 3;
+  top: 50svh;
+  right: var(--front-edge);
+  display: grid;
+  justify-items: end;
+  translate: 0 -54%;
+  font-size: clamp(1.5rem, 2.5vw, 2.6rem);
+  font-weight: var(--weight-display);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.flow-menu a {
+  display: block;
+  padding: 0.18em 0.25em;
+  color: var(--atelier-ink);
+  text-decoration: none;
+  transform-origin: 100% 50%;
+  transition:
+    scale 220ms var(--ease),
+    color 220ms var(--ease),
+    background-color 220ms var(--ease);
+}
+
+.flow-menu a:is(:hover, :focus-visible, [data-over]) {
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
+  scale: 1.12;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .flow-menu {
+    top: auto;
+    right: var(--front-edge);
+    bottom: 17.5rem;
+    left: var(--front-edge);
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    justify-items: start;
+    translate: none;
+    font-size: 1.15rem;
+  }
+}
+
+.flow-switch {
+  position: fixed;
+  z-index: 50;
+  bottom: 0.8rem;
+  left: 50%;
+  display: flex;
+  translate: -50% 0;
+  background: var(--atelier-ink);
+  color: var(--atelier-paper);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.flow-switch a {
+  min-height: 2.75rem;
+  padding: 0.8rem 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.flow-switch a[aria-current] {
+  background: var(--atelier-signal);
+  color: var(--atelier-on-signal);
+}
+
+.room-tour[data-room-entered] ~ .flow-switch,
+body:has(.room-tour[data-room-entered]) .flow-switch {
+  display: none;
+}
+
+.room-tour[data-room-corners] .room-stage {
+  clip-path: var(--window, inset(0));
+  transition: clip-path 900ms cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+.room-tour[data-room-corners][data-room-entered] .room-stage {
+  clip-path: inset(0);
+}
+
+@media (min-width: 721px) {
+  :root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) 60vw;
+    gap: 3rem;
+    padding: 0 0 0 max(var(--gutter), calc((100vw - var(--page)) / 2));
+  }
+
+  :root:has(.room-tour[data-room-corners]) .masthead .masthead-inner {
+    padding-block: calc(var(--bar) + 1rem) 2rem;
+  }
+
+  :root:has(.room-tour[data-room-corners]) .room-dock {
+    aspect-ratio: auto;
+    height: min(66svh, 44vw);
+    margin-top: var(--bar);
+  }
+
+  :root:has(.room-tour[data-room-corners]) .masthead .masthead-title {
+    font-size: clamp(2.2rem, 4.9vw, 4.8rem);
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+
+  :root:has(.room-tour[data-room-corners]) .room-dock img {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 720px) {
+  :root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0;
+  }
+
+  :root:has(.room-tour[data-room-corners]) .room-dock {
+    grid-area: 1 / 1;
+    height: 44svh;
+    margin-inline: calc(-1 * var(--gutter));
+    margin-bottom: 1.25rem;
+    aspect-ratio: auto;
+  }
+}

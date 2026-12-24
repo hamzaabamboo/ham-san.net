@@ -6,6 +6,7 @@ const intensity = 7;
 const boardX = 3.236;
 
 type Blade = THREE.MeshStandardMaterial;
+export const bladeLevels = new Float32Array(12).fill(1);
 
 const isBlade = (material: THREE.Material) => material.name.startsWith(bladeName);
 
@@ -78,10 +79,21 @@ export const lightBlades = (contents: THREE.Object3D) => {
   }
   const { halos, time } = createHalos(blades);
   contents.add(halos);
+  const shown = new Float32Array(blades.size).fill(1);
+  const tint = new THREE.Color();
   return (seconds: number) => {
     time.value = seconds;
     let index = 0;
-    for (const blade of blades.keys())
-      blade.emissiveIntensity = intensity * (1 + 0.24 * Math.sin(seconds * 1.75 - index++ * 0.61));
+    for (const blade of blades.keys()) {
+      const level = bladeLevels[index] ?? 1;
+      blade.emissiveIntensity =
+        intensity * level * (1 + 0.24 * Math.sin(seconds * 1.75 - index * 0.61));
+      if (Math.abs(level - shown[index]) > 0.004) {
+        shown[index] = level;
+        halos.setColorAt(index, tint.copy(blade.emissive).multiplyScalar(level));
+        halos.instanceColor!.needsUpdate = true;
+      }
+      index++;
+    }
   };
 };

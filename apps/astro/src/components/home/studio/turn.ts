@@ -68,6 +68,14 @@ const fitted = (yaw: number, pitch: number): Angle => {
   return { yaw, pitch, reach, aim: aim.toArray(), middle: [0.5, 0.4] };
 };
 
+const hero = (yaw: number, aim: Triple, wide: number, pitch = 13): Angle => ({
+  yaw,
+  pitch,
+  aim,
+  reach: wide / 2 / half,
+  middle: [0.5, 0.4]
+});
+
 export const models = {
   front: { yaw: -52, pitch: 24, reach: 14.6, aim: [0.92, 0.86, -0.05], middle: [0.53, 0.36] },
   projects: fitted(40, 21),
@@ -77,10 +85,33 @@ export const models = {
   hobbies: fitted(-30, 20),
   about: fitted(-52, 24),
   contact: fitted(60, 20),
-  tags: fitted(-74, 25)
+  tags: fitted(-74, 25),
+  desk: fitted(38, 20),
+  door: fitted(128, 30),
+  shelf: fitted(218, 22),
+  wall: fitted(268, 17),
+  back: fitted(308, 24),
+  heroEvents: hero(-97, [3.0, 1.12, 0.62], 2.7, 9),
+  heroNotes: hero(-72, [3.0, 1.18, -0.75], 2.2),
+  heroHobbies: hero(-62, [1.98, 0.5, -0.72], 1.8, 23),
+  heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.3),
+  heroPhotos: hero(-14, [0.5, 0.8, 1.55], 1.7),
+  heroProjects: hero(58, [-1.45, 0.98, -0.72], 2.1),
+  heroAbout: hero(-46, [0.55, 0.95, -0.4], 3.3, 17),
+  heroContact: hero(52, [-1.3, 0.78, -0.2], 0.95, 26),
+  heroTags: hero(-84, [3.05, 1.24, -1.0], 1.5, 8),
+  heroNow: hero(64, [-1.4, 0.88, -0.62], 1.25)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
-export type Target = { page: string; box: Box; stop?: number; model?: Model };
+export type Target = {
+  page: string;
+  box: Box;
+  stop?: number;
+  model?: Model;
+  scene?: Model;
+  fixed?: boolean;
+  look?: [number, number];
+};
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
   const { yaw, pitch, reach, aim, middle }: Angle = models[model];
@@ -153,6 +184,7 @@ const farAway = 2.2;
 
 export const turntable = () => {
   const lean = new THREE.Vector2();
+  const turnedTo = new THREE.Vector2();
   let stops: View[] = [];
   let measured = '';
   let page = '';
@@ -160,6 +192,7 @@ export const turntable = () => {
   let now: View | undefined;
   let leap: { from: View; t: number; trip: number } | undefined;
   let called = false;
+  const gaze = new THREE.Vector2();
   let steady = false;
   let travelling = false;
   const at = (where: number) => {
@@ -206,7 +239,7 @@ export const turntable = () => {
       return now ? degToRad(now.yaw) + lean.x * 0.07 : degToRad(models.front.yaw);
     },
     pose(
-      { page: next, box, stop = 0, model }: Target,
+      { page: next, box, stop = 0, model, look }: Target,
       delta: number,
       reduced: boolean,
       pointer: THREE.Vector2,
@@ -235,8 +268,14 @@ export const turntable = () => {
         now = blend(leap.from, now, smootherstep(leap.t, 0, 1), true);
         if (leap.t === 1) leap = undefined;
       }
+      gaze.lerp(turnedTo.set(...(look ?? [0, 0])), reduced ? 1 : 1 - Math.exp(-5 * delta));
+      if (look || gaze.lengthSq() > 1e-6)
+        now = { ...now, yaw: now.yaw + gaze.x, pitch: now.pitch + gaze.y };
       travelling = Boolean(leap) || next !== page || size !== measured || place !== before;
-      steady = !travelling && (reduced || lean.distanceToSquared(pointer) < 1e-6);
+      steady =
+        !travelling &&
+        gaze.distanceToSquared(turnedTo) < 1e-4 &&
+        (reduced || lean.distanceToSquared(pointer) < 1e-6);
       page = next;
       measured = size;
       const { out } = compass(

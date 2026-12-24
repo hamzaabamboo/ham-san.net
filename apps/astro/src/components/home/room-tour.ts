@@ -1,5 +1,7 @@
 import { navigate } from 'astro:transitions/client';
 import { scrolledInto } from '~/utils/page-scroll';
+import { cornerPage, openWindow, wantsCorners } from './room-corner';
+import { flowOf, flowPage } from './room-flows';
 import { homePage, normalPage, pageOf } from './room-pages';
 import type { RoomRuntime } from './room-runtime';
 import { motionSwitch, slowLink } from './room-settings';
@@ -69,7 +71,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   };
   const seen = (): Target => {
     const next = target();
-    if (!next.model || !flying() || arrivedOn !== next.page) return next;
+    if (!next.model || next.fixed || !flying() || arrivedOn !== next.page) return next;
     return { ...next, box: { ...next.box, y: next.box.y - window.scrollY } };
   };
   const enterButtons = () =>
@@ -220,8 +222,18 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const slow = slowLink();
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     if (content && !broken && (!slow || runtime)) root.dataset.roomLive = '';
-    home = content ? homePage(root, content, visitLife.signal) : undefined;
-    const here = (home ?? normalPage(dock, visitLife.signal)).target;
+    const flow = content ? flowOf(root) : undefined;
+    home = content
+      ? flow && root.dataset.roomLive !== undefined
+        ? flowPage(flow, root, content, visitLife.signal)
+        : homePage(root, content, visitLife.signal)
+      : undefined;
+    const corner = wantsCorners(root) && dock && !content;
+    if (!corner) openWindow(root);
+    const here = (
+      home ??
+      (corner ? cornerPage(root, dock, visitLife.signal) : normalPage(dock, visitLife.signal))
+    ).target;
     onPage = pageOf(location.pathname);
     const toRoom = location.hash === '#room' && !broken;
     const fly = () => {
