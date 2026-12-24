@@ -135,7 +135,6 @@ const settled = <T>(part: Promise<T>) =>
 export const readNow = async (locale: Languages): Promise<RoomNow> => {
   const t = useTranslations(locale);
   const number = new Intl.NumberFormat(locale);
-  const fill = (text: string, count: number) => text.replace('{count}', number.format(count));
   const [typing, coding, github, shows, music] = await Promise.all([
     settled(withQuickLastGood('now:typing', readTyping, undefined, 360 * minute)),
     settled(withQuickLastGood('now:coding', readCoding, undefined, 30 * minute)),
@@ -149,7 +148,9 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
       count: typing.best,
       unit: 'wpm',
       label: t('home.now-typing'),
-      detail: typing.wins ? fill(t('home.now-typing-more'), typing.wins) : undefined,
+      detail: typing.wins
+        ? t('home.now-typing-more').replace('{count}', number.format(typing.wins))
+        : undefined,
       href: `https://monkeytype.com/profile/${accounts.monkeytype}?isUid`,
       away: true
     },
@@ -158,7 +159,7 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
       count: coding.all,
       unit: t('home.now-hours'),
       label: t('home.now-coding'),
-      detail: fill(t('home.now-coding-more'), coding.month),
+      detail: t('home.now-coding-more').replace('{count}', number.format(coding.month)),
       href: `/${locale}/projects`,
       away: false
     },
@@ -175,7 +176,10 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
         id: 'shows',
         count: shows.year,
         label: t('home.now-shows'),
-        detail: shows.weeks > 1 ? fill(t('home.now-shows-more'), shows.weeks) : undefined,
+        detail:
+          shows.weeks > 1
+            ? t('home.now-shows-more').replace('{count}', number.format(shows.weeks))
+            : undefined,
         href: `/${locale}/events`,
         away: false
       }
@@ -184,7 +188,9 @@ export const readNow = async (locale: Languages): Promise<RoomNow> => {
     music: music && {
       ...music,
       state: music.playing ? t('home.now-playing') : t('home.now-played'),
-      total: music.total ? fill(t('home.now-songs'), music.total) : undefined,
+      total: music.total
+        ? t('home.now-songs').replace('{count}', number.format(music.total))
+        : undefined,
       href: `https://www.last.fm/user/${accounts.lastfm}`
     },
     tiles: tiles.filter((tile) => !!tile)
