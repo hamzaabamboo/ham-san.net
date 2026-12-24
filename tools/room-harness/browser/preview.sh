@@ -15,8 +15,9 @@ old=$(lsof -tnP -iTCP:"$port" -sTCP:LISTEN || true)
 mkdir -p "$copy"
 rsync -a --delete dist "$copy/"
 sed '/^warm()/,$d' server.mjs >"$copy/server.mjs"
+cp "$root/tools/room-harness/browser/preview-front.mjs" "$copy/"
 cd "$copy"
-HOST=127.0.0.1 PORT=$port NODE_ENV=production perl -MPOSIX -e 'fork and exit; POSIX::setsid(); open STDIN, "<", "/dev/null"; open STDOUT, ">", $ARGV[0]; open STDERR, ">&STDOUT"; exec "node", "server.mjs"' "$copy.serve.log"
+HOST=127.0.0.1 PORT=$port NODE_ENV=production perl -MPOSIX -e 'fork and exit; POSIX::setsid(); open STDIN, "<", "/dev/null"; open STDOUT, ">", $ARGV[0]; open STDERR, ">&STDOUT"; exec "node", "preview-front.mjs"' "$copy.serve.log"
 for _ in $(seq 1 40); do
   curl -s -m 5 -o /dev/null "http://127.0.0.1:$port/en" && echo "http://127.0.0.1:$port/en" && exit 0
   sleep 0.3

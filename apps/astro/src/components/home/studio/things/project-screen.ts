@@ -26,7 +26,8 @@ const pointerSettles = 110;
 type Found = { thumb: number; turn: number; sign: boolean };
 
 const reachable = (src: string) =>
-  import.meta.env.DEV ? src.replace('https://s3.ham-san.net', '/dev-media') : src;
+  import.meta.env.DEV || import.meta.env.PUBLIC_ROOM_FREE_VIEW
+    ? src.replace('https://s3.ham-san.net', '/dev-media') : src;
 
 const cover = (pen: Pen, picture: ImageBitmap, x: number, y: number, w: number, h: number) => {
   const scale = Math.max(w / picture.width, h / picture.height);
