@@ -17,18 +17,21 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 | 0 | the whole room, "Ham", role, "Enter the room", contact | |
 | 1 | the monitor (`things/project-screen.ts`) | every project, with a strip of small pictures to choose from. On touch screens: large text and two arrows |
 | 2 | the laptop on the desk (`things/laptop-screen.ts`) | live numbers: fastest typing, coding hours, GitHub contributions, shows this year, and the song playing now or last |
-| 3 to 5 | a photo album on the floor (`things/photo-album.ts`, `things/album-page.ts`) | the 16 newest photo posts, one post per page. The cover opens and the pages turn with the scroll. The covers open the Photos page |
+| 3 to 5 | a photo album beside the camera (`things/photo-album.ts`, `album-book.ts`, `album-cover.ts`, `album-page.ts`) | recent photo posts, mixed so that people and shows vary, one post per spread. The album leans on the camera shelf, slides flat, opens, and its pages turn with the scroll. The cover and the last page open the Photos page |
 | 6 | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
-| 7 and 8 | the floor (`things/ticket-floor.ts`) | one ticket per attended event, plus large tickets for the total, venues, most seen artist and next event |
-| 9 | the whole room again | "Enter the room", contact |
+| 7 and 8 | a ticket box under the towels (`things/ticket-box.ts`, `ticket-face.ts`) | one ticket per attended event, filed by year behind tabs. Scrolling flips through them. The front plate and three cards at the back give the total, the next event, the most seen artist and the venues |
+| 9 | the low table (`things/hobby-labels.ts`) | the name of each hobby beside its real object. Clicking one enters the room and starts it |
+| 10 | the dartboard and the shelf under it | darts and juggling, in the same way |
+| 11 | the whole room again | "Enter the room", contact |
 
 ## Rules for the things
 
-- No text panels over the 3D picture. Words are printed on objects: signs are blue with cream words, tickets and books use the ticket colours.
+- No text panels over the 3D picture. Words are printed on objects: signs are blue with cream words, tickets and books use the ticket colours, album pages are black card with cream words.
 - The room stays whole. Nothing is taken out of it, enlarged or cut up. Walls between the camera and the room fold down.
 - Photos are never cropped and never cover the walls. A picked-up photo links to its post on X.
 - A photo, book or ticket can be picked up. It flies to the camera and tilts with the pointer. Clicking it again opens its page; clicking elsewhere or Escape puts it back.
-- Tickets on the floor move when the pointer sweeps them.
+- Nothing falls or flies in. Tickets stay in their box and the album stays by the camera.
+- Pointing along the ticket box opens it at that place. A click takes out the ticket shown there, and a click on a year card opens Events for that year.
 - Blue signs, and the counter on the monitor, open the full page.
 - On the first and last view, clicking a thing in the room does what it does inside: the lamp switches the light, the monitor, camera, notes and penlights turn the room to that stop, and the games open with the room entered.
 
@@ -42,18 +45,19 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 ## One room across all pages
 
 - `MainLayout` renders `RoomHome` once. When a visitor opens another page in the same language, `mount-room.ts` keeps the running room and moves it into the new page.
-- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. The album lies open on Photos and tickets lie on Events.
+- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. The album lies open on Photos.
 - The move starts when the link is clicked, before the new page has arrived. `.room-probes` holds invisible copies of both layouts so the target is known.
 - Pages without a header (a project, a note, a tag) send the room up and out of view.
 - A docked room lies in the page and scrolls with it. It draws only while something moves, and not at all while it is out of view. During a move it is fixed to the screen (`data-room-flying`), so a page left half-way down does not make it jump.
-- A header whose still already shows photos or tickets keeps the still until the live ones are in place.
-- Until the live room is ready, and on devices that never load it, the header shows a still of the same view from `src/assets/stills/`. After changing the room or `models` in `turn.ts`, start the dev server and run `apps/astro/scripts/room-models/make.sh`, which also renders the first screen's still. `NAMES="front events"` renders only those.
+- Devices that never load the live room get a still of the same view from `src/assets/stills/`. Where the live room runs, no still is shown or downloaded (`components/common/Still.astro` keeps it in a `<template>`). After changing the room or `models` in `turn.ts`, start the dev server and run `apps/astro/scripts/room-models/make.sh`, which also renders the first screen's still. `NAMES="front events"` renders only those.
 
 ## Start-up
 
-- The first screen is plain HTML with a still of the room (`src/assets/stills/front-*`, about 105 KB on a laptop and 45 KB on a phone) and swaps to the live room when it is ready. Nothing of the 3D room is downloaded before that picture is on screen. Someone who scrolls before that sees "Preparing the room…".
-- The room is built in short steps that never hold a frame. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
-- Album photos load two spreads at a time as the visitor gets near them. Project pictures load when the monitor is near.
+- There is no stand-in picture. The first screen is plain HTML, and the live room opens in the page part by part (`studio/fit-out.ts`): floor and walls first, then the desk side, the shelf side, the soft toys, and last the closet and the balcony, which are not seen from outside. Each part rises from the floor. The room can be turned from the first part on. Someone who scrolls before that sees "Preparing the room…".
+- Before the first part shows, the builder works in long slices (`pause` in `studio/parts.ts`). After that it works in long slices only while nothing moves, and takes at most 12 ms of a frame otherwise. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
+- Album pages get their photos and textures shortly before they are seen and give them back afterwards. Only the few readable tickets are drawn; the rest are blank stubs in the colour of their year.
+- The acrylic stands start with a small texture, and the large one follows when the page is idle.
+- Pages scroll natively. No script may ease, slow or capture scrolling. Project pictures load when the monitor is near.
 - The soft reflected light is baked for day and night in `src/assets/room/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
 - Phones on slow connections, with little memory or with data saving on, do not load the room until asked. They get the sections below the first screen as an ordinary page. Other pages start the live room by themselves only on desktop.
 

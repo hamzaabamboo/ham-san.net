@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { bind } from './studio/bindings';
 import { createWorld } from './studio/world';
 import { createLens } from './studio/lens';
-import { keepFrames, type Point } from './studio/parts';
+import { stir, type Point } from './studio/parts';
 import type { Explore } from './studio/explore';
 import type { Switches } from './studio/switches';
 import { entrance, frameShot, shot } from './studio/shots';
@@ -160,6 +160,7 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       if (revealed && !busy && outOfView(target)) return;
       turning.update(dt, target, reduced || !revealed, !room?.entered);
       base = turning.table.pose(target, dt, reduced, pointer, viewportWidth, viewportHeight);
+      if (world.arriving || !turning.table.steady) stir();
       const waiting = target.model ? !turning.resting : !reduced || !turning.resting;
       if (waiting) redraw();
       if (target.model && !dirty && !busy) return;
@@ -283,7 +284,6 @@ export const initRoom = (root: HTMLElement, enterWhenReady = false, tour?: RoomT
       if (opened) return redraw();
       turning = spinning;
       show();
-      keepFrames(true);
     });
     if (signal.aborted) return;
     void spinning.build(tour.feed, lens.compile).then(() => {

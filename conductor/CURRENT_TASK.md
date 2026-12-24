@@ -1,16 +1,16 @@
 # ホーム再設計
 ## 進行中 2026-12-24：部屋がサイト全体を貫く作り直し（`home-studio-polish`）
-- 所有者の決定：**回転する部屋の案は合格**。追加要件：通常ページへの導線、通常ページ間の継ぎ目のない移動、**主色はオレンジ、第2色は青**、ただし鮮やか過ぎる配色は不合格（2026-12-24、柔らかい色へ変更済み）、音楽と本人の統計をトップに表示、**初回表示は最速**、写真は壁に貼らずアルバムに入れる。本番公開（`main`）は未許可。
-- 不合格として確定：3Dの上に浮かぶ文字枠、フェードや切替、色の帯、部屋から取り出して拡大した物、部屋の切り分け、階移動、入れ子モニター、街区、客席、部屋の周りを飛ぶ素材、裏返る地面、部屋の無いキーボード案、ページごとに違う見た目、写真で埋めた壁。
+- 所有者の決定：**回転する部屋の案は合格**。追加要件：通常ページへの導線、通常ページ間の継ぎ目のない移動、**主色はオレンジ、第2色は青**、ただし鮮やか過ぎる配色は不合格（2026-12-24、柔らかい色へ変更済み）、音楽と本人の統計をトップに表示、**初回表示は最速**、写真は壁に貼らずアルバムに入れる。全体は合格。2026-12-24夜の追加要求：アルバムを作り込みカメラのそばへ、チケットを降らせない、水色のぬいぐるみは太鼓の達人のどんちゃん、趣味の停止位置、他ページの慣性スクロール撤去、静止画の代役なしで最初から3D、軽さと速さ。本番公開（`main`）は未許可。
+- 不合格として確定：3Dの上に浮かぶ文字枠、フェードや切替、色の帯、部屋から取り出して拡大した物、部屋の切り分け、階移動、入れ子モニター、街区、客席、部屋の周りを飛ぶ素材、裏返る地面、部屋の無いキーボード案、ページごとに違う見た目、写真で埋めた壁、降ってくるチケット、3Dの前に出す静止画、スクロールを遅らせるスクリプト。
 - 規則：部屋は常に主役。内容は部屋の実物に印刷する。トップは強く、他は落ち着かせ、同じ地色・書体・部屋でつなぐ。設計の詳細は `docs/design/pages/home.md`、`docs/design/README.md`、ADR 0008。
 - 実装済み（ブランチのみ、本番未公開）
-  - トップ：部屋が一周する。モニターに制作93件、床の写真アルバム（1投稿1ページ、16ページ、スクロールでめくれる）、棚にノートと職歴の本、床に参戦チケット。手に取る、払う、押すと該当ページへ（`studio/spin.ts`、`studio/turn.ts`、`studio/things/*`、`studio/diorama.ts`）。
+  - トップ：部屋が一周する。モニターに制作93件、カメラ棚に立て掛けた布張りアルバム（1投稿1見開き、滑り降りて開く）、棚にノートと職歴の本、タオルの下に年別のチケット箱、低い机とダーツ棚に趣味の名札。手に取る、押すと該当ページか遊びへ（`studio/spin.ts`、`turn.ts`、`things/*`、`diorama.ts`）。停止位置は0〜11（`corners.ts`）。
   - 全ページ共通の1つの部屋：`MainLayout` が描画し、`mount-room.ts` と `room-tour.ts` がページ移動をまたいで維持。見出しの右に収まり、そのページの壁へ回る。リンクを押した瞬間に動き始める。3D準備前は静止画 `public/images/room/model-*.webp`（`scripts/room-models/make.sh` で再生成）が同じ動きをする。
   - 配色：全ページの地が柔らかいオレンジ（昼 `#ffb877`、夜 `#eea468`、`index.css` と `corners.ts` の `fieldColour`）。青 `#2f5bb7` は押せる物、選択中、下線、グラフ、部屋の中の看板。文字は墨。見出しは Manrope 800。Newsreader は撤去。入室中の操作部と404は `.scene` で暗い。静止画18枚、共有画像、アイコンも新配色で再生成済み。
   - 机のノートPC（2番目の停止位置）：タイピング、コーディング時間、GitHub、今年の参戦数、再生中の曲（`utils/live-stats.ts`、`studio/things/laptop-screen.ts`）。曲だけは Last.fm の `LASTFM_API_KEY`（`apps/astro/.env`、本番はサーバーの環境変数）が必要で未入手。無い場合は数字だけを表示。
   - データ：`/{locale}/room-things/{projects,photos,events,shelf,now}.json`。制作の取得上限75件で18件が一覧・検索・サイトマップから漏れていたのを100件に修正。
-- 読み込み：最初の画面はHTMLと静止画（AVIF、PC約105KB・スマホ約45KB）だけで出し、その後に3Dを読む。部屋の素材は `src/assets/room`（合計3MB未満、内容ごとに固有のURL）、静止画は `src/assets/stills`。再生成は `scripts/room-models/make.sh`。静かな時の本番ビルド実測：最初の画面0.15秒、3Dへの切替1.5〜1.6秒、最長の停止は約0.12秒。
-- 独立レビュー2回（36件と10件）は全て修正済み。型・整形・lint・全テストはGitHubのCIで確認。トップの一周は約59fps。
+- 読み込み：静止画は3Dを読まない端末だけ（`Still.astro` の `template`）。3Dは `fit-out.ts` が床と壁、机側、棚側、柔らかい物、見えない物の順に組み、最初の部分から表示して操作できる。部屋の素材は `src/assets/room`（合計3MB未満、内容ごとに固有のURL）、静止画は `src/assets/stills`。再生成は `scripts/room-models/make.sh`。
+- 独立レビュー2回は全て修正済み。型・整形・lint・全テストはGitHubのCIで確認。
 - 残り：Last.fmのキー（`apps/astro/.env` と本番サーバーの `LASTFM_API_KEY`）、実機のスマホでの確認、本番公開（`main`）の許可。
 - 注意：2026-12-24にメモリ不足でMacが停止した。開発サーバーと3Dのブラウザーは確認の間だけ動かし、必ず終了する（`.scratch/wow/{look,prod}.sh` は自動で終了する）。重い検査はpushしてCIに任せる。撮影は `.scratch/wow/{live,pages,walk}.sh` を使い毎回閉じる。開発サーバーはCSS変更後の古い内容をページ移動時に返すことがあり、確認は再起動後か本番ビルドで行う。開発サーバーは `ASTRO_ADAPTER=node` で起動（4321）。
 ## 現行の方針 2026-12-22（以下の旧記録より優先）
@@ -39,7 +39,6 @@
 - 第三者レビュー：12件、全件修正し実画面で確認済み（ツアーの速度と暗転は `tour-pace.ts`）。再確認は `.scratch/recook/review/fixed.sh <jump|room|camera|piano|labels>`。
 - 公開済み：2026-12-23 04:36、`main` 0b4b831（戻す場合は 92d18cf）。3言語30ページが200・1秒未満、ホームの操作とエラーなしを実サイトで確認。再起動直後の約1分は一部のページが503。`build.sh` でビルド、`detach.sh 4391` で確認、`review/live-check.sh` と `live.sh` で実サイトを確認。残り：実機での確認、未使用の `Carousel.tsx`・`ProjectCard.tsx`・`LinkItem.tsx`。
 ## 以前の記録
-- 2026-12-17 容量整理：記録は `.scratch/housekeeping-2026-12-17.json`。
 - 2026-12-23 プロジェクト欄の刷新：93件×3言語を手間順で本番公開済み（main `5d98516`）。全件に画像、83件にデモ動画（実物を見本データで撮影）。文章は約4割短縮し、外部確認2回済み。CMS一時権限は失効。公開前の控え・素材・投入ツールは `.scratch/projects-refresh/`。
 - 全コンテンツ・雰囲気・体験を保つ。対象のみローカルコミット済み。公開なし。既存の変更は保持。
 - https://ham-san.net/en/ の現行HTML、apps/astro/src/pages/[locale]/index.astro、ADR 0008 が基準。旧ホーム仕様より部屋のスクロールツアー優先。
@@ -48,7 +47,6 @@
 - 確定範囲は全画面3Dと従来の機能維持。BrandMarkのHと実机のキーボードを立体の導入に使い、見本の暖寒の縁光と浅い焦点で本人の物を目立たせる。スクロールで引いて各章へ。現在は右の箱が棚を隠すため、左側の明暗と大きな名前で階層をつくり、狭幅では上に被写体、下に本文。下端に操作可能な章移動と動き設定。意図は実画面で検証。
 - ローカル main 54f3177（実装 a401148、可読性 4ca14d8、プロジェクト取得 54f3177、元 57f2b68）。既存の素材やruntime差分は破棄せず、旧室への依存を明示的に区別。ブラウザ ham-home-sketch の t1 が閉じた後は同じセッションの t3、localhost:4321/en/ を使用。検証後セッションとサーバーを停止。旧画面 .scratch/panorama-before-entry.png、1200×943、冒頭1295 draw、末尾1173 draw。検証内容は下記。導入のガラスキー .scratch/panorama-keyboard-01.png の質感、被写界深度、暖寒の照明が全8章と自由移動の基準。既存の主室の調整ではなく新しい主室を作る。一つの新しいシーン内の実物のHキーから部屋へ連続移動。旧室との切替なし。保持対象はコンテンツ、私物、アート、体験。旧室の描画物・プレビュー・旧レイアウト自体に縛られず、空間を作り直す。旧runtimeの分割依頼を停止。自由移動と全章で床、壁、開口、机、ピアノ、棚、展示、ソファ、ダーツ、収納、照明も実際に見て改善対象にする。Blender MCPはpath-infoとdatablocksがlocalhost:9876接続不可。出力済みroom.glbからtools/room-harness/export-home-objects.mjsで新室に必要な所持品を抽出。home-objects.glb 795ノード、旧建築・室内照明・家具は別制作。主室5.05m、開口と操作位置はconductor/room-reference-map.mdとGLBのroomNavigation参照。旧写真は .scratch/panorama-original-* と panorama-source-room-current.png、ガラスキー更新は panorama-hero-v3.png。実UIで514件・208会場・22予定を確認。https://threejs.org/docs/pages/PMREMGenerator.html、https://threejs.org/docs/pages/RoundedBoxGeometry.html と InstancedMesh の3D手法を使用。
 - 旧制作の停止記録は docs/HANDOFF_2026-11-28_ROOM_COORDINATOR.md と docs/HANDOFF_2026-11-28_ROOM_MODEL_OWNER.md を参照。
-- 2026-12-12 の全面差し替え時の訂正、証拠、検証の一覧は git 履歴（b915683 以前の本ファイル）を参照。
 ## 旧制作の停止記録（現行要件ではない）
 - Full room remake remains incomplete. Zero generated assets accepted or integrated. Both beanbag candidates rejected; massage-gun process completed, quality not yet reviewed.
 - Source walkthrough: `~/Downloads/PXL_20261127_101519129.mp4`,2160x3840,60fps,159.529s. Inventory `.scratch/room-item-inventory/inventory.json`:117entries,244crops,17initialinputs;320/9594thumbnailframes plus128closeframes, not full-frame coverage. Further beanbag search112frames found no second complete viewpoint.

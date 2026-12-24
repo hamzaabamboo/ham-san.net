@@ -29,7 +29,7 @@ type Site = {
 };
 type Step = (parts: Parts) => unknown;
 
-const riseTime = 0.5;
+const riseTime = 0.42;
 const spring = (t: number) => 1 - (1 - t) ** 3 * Math.cos(t * 4.2);
 
 export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site) => {

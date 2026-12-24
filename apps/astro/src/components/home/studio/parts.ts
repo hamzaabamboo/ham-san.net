@@ -6,7 +6,7 @@ import type { Finishes } from './surfaces';
 export type Point = [number, number, number];
 
 let sliceStarted = 0;
-let watched = false;
+let stirredAt = -Infinity;
 const channel = new MessageChannel();
 const nextTask = () =>
   new Promise<void>((resolve) => {
@@ -18,12 +18,14 @@ const nextFrame = () =>
     if (document.hidden) setTimeout(resolve);
     else requestAnimationFrame(() => setTimeout(resolve));
   });
-export const keepFrames = (on: boolean) => {
-  watched = on;
+export const stir = () => {
+  stirredAt = performance.now();
 };
 export const pause = async () => {
-  if (performance.now() - sliceStarted < (watched ? 9 : 24)) return;
-  await (watched ? nextFrame() : nextTask());
+  const now = performance.now();
+  const moving = now - stirredAt < 120;
+  if (now - sliceStarted < (moving ? 12 : 24)) return;
+  await (moving ? nextFrame() : nextTask());
   sliceStarted = performance.now();
 };
 type Surface = keyof Finishes | THREE.Material;
