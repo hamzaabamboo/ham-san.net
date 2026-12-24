@@ -30,6 +30,7 @@ const page = async (path, locale, status = 200) => {
   check(path, answer.body.includes(`<html lang="${locale}"`), 'wrong page language');
   check(path, /<h1[\s>]/.test(answer.body), 'no heading');
   check(path, answer.body.includes('</html>'), 'page is cut off');
+  check(path, answer.body.includes('rel="canonical" href="https://ham-san.net/'), 'wrong address');
   return answer.body;
 };
 const data = async (path, enough) => {
