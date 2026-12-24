@@ -44,7 +44,7 @@ type Leaf = {
   place: THREE.BufferAttribute;
   lean: THREE.BufferAttribute;
 };
-export type AlbumWords = { photos: string; onX: string };
+export type AlbumWords = { photos: string; all: string; onX: string };
 export type AlbumHit = { sign: true } | { sign: false; face: Face; print: number; left: boolean };
 
 const groupPosts = (photos: RoomPhoto[]) => {
@@ -92,7 +92,7 @@ const leafShape = (flip: boolean) => {
 
 export const photoAlbum = (
   photos: RoomPhoto[],
-  { photos: caption, onX }: AlbumWords,
+  { photos: caption, all, onX }: AlbumWords,
   small: boolean,
   signal: AbortSignal,
   changed: () => void
@@ -230,25 +230,24 @@ export const photoAlbum = (
   );
   const art = sheet(size, size, () => {});
   const inside = sheet(size, size, () => {});
+  const emboss = (map: THREE.Texture, big: string, small: string) => {
+    const pen = penOf(map);
+    upright(pen, () => {
+      pen.fillStyle = blue;
+      pen.fillRect(0, 0, size, size);
+      pen.fillStyle = cream;
+      face(pen, size * 0.34, 800, 0.055);
+      if (big) pen.fillText(big, size * 0.08, size * 0.42, size * 0.84);
+      face(pen, size * (big ? 0.105 : 0.15), 800, 0.03);
+      wrap(pen, small, size * 0.84, 2).forEach((line, i) =>
+        pen.fillText(line, size * 0.088, size * ((big ? 0.58 : 0.48) + i * 0.15), size * 0.84)
+      );
+    });
+    map.needsUpdate = true;
+  };
   const signs = () => {
-    for (const [map, ground, print] of [
-      [art, blue, cream],
-      [inside, blue, cream]
-    ] as const) {
-      const pen = penOf(map);
-      upright(pen, () => {
-        pen.fillStyle = ground;
-        pen.fillRect(0, 0, size, size);
-        pen.fillStyle = print;
-        face(pen, size * 0.34, 800, 0.055);
-        pen.fillText(String(photos.length), size * 0.08, size * 0.42, size * 0.84);
-        face(pen, size * 0.105, 800, 0.03);
-        wrap(pen, caption, size * 0.84, 2).forEach((line, i) =>
-          pen.fillText(line, size * 0.088, size * (0.58 + i * 0.115), size * 0.84)
-        );
-      });
-      map.needsUpdate = true;
-    }
+    emboss(art, String(photos.length), caption);
+    emboss(inside, '', all);
   };
   signs();
   const board = (top: THREE.Texture | undefined) => {

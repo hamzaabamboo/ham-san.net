@@ -63,6 +63,13 @@ export const furnish = async (room: THREE.Object3D, file: string, placements: Pl
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const data = await (await roomBlob(`${file}.bin`)).arrayBuffer();
   const { scene: collection } = await loader.parseAsync(data, '');
+  const pictures = new Set<HTMLImageElement>();
+  collection.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const image = object.material.map?.image;
+    if (image instanceof HTMLImageElement) pictures.add(image);
+  });
+  await Promise.all([...pictures].map((image) => image.decode().catch(() => undefined)));
   for (const { id, at, height, turn, spin, target } of placements) {
     const source = collection.getObjectByName(id);
     if (!source) throw new Error(`Room item is missing: ${id}`);

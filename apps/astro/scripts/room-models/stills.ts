@@ -44,7 +44,13 @@ const words = { shelf: '{notes} notes, {jobs} jobs', note: '', job: '', present:
 const books = await noteShelf(shelf.notes, shelf.jobs, words, 'en', world.room);
 books.fit();
 world.room.add(books.group);
-const album = photoAlbum(pictures, { photos: 'photos I took', onX: '' }, false, never, () => {});
+const album = photoAlbum(
+  pictures,
+  { photos: 'photos I took', all: 'All photos', onX: '' },
+  false,
+  never,
+  () => {}
+);
 album.stand(true);
 album.update(3, 0, true);
 album.ask();

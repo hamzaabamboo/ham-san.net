@@ -27,8 +27,15 @@ export const finishes = (mobile: boolean) => {
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none'
       });
-    const url = URL.createObjectURL(blob);
-    return new THREE.ImageLoader().loadAsync(url).finally(() => URL.revokeObjectURL(url));
+    const picture = await createImageBitmap(blob);
+    const flipped = document.createElement('canvas');
+    flipped.width = picture.width;
+    flipped.height = picture.height;
+    const pen = flipped.getContext('2d')!;
+    pen.scale(1, -1);
+    pen.drawImage(picture, 0, -picture.height);
+    picture.close();
+    return flipped;
   };
   const cache = new Map<string, THREE.Texture>();
   const loads: Promise<void>[] = [];
@@ -36,7 +43,7 @@ export const finishes = (mobile: boolean) => {
     const existing = cache.get(name);
     if (existing) return existing;
     const map = new THREE.Texture();
-    map.flipY = !flips;
+    map.flipY = false;
     loads.push(
       open(name).then(
         (image) => {

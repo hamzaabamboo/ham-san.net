@@ -16,6 +16,7 @@ import type { World } from './world';
 export type SpinWords = {
   projects: string;
   photos: string;
+  allPhotos: string;
   shows: string;
   venues: string;
   next: string;
@@ -254,8 +255,8 @@ export const spin = (site: Site) => {
       }),
       inTurn(feed.photos, async (pictures) => {
         if (!pictures.length) return;
-        const { photos: caption, onX } = words;
-        const made = photoAlbum(pictures, { photos: caption, onX }, mobile, signal, redraw);
+        const { photos: caption, allPhotos: all, onX } = words;
+        const made = photoAlbum(pictures, { photos: caption, all, onX }, mobile, signal, redraw);
         await place(made.group, room);
         if (signal.aborted) return;
         photos = made;

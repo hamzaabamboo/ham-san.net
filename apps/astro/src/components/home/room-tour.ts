@@ -13,6 +13,7 @@ const pictureTakes = 2500;
 const signWords = ({ dataset }: HTMLElement): SpinWords => ({
   projects: dataset.signProjects ?? '',
   photos: dataset.signPhotos ?? '',
+  allPhotos: dataset.signAllPhotos ?? '',
   shows: dataset.signShows ?? '',
   venues: dataset.signVenues ?? '',
   next: dataset.signNext ?? '',
