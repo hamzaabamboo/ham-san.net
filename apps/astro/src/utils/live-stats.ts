@@ -92,28 +92,34 @@ const readShows = async () => {
   };
 };
 
-const settled = <T>(part: Promise<T>) =>
-  part.catch((error: Error) => {
-    console.warn('Live stats:', error.message);
-    return undefined;
-  });
+const resting = new Map<string, number>();
+
+export const readFigure = <T>(key: string, read: () => Promise<T>, maxAge: number) =>
+  withQuickLastGood(
+    `now:${key}`,
+    async () => {
+      if (Date.now() < (resting.get(key) ?? 0)) throw new Error(`${key} failed a moment ago`);
+      try {
+        return await read();
+      } catch (error) {
+        resting.set(key, Date.now() + 5 * minute);
+        console.warn('Live stats:', (error as Error).message);
+        throw error;
+      }
+    },
+    undefined,
+    maxAge
+  ).catch(() => undefined);
 
 export const readNow = async (locale: Languages): Promise<RoomNow> => {
   const t = useTranslations(locale);
   const number = new Intl.NumberFormat(locale);
   const [typing, coding, github, shows, music] = await Promise.all([
-    settled(withQuickLastGood('now:typing', readTyping, undefined, 360 * minute)),
-    settled(withQuickLastGood('now:coding', readCoding, undefined, 30 * minute)),
-    settled(withQuickLastGood('now:github', readGithub, undefined, 60 * minute)),
-    settled(withQuickLastGood('now:shows', readShows, undefined, 30 * minute)),
-    settled(
-      withQuickLastGood(
-        'now:music',
-        () => readListen(request, accounts.lastfm),
-        undefined,
-        minute / 3
-      )
-    )
+    readFigure('typing', readTyping, 360 * minute),
+    readFigure('coding', readCoding, 30 * minute),
+    readFigure('github', readGithub, 60 * minute),
+    readFigure('shows', readShows, 30 * minute),
+    readFigure('music', () => readListen(request, accounts.lastfm), minute / 3)
   ]);
   const tiles: (NowTile | false | undefined)[] = [
     typing && {

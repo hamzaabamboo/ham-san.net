@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { brainzListen, lastfmListen } from '../src/utils/listens';
-import { contributionsIn, hoursIn } from '../src/utils/live-stats';
+import { contributionsIn, hoursIn, readFigure } from '../src/utils/live-stats';
 
 describe('live stats read other sites defensively', () => {
   test('coding time is rounded to whole hours', () => {
@@ -80,5 +80,18 @@ describe('live stats read other sites defensively', () => {
     });
     expect(brainzListen(undefined, song('Before'))).toMatchObject({ playing: false });
     expect(() => brainzListen(silence, silence)).toThrow();
+  });
+});
+
+describe('readFigure', () => {
+  test('leaves a source alone for a while after it failed', async () => {
+    let asked = 0;
+    const read = () => {
+      asked += 1;
+      return Promise.reject(new Error('down'));
+    };
+    expect(await readFigure('broken', read, 1000)).toBeUndefined();
+    expect(await readFigure('broken', read, 1000)).toBeUndefined();
+    expect(asked).toBe(1);
   });
 });
