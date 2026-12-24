@@ -208,7 +208,10 @@ export const photoAlbum = (
     .catch(() => undefined);
 
   signal.addEventListener('abort', () => {
-    sheets.forEach(({ pictures }) => pictures.forEach((picture) => picture.close()));
+    sheets.forEach(({ pictures }) => {
+      pictures.forEach((picture) => picture.close());
+      pictures.clear();
+    });
     frontPicture?.close();
   });
 

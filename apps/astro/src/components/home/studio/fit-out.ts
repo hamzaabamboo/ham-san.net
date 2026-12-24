@@ -178,6 +178,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       if (disposed) return;
       complete = true;
       if (light?.restored && filed === stateNow()) baked = filed;
+      else settleArrivals(0, true);
       apply();
     },
     set(next: Ambience) {

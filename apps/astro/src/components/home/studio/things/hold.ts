@@ -26,9 +26,6 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
   const drop = () => held.forEach((item) => (item.open = false));
   return {
     drop,
-    get busy() {
-      return held.length > 0;
-    },
     get open() {
       return held.find(({ open }) => open)?.card;
     },

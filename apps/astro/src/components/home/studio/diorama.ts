@@ -27,6 +27,7 @@ const shelfWall = new Set([
   'Penlight halos',
   'Note shelf'
 ]);
+const standing = new Set(['Taiko plush']);
 const away = new Set(['Balcony', 'Balcony things', 'Washing', 'Closet interior']);
 export type Wall = 'desk' | 'shelf' | 'window' | 'door';
 
@@ -73,7 +74,7 @@ export const createDiorama = async (
   const known = new Set<THREE.Object3D>();
   const box = new THREE.Box3();
   const hang = (object: THREE.Object3D, door = false) => {
-    if (known.has(object) || hidden.has(object)) return;
+    if (known.has(object) || hidden.has(object) || standing.has(object.name)) return;
     known.add(object);
     box.setFromObject(object);
     const centre = box.getCenter(new THREE.Vector3());

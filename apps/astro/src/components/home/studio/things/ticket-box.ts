@@ -320,12 +320,13 @@ export const ticketBox = async (
       return true;
     },
     at(ray: THREE.Raycaster) {
-      if (!ray.ray.intersectPlane(level, touch)) return -1;
-      group.worldToLocal(touch);
-      const at = (-touch.z - board - inner.front) / step;
-      return Math.abs(touch.x) < inner.wide / 2 && at > -24 && at < count + 12
-        ? Math.round(clamp(at, 0, count - 1))
-        : -1;
+      if (ray.ray.intersectPlane(level, touch)) {
+        group.worldToLocal(touch);
+        const at = (-touch.z - board - inner.front) / step;
+        if (Math.abs(touch.x) < inner.wide / 2 && at > -24 && at < count + 12)
+          return Math.round(clamp(at, 0, count - 1));
+      }
+      return ray.intersectObject(pack, false)[0]?.instanceId ?? -1;
     },
     onSign(ray: THREE.Raycaster) {
       const [hit] = ray.intersectObjects([...signs, pack], false);

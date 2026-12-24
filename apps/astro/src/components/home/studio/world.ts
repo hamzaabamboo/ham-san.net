@@ -36,7 +36,6 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
   return {
     room,
     scene,
-    opener: opener.root,
     keyboard,
     dust,
     palette: surfaces.palette,
