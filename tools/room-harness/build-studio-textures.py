@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter
 
-out = Path(sys.argv[1] if len(sys.argv) > 1 else "apps/astro/public/models/studio")
+out = Path(sys.argv[1] if len(sys.argv) > 1 else "apps/astro/src/assets/room")
 rng = np.random.default_rng(20261127)
 
 
@@ -14,8 +14,8 @@ def noise(shape, sigma):
     return field / (np.abs(field).max() + 1e-9)
 
 
-def save(name, pixels, quality=86):
-    Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)).save(out / f"{name}.webp", quality=quality, method=6)
+def save(name, pixels, quality=55):
+    Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)).save(out / f"{name}.avif", quality=quality, speed=4)
 
 
 def normal(name, height, strength):
@@ -23,7 +23,7 @@ def normal(name, height, strength):
     dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
     vector = np.dstack([-dx, dy, np.ones_like(height)])
     vector /= np.linalg.norm(vector, axis=2, keepdims=True)
-    save(name, vector * 127.5 + 127.5, 90)
+    save(name, vector * 127.5 + 127.5, 62)
 
 
 def oak(size=1024, rows=16):

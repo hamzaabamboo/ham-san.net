@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { roomFile } from './files';
 import type { Point } from './parts';
 
 type Placement = {
@@ -60,7 +61,7 @@ export const softThings: Placement[] = [
 
 export const furnish = async (room: THREE.Object3D, file: string, placements: Placement[]) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene: collection } = await loader.loadAsync(`/models/studio/${file}.glb`);
+  const { scene: collection } = await loader.loadAsync(roomFile(`${file}.bin`));
   for (const { id, at, height, turn, spin, target } of placements) {
     const source = collection.getObjectByName(id);
     if (!source) throw new Error(`Room item is missing: ${id}`);

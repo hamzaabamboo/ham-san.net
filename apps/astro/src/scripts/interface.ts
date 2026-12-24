@@ -2,12 +2,11 @@ import {
   cornerImage,
   daylightAt,
   fieldColour,
-  frontStill,
-  roomModelImage,
   type Corner,
   type RoomModelName
 } from '~/utils/corners';
 import { scrolledInto } from '~/utils/page-scroll';
+import { frontStill, modelStill } from '~/utils/stills';
 
 const bar = () => document.getElementById('main-nav');
 const phone = window.matchMedia('(max-width: 720px)');
@@ -34,16 +33,17 @@ window.addEventListener(
 const light = () => {
   const now = daylightAt();
   document.documentElement.dataset.light = now;
-  document.querySelectorAll<HTMLImageElement>('img[data-room-model]').forEach((image) => {
-    const src = roomModelImage(image.dataset.roomModel as RoomModelName, now);
-    if (image.getAttribute('src') !== src) image.src = src;
-  });
-  document.querySelectorAll<HTMLImageElement>('img[data-front-still]').forEach((image) => {
-    const { src, srcset } = frontStill(now);
-    if (image.getAttribute('src') === src) return;
-    image.srcset = srcset;
-    image.src = src;
-  });
+  document
+    .querySelectorAll<HTMLImageElement>('img[data-room-model], img[data-front-still]')
+    .forEach((image) => {
+      const { roomModel } = image.dataset;
+      const { src, srcset } = roomModel
+        ? modelStill(roomModel as RoomModelName, now)
+        : frontStill(now);
+      if (image.getAttribute('src') === src) return;
+      image.previousElementSibling?.setAttribute('srcset', srcset);
+      image.src = src;
+    });
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fieldColour[now]);
   document.querySelectorAll<HTMLImageElement>('img[data-corner-image]').forEach((image) => {
     const { src, srcset } = cornerImage(image.dataset.cornerImage as Corner, now);

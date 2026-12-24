@@ -241,7 +241,7 @@ export const createDiorama = async (
   };
   world.keepWhole((change) => {
     if (!shown) return change();
-    const extras = ['Photo wall', 'Ticket floor'].flatMap((name) => {
+    const extras = ['Photo album', 'Ticket floor'].flatMap((name) => {
       const group = scene.getObjectByName(name);
       return group?.visible ? [group] : [];
     });

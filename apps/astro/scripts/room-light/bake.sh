@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-out=$here/../../public/models/studio
+out=$here/../../src/assets/room
 url=${1:-http://127.0.0.1:4321/en/}
 export AGENT_BROWSER_SESSION=room-light AGENT_BROWSER_INIT_SCRIPTS=$here/hook.js
 export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio,--use-angle=metal,--enable-gpu"

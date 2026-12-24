@@ -1,6 +1,6 @@
 # The home page is the room, and one room carries across every page
 
-Supersedes [0001](0001-room-is-an-entrance-not-the-home-page.md). The owner chose the room as the home page's world on 2026-11-05. On 2026-12-24 the owner rejected text panels over a 3D scene, whatever their colour, and approved a different form: the whole room seen from outside turns as the visitor scrolls, and the content is printed on the things in it. Projects run on the monitor, photos cover a wall, notes and jobs are books on the shelf, and every attended event is a ticket on the floor.
+Supersedes [0001](0001-room-is-an-entrance-not-the-home-page.md). The owner chose the room as the home page's world on 2026-11-05. On 2026-12-24 the owner rejected text panels over a 3D scene, whatever their colour, and approved a different form: the whole room seen from outside turns as the visitor scrolls, and the content is printed on the things in it. Projects run on the monitor, photos are in an album on the floor (a wall covered in prints was tried and rejected), notes and jobs are books on the shelf, and every attended event is a ticket on the floor.
 
 The owner also asked for one feeling across the site and for seamless moves between pages. `MainLayout` therefore renders the room once for every page. The running scene survives page changes, shrinks into the header of the page being opened and turns to the matching wall. Every page stands on the same field with the same ink and the same bold letters. The owner chose orange as the main colour and blue as the second.
 

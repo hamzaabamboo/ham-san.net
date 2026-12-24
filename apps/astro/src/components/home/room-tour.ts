@@ -3,10 +3,12 @@ import { scrolledInto } from '~/utils/page-scroll';
 import { expected, homePage, normalPage, pageOf } from './room-pages';
 import type { RoomRuntime } from './room-runtime';
 import { motionSwitch, slowLink } from './room-settings';
+import { fetchEarly, readsRoomPictures } from './studio/files';
 import type { RoomFeed, SpinWords } from './studio/spin';
 import type { Target } from './studio/turn';
 
 const wordsLeave = 380;
+const pictureTakes = 2500;
 
 const signWords = ({ dataset }: HTMLElement): SpinWords => ({
   projects: dataset.signProjects ?? '',
@@ -86,6 +88,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (runtime || starting || broken) return;
     starting = true;
     status.textContent = root.dataset.roomLoading ?? '';
+    fetchEarly(window.matchMedia('(pointer: coarse)').matches);
+    const able = readsRoomPictures();
     const feed: RoomFeed = {
       projects: load('projects'),
       shelf: load('shelf'),
@@ -96,6 +100,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     };
     try {
       const { initRoom } = await import('./room-runtime');
+      if (!(await able)) throw new Error('This browser cannot read AVIF pictures');
       if (life.signal.aborted) return;
       runtime = initRoom(root, false, {
         target() {
@@ -191,7 +196,14 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (!traversing) home?.seek();
     traversing = false;
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
-    if (!slow && (content || (dock && desk))) begin(content ? 30 : 1200);
+    if (slow || !(content || (dock && desk))) return;
+    const picture = content?.querySelector<HTMLImageElement>('[data-front-still]');
+    if (!picture || runtime) return begin(content ? 0 : 1200);
+    const { signal } = visitLife;
+    void Promise.race([
+      picture.decode().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, pictureTakes))
+    ]).then(() => signal.aborted || begin(0));
   };
   window.addEventListener('pageshow', ({ persisted }) => persisted && arrive(), {
     signal: life.signal

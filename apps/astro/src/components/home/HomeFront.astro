@@ -2,7 +2,8 @@
 import { styled } from 'styled-system/jsx';
 import type { Languages } from '~/i18n/ui';
 import { useTranslations } from '~/i18n/utils';
-import { daylightAt, frontStill } from '~/utils/corners';
+import { daylightAt } from '~/utils/corners';
+import { frontStill } from '~/utils/stills';
 import '~/styles/home-front.css';
 
 interface Props {
@@ -28,18 +29,23 @@ const letters = [
     </svg>
   </h1>
   <div class="front-room" data-front-room aria-hidden="true">
-    <img
-      class="front-whole"
-      data-front-still
-      src={still.src}
-      srcset={still.srcset}
-      sizes="(max-aspect-ratio: 21/20) 107vw, 75vw"
-      alt=""
-      width="2400"
-      height="1920"
-      fetchpriority="high"
-      draggable="false"
-    />
+    <picture>
+      <source
+        type="image/avif"
+        srcset={still.srcset}
+        sizes="(max-aspect-ratio: 21/20) 77vw, 56vw"
+      />
+      <img
+        class="front-whole"
+        data-front-still
+        src={still.src}
+        alt=""
+        width="1280"
+        height="1024"
+        fetchpriority="high"
+        draggable="false"
+      />
+    </picture>
   </div>
   <div class="front-words">
     <p class="front-role">{t('home.hero-text')}</p>

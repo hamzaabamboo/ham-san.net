@@ -1,5 +1,6 @@
 import { roomTour } from './room-tour';
 import { tokyoTime } from './room-logic';
+import { fetchEarly, readsRoomPictures } from './studio/files';
 
 type RoomHomeLifecycle = {
   root?: HTMLElement;
@@ -40,7 +41,12 @@ const mount = () => {
     status.textContent = root.dataset.roomLoading ?? '';
     window.clearInterval(clockTimer);
     try {
-      const { initRoom } = await import('./room-runtime');
+      fetchEarly(window.matchMedia('(pointer: coarse)').matches);
+      const [{ initRoom }, able] = await Promise.all([
+        import('./room-runtime'),
+        readsRoomPictures()
+      ]);
+      if (!able) throw new Error('This browser cannot read AVIF pictures');
       if (disposed || !root.isConnected) return;
       runtimeDispose = initRoom(root, true).dispose;
     } catch {

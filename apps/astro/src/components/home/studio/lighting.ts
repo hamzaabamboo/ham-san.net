@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { roomFile } from './files';
 import { createDust, createWindowBeam } from '../room-atmosphere';
 
 export const probe = new THREE.Vector3(0.75, 1.25, 0.1);
@@ -85,7 +86,7 @@ export const illuminate = (
       return restored;
     },
     async restore(night: boolean) {
-      const response = await fetch(`/models/studio/light-${night ? 'night' : 'day'}.bin`).catch(
+      const response = await fetch(roomFile(`light-${night ? 'night' : 'day'}.bin`)).catch(
         () => undefined
       );
       const bytes = response?.ok ? new Uint8Array(await response.arrayBuffer()) : undefined;

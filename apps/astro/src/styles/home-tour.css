@@ -184,7 +184,7 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   scale: 1.6;
 }
 
-[data-room-motion] svg {
+button[data-room-motion] svg {
   width: 1.1rem;
   height: 1.1rem;
   paint-order: stroke;

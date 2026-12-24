@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { homeStops } from '~/utils/corners';
 import type { Shot } from './shots';
+import { albumAt } from './things/photo-album';
 import { mainSign } from './things/ticket-floor';
 
 const { clamp, degToRad, euclideanModulo, lerp, radToDeg, smootherstep } = THREE.MathUtils;
@@ -69,7 +70,7 @@ const fitted = (yaw: number, pitch: number): Angle => {
 export const models = {
   front: { yaw: -52, pitch: 24, reach: 14.6, aim: [0.92, 0.86, -0.05], middle: [0.53, 0.36] },
   projects: fitted(40, 21),
-  photos: fitted(206, 20),
+  photos: fitted(164, 46),
   notes: fitted(-66, 18),
   events: fitted(-48, 40),
   hobbies: fitted(-30, 20),
@@ -108,13 +109,18 @@ const views = (width: number, height: number, box: Box): View[] => {
     aim: Triple
   ): View => ({ yaw, pitch, reach: fit(wide, tall, fov), fov, aim, shift: [0, 0] });
   const front = modelView('front', box, width, height);
+  const inward = albumAt.side / 2;
+  const open: Triple = [albumAt.x, 0.02, albumAt.z];
+  const closed: Triple = landscape
+    ? [albumAt.x - inward, 0.02, albumAt.z]
+    : [albumAt.x, 0.02, albumAt.z - inward];
   return [
     front,
     view(74, 5, [0.74, 0.54], 30, [-1.66, 1.15, -0.84]),
     view(84, 17, [landscape ? 0.42 : 0.37, 0.29], 30, [-1.45, 0.815, landscape ? -0.55 : -0.562]),
-    view(193, 20, [5.5, 3.2], 26, [0.75, 0.98, 1.2]),
-    view(186, 1, [1.6, 1.35], 30, [landscape ? 2.35 : 2.7, 1.5, 1.85]),
-    view(176, 1, [1.6, 1.35], 30, [landscape ? -0.9 : -1.2, 1.35, 1.85]),
+    view(158, 29, landscape ? [1.55, 0.98] : [0.7, 1], 30, closed),
+    view(176, 53, landscape ? [0.92, 0.52] : [0.4, 0.8], 30, open),
+    view(188, 53, landscape ? [0.92, 0.52] : [0.4, 0.8], 30, open),
     view(281, 3, [0.76, 0.45], 30, [2.94, 1.215, -1.3]),
     view(308, 58, [5.6, 4.1], 26, [0.75, 0.1, 0.05]),
     view(318, 50, [1.9, 1.5], 30, [mainSign.x, 0, mainSign.z]),
@@ -126,11 +132,13 @@ const blend = (a: View, b: View, t: number, shortest = false): View => {
   const way = shortest ? euclideanModulo(b.yaw - a.yaw + 180, 360) - 180 : b.yaw - a.yaw;
   const arc = Math.sin(Math.PI * t) ** 2;
   const swing = Math.abs(way);
+  const apart = Math.hypot(...a.aim.map((value, i) => b.aim[i] - value));
   return {
     yaw: a.yaw + way * t,
     pitch: lerp(a.pitch, b.pitch, t) + arc * Math.min(12, swing / 9),
     reach: Math.exp(
-      lerp(Math.log(a.reach), Math.log(b.reach), t) + arc * Math.min(0.5, swing / 190)
+      lerp(Math.log(a.reach), Math.log(b.reach), t) +
+        arc * Math.min(1.15, Math.min(0.5, swing / 190) + apart * 0.26)
     ),
     fov: lerp(a.fov, b.fov, t),
     aim: a.aim.map((value, i) => lerp(value, b.aim[i], t)) as Triple,

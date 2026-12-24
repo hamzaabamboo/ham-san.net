@@ -49,7 +49,7 @@ All upstream calls have short timeouts: 7 s for GraphQL and Outline, 12 s for Ev
 
 ## The room on the site
 
-The room is built in code from photos of the real one: `apps/astro/src/components/home/studio/`. `world.ts` holds the opening key and the scene, `fit-out.ts` builds the rest in two parts, `lens.ts` draws the picture and `play/` holds the games. Soft items, prints and the baked light are files in `public/models/studio/`. How it starts and how the camera moves: `docs/design/pages/home.md`.
+The room is built in code from photos of the real one: `apps/astro/src/components/home/studio/`. `world.ts` holds the opening key and the scene, `fit-out.ts` builds the rest in two parts, `lens.ts` draws the picture and `play/` holds the games. Soft items, prints and the baked light are files in `src/assets/room/`. How it starts and how the camera moves: `docs/design/pages/home.md`.
 
 ## The older Blender pipeline
 

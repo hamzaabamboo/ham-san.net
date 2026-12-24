@@ -6,7 +6,7 @@ import { frameShot, shot } from '~/components/home/studio/shots';
 import { laptopScreen } from '~/components/home/studio/things/laptop-screen';
 import { noteShelf } from '~/components/home/studio/things/note-shelf';
 import { lightLevel, readyFaces } from '~/components/home/studio/things/paper';
-import { perPage, photoWall } from '~/components/home/studio/things/photo-wall';
+import { photoAlbum } from '~/components/home/studio/things/photo-album';
 import { projectScreen } from '~/components/home/studio/things/project-screen';
 import { ticketFloor } from '~/components/home/studio/things/ticket-floor';
 import { compass, modelView, models, type Model } from '~/components/home/studio/turn';
@@ -44,19 +44,12 @@ const words = { shelf: '{notes} notes, {jobs} jobs', note: '', job: '', present:
 const books = await noteShelf(shelf.notes, shelf.jobs, words, 'en', world.room);
 books.fit();
 world.room.add(books.group);
-const wall = await photoWall(
-  pictures,
-  { photos: 'photos I took', onX: '' },
-  world.room,
-  false,
-  never
-);
-world.scene.add(wall.group);
-let pages = 0;
-wall.load(async () => void pages++);
-while (pages < Math.ceil((pictures.length + 1) / perPage))
-  await new Promise((resolve) => setTimeout(resolve, 100));
-await new Promise((resolve) => setTimeout(resolve, 100));
+const album = photoAlbum(pictures, { photos: 'photos I took', onX: '' }, false, never, () => {});
+album.stand(true);
+album.update(3, 0, true);
+album.ask();
+world.room.add(album.group);
+while (!album.ready) await new Promise((resolve) => setTimeout(resolve, 100));
 const floor = await ticketFloor(
   events,
   {
@@ -76,7 +69,7 @@ const take = (name: Model, night: boolean) => {
   world.setLighting(night, night, night, !night);
   lightLevel.value = night ? 0.86 : 0.78;
   model.show(true);
-  wall.update(name === 'photos', 1, true);
+  album.update(name === 'photos' ? 3 : 0, 1, true);
   floor.update(name === 'events', 1, true);
   world.tick(1, 1, true, false, true, false);
   const { yaw, pitch, reach, fov, aim, shift } = modelView(

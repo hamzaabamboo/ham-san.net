@@ -17,7 +17,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 | 0 | the whole room, "Ham", role, "Enter the room", contact | |
 | 1 | the monitor (`things/project-screen.ts`) | every project, with a strip of small pictures to choose from. On touch screens: large text and two arrows |
 | 2 | the laptop on the desk (`things/laptop-screen.ts`) | live numbers: fastest typing, coding hours, GitHub contributions, shows this year, and the song playing now or last |
-| 3 to 5 | the door wall (`things/photo-wall.ts`) | every catalog photo as a print, from the whole wall to a slow pass along it |
+| 3 to 5 | a photo album on the floor (`things/photo-album.ts`, `things/album-page.ts`) | the 16 newest photo posts, one post per page. The cover opens and the pages turn with the scroll. The covers open the Photos page |
 | 6 | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
 | 7 and 8 | the floor (`things/ticket-floor.ts`) | one ticket per attended event, plus large tickets for the total, venues, most seen artist and next event |
 | 9 | the whole room again | "Enter the room", contact |
@@ -26,7 +26,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 
 - No text panels over the 3D picture. Words are printed on objects: signs are blue with cream words, tickets and books use the ticket colours.
 - The room stays whole. Nothing is taken out of it, enlarged or cut up. Walls between the camera and the room fold down.
-- Photos are never cropped. A picked-up photo links to its post on X.
+- Photos are never cropped and never cover the walls. A picked-up photo links to its post on X.
 - A photo, book or ticket can be picked up. It flies to the camera and tilts with the pointer. Clicking it again opens its page; clicking elsewhere or Escape puts it back.
 - Tickets on the floor move when the pointer sweeps them.
 - Blue signs, and the counter on the monitor, open the full page.
@@ -42,26 +42,28 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 ## One room across all pages
 
 - `MainLayout` renders `RoomHome` once. When a visitor opens another page in the same language, `mount-room.ts` keeps the running room and moves it into the new page.
-- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. Photos hang on Photos and tickets lie on Events.
+- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. The album lies open on Photos and tickets lie on Events.
 - The move starts when the link is clicked, before the new page has arrived. `.room-probes` holds invisible copies of both layouts so the target is known.
 - Pages without a header (a project, a note, a tag) send the room up and out of view.
 - A docked room lies in the page and scrolls with it. It draws only while something moves, and not at all while it is out of view. During a move it is fixed to the screen (`data-room-flying`), so a page left half-way down does not make it jump.
 - A header whose still already shows photos or tickets keeps the still until the live ones are in place.
-- Until the live room is ready, and on devices that never load it, the header shows a still of the same view: `public/images/room/model-*.webp`. After changing the room or `models` in `turn.ts`, start the dev server and run `apps/astro/scripts/room-models/make.sh`, which also renders the first screen's still. `NAMES="front events"` renders only those.
+- Until the live room is ready, and on devices that never load it, the header shows a still of the same view from `src/assets/stills/`. After changing the room or `models` in `turn.ts`, start the dev server and run `apps/astro/scripts/room-models/make.sh`, which also renders the first screen's still. `NAMES="front events"` renders only those.
 
 ## Start-up
 
-- The first screen shows a still of the room (`public/models/home/front-*.webp`) and swaps to the live room when it is ready. Someone who scrolls before that sees "Preparing the room…".
+- The first screen is plain HTML with a still of the room (`src/assets/stills/front-*`, about 90 KB on a laptop and 40 KB on a phone) and swaps to the live room when it is ready. Nothing of the 3D room is downloaded before that picture is on screen. Someone who scrolls before that sees "Preparing the room…".
 - The room is built in short steps that never hold a frame. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
-- Photo prints load when the visitor gets near them. Project pictures load when the monitor is near.
-- The soft reflected light is baked for day and night in `public/models/studio/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
+- Album photos load two spreads at a time as the visitor gets near them. Project pictures load when the monitor is near.
+- The soft reflected light is baked for day and night in `src/assets/room/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
 - Phones on slow connections, with little memory or with data saving on, do not load the room until asked. They get the sections below the first screen as an ordinary page. Other pages start the live room by themselves only on desktop.
+
+- Room files live in `src/assets/room/` so that their addresses change with their content and Cloudflare keeps them for good. Models end in `.bin`, because Cloudflare does not keep `.glb` files. Keep the whole set under 3 MB: colour pictures are AVIF, models use meshopt.
 
 ## When something fails
 
-- No WebGL, a failed download or a lost graphics context: the page goes back to the plain sections, and the enter buttons are hidden. The message about it shows only to someone who asked to enter. If the browser gives the graphics back, the room returns.
+- No WebGL, no AVIF, a failed download or a lost graphics context: the page goes back to the plain sections, and the enter buttons are hidden. The message about it shows only to someone who asked to enter. If the browser gives the graphics back, the room returns.
 - A feed that fails three times: its stop has nothing printed, and a click there opens the matching page.
-- A photo that cannot be loaded leaves no print.
+- A photo that cannot be loaded leaves an empty frame on its page.
 
 ## Without the 3D room
 

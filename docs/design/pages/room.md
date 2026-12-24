@@ -25,7 +25,7 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 
 ## Data and caching
 
-- The room itself has no CMS data. Most objects are built in code; soft items and prints are static files in `public/models/studio/`.
+- The room itself has no CMS data. Most objects are built in code; soft items and prints are files in `src/assets/room/`.
 - The embedded pages carry their own data and caching.
 
 ## Interactions

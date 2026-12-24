@@ -31,14 +31,6 @@ export const cornerImage = (corner: Corner, light: Daylight) => ({
 });
 
 export const fieldColour: Record<Daylight, string> = { day: '#ffb877', night: '#eea468' };
-export const frontStill = (light: Daylight) => {
-  const still = `/models/home/front-${light}`;
-  return {
-    src: `${still}-2400.webp`,
-    srcset: `${still}-1280.webp 1280w, ${still}-2400.webp 2400w`
-  };
-};
-
 export const roomModelNames = [
   'projects',
   'notes',
@@ -50,9 +42,6 @@ export const roomModelNames = [
   'tags'
 ] as const;
 export type RoomModelName = (typeof roomModelNames)[number];
-export const roomModelImage = (model: RoomModelName, light: Daylight) =>
-  `/images/room/model-${model}-${light}.webp`;
-
 export const homeStops = {
   'home-title': 0,
   'home-builds': 1,

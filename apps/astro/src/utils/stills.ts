@@ -1,0 +1,16 @@
+import type { Daylight, RoomModelName } from './corners';
+
+const files = import.meta.glob<string>('../assets/stills/*', {
+  query: '?url',
+  import: 'default',
+  eager: true
+});
+const at = (name: string) => files[`../assets/stills/${name}`];
+
+const still = (name: string, widths: number[]) => ({
+  src: at(`${name}.webp`),
+  srcset: widths.map((width) => `${at(`${name}-${width}.avif`)} ${width}w`).join(', ')
+});
+export const frontStill = (light: Daylight) => still(`front-${light}`, [900, 1700]);
+export const modelStill = (model: RoomModelName, light: Daylight) =>
+  still(`${model}-${light}`, [600, 1200]);

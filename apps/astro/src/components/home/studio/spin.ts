@@ -8,7 +8,7 @@ import { hands } from './things/hold';
 import { laptopScreen, type LaptopScreen } from './things/laptop-screen';
 import { noteShelf, type NoteShelf } from './things/note-shelf';
 import { clamp, lightLevel, readyFaces, type Card } from './things/paper';
-import { photoWall, type PhotoWall } from './things/photo-wall';
+import { albumTurns, photoAlbum, type PhotoAlbum } from './things/photo-album';
 import { projectScreen, type ProjectScreen } from './things/project-screen';
 import { ticketFloor, type TicketFloor } from './things/ticket-floor';
 import type { World } from './world';
@@ -66,13 +66,12 @@ export const spin = (site: Site) => {
   const previous = new THREE.Vector3();
   const speed = new THREE.Vector3();
   let screen: ProjectScreen | undefined;
-  let photos: PhotoWall | undefined;
+  let photos: PhotoAlbum | undefined;
   let tickets: TicketFloor | undefined;
   let shelf: NoteShelf | undefined;
   let laptop: LaptopScreen | undefined;
   let latest: RoomFeed['latest'] | undefined;
   let sinceLatest = 0;
-  let compile: Compile | undefined;
   let mouse = false;
   let fresh = false;
   let over = -1;
@@ -122,12 +121,12 @@ export const spin = (site: Site) => {
     }
     if (stop >= stopOf.photos && stop < stopOf.notes) {
       if (!photos) return missing('photos');
-      const wall = photos;
-      const n = wall.find(ray);
-      if (n < 0) return;
+      const album = photos;
+      const hit = album.find(ray);
+      if (!hit) return;
       return {
         cursor: true,
-        press: wall.isSign(n) ? page('photos') : () => lift(wall.take(n, redraw))
+        press: hit.sign ? page('photos') : () => lift(album.take(hit, redraw))
       };
     }
     if (stop === stopOf.notes) {
@@ -202,7 +201,6 @@ export const spin = (site: Site) => {
   );
 
   const build = async (feed: RoomFeed, ready: Compile) => {
-    compile = ready;
     await readyFaces();
     let queue: Promise<unknown> = Promise.resolve();
     const inTurn = <T>(part: Promise<T | undefined>, make: (value: T) => Promise<unknown>) =>
@@ -257,8 +255,11 @@ export const spin = (site: Site) => {
       inTurn(feed.photos, async (pictures) => {
         if (!pictures.length) return;
         const { photos: caption, onX } = words;
-        photos = await photoWall(pictures, { photos: caption, onX }, room, mobile, signal);
-        if (!signal.aborted) scene.add(photos.group);
+        const made = photoAlbum(pictures, { photos: caption, onX }, mobile, signal, redraw);
+        await place(made.group, room);
+        if (signal.aborted) return;
+        photos = made;
+        site.shade();
       }),
       inTurn(feed.events, async (events) => {
         if (!events.tickets.length) return;
@@ -295,7 +296,7 @@ export const spin = (site: Site) => {
       return resting && table.steady;
     },
     dressed({ model }: Target) {
-      if (model === 'photos') return photos ? photos.complete : built;
+      if (model === 'photos') return photos ? photos.ready && !photos.moving : built;
       if (model === 'events') return tickets ? tickets.settled : built;
       return true;
     },
@@ -305,20 +306,20 @@ export const spin = (site: Site) => {
       lightLevel.value = world.night ? 0.86 : 0.78;
       const { place } = table;
       const heading = table.leaping ? goal : place;
-      const wantsPhotos = home
-        ? heading > stopOf.photos - 0.55 && heading < stopOf.notes - 0.3
-        : target.model === 'photos';
+      const album = heading - stopOf.photos;
+      const pagesTurned = home
+        ? album < 0.3
+          ? 0
+          : album > stopOf.notes - stopOf.photos - 0.35
+            ? albumTurns + 1
+            : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (1.8 / (albumTurns - 1))))
+        : target.model === 'photos'
+          ? 3
+          : 0;
       const wantsTickets = home ? heading > stopOf.events - 0.55 : target.model === 'events';
       if (hand.open && (Math.abs(goal - place) > 0.12 || !outside || !home)) hand.drop();
       if (heading > 0.3 || target.model === 'projects') void screen?.load();
-      if ((heading > stopOf.photos - 1.6 || wantsPhotos) && compile) {
-        const ready = compile;
-        photos?.load(async (mesh) => {
-          const holder = new THREE.Group();
-          holder.add(mesh);
-          await ready(holder, scene);
-        });
-      }
+      if ((home && Math.abs(album - 1) < 2.6) || target.model === 'photos') photos?.ask();
       let moving = false;
       if (
         outside &&
@@ -336,7 +337,11 @@ export const spin = (site: Site) => {
           screen.prepare();
         }
       }
-      moving = photos?.update(outside && wantsPhotos, delta, reduced) || moving;
+      photos?.stand(camera.aspect > 1.05);
+      if (photos?.update(outside ? pagesTurned : 0, delta, reduced)) {
+        moving = true;
+        site.shade();
+      }
       sweep(delta);
       if (tickets?.update(outside && wantsTickets, delta, reduced)) {
         moving = true;

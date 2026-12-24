@@ -4,7 +4,8 @@ import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { localizePath } from '~/i18n/path';
 import { BrandMark } from '~/components/brand/BrandMark';
 import { Glyph } from '~/components/ui/glyph';
-import { daylightAt, frontStill, roomModelImage } from '~/utils/corners';
+import { daylightAt } from '~/utils/corners';
+import { frontStill, modelStill } from '~/utils/stills';
 import { isCurrentPath, siteLinks } from '~/utils/site-links';
 
 const lang = getLangFromUrl(Astro.url);
@@ -12,39 +13,35 @@ const t = useTranslations(lang);
 const current = siteLinks.find(({ path }) => isCurrentPath(Astro.url.pathname, lang, path));
 const shown = current?.corner ?? 'room';
 const light = daylightAt();
-const whole = frontStill(light);
 ---
 
 <dialog class="site-menu" data-site-menu data-lenis-prevent aria-label={t('common.menu')}>
   <div class="site-menu-views" aria-hidden="true">
     {
-      siteLinks.map(({ corner }) => (
-        <div data-menu-view={corner} data-shown={corner === shown ? '' : undefined}>
-          {corner === 'room' ? (
-            <img
-              data-front-still
-              src={whole.src}
-              srcset={whole.srcset}
-              sizes="1280px"
-              alt=""
-              width="2400"
-              height="1920"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <img
-              data-room-model={corner}
-              src={roomModelImage(corner, light)}
-              alt=""
-              width="1200"
-              height="960"
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-        </div>
-      ))
+      siteLinks.map(({ corner }) => {
+        const still = corner === 'room' ? frontStill(light) : modelStill(corner, light);
+        return (
+          <div data-menu-view={corner} data-shown={corner === shown ? '' : undefined}>
+            <picture>
+              <source
+                type="image/avif"
+                srcset={still.srcset}
+                sizes="(max-width: 720px) 78vw, 40rem"
+              />
+              <img
+                data-front-still={corner === 'room' ? '' : undefined}
+                data-room-model={corner === 'room' ? undefined : corner}
+                src={still.src}
+                alt=""
+                width="1200"
+                height="960"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+        );
+      })
     }
   </div>
   <div class="site-menu-top">

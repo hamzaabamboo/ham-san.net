@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { roomFile } from './files';
 
 type Look = {
   map?: string;
@@ -35,7 +36,7 @@ export const finishes = (mobile: boolean) => {
     loads.push(
       new Promise((resolve) => {
         loader.load(
-          `/models/studio/${name}.webp`,
+          roomFile(`${name}.avif`),
           (image: ImageBitmap | HTMLImageElement) => {
             map.image = image;
             map.needsUpdate = true;

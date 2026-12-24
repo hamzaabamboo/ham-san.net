@@ -39,8 +39,6 @@ export const dice = (n: number) => {
   return x - Math.floor(x);
 };
 
-export const overshoot = (t: number) => (t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2);
-
 export const toward = (value: number, on: boolean, delta: number, time: number) =>
   clamp(value + (on ? delta / time : -delta / (time * 0.6)), 0, 1);
 
