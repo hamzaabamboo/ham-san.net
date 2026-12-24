@@ -1,20 +1,16 @@
 # ham-san.net design system
 
-This is the reference for how every page on ham-san.net looks and behaves. Each page has its own document in [`pages/`](pages/). The palette follows the Atelier design system in `stitch_exports/4878703984446574546/01_design-system.md`. The owner's approved sources win over any generic style advice:
+This is the reference for how every page on ham-san.net looks and behaves. Each page has its own document in [`pages/`](pages/).
 
-- `stitch_exports/4878703984446574546/01_design-system.md` (tokens and rules);
-- the comp PNGs listed in `stitch_exports/4878703984446574546/manifest.md` (02/07 home, 03/08 about, 04 projects, 05/11 hobbies, 09 note, 12 contact, 06/10 brand);
-- `specs/01-design-language.md` to `specs/05-localization-quality.md`.
-
-Compare a page against its comp before changing its chrome. A pass that removed the Atelier chrome on 2026-09-27 was reverted the same day.
+The owner replaced the dark Atelier look on 2026-12-24 (ADR 0008). The Atelier comps in `stitch_exports/4878703984446574546/` remain useful for what each page contains, not for its colours or type. The custom properties keep the `--atelier-*` prefix.
 
 ## Principles
 
-1. **Dense architectural composition.** Pages read as blueprints: exposed 1 px `--atelier-line` borders, hard-edged modules, strict 0 px radius, grayscale surfaces. The home page has a strong identity block, a status row and supporting modules (spec 02).
-2. **Atelier chrome is the brand.** Every page title has a small mono eyebrow chip in amber. Labels, chips, rail links, buttons and footer links are tracked uppercase (mono for data, body face for buttons and rail). Headlines may carry one italic amber phrase, as in the comps.
-3. **Deliberate fallback art.** Missing media renders designed fallback art: grid-line plates with a display-face monogram (hobbies, projects). Never an empty box, never a broken image (spec 03).
-4. **Photography where the comps have a photo.** The home hero's image slot shows Ham's latest named gallery portrait with a "Latest capture" chip; the home ends with Recent photos.
-5. **Amber is the only signal colour.** No second hue.
+1. **One place.** Every page shares one flat, soft orange field, a little deeper at night (Tokyo time). A saturated orange was tried and was too strong. The room stands on it, and the same running room moves from page to page.
+2. **The front page is loud, the other pages are calm.** The home page is the room and the things in it. Every other page is a plain page on the same field: a large title, the room at header size, then content.
+3. **Nothing floats over the 3D picture.** Words in the room are printed on its objects.
+4. **Orange is the main colour, blue is the second.** Orange is the field. Blue (`--atelier-signal`) marks what can be pressed and what is current: main buttons, selected filters, the current page and stop, hovered links, link underlines, chart bars, the signs in the room and the corners of the mark. Blue is a fill with cream on it (`--atelier-on-signal`) or a rule, never small text on orange. Pink, mint, lilac and yellow belong to tickets and book covers only.
+5. **Paper for things you read or fill in.** Search fields, the latest note and other raised surfaces are cream.
 6. **Link to the source.** Photos are shown straight from X and every one links to its original post. Nothing is re-hosted.
 
 ## Brand
@@ -27,110 +23,93 @@ Compare a page against its comp before changing its chrome. A pass that removed 
 | Social image | `apps/astro/scripts/brand/og.html` | `public/og-default.png` (1200×630) |
 | Master mark | `apps/astro/scripts/brand/mark.svg` (32-unit grid) | reference |
 
-**The mark** is a block H held between two amber framing corners, top-left and bottom-right. It reads as a viewfinder or crop marks, tying Ham's photography to the builder side. Geometry on a 32-unit grid:
+**The mark** is a block H held between two framing corners, top-left and bottom-right. It reads as a viewfinder or crop marks, tying Ham's photography to the builder side. Geometry on a 32-unit grid:
 
-- Corners: `M2 2h9v2H4v7H2z` and `M28 21h2v9h-9v-2h7z`, filled `--atelier-accent`.
+- Corners: `M2 2h9v2H4v7H2z` and `M28 21h2v9h-9v-2h7z`, filled `--atelier-signal`.
 - H: `M9 8h4v6h6V8h4v16h-4v-6h-6v6H9z`, filled `currentColor` (normally `--atelier-fg`).
-- The favicon is redrawn on a 16-unit grid (not scaled) inside a `#131313` tile with 3-unit radius, so every edge lands on a pixel at 16 px.
+- The favicon is redrawn on a 16-unit grid (not scaled) inside a soft orange `#ffb877` tile with 3-unit radius, so every edge lands on a pixel at 16 px.
 
-**The wordmark** is "Ham" in `--font-display` (Newsreader), weight 560, 23 px in the header, letter-spacing −0.01em. It is never uppercased, tracked or set in mono. Below 640 px only the mark is shown; the link keeps `aria-label="Ham"`.
+**The wordmark** is "Ham" in `--font-display`, weight 800, 23 px in the header, letter-spacing −0.05em, like the large "Ham" on the home page. It is never uppercased or set in mono. Below 640 px only the mark is shown; the link keeps `aria-label="Ham"`.
 
 **Regenerating PNGs:** open each HTML source in a browser at the exact output size (64×64, 180×180, 1200×630) and screenshot the viewport. Do not scale the 32-grid mark down to make a favicon.
 
 ## Colour
 
-All colours come from the `--atelier-*` custom properties in `apps/astro/src/index.css`, mirrored as Panda tokens in `src/theme/tokens/atelier.ts`. Raw hex values in components are defects; `@pandacss/no-hardcoded-color` warns on them.
+All colours come from the `--atelier-*` custom properties in `apps/astro/src/index.css`. The Panda tokens in `src/theme/tokens/atelier.ts` point at those properties, so there is one definition. Raw hex values in components are defects; `@pandacss/no-hardcoded-color` warns on them. `BaseLayout` sets `data-light` on `<html>` from the time in Tokyo, and `scripts/interface.ts` keeps it current.
 
-| Token | Value | Role |
-| --- | --- | --- |
-| `--atelier-bg` | `#131313` | page background |
-| `--atelier-surface-lowest` | `#0e0e0e` | rail, image plates, viewer |
-| `--atelier-surface-low` | `#1c1b1b` | raised panels, active rail item |
-| `--atelier-surface` / `-high` / `-highest` | `#201f1f` / `#2a2a2a` / `#353534` | cards, hover fills, chips |
-| `--atelier-fg` | `#e5e2e1` | primary text, the H of the mark |
-| `--atelier-fg-muted` | `#c7c6c6` | secondary text |
-| `--atelier-outline` | `#9f8e78` | tertiary text, data labels |
-| `--atelier-line` | `#524533` | borders and rules |
-| `--atelier-accent` | `#ffb000` | the only signal colour |
-| `--atelier-accent-soft` | `#ffd597` | secondary amber text |
-| `--atelier-on-accent` | `#432c00` | text on amber |
-| `--atelier-danger` | `#ffb4ab` | errors |
+| Token | Day | Night | Role |
+| --- | --- | --- | --- |
+| `--atelier-bg` | `#ffb877` | `#eea468` | the field every page stands on |
+| `--atelier-surface-low` | `#ffc68f` | `#f4b27c` | tinted panels |
+| `--atelier-surface` / `-high` / `-highest` | `#fff6e9` / `#ffecd6` / `#ffdcb8` | `#ffeedb` / `#ffe2c4` / `#ffd2a6` | paper: fields, raised cards, hover fills |
+| `--atelier-fg` | `#17130a` | `#17130a` | text |
+| `--atelier-fg-muted`, `--atelier-outline` | `#4f2f16` | `#43260f` | secondary text |
+| `--atelier-line` | brown at 28% | brown at 34% | borders and rules |
+| `--atelier-accent` | `#17130a` | `#17130a` | focus outline, the largest bar in a chart |
+| `--atelier-on-accent` | `#fff6e9` | `#fff6e9` | text on the accent |
+| `--atelier-signal` | `#2f5bb7` | `#2b52a6` | the second colour, see principle 4 |
+| `--atelier-on-signal` | `#fff6e9` | `#fff6e9` | text on blue |
+| `--atelier-danger` | `#8a1c14` | `#74130d` | errors |
 
-Image treatments are tokens too: `--atelier-image-rest` (graphite at rest), `--atelier-image-hover`, `--atelier-image-plate` (true colour), `--atelier-image-preview` (room preview) and `--atelier-image-dimmed` (room behind an open panel). Gallery photos are shown at true colour, with no filter.
+`BaseLayout`'s theme colour comes from `fieldColour` in `src/utils/corners.ts`, which has to match the two field values. Controls inside the entered room, and the not-found page, sit on a dark scene (`.scene`), where the signal colour is orange.
+
+Pictures are shown at true colour everywhere. `--atelier-image-dimmed` is the room behind an open panel.
 
 ## Typography
 
 | Face | Token | Use |
 | --- | --- | --- |
-| Newsreader | `--font-display` | page titles, section titles, the wordmark, person names in the gallery |
-| Manrope | `--font-body` | body text, buttons, navigation, form fields |
-| JetBrains Mono | `--font-code` | small data labels only: dates, counts, tag pills, metadata |
+| Manrope | `--font-body`, `--font-display` | everything, headings at `--weight-display` |
+| JetBrains Mono | `--font-code` | code and small data labels |
 
-Japanese and Thai fall back to installed system faces (`Hiragino`, `Yu`, `Noto` stacks) and are never letter-spaced or uppercased. The `html:lang(ja|th)` rules in `index.css` enforce this.
+`--weight-display` is 800, and 700 for Japanese and Thai, the heaviest weight their fonts are served in. Japanese and Thai fall back to installed system faces (`Hiragino`, `Yu`, `Noto` stacks) and are never letter-spaced or uppercased. The `html:lang(ja|th)` rules in `index.css` enforce this.
 
-Scale in use:
-- page title (`PageMasthead`): `5xl` (3rem), `7xl` (4.5rem) from `md`, line-height 0.92;
-- section title (`SectionHeading`): `3xl`, `4xl` from `md`, with an inline rule to the right;
-- body: 1rem, line-height 1.7 for prose;
-- buttons: 1rem, weight 700;
-- data labels: 10–12 px mono.
+Text drawn on objects in the room uses `things/paper.ts`: Manrope with installed Japanese and Thai faces, so no web font is downloaded for it.
 
 Weights must be ones the font request actually serves; `apps/astro/tests/atelier-fonts.test.ts` checks this.
 
 ## Layout
 
-```
-┌───────────────────────────────────────────────────────────────┐
-│ [mark] Ham                                  EN  JA  TH        │  bar (4rem, fixed)
-├──────────────┬────────────────────────────────────────────────┤
-│ ▸ Projects   │                                                │
-│   Notes      │   content column                               │
-│   Hobbies    │   max 1280px, inset 2rem                       │
-│   Events     │                                                │
-│   Photos     │                                                │
-│   Room       │                                                │
-│   About me   │                                                │
-│   Contact    ├────────────────────────────────────────────────┤
-│  rail 16rem  │ ©2023–2026 Ham            GitHub LinkedIn RSS …│  footer
-└──────────────┴────────────────────────────────────────────────┘
-```
+- **Bar** (`Navigation.astro`): the brand, the page links from 1080 px, search, and the three languages. The current page is underlined. On the home page the bar is transparent over the first and last view and solid between them.
+- **Menu** (`SiteMenu.astro`): the same links full screen, opened from the bar below 1080 px.
+- **Header** (`PageMasthead.astro`): title, one line of explanation and "See it in the room" on the left, the room on the right. On phones the room comes first.
+- **Footer** (`Footer.astro`): copyright and links, aligned to the content column.
+- **Embedded pages** (`?roomEmbed=1`, inside the room's own dialog) have no bar, no room and a plain header.
+- **The room** (`/room`) is full-bleed with its own overlay header and does not use this shell. When the shared room is already running, a link to `/room` enters it in place.
 
-- **Bar** (`Navigation.astro`): the brand on the content edge and the language switcher showing all three languages. The current one is underlined in amber (`aria-current`). Between 900 and 1023 px the bar also carries the page links.
-- **Rail** (`DesktopSidebar.astro`, ≥1024 px): navigation only, with icon plus sentence-case label. The current page gets a 4 px amber left rule on `--atelier-surface-low`.
-- **Drawer** (`Sidebar.tsx`, <1024 px): opened from the bar's labelled "Menu" button (icon plus word). It holds the mark, the same links and a three-button language switcher. Its current link uses the rail's 4px amber rule on `--atelier-surface-low`, not a solid amber block.
-- **Footer** (`Footer.astro`): copyright and GitHub, LinkedIn, RSS and Sitemap links, aligned to the content column.
-- **Breakpoints:** 640 (bar switcher appears), 700 (gallery and home photo grids go to two columns), 900 and 1024 (rail replaces the bar links).
-- **The room** (`/room`) is full-bleed with its own overlay header and does not use this shell.
+## Moving between pages
+
+The room is one element that survives the change (`mount-room.ts`, `room-tour.ts`). The text of the old page wipes away upwards and the new page rises into place (`styles/dialogs.css`). There is no fade.
 
 ## Components
 
 | Component | File | Contract |
 | --- | --- | --- |
-| `PageMasthead` | `components/common/PageMasthead.astro` | `eyebrow` chip, `heading` (h1), optional `lede`. Every index page passes an eyebrow. |
-| `Eyebrow` | `components/common/Eyebrow.astro` | Small amber mono chip above every page title and hero. |
+| `PageMasthead` | `components/common/PageMasthead.astro` | `corner` (which way the room faces), `heading` (h1), optional `lede`. |
+| `RoomModel` | `components/common/RoomModel.astro` | The room's place in a header, with a still until the live room is ready. |
 | `SectionHeading` | `components/common/SectionHeading.astro` | h2 in the display face followed by a hairline rule. The only section-title form on the site. |
 | `BrandMark` | `components/brand/BrandMark.tsx` | Mark plus wordmark. Must stay crisp at 32 px (`shapeRendering="crispEdges"`). |
-| Buttons | `.home-hero-cta`, `.contact-submit-btn`, `.not-found-*` | Uppercase, tracked 0.1em, body face, weight 700. Primary is amber on `--atelier-on-accent` with the blocky shadow. |
-| Chips/pills | status, tags, meta | Mono 10–12 px uppercase, 1 px `--atelier-line` border. |
-| Project card | `components/projects/ProjectCard.tsx`, projects page | Screenshot when the project has one; otherwise a grid-line plate with the project monogram. |
+| Buttons | `.action`, `.action.action-quiet` (`styles/controls.css`), `.front-enter` | The main one is blue with cream words, the quiet one an ink outline. |
+| Chips | `.chip` (`styles/controls.css`) | 1 px `--atelier-line` border; the selected one is blue. |
+| Project | projects page | Screenshot when the project has one; otherwise a grid-line plate with the project monogram. |
 | Gallery tile | `pages/[locale]/photos/index.astro` | Justified collage tile at the photo's real aspect ratio, linking to the X post, with an expand button that opens the viewer. |
 
 ## Imagery and third-party content
 
 - **Gallery photos:** 投稿メタデータは Strapi、画像本体は `pbs.twimg.com` から取得する。各写真は元の X 投稿へリンクし、`referrerpolicy="no-referrer"` と `draggable="false"` を設定する。画像の読み込みに失敗した写真は非表示にする。Git のカタログは使用しない。
-- **The home hero** shows the latest named portrait, and the home "Recent photos" strip shows the newest photo of each other person. Both link to X.
+- **The home page** shows every catalog photo on the wall of the room, and the newest photo of four people in the plain page. All link to X.
 - **CMS images** (projects, hobbies) come from the Strapi/Outline APIs. A missing image renders the grid-line monogram plate.
 - **Gallery refresh:** `cd apps/astro && bun run fetch:kameko` は CMS の確定済みウォーターマークから取得し、全投稿の読み戻し照合後に更新を確定する。実行環境に CMS と取得元の認証情報を設定する。有料の取得処理は所有者の明示承認時のみ実行する。
 
 ## Motion
 
-- Motion answers an action: hover scale on photo tiles (1.025), caption fade on hover or focus, and the room's camera transitions.
-- There is no scroll-triggered entrance animation.
+- Motion answers an action: scrolling turns the room, a link moves it, hover scales photo tiles (1.025).
+- Nothing on the plain pages animates in on scroll.
 - `prefers-reduced-motion` disables tile and caption transitions.
 
 ## Accessibility
 
-- Every interactive element has a visible `2px` amber focus outline.
+- Every interactive element has a visible `2px` focus outline in `--atelier-accent`.
 - Brand links carry `aria-label="Ham"`. Language links carry `lang` and `hreflang`, and the current one carries `aria-current`.
 - Gallery tiles: the link is labelled "Open on X: {names · event · date}", and the expand button "View photo: …".
 - The viewer is a native `<dialog>`: Escape closes it, ←/→ navigate, swipe on touch, and the close and previous/next buttons are labelled.

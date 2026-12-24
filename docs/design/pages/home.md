@@ -1,49 +1,75 @@
 # Home
 
 - **URL:** `/{locale}`. The root `/` redirects here using the preferred locale, falling back to `en`.
-- **Source:** `apps/astro/src/pages/[locale]/index.astro`, chapters in `src/components/home/HomeBody.astro`, tour controls in `mount-room.ts`, scene in `room-runtime.ts` and `studio/`, styles in `src/styles/home.css` and `home-tour.css`
+- **Source:** `apps/astro/src/pages/[locale]/index.astro`, first screen in `src/components/home/HomeFront.astro`, sections in `HomeBody.astro`, the room element in `RoomHome.astro` (rendered by `MainLayout` on every page), page binding in `room-tour.ts` and `room-pages.ts`, motion and connection settings in `room-settings.ts`, scene in `room-runtime.ts` and `studio/`, styles in `src/styles/home-front.css`, `home-tour.css`, `home.css` and `home-chapters.css`
 - **Layout:** `MainLayout`
 
 ## Purpose
 
-The home page is a scroll tour of Ham's room (ADR 0008). It opens on one lit H key, pulls back to the desk and walks around the room. Each chapter shows one part of Ham's life with real content beside the matching object.
+The home page is Ham's room (ADR 0008). It opens on the whole room seen from outside, like a model on a flat orange field with a large "Ham" behind it. Scrolling turns the room one full circle. The content is printed on the real things in it, so nothing floats over the 3D picture.
 
-## Chapters
+## What each stop shows
 
-| # | Chapter | What the camera shows |
+Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The camera views are in `studio/turn.ts`.
+
+| Stop | Things | Content |
 | --- | --- | --- |
-| 1 | Introduction | the H key, close up, with drifting dust |
-| 2 | Work | the desk |
-| 3 | Projects | the monitor |
-| 4 | Hobbies | the dartboard and plush rack |
-| 5 | Notes | the open notebook on the low table |
-| 6 | Events | penlights and towels; the room lights dim |
-| 7 | Photos | the camera on its shelf |
-| 8 | Closing | the whole room, with the button to enter it |
+| 0 | the whole room, "Ham", role, "Enter the room", contact | |
+| 1 | the monitor (`things/project-screen.ts`) | every project, with a strip of small pictures to choose from. On touch screens: large text and two arrows |
+| 2 | the laptop on the desk (`things/laptop-screen.ts`) | live numbers: fastest typing, coding hours, GitHub contributions, shows this year, and the song playing now or last |
+| 3 to 5 | the door wall (`things/photo-wall.ts`) | every catalog photo as a print, from the whole wall to a slow pass along it |
+| 6 | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
+| 7 and 8 | the floor (`things/ticket-floor.ts`) | one ticket per attended event, plus large tickets for the total, venues, most seen artist and next event |
+| 9 | the whole room again | "Enter the room", contact |
+
+## Rules for the things
+
+- No text panels over the 3D picture. Words are printed on objects: signs are blue with cream words, tickets and books use the ticket colours.
+- The room stays whole. Nothing is taken out of it, enlarged or cut up. Walls between the camera and the room fold down.
+- Photos are never cropped. A picked-up photo links to its post on X.
+- A photo, book or ticket can be picked up. It flies to the camera and tilts with the pointer. Clicking it again opens its page; clicking elsewhere or Escape puts it back.
+- Tickets on the floor move when the pointer sweeps them.
+- Blue signs, and the counter on the monitor, open the full page.
+- On the first and last view, clicking a thing in the room does what it does inside: the lamp switches the light, the monitor, camera, notes and penlights turn the room to that stop, and the games open with the room entered.
 
 ## Camera rules
 
-These rules exist because earlier versions made people dizzy.
+- The room turns in one direction, and the camera rests at every stop.
+- A jump of more than about two stops moves straight to the new view instead of racing past everything between.
+- There are no fades and no cuts.
+- With motion off, the page shows one still view per stop and the things are already in place.
 
-- The horizon stays level. No roll, no motion blur, no idle sway.
-- The camera goes round the room in one direction. Between two chapters it steps back, turns, then walks in.
-- Every chapter has a rest: the camera stands still while its text is read, and moves only in the gap before the next one.
-- The camera covers at most about one chapter a second. When it falls more than a chapter behind (a jump, fast scrolling, or a room that was still being built), the picture fades to dark and opens again at the right chapter.
-- With motion off, the page shows one still view per chapter.
+## One room across all pages
+
+- `MainLayout` renders `RoomHome` once. When a visitor opens another page in the same language, `mount-room.ts` keeps the running room and moves it into the new page.
+- A page header reserves a place for it (`RoomModel.astro`, `data-room-dock`). The room shrinks into that place and turns to the wall that belongs to the page. Photos hang on Photos and tickets lie on Events.
+- The move starts when the link is clicked, before the new page has arrived. `.room-probes` holds invisible copies of both layouts so the target is known.
+- Pages without a header (a project, a note, a tag) send the room up and out of view.
+- A docked room lies in the page and scrolls with it. It draws only while something moves, and not at all while it is out of view. During a move it is fixed to the screen (`data-room-flying`), so a page left half-way down does not make it jump.
+- A header whose still already shows photos or tickets keeps the still until the live ones are in place.
+- Until the live room is ready, and on devices that never load it, the header shows a still of the same view: `public/images/room/model-*.webp`. After changing the room or `models` in `turn.ts`, start the dev server and run `apps/astro/scripts/room-models/make.sh`, which also renders the first screen's still. `NAMES="front events"` renders only those.
 
 ## Start-up
 
-- The H key needs nothing from the room, so it is drawn as soon as its own script arrives. The rest of the room is a second script (`studio/indoors.ts`), built behind it in short steps that never hold a frame.
-- The room is added in two parts, the desk side and the shelf side. If a visitor scrolls faster than it builds, the camera waits at the last finished chapter.
+- The first screen shows a still of the room (`public/models/home/front-*.webp`) and swaps to the live room when it is ready. Someone who scrolls before that sees "Preparing the room…".
+- The room is built in short steps that never hold a frame. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
+- Photo prints load when the visitor gets near them. Project pictures load when the monitor is near.
 - The soft reflected light is baked for day and night in `public/models/studio/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
-- Phones on slow connections, with little memory or with data saving on, get the still pictures and load the room only when asked.
+- Phones on slow connections, with little memory or with data saving on, do not load the room until asked. They get the sections below the first screen as an ordinary page. Other pages start the live room by themselves only on desktop.
+
+## When something fails
+
+- No WebGL, a failed download or a lost graphics context: the page goes back to the plain sections, and the enter buttons are hidden. The message about it shows only to someone who asked to enter. If the browser gives the graphics back, the room returns.
+- A feed that fails three times: its stop has nothing printed, and a click there opens the matching page.
+- A photo that cannot be loaded leaves no print.
+
+## Without the 3D room
+
+`HomeBody.astro` renders every section as plain HTML on the server: projects, photos, notes, work, events, room and hobbies, each with links. It is a normal page when the room is not running. While the room runs, the sections stay in the document for screen readers and keyboards. Focusing one of their links turns the room to that stop and shows the link's name.
 
 ## Data and caching
 
+- The laptop's numbers come from `src/utils/live-stats.ts`: Monkeytype and TypeRacer, Ham's Wakapi server, the public GitHub contributions page, Eventernote, and Last.fm. Each source is kept in memory for its own time and fails on its own: a missing one leaves no square. The room asks again every 30 s while the visitor is at the laptop.
+- Music needs `LASTFM_API_KEY` on the server (locally in `apps/astro/.env`). Without it the laptop shows only the numbers.
 - Projects, experience and profile come from Strapi, notes from Outline, events from Eventernote, photos from the photo catalog. Every source is answered from memory and refreshed behind the page.
-- A chapter without data keeps its place and links to its page. It never shows a placeholder as content.
-
-## Rules
-
-- Photos are never cropped, and link to their post on X.
-- Text stays in HTML, readable without the 3D scene.
+- A section without data keeps its place and links to its page. It never shows a placeholder as content.
