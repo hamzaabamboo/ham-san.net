@@ -34,7 +34,7 @@ After entering, the header shows "Leave room". The bottom edge carries the contr
 
 ## The dog plush
 
-- `play/plush-body.ts` is a soft body in plain numbers, with no 3D library: about 160 points that keep their shape by matching small neighbourhoods, plus gravity, friction, a hand, a grip and colliders. It costs under 1 ms a frame. `tests/plush-body.test.ts` covers it.
+- `play/plush-body.ts` is a soft body in plain numbers, with no 3D library: about 160 points that keep their shape by matching small neighbourhoods, plus gravity, friction, a hand, a grip and colliders. It costs about 1 ms a frame on a desktop. `tests/plush-body.test.ts` covers it.
 - `play/plush-coat.ts` drapes the detailed model over those points and tints the stroked pile. `play/kennel.ts` loads the model once, a moment after someone enters the room, and knows the furniture. `play/dog.ts` is the interaction.
 - The model comes from the generated original: `tools/room-harness/make-dog.py` cuts it into its parts, closes them, repaints them and places the points (`src/assets/room/dog.json`). `tools/room-harness/pack-dog.mjs` packs `dog.bin` and puts the light version into `soft.bin`.
 - A new thing to pick up needs its own plan and model. The body, the coat and the interaction do not depend on the dog's shape.

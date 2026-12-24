@@ -55,7 +55,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 
 ## Start-up
 
-- There is no stand-in picture. The first screen is plain HTML, and the live room opens in the page part by part (`studio/fit-out.ts`): floor and walls first, then the desk side, the shelf side, the soft toys, and last the closet and the balcony, which are not seen from outside. Each part rises from the floor. The room can be turned from the first part on. Someone who scrolls before that sees "Preparing the room…".
+- There is no stand-in picture. The first screen is plain HTML, and the live room opens in the page part by part (`studio/fit-out.ts`): floor and walls first, then the desk side, the shelf side, the soft toys, and last the closet, the balcony and the street. Those are only for someone who walks inside: `diorama.ts` keeps that whole part hidden from outside (`userData.unseen`), because its pieces switch themselves on when they are ready. Each part rises from the floor. The room can be turned from the first part on. Someone who scrolls before that sees "Preparing the room…".
 - Before the first part shows, the builder works in long slices (`pause` in `studio/parts.ts`). After that it works in long slices only while nothing moves, and takes at most 12 ms of a frame otherwise. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
 - Album pages get their photos and textures shortly before they are seen and give them back afterwards. Only the few readable tickets are drawn; the rest are blank stubs in the colour of their year.
 - The acrylic stands start with a small texture. The large one follows a moment after someone has entered the room.

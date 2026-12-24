@@ -73,9 +73,15 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
 
   opener.removeFromParent();
   const batch: Step = (parts) => batchParts(parts.root);
-  const wing = async (name: string, steps: Step[], { compile, adopt, opened }: Stages) => {
+  const wing = async (
+    name: string,
+    steps: Step[],
+    { compile, adopt, opened }: Stages,
+    unseen = false
+  ) => {
     const parts = new Parts(palette, name);
     const { root } = parts;
+    root.userData.unseen = unseen;
     for (const step of steps) {
       await step(parts);
       await pause();
@@ -87,7 +93,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     if (disposed) return discard(root);
     room.add(root);
     renderer.shadowMap.needsUpdate = true;
-    if (adopt) {
+    if (adopt && !unseen) {
       root.scale.y = 0.0001;
       rising.push({ part: root, t: 0 });
     }
@@ -180,7 +186,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       opened?.();
     },
     async buildUnseen({ compile, adopt, opened }: Stages) {
-      await wing('Out of sight', outOfSight, { compile, adopt });
+      await wing('Out of sight', outOfSight, { compile, adopt }, true);
       if (disposed) return;
       await compile(scene, scene, true);
       opened?.();

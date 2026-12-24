@@ -260,15 +260,21 @@ export const explore = (
       redraw();
       return kennel;
     });
+  let visit = 0;
   const fetchDog = async () => {
+    const during = visit;
     try {
       await wakeDog();
     } catch (error) {
       console.error('The dog did not load', error);
-      targets.poke();
+      if (signal.aborted || !enabled()) return;
+      hint.textContent = copy.playFailed;
+      hint.hidden = false;
       return;
     }
-    if (!signal.aborted && enabled()) start('dog');
+    if (signal.aborted || during !== visit || !enabled()) return;
+    walk.release();
+    start('dog');
   };
 
   function select(id: TargetId) {
@@ -289,6 +295,7 @@ export const explore = (
   const enter = (from: HTMLElement | null, then?: TargetId) => {
     if (entered) return;
     entered = true;
+    visit += 1;
     source = from;
     walk.reset();
     content.preload();
@@ -304,7 +311,9 @@ export const explore = (
     canvas.style.cursor = 'grab';
     canvas.focus({ preventScroll: true });
     if (!then) walk.lock();
-    window.setTimeout(() => entered && void wakeDog().catch(() => undefined), dogComes);
+    window.setTimeout(() => {
+      if (entered && !signal.aborted) void wakeDog().catch(() => undefined);
+    }, dogComes);
     move(then && (() => select(then)));
   };
   const stops: Partial<Record<TargetId, number>> = {
@@ -407,6 +416,9 @@ export const explore = (
     },
     get moving() {
       return Boolean(play || transition);
+    },
+    get settling() {
+      return unfinished.size > 0;
     },
     updateLabels: targets.updateTargetLabels,
     drawn: () => play?.session.drawn?.(canvas),

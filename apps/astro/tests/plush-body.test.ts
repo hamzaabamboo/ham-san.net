@@ -54,6 +54,16 @@ describe('the plush dog', () => {
     expect(body.middle[1]).toBeLessThan(0.12);
   });
 
+  test('survives a frame without time, as after switching tabs', () => {
+    const body = dog();
+    run(body, 0.2);
+    body.step(0, 9.81);
+    body.step(Number.NaN, 9.81);
+    run(body, 0.1);
+    expect(body.middle.every(Number.isFinite)).toBe(true);
+    expect(Number.isFinite(body.pace)).toBe(true);
+  });
+
   test('keeps its shape when it hangs by an ear', () => {
     const body = dog();
     const ear = plan.parts.indexOf(3);

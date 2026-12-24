@@ -92,6 +92,7 @@ export const dog = (context: PlayContext): PlaySession => {
   const render = () => {
     say(stats, copy.pats.replace('{n}', String(pats)));
     choice.textContent = held ? copy.drop : copy.lift;
+    patter.disabled = !held;
   };
   const love = () => {
     pats += 1;
@@ -111,15 +112,14 @@ export const dog = (context: PlayContext): PlaySession => {
     startTurn.fromArray(body.turns, 0);
     turn.copy(startTurn);
     playTone(300, 0.12, 0.05, 0, 420);
-    kennel.loose = false;
     kennel.wake();
     render();
   };
   const drop = () => {
     held = false;
     turning = undefined;
+    patting = 0;
     body.hold();
-    kennel.loose = true;
     kennel.wake();
     playTone(420, 0.16, 0.04, 0, 210);
     render();
@@ -146,9 +146,10 @@ export const dog = (context: PlayContext): PlaySession => {
     squeeze(true);
     window.setTimeout(() => squeeze(false), 420);
   });
-  const patter = button(copy.pet, () => {
-    patting = 1;
-  });
+  const pet = () => {
+    if (held) patting ||= 1;
+  };
+  const patter = button(copy.pet, pet);
   const choice = button(copy.drop, () => (held ? drop() : lift()));
   controls.append(patter, squeezer, choice);
 
@@ -157,6 +158,11 @@ export const dog = (context: PlayContext): PlaySession => {
       zoom = clamp(zoom * Math.exp(event.deltaY * 0.0012), nearest, farthest);
   };
   window.addEventListener('wheel', onWheel, { passive: true });
+  const letKeysGo = () => {
+    keys.clear();
+    squeeze(false);
+  };
+  window.addEventListener('blur', letKeysGo);
 
   const turnBy = (x: number, y: number) => {
     turn.premultiply(added.setFromAxisAngle(upright, x));
@@ -251,10 +257,13 @@ export const dog = (context: PlayContext): PlaySession => {
   const seat = framing.pose;
   eye.copy(seat.position);
   aim.copy(seat.lookAt);
-  start.fromArray(body.middle);
-  startTurn.fromArray(body.turns, 0);
-  turn.copy(startTurn);
-  kennel.loose = false;
+  let mine: (() => boolean) | undefined;
+  const take = () => {
+    mine = kennel.claim();
+    start.fromArray(body.middle);
+    startTurn.fromArray(body.turns, 0);
+    turn.copy(startTurn);
+  };
   render();
 
   return {
@@ -271,6 +280,7 @@ export const dog = (context: PlayContext): PlaySession => {
       return { position: eye, lookAt: aim, fov, aperture: held ? aperture : 0.35, dim: shade };
     },
     update(dt) {
+      if (!mine) take();
       framing.tick(dt);
       idle += dt;
       grip = damp(grip, Number(squeezing), 16, dt);
@@ -285,7 +295,7 @@ export const dog = (context: PlayContext): PlaySession => {
         const ease = 1 - Math.exp(-6 * dt);
         eye.lerp(goalEye, ease);
         aim.lerp(lookAt, ease);
-      } else {
+      } else if (grabbed === undefined) {
         const [x, y, z] = body.middle;
         const offset = position.clone().sub(lookAt).multiplyScalar(closer);
         goalEye.set(x + offset.x * 0.6, Math.max(0.72, y + 0.62), z + 0.78 * closer);
@@ -293,7 +303,7 @@ export const dog = (context: PlayContext): PlaySession => {
         goalEye.z = clamp(goalEye.z, -0.9, 1.4);
         const ease = 1 - Math.exp(-2.6 * dt);
         eye.lerp(goalEye, ease);
-        const side = lookAt.clone().sub(stand);
+        const side = lookAt.clone().sub(framing.subject.center);
         aim.lerp(new THREE.Vector3(x, y, z).add(side), 1 - Math.exp(-7 * dt));
       }
       shade = damp(shade, held ? 0.72 * raised : 0, 4, dt);
@@ -341,7 +351,7 @@ export const dog = (context: PlayContext): PlaySession => {
       if (event.code === 'Space') squeeze(true);
       else if (event.code === 'Enter') {
         if (!event.repeat) (held ? drop : lift)();
-      } else if (event.key.toLowerCase() === 'p') patting ||= 1;
+      } else if (event.key.toLowerCase() === 'p') pet();
       else if (event.key === '+' || event.key === '=') zoom = Math.max(nearest, zoom / 1.1);
       else if (event.key === '-') zoom = Math.min(farthest, zoom * 1.1);
       else if (strokeKeys.includes(event.key)) keys.add(event.key);
@@ -364,13 +374,17 @@ export const dog = (context: PlayContext): PlaySession => {
     }),
     dispose() {
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('blur', letKeysGo);
       framing.dispose();
       pops.dispose();
       body.hand();
       body.release();
       body.squeeze(0);
+      if (!mine) return;
+      const ours = mine;
       const step = held ? kennel.goHome() : undefined;
       later((delta) => {
+        if (!ours()) return false;
         coat.smooth(delta);
         const busy = step ? step(delta) : (kennel.fall(delta), !kennel.asleep);
         if (!busy) kennel.rest();

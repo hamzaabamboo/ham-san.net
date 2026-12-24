@@ -127,7 +127,7 @@ export const bindWalk = (
     if (!root.hasAttribute('data-room-entered')) return;
     if (event.key === 'Escape' && down) {
       event.preventDefault();
-      actions.escape();
+      if (!event.repeat) actions.escape();
       return;
     }
     if (event.key === 'Tab' && down) free();

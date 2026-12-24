@@ -28,7 +28,6 @@ const shelfWall = new Set([
   'Note shelf'
 ]);
 const standing = new Set(['Taiko plush']);
-const away = new Set(['Balcony', 'Balcony things', 'Washing', 'Closet interior']);
 export type Wall = 'desk' | 'shelf' | 'window' | 'door';
 
 type Hung = {
@@ -60,7 +59,6 @@ export const createDiorama = async (
       if (object.name === 'Penlight halos') return;
       const drawn = object instanceof THREE.Mesh && !Array.isArray(object.material);
       if (
-        away.has(object.name) ||
         object instanceof THREE.Points ||
         (drawn &&
           object.material instanceof THREE.ShaderMaterial &&
@@ -101,6 +99,7 @@ export const createDiorama = async (
     if (object) sheets.push({ object, side, y: object.position.y, tall: object.scale.y });
   };
   const adopt = (part: THREE.Object3D) => {
+    if (part.userData.unseen) return hide(part);
     const shell = part.getObjectByName('Room');
     shell?.children
       .filter(({ name }) => !['Floor', 'Window wall', 'Entry'].includes(name))

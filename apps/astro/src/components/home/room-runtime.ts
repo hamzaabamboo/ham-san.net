@@ -166,7 +166,8 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     const revealed = root.hasAttribute('data-room-revealed');
     let base = entrance();
     if (turning && target) {
-      const busy = room?.entered || room?.moving || turning.table.leaping || world.arriving;
+      const busy =
+        room?.entered || room?.moving || room?.settling || turning.table.leaping || world.arriving;
       if (revealed && !busy && outOfView(target)) return;
       turning.update(dt, target, reduced || !revealed, !room?.entered);
       base = turning.table.pose(target, dt, reduced, pointer, viewportWidth, viewportHeight);
@@ -178,7 +179,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     }
     const pose =
       (import.meta.env.DEV && freeView()) || (room?.pose(now, dt, base, reduced) ?? base);
-    if (reduced && !dirty && !room?.moving && !world.arriving) return;
+    if (reduced && !dirty && !room?.moving && !room?.settling && !world.arriving) return;
     dirty = false;
     const inside =
       pose.eye.y < 2.3 && Math.abs(pose.eye.x - 0.75) < 2.6 && Math.abs(pose.eye.z) < 1.9;

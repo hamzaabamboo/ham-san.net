@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { unify } from '../studio/unify';
 import plan from '../../../assets/room/dog.json';
 import {
   block,
@@ -47,6 +48,7 @@ const solids = (room: THREE.Object3D): Collider[] => {
     wall([-1, 0, 0], -3.2),
     wall([0, 0, 1], -1.86),
     wall([0, 0, -1], -1.7),
+    wall([0, -1, 0], -2.3),
     ...table,
     block([0.48, 0, -1.83], [1.11, 1.3, -1.45]),
     ...boxes.flatMap(boxOf).map(({ min, max }) => block(vec(min), vec(max))),
@@ -82,27 +84,33 @@ const build = async (room: THREE.Object3D) => {
   body.place(home.at, home.turn);
   coat.drape();
   rest();
+  unify(mesh);
   room.add(mesh);
   holder.visible = false;
   let quiet = 0;
+  let keeper = 0;
+  let colliders: Collider[] | undefined;
   return {
     body,
     coat,
     home,
-    colliders: solids(room),
     rest,
     onMove(tell: (at: Vec) => void) {
       moved = tell;
     },
-    loose: false,
     get asleep() {
       return quiet > 0.6;
     },
     wake() {
       quiet = 0;
     },
+    claim() {
+      const mine = ++keeper;
+      return () => mine === keeper;
+    },
     fall(delta: number) {
-      body.step(delta, 9.81, this.colliders);
+      colliders ??= solids(room);
+      body.step(delta, 9.81, colliders);
       quiet = body.pace < awake ? quiet + delta : 0;
       coat.drape();
     },

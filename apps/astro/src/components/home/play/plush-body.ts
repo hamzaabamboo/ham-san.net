@@ -404,6 +404,7 @@ export const createPlushBody = (plan: PlushPlan, size: number) => {
       speed.fill(0);
     },
     step(delta: number, gravity: number, colliders: Collider[] = []) {
+      if (!(delta > 0)) return;
       const h = Math.min(delta, 1 / 30) / substeps;
       impact = touched = 0;
       const calm = Math.exp(-drag * h);
@@ -443,6 +444,9 @@ export const wall =
 export const block =
   (low: Vec, high: Vec): Collider =>
   (x, y, z, radius) => {
+    if (x + radius < low[0] || x - radius > high[0]) return undefined;
+    if (y + radius < low[1] || y - radius > high[1]) return undefined;
+    if (z + radius < low[2] || z - radius > high[2]) return undefined;
     const spot = [x, y, z];
     const near = spot.map((value, k) => Math.min(high[k], Math.max(low[k], value)));
     const away = spot.map((value, k) => value - near[k]) as Vec;
@@ -460,6 +464,9 @@ export const block =
 export const mound =
   (middle: Vec, size: Vec): Collider =>
   (x, y, z, radius) => {
+    if (Math.abs(x - middle[0]) > size[0] + radius) return undefined;
+    if (Math.abs(y - middle[1]) > size[1] + radius) return undefined;
+    if (Math.abs(z - middle[2]) > size[2] + radius) return undefined;
     const way = [x - middle[0], y - middle[1], z - middle[2]];
     const reach = Math.hypot(...way.map((value, k) => value / (size[k] + radius)));
     if (reach >= 1 || reach < 1e-6) return undefined;

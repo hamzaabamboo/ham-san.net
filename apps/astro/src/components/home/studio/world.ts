@@ -40,7 +40,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
     keyboard,
     dust,
     palette: surfaces.palette,
-    navigation: floorplan,
+    navigation: structuredClone(floorplan),
     async assemble(fit: typeof fitOut, stages: Stages) {
       indoors = fit({ scene, room, opener: opener.root, renderer, mobile, surfaces });
       indoors.set(ambience);
