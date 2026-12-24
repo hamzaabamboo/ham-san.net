@@ -149,7 +149,7 @@ if (projectUnavailable) {
 } else {
   Astro.response.headers.set(
     'CDN-Cache-Control',
-    list ? 'public, max-age=300, must-revalidate' : 'public, max-age=60'
+    list ? 'public, max-age=300, must-revalidate' : 'no-store'
   );
 }
 ---

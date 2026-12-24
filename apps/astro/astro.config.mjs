@@ -4,6 +4,7 @@ import { defineConfig, passthroughImageService } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://ham-san.net',
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'ja', 'th'],

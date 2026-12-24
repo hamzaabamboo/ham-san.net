@@ -8,13 +8,13 @@ import '../index.css';
 
 const lang = getLangFromUrl(Astro.url);
 const { title = 'Ham', description, image } = Astro.props;
-const canonicalUrl = Astro.url.href;
-const socialImage = new URL(image ?? '/og-default.png', Astro.url).href;
+const { origin } = Astro.site ?? Astro.url;
+const canonicalUrl = `${origin}${Astro.url.pathname}${Astro.url.search}`;
+const socialImage = new URL(image ?? '/og-default.png', origin).href;
 const siteName = 'Ham';
 const localePath = Astro.url.pathname.replace(/^\/[^/]+/, '');
 const alternateLocales = Object.keys(languages);
-const alternateUrl = (code: string) =>
-  new URL(`/${code}${localePath}${Astro.url.search}`, Astro.url).href;
+const alternateUrl = (code: string) => `${origin}/${code}${localePath}${Astro.url.search}`;
 
 const light = daylightAt();
 const localeFonts = localeFontHref(lang);

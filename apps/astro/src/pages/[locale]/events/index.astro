@@ -50,9 +50,11 @@ try {
 
 Astro.response.headers.set(
   'CDN-Cache-Control',
-  !history || stale || history.attendanceIncomplete
-    ? 'public, max-age=60, must-revalidate'
-    : 'public, max-age=3600, must-revalidate'
+  !history
+    ? 'no-store'
+    : stale || history.attendanceIncomplete
+      ? 'public, max-age=60, must-revalidate'
+      : 'public, max-age=3600, must-revalidate'
 );
 
 const params = Astro.url.searchParams;
