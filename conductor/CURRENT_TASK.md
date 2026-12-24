@@ -11,6 +11,8 @@
   - データ：`/{locale}/room-things/{projects,photos,events,shelf,now}.json`。制作の取得上限75件で18件が一覧・検索・サイトマップから漏れていたのを100件に修正。
 - 読み込み：静止画は3Dを読まない端末だけ（`Still.astro` の `template`）。3Dは `fit-out.ts` が床と壁、机側、棚側、柔らかい物、見えない物の順に組み、最初の部分から表示して操作できる。部屋の素材は `src/assets/room`（合計3MB未満、内容ごとに固有のURL）、静止画は `src/assets/stills`。再生成は `scripts/room-models/make.sh`。
 - 速さ：全素材が1つの描画プログラムを共有（`unify.ts`）、描画準備を先に済ませ（`lens.ts` の `compile`）、重い残りは静かな時だけ（`calm.ts`）、反射光は計算済みの形で保存、CSSは1枚。実測（本番ビルド）：真の初回は最初の部分1.7秒・全体3.7秒（以前6.6秒）、ページ移動中とトップの全スクロールで34ms超のコマ0。計測は `.scratch/wow/{cold,flight,spikes}.sh`。
+- 2026-12-25 の独立レビュー1回目（11件：印刷サイズ、移動中止時に文字が消える、部屋の中の言語切替、更新後の古いCSSなど）は全て修正し、実画面で確認済み（`aad2ad8`）。再確認の3件も修正済み。
+- 2026-12-25 追加：Escで開いている物を閉じ、何もなければ部屋を出る（Tabでマウス解放）。趣味の写真14種と404を現在の部屋から昼夜で撮り直し、旧写真53枚を削除（`scripts/room-models/closeups.ts`、`make.sh`）。しま服の犬は手に取って回す・なでる・握る・落とす・投げる（`play/plush-body.ts` ほか、`docs/design/pages/room.md`）。
 - 前回分の独立レビュー2回は全て修正済み。型・整形・lint・全テストはGitHubのCIで確認。
 - 残り：ListenBrainz の利用者名（本番はサーバーの環境変数）、実機のスマホでの確認、本番公開（`main`）の許可。
 - 注意：2026-12-24にメモリ不足でMacが停止した。開発サーバーと3Dのブラウザーは確認の間だけ動かし、必ず終了する（`.scratch/wow/{look,prod}.sh` は自動で終了する）。重い検査はpushしてCIに任せる。撮影は `.scratch/wow/{live,pages,walk}.sh` を使い毎回閉じる。開発サーバーはCSS変更後の古い内容をページ移動時に返すことがあり、確認は再起動後か本番ビルドで行う。開発サーバーは `ASTRO_ADAPTER=node` で起動（4321）。

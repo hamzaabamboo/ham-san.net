@@ -3,6 +3,17 @@ export const playCopy = {
     exit: 'Back to the room',
     sound: 'Sound',
     openPage: 'Open page',
+    dog: {
+      intro:
+        'Drag to turn it, scroll to come closer. Move over it to pet it. Space squeezes it, Enter lets it fall. On the floor, drag any part of it to pick it up or throw it.',
+      touchIntro:
+        'Stroke it to pet it, drag beside it to turn it. Let it go, then drag any part of it to pick it up or throw it.',
+      pet: 'Pet',
+      squeeze: 'Squeeze',
+      drop: 'Let go',
+      lift: 'Pick up',
+      pats: 'Pats {n}'
+    },
     photos: {
       title: 'Camera',
       intro:
@@ -143,6 +154,17 @@ export const playCopy = {
     exit: '部屋に戻る',
     sound: '音',
     openPage: 'ページを開く',
+    dog: {
+      intro:
+        'ドラッグで向きを変え、スクロールで近づきます。上でマウスを動かすと撫でられます。スペースで握り、Enterで手を離します。床に落ちたら、好きなところをつかんで持ち上げたり投げたりできます。',
+      touchIntro:
+        'なぞると撫でられます。横をドラッグすると向きが変わります。手を離したあとは、好きなところをつかんで持ち上げたり投げたりできます。',
+      pet: 'なでる',
+      squeeze: '握る',
+      drop: '手を離す',
+      lift: '持ち上げる',
+      pats: 'なでた回数 {n}'
+    },
     photos: {
       title: 'カメラ',
       intro:
@@ -283,6 +305,17 @@ export const playCopy = {
     exit: 'กลับไปที่ห้อง',
     sound: 'เสียง',
     openPage: 'เปิดหน้าเว็บ',
+    dog: {
+      intro:
+        'ลากเพื่อหมุน เลื่อนล้อเมาส์เพื่อเข้าใกล้ เลื่อนเมาส์บนตัวเพื่อลูบ กด Space เพื่อบีบ กด Enter เพื่อปล่อยให้ตก พอตกถึงพื้นแล้ว ลากส่วนไหนก็ได้เพื่อหยิบขึ้นมาหรือโยน',
+      touchIntro:
+        'ปาดนิ้วบนตัวเพื่อลูบ ลากด้านข้างเพื่อหมุน ปล่อยแล้วลากส่วนไหนก็ได้เพื่อหยิบขึ้นมาหรือโยน',
+      pet: 'ลูบ',
+      squeeze: 'บีบ',
+      drop: 'ปล่อย',
+      lift: 'หยิบขึ้นมา',
+      pats: 'ลูบแล้ว {n} ครั้ง'
+    },
     photos: {
       title: 'กล้อง',
       intro:

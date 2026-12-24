@@ -1,4 +1,5 @@
 import type { Daylight, RoomModelName } from './corners';
+import type { HobbyObject } from './hobby-object';
 
 const files = import.meta.glob<string>('../assets/stills/*', {
   query: '?url',
@@ -13,5 +14,8 @@ const still = (name: string, widths: number[]) => ({
 });
 export const frontStill = (light: Daylight) => still(`front-${light}`, [900, 1700]);
 export const frontSizes = '(max-aspect-ratio: 21/20) 66vw, 56vw';
+export const hobbyStill = (object: HobbyObject, light: Daylight) =>
+  still(`hobby-${object}-${light}`, [640, 1280]);
+export const missingStill = (light: Daylight) => still(`missing-${light}`, [960, 1904]);
 export const modelStill = (model: RoomModelName, light: Daylight) =>
   still(`${model}-${light}`, [600, 1200]);

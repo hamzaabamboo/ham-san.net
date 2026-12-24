@@ -16,6 +16,7 @@ export const floorplan: Navigation = {
     piano: { position: [-1.48, 0.795, 0.58], camera: [-0.4367, 1.145, 0.3087] },
     projects: { position: [-1.66, 1.15, -0.84], camera: [-0.456, 1.377, -0.4549] },
     nesoberi: { position: [0.64, 0.5798, -1.75], camera: [0.682, 0.95, -1.0825] },
+    dog: { position: [2.27, 0.42, -1.46], camera: [1.6, 1.0, -0.7] },
     penlight: { position: [3.209, 1.651, 1.1561], camera: [2.2634, 2.001, 0.7115] },
     notes: { position: [1.95, 0.395, -0.752], camera: [1.46, 0.98, -0.2] },
     rubik: { position: [2.0594, 0.3885, -0.5356], camera: [1.5205, 0.95, -0.3152] },

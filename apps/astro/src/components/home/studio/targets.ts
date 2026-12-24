@@ -64,7 +64,7 @@ export const bindTargets = (
     label.setAttribute('aria-label', nameOf(target.id));
     label.className = 'room-target-label';
     label.dataset.roomTargetLabel = target.id;
-    if (isHobbyTarget(target.id)) label.dataset.roomTargetMarker = '';
+    if (isHobbyTarget(target.id) || target.id === 'dog') label.dataset.roomTargetMarker = '';
     label.textContent = nameOf(target.id);
     label.addEventListener('pointerenter', () => setHint(target.id));
     label.addEventListener('pointerleave', () => setHint());
@@ -238,15 +238,17 @@ export const bindTargets = (
         ? copy.toggle
         : target === 'nesoberi'
           ? copy.pat
-          : target === 'closet'
-            ? controls.closet
-              ? copy.closetClose
-              : copy.closetOpen
-            : target === 'balcony'
-              ? controls.balcony
-                ? copy.balconyClose
-                : copy.balconyOpen
-              : copy.look;
+          : target === 'dog'
+            ? copy.lift
+            : target === 'closet'
+              ? controls.closet
+                ? copy.closetClose
+                : copy.closetOpen
+              : target === 'balcony'
+                ? controls.balcony
+                  ? copy.balconyClose
+                  : copy.balconyOpen
+                : copy.look;
     hint.textContent = target ? `${nameOf(target)} · ${action}` : '';
     hint.hidden = !target;
   };
@@ -294,6 +296,7 @@ export const bindTargets = (
   return {
     nameOf,
     prepare,
+    replace: (id: TargetId, mesh: THREE.Mesh) => targetMeshes.set(id, [mesh]),
     targetAt,
     targetFromPointer,
     floorPointFromPointer,

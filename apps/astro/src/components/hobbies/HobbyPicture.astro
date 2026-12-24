@@ -1,26 +1,39 @@
 ---
-import { hobbyPicture } from '~/utils/hobby-object';
+import { daylightAt } from '~/utils/corners';
+import type { HobbyObject } from '~/utils/hobby-object';
+import { hobbyStill } from '~/utils/stills';
 
 interface Props {
   id: string;
-  object?: string;
+  object?: HobbyObject;
   banner?: string;
   eager?: boolean;
+  sizes?: string;
 }
 
-const { id, object, banner, eager = false } = Astro.props;
-const picture = hobbyPicture(object);
+const {
+  id,
+  object = 'notebook',
+  banner,
+  eager = false,
+  sizes = '(max-width: 600px) 92vw, (max-width: 960px) 46vw, 40vw'
+} = Astro.props;
+const { src, srcset } = hobbyStill(object, daylightAt());
 ---
 
 <span class="hobby-picture" style={`view-transition-name: hobby-${id}`}>
-  <img
-    src={banner ?? picture}
-    alt=""
-    width="900"
-    height="563"
-    decoding="async"
-    loading={eager ? 'eager' : 'lazy'}
-    data-fallback={banner ? picture : undefined}
-    onerror="const next=this.dataset.fallback;delete this.dataset.fallback;if(next)this.src=next;else this.remove()"
-  />
+  <picture>
+    {!banner && <source type="image/avif" srcset={srcset} sizes={sizes} />}
+    <img
+      src={banner ?? src}
+      alt=""
+      width="960"
+      height="600"
+      decoding="async"
+      loading={eager ? 'eager' : 'lazy'}
+      data-hobby-still={banner ? undefined : object}
+      data-fallback={banner ? src : undefined}
+      onerror="const next=this.dataset.fallback;delete this.dataset.fallback;if(next)this.src=next;else this.remove()"
+    />
+  </picture>
 </span>

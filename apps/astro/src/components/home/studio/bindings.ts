@@ -22,6 +22,7 @@ export type TargetId =
   | 'juggling'
   | 'penlight'
   | 'nesoberi'
+  | 'dog'
   | 'light'
   | 'closet'
   | 'balcony'
@@ -46,6 +47,7 @@ export const targetDefinitions: TargetDefinition[] = [
   { id: 'penlight', path: 'events' },
   { id: 'juggling', path: 'hobbies' },
   { id: 'nesoberi', path: '', label: false },
+  { id: 'dog', path: '' },
   { id: 'light', path: '' },
   { id: 'fan', path: '', label: false },
   {

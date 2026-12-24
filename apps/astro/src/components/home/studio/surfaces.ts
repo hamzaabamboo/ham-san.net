@@ -79,12 +79,17 @@ export const finishes = (mobile: boolean) => {
     map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
     return map;
   };
+  const shut = (image: unknown) => {
+    if (image instanceof ImageBitmap) image.close();
+  };
   let stands: THREE.Texture | undefined;
+  let run = 0;
   const sharpen = async (renderer: THREE.WebGLRenderer, scene: THREE.Scene) => {
-    const shown = stands ?? cache.get('stands-small');
-    if (mobile || !shown) return;
+    if (mobile || !cache.has('stands-small')) return;
+    const mine = ++run;
     const image = await open('stands').catch(() => undefined);
     if (!image) return;
+    if (mine !== run) return shut(image);
     const { width, height } = image;
     const large = new THREE.DataTexture(null, width, height);
     large.colorSpace = THREE.SRGBColorSpace;
@@ -104,7 +109,11 @@ export const finishes = (mobile: boolean) => {
       large.generateMipmaps = y + rows >= height;
       renderer.copyTextureToTexture(picture, large, region, region.min);
       await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (mine === run) continue;
+      shut(image);
+      return large.dispose();
     }
+    const shown = stands ?? cache.get('stands-small')!;
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       for (const material of [object.material].flat())
@@ -112,7 +121,7 @@ export const finishes = (mobile: boolean) => {
     });
     stands = large;
     shown.dispose();
-    for (const old of [shown.image, image]) if (old instanceof ImageBitmap) old.close();
+    [shown.image, image].forEach(shut);
   };
   const palette = {
     plaster: finish(0xe9e7e1, 0, 0.93, {

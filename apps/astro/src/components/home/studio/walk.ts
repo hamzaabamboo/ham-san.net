@@ -39,8 +39,14 @@ export const bindWalk = (
   const door = balconyDoor(world.room);
   const coarse = window.matchMedia('(pointer: coarse)');
   const locked = () => document.pointerLockElement === canvas;
+  let freeing = false;
+  const free = () => {
+    if (!locked()) return;
+    freeing = true;
+    document.exitPointerLock();
+  };
   const release = () => {
-    if (locked()) document.exitPointerLock();
+    free();
     pressed = undefined;
     keys.clear();
     world.keyboard.held.clear();
@@ -124,6 +130,7 @@ export const bindWalk = (
       actions.escape();
       return;
     }
+    if (event.key === 'Tab' && down) free();
     if (pressesControl(event)) return;
     const play = actions.play();
     if (play) {
@@ -212,8 +219,11 @@ export const bindWalk = (
     'pointerlockchange',
     () => {
       pressed = undefined;
+      const escaped = !locked() && !freeing && root.hasAttribute('data-room-entered');
+      freeing = false;
       if (locked()) root.dataset.roomPointerLock = 'locked';
       else delete root.dataset.roomPointerLock;
+      if (escaped) window.setTimeout(() => document.hasFocus() && actions.escape(), 60);
       canvas.style.cursor = locked() || actions.play() ? 'none' : 'grab';
     },
     { signal }

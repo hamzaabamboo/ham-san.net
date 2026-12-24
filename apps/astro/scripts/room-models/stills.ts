@@ -12,6 +12,7 @@ import { hobbyLabels } from '~/components/home/studio/things/hobby-labels';
 import { ticketBox } from '~/components/home/studio/things/ticket-box';
 import { compass, modelView, models, type Model } from '~/components/home/studio/turn';
 import { createWorld } from '~/components/home/studio/world';
+import { closeups, type Closeup } from './closeups';
 
 const sizeOf = (name: Model) => (name === 'front' ? [2400, 1920] : [1200, 960]);
 const never = new AbortController().signal;
@@ -46,7 +47,6 @@ const [projects, pictures, events, shelf, now] = await Promise.all(
   ['projects', 'photos', 'events', 'shelf', 'now'].map(read)
 );
 const screen = projectScreen(projects, '{n} / {total} projects', 'en', false, never, () => {});
-world.room.getObjectByName('Monitor picture')!.visible = false;
 world.room.add(screen.mesh);
 await screen.load();
 const laptop = laptopScreen(now, 'en', false, never, () => {});
@@ -80,32 +80,72 @@ const tickets = await ticketBox(
   world.palette,
   false
 );
-world.room.add(tickets.group, hobbyLabels('en', 'All hobbies', false).group);
 
-const take = (name: Model, night: boolean) => {
-  const [width, height] = sizeOf(name);
+const labels = hobbyLabels('en', 'All hobbies', false).group;
+world.room.add(tickets.group, labels);
+
+type View = { eye: THREE.Vector3; aim: THREE.Vector3; fov: number; near: number };
+type Setting = { width: number; height: number; night: boolean; open: number };
+
+const still = (on: boolean) => {
+  screen.mesh.visible = laptop.mesh.visible = !on;
+  world.room.getObjectByName('Monitor picture')!.visible = on;
+};
+const shine = ({ width, height, night, open }: Setting) => {
   renderer.setDrawingBufferSize(width, height, 1);
   world.setLighting(night, night, night, !night);
   lightLevel.value = night ? 0.86 : 0.78;
-  model.show(true);
-  album.update(name === 'photos' ? 3 : 0, 1, true);
-  tickets.update(Number(name === 'events'), -1, 1, true);
+  labels.visible = open > 0;
+  still(false);
+  model.show(open > 0);
   world.tick(1, 1, true, false, true, false);
-  const { yaw, pitch, reach, fov, aim, shift } = modelView(
-    name,
-    { x: 0, y: 0, side: width },
-    width,
-    height
+};
+const expose = (view: View, set: Setting, shift = [0, 0], yaw = 0) => {
+  const { eye, aim, fov, near } = view;
+  const aspect = set.width / set.height;
+  const frame = { aspect, fov, near, far: 30, x: shift[0] * aspect, y: shift[1] };
+  const focus = frameShot(
+    camera,
+    { ...shot([0, 0, 0], [0, 0, 0], fov, 0, 0, 0), eye, aim, frame },
+    aspect,
+    false
   );
-  const middle = new THREE.Vector3(...aim);
-  const eye = compass(yaw, pitch).out.multiplyScalar(reach).add(middle);
-  const aspect = width / height;
-  const frame = { aspect, fov, near: 0.45, far: 30, x: shift[0] * aspect, y: shift[1] };
-  const view = { ...shot([0, 0, 0], [0, 0, 0], fov, 0, 0, 0), eye, aim: middle, frame };
-  const focus = frameShot(camera, view, aspect, false);
   model.turn(THREE.MathUtils.degToRad(yaw));
   renderer.shadowMap.needsUpdate = true;
-  lens.render(world.scene, { focus, aperture: 0, night, seconds: 1, open: 1 });
+  lens.render(world.scene, { focus, aperture: 0, night: set.night, seconds: 1, open: set.open });
   return renderer.domElement.toDataURL('image/png');
 };
-Object.assign(window, { take, names: Object.keys(models) });
+
+const take = (name: Model, night: boolean) => {
+  const [width, height] = sizeOf(name);
+  const set = { width, height, night, open: 1 };
+  shine(set);
+  album.update(name === 'photos' ? 3 : 0, 1, true);
+  tickets.update(Number(name === 'events'), -1, 1, true);
+  const view = modelView(name, { x: 0, y: 0, side: width }, width, height);
+  const aim = new THREE.Vector3(...view.aim);
+  const eye = compass(view.yaw, view.pitch).out.multiplyScalar(view.reach).add(aim);
+  return expose({ eye, aim, fov: view.fov, near: 0.45 }, set, view.shift, view.yaw);
+};
+
+const closeup = (name: string, night: boolean, change: Partial<Closeup> = {}) => {
+  const { yaw, pitch, wide, aim: at, fov = 28 } = { ...closeups[name], ...change };
+  const set = { width: 1600, height: 1000, night, open: 1 };
+  shine(set);
+  labels.visible = false;
+  still(true);
+  album.update(0, 1, true);
+  tickets.update(0, -1, 1, true);
+  const aim = new THREE.Vector3(...at);
+  const reach = (wide * set.height) / set.width / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const eye = compass(yaw, pitch).out.multiplyScalar(reach).add(aim);
+  return expose({ eye, aim, fov, near: reach * 0.25 }, set, [0, 0], yaw);
+};
+
+const lost = (night: boolean) => {
+  const set = { width: 1904, height: 1071, night, open: 0 };
+  shine(set);
+  const eye = new THREE.Vector3(1.0, 1.35, 1.3);
+  return expose({ eye, aim: new THREE.Vector3(2.0, 1.0, -1.2), fov: 60, near: 0.03 }, set);
+};
+Object.assign(window, { world, take, closeup, lost, names: Object.keys(models), closeups });

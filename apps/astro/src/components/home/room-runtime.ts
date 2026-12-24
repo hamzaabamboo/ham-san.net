@@ -213,6 +213,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     lens.render(scene, {
       focus,
       aperture: pose.aperture,
+      dim: pose.dim,
       night: world.night,
       seconds: clock,
       open: Number(diorama?.on ?? false)

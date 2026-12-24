@@ -9,7 +9,7 @@ export const roomCopy = {
     loading: 'Preparing the room…',
     loadingDescription: 'Loading…',
     controls:
-      'WASD to move · Click the room to look with the mouse, Esc to release · Click an object to open it',
+      'WASD to move · Click the room to look with the mouse, Tab frees it · Click an object to open it · Esc to leave',
     mobileControls: 'Drag to look · Tap the floor to move · Tap an object to open it',
     destinations: 'Pages',
     namecard: 'Namecard',
@@ -52,6 +52,7 @@ export const roomCopy = {
     look: 'Click to open',
     toggle: 'Click to switch',
     pat: 'Click to pat',
+    lift: 'Click to pick up',
     about: 'About',
     contact: 'Contact',
     tags: 'Tags',
@@ -65,6 +66,7 @@ export const roomCopy = {
     juggling: 'Juggling',
     cardistry: 'Cardistry / Magic',
     nesoberi: 'Nesoberi plush',
+    dog: 'Dog plush',
     penlight: 'Penlights',
     play: playCopy.en,
     blocked: 'Arrow keys look around. WASD moves through the room.'
@@ -75,7 +77,8 @@ export const roomCopy = {
     intro: 'モニターからプロジェクト、ローテーブルの手帳からノート、棚から趣味のページを開けます。',
     loading: '部屋を準備しています…',
     loadingDescription: '読み込み中…',
-    controls: 'WASDで移動 · 部屋をクリックでマウス操作（Escで解除） · オブジェクトをクリックで開く',
+    controls:
+      'WASDで移動 · 部屋をクリックでマウス操作（Tabで解除） · 物をクリックで開く · Escで部屋を出る',
     mobileControls: 'ドラッグで見回す · 床をタップして移動 · オブジェクトをタップして開く',
     destinations: 'ページ',
     namecard: '名刺',
@@ -118,6 +121,7 @@ export const roomCopy = {
     look: 'クリックして開く',
     toggle: 'クリックで切り替え',
     pat: 'クリックでなでる',
+    lift: 'クリックで持ち上げる',
     about: '自己紹介',
     contact: 'お問い合わせ',
     tags: 'タグ',
@@ -131,6 +135,7 @@ export const roomCopy = {
     juggling: 'ジャグリング',
     cardistry: 'カーディストリー / マジック',
     nesoberi: '寝そべりぬいぐるみ',
+    dog: '犬のぬいぐるみ',
     penlight: 'ペンライト',
     play: playCopy.ja,
     blocked: '矢印キーで見回せます。WASDで部屋を移動できます。'
@@ -143,7 +148,7 @@ export const roomCopy = {
     loading: 'กำลังเตรียมห้อง…',
     loadingDescription: 'กำลังโหลด…',
     controls:
-      'WASD เพื่อเดิน · คลิกในห้องเพื่อมองด้วยเมาส์ กด Esc เพื่อปล่อย · คลิกสิ่งของเพื่อเปิด',
+      'WASD เพื่อเดิน · คลิกในห้องเพื่อมองด้วยเมาส์ กด Tab เพื่อปล่อยเมาส์ · คลิกสิ่งของเพื่อเปิด · กด Esc เพื่อออกจากห้อง',
     mobileControls: 'ลากเพื่อมองรอบห้อง · แตะพื้นเพื่อเดิน · แตะสิ่งของเพื่อเปิด',
     destinations: 'หน้าเว็บ',
     namecard: 'นามบัตร',
@@ -186,6 +191,7 @@ export const roomCopy = {
     look: 'คลิกเพื่อเปิด',
     toggle: 'คลิกเพื่อเปิดปิด',
     pat: 'คลิกเพื่อลูบ',
+    lift: 'คลิกเพื่อหยิบขึ้นมา',
     about: 'เกี่ยวกับผม',
     contact: 'ติดต่อ',
     tags: 'แท็ก',
@@ -199,6 +205,7 @@ export const roomCopy = {
     juggling: 'โยนรับลูกบอล',
     cardistry: 'คาร์ดิสทรี / มายากล',
     nesoberi: 'ตุ๊กตาเนโซเบริ',
+    dog: 'ตุ๊กตาน้องหมา',
     penlight: 'แท่งไฟเชียร์',
     play: playCopy.th,
     blocked: 'ใช้ปุ่มลูกศรเพื่อมองรอบห้อง ใช้ WASD เพื่อเดิน'

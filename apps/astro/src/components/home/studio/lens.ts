@@ -10,7 +10,7 @@ const lensShader = `
   varying vec2 coord;
   uniform sampler2D colour, depth;
   uniform vec2 size, clipping;
-  uniform float focus, aperture, exposure, open, lift;
+  uniform float focus, aperture, exposure, open, lift, dim;
 
   float viewDepth(vec2 p) {
     float z = texture2D(depth, p).r;
@@ -84,6 +84,7 @@ const lensShader = `
     c = clamp(mix(vec3(dot(c, vec3(.299, .587, .114))), c, 1. + .13 * open), 0., 1.);
     vec2 p = coord - .5;
     float grain = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+    c *= 1. - dim * smoothstep(focus + .16, focus + .55, z);
     c = c * (1. - .77 * dot(p, p) * (1. - open)) + (grain - .5) * .012 * (1. - open);
     gl_FragColor = vec4(c * a, a);
   }
@@ -112,6 +113,7 @@ export const createLens = (
     aperture: { value: 1 },
     exposure: { value: 1 },
     open: { value: 0 },
+    dim: { value: 0 },
     lift: { value: 1 }
   };
   const post = new THREE.ShaderMaterial({
@@ -211,6 +213,7 @@ export const createLens = (
         night: boolean;
         seconds: number;
         open: number;
+        dim?: number;
       }
     ) {
       const { width, height } = renderer.domElement;
@@ -221,6 +224,7 @@ export const createLens = (
       uniforms.focus.value = view.focus;
       uniforms.aperture.value = view.aperture;
       uniforms.open.value = view.open;
+      uniforms.dim.value = view.dim ?? 0;
       uniforms.lift.value = view.open
         ? 0.577 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
         : 1;

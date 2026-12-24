@@ -1,17 +1,30 @@
 ---
-import CornerImage from '~/components/common/CornerImage.astro';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
+import { daylightAt } from '~/utils/corners';
+import { missingStill } from '~/utils/stills';
 import '~/styles/missing.css';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const { src, srcset } = missingStill(daylightAt());
 ---
 
 <MainLayout title={`404 · ${t('common.page-not-found')} | ${t('common.name')}`}>
   <section class="masthead missing scene" data-missing>
     <div class="masthead-view" aria-hidden="true">
-      <CornerImage corner="missing" priority />
+      <picture>
+        <source type="image/avif" srcset={srcset} sizes="100vw" />
+        <img
+          data-missing-still
+          src={src}
+          alt=""
+          width="1904"
+          height="1071"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </picture>
       <div class="missing-dark"></div>
     </div>
     <div class="masthead-inner missing-inner">

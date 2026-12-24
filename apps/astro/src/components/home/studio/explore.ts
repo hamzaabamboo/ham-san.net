@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isPlayable, startPlay, type PlayId, type PlaySession } from '../room-play';
 import { targetDefinitions, type Bindings, type TargetId } from './bindings';
+import { openKennel } from '../play/kennel';
 import { bindContent } from './content';
 import { bindTargets } from './targets';
 import { bindWalk } from './walk';
@@ -8,6 +9,8 @@ import { stopOf } from './turn';
 import { effort, entrance, shot, mixShot, type Shot } from './shots';
 import type { World } from './world';
 import type { Switches } from './switches';
+
+const dogComes = 2600;
 
 export const explore = (
   ui: Bindings,
@@ -46,8 +49,24 @@ export const explore = (
   let fixed: Shot | undefined;
   let source: HTMLElement | null = null;
   let play: { id: PlayId; session: PlaySession; active: boolean } | null = null;
-  const playShot = ({ pose }: PlaySession) =>
-    shot(pose.position.toArray(), pose.lookAt.toArray(), pose.fov ?? 62, 0, pose.aperture ?? 0, 0);
+  const playShot = ({ pose }: PlaySession) => ({
+    ...shot(
+      pose.position.toArray(),
+      pose.lookAt.toArray(),
+      pose.fov ?? 62,
+      0,
+      pose.aperture ?? 0,
+      0
+    ),
+    dim: pose.dim
+  });
+  const unfinished = new Set<(delta: number) => boolean>();
+  const finish = (delta: number) => {
+    if (!unfinished.size) return;
+    for (const step of unfinished) if (!step(delta)) unfinished.delete(step);
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+  };
   let transition: {
     from: Shot;
     started: number;
@@ -85,7 +104,7 @@ export const explore = (
         if (play) stopPlay();
         else if (resting) rest();
         else if (reading || panel.open) content.closePanel();
-        else walk.release();
+        else exit();
       }
     },
     redraw
@@ -154,7 +173,8 @@ export const explore = (
         room,
         stats: playStats,
         controls: playControls,
-        copy: copy.play
+        copy: copy.play,
+        later: (step) => unfinished.add(step)
       });
     } catch (error) {
       console.error('Room interaction failed', id, error);
@@ -165,6 +185,7 @@ export const explore = (
       return;
     }
     lendMonitor(id === 'typing');
+    playPage.hidden = !targetDefinitions.find((item) => item.id === id)?.path;
     playIntro.textContent = session.intro;
     play = { id, session, active: false };
     root.dataset.roomPlay = id;
@@ -229,6 +250,27 @@ export const explore = (
     });
   };
 
+  const wakeDog = () =>
+    openKennel(world.room).then((kennel) => {
+      targets.replace('dog', kennel.coat.mesh);
+      kennel.onMove(([x, y, z]) => {
+        world.navigation.targets.dog.position = [x, y + 0.2, z];
+      });
+      renderer.shadowMap.needsUpdate = true;
+      redraw();
+      return kennel;
+    });
+  const fetchDog = async () => {
+    try {
+      await wakeDog();
+    } catch (error) {
+      console.error('The dog did not load', error);
+      targets.poke();
+      return;
+    }
+    if (!signal.aborted && enabled()) start('dog');
+  };
+
   function select(id: TargetId) {
     if (!enabled()) return;
     walk.release();
@@ -238,6 +280,7 @@ export const explore = (
       if (!walk.inDoorway()) switches.toggleBalcony();
     } else if (id === 'fan') switches.toggleFan();
     else if (id === 'nesoberi') targets.poke();
+    else if (id === 'dog') void fetchDog();
     else if (isPlayable(id)) start(id);
     else inspect(id);
     redraw();
@@ -261,6 +304,7 @@ export const explore = (
     canvas.style.cursor = 'grab';
     canvas.focus({ preventScroll: true });
     if (!then) walk.lock();
+    window.setTimeout(() => entered && void wakeDog().catch(() => undefined), dogComes);
     move(then && (() => select(then)));
   };
   const stops: Partial<Record<TargetId, number>> = {
@@ -304,11 +348,7 @@ export const explore = (
     canvas.blur();
     setPageInert(false);
     move();
-    requestAnimationFrame(() => {
-      const back = source?.isConnected ? source : null;
-      const button = document.querySelector<HTMLElement>('button[data-room-enter], .masthead-room');
-      (back ?? button)?.focus({ preventScroll: true });
-    });
+    requestAnimationFrame(() => source?.focus({ preventScroll: true }));
   };
   root.querySelectorAll<HTMLAnchorElement>('[data-room-destination]').forEach((link) => {
     link.addEventListener(
@@ -373,10 +413,12 @@ export const explore = (
     pose(now: number, delta: number, base: Shot, reduced: boolean) {
       walk.tick(now, delta);
       targets.tick(delta);
+      finish(delta);
       if (play?.active) {
         play.session.update(delta);
         fixed = playShot(play.session);
         canvas.style.cursor = play.session.cursor ?? 'none';
+        if (play.session.casts) renderer.shadowMap.needsUpdate = true;
       }
       const to = entered ? (fixed ?? walk.view) : base;
       if (transition) {

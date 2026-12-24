@@ -40,7 +40,7 @@ export const softThings: Placement[] = [
     ...plush('white-round', [2.42, 0.125, -1.62], 0.25),
     spin: [-0.3, -0.12, 0]
   },
-  plush('striped-dog', [2.27, 0.114, -1.46], 0.24, 0.2),
+  { ...plush('striped-dog', [2.27, 0.114, -1.46], 0.24, 0.2), target: 'dog' },
   plush('chick', [2.57, 0.114, -1.45], 0.21, -0.25),
   plush('cat', [0.4, 0.122, 1.59], 0.2, Math.PI + 0.15),
   plush('twintail', [3.09, 1.748, 0.49], 0.125, left - 0.12),

@@ -10,10 +10,14 @@ const objects = {
   yoyo: /yo-?yo|ヨーヨー|โยโย่/,
   posture: /posture|roller|stretch|姿勢|ストレッチ/,
   shogi: /shogi|将棋|โชกิ/,
-  books: /book|reading|読書|หนังสือ/
+  books: /book|reading|読書|หนังสือ/,
+  notebook: /draw|sketch|illust|お絵|イラスト|วาด/,
+  desk: /geoguessr|game|ゲーム|เกม/
 } as const;
+export type HobbyObject = keyof typeof objects;
+export const hobbyObjects = Object.keys(objects) as HobbyObject[];
 
-const byType: Record<string, keyof typeof objects> = {
+const byType: Record<string, HobbyObject> = {
   'photo-gallery': 'camera',
   'typing-stats': 'typing',
   'piano-chords': 'music',
@@ -21,13 +25,13 @@ const byType: Record<string, keyof typeof objects> = {
   'rubik-algorithms': 'rubiks'
 };
 
+const entries = Object.entries(objects) as [HobbyObject, RegExp][];
+
 export const hobbyObject = (title?: string | null, type?: string) => {
   const name = (title ?? '').normalize('NFKC').toLowerCase();
-  const match = Object.entries(objects).find(([, pattern]) => pattern.test(name));
+  const match = entries.find(([, pattern]) => pattern.test(name));
   return match?.[0] ?? (type ? byType[type] : undefined);
 };
-
-export const hobbyPicture = (object?: string) => `/images/room/hobby-${object ?? 'rug'}.webp`;
 
 export const findCamera = <Hobby extends { title?: string | null }>(hobbies: Hobby[]) =>
   hobbies.find(({ title }) => hobbyObject(title) === 'camera');

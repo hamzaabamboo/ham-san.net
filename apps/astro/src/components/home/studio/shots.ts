@@ -17,6 +17,7 @@ export type Shot = {
   fov: number;
   aperture: number;
   offset: number;
+  dim?: number;
   frame?: Frame;
 };
 
@@ -86,7 +87,8 @@ export const mixShot = (a: Shot, b: Shot, t: number): Shot => {
     roll: blend(a.roll, b.roll),
     fov: blend(a.fov, b.fov),
     aperture: blend(a.aperture, b.aperture),
-    offset: blend(a.offset, b.offset)
+    offset: blend(a.offset, b.offset),
+    dim: blend(a.dim ?? 0, b.dim ?? 0)
   };
 };
 

@@ -49,3 +49,27 @@ export const playTone = (
 
 export const playNotes = (frequencies: number[], gap = 0.08, volume = 0.07) =>
   frequencies.forEach((frequency, index) => playTone(frequency, 0.22, volume, index * gap));
+
+let hiss: AudioBuffer | undefined;
+export const playBrush = (duration: number, volume: number) => {
+  if (muted()) return;
+  const context = audioContext();
+  if (!hiss) {
+    hiss = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    const samples = hiss.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const start = context.currentTime;
+  const source = context.createBufferSource();
+  source.buffer = hiss;
+  const band = context.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 900 + Math.random() * 500;
+  band.Q.value = 0.8;
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + duration * 0.3);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.connect(band).connect(gain).connect(context.destination);
+  source.start(start, Math.random() * 0.7, duration);
+};

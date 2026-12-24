@@ -27,7 +27,7 @@ The sidebar, amber label chips above headings, uppercase tracked labels, monospa
 | Inline link | `.text-link` |
 | Empty or unavailable | `.notice` with `h2`, `p`, `.notice-actions` |
 | The room in a header | `<RoomModel model>`, already part of `PageMasthead` |
-| Close-up of the room elsewhere | `<CornerImage corner>` (not found) |
+| Close-up of the room elsewhere | `hobbyStill` and `missingStill` in `utils/stills.ts` (hobbies, not found) |
 | Live filtering | `scripts/instant-list.ts`: `[data-instant-list]`, `[data-instant-search]`, `[data-facet][data-value]`, `[data-item][data-words]`, `[data-instant-group]`, `[data-instant-status][data-template]`, `[data-instant-empty]`, `[data-instant-clear]` |
 | Motion | `--ease`, `--quick` 150ms, `--steady` 250ms, `--slow` 420ms |
 

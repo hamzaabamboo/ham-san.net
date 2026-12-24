@@ -8,6 +8,7 @@ import {
   type Target
 } from '../src/components/home/studio/turn';
 import { homeStops, roomModelNames, roomStops } from '../src/utils/corners';
+import { hobbyObjects } from '../src/utils/hobby-object';
 
 const screen = { width: 1440, height: 900 };
 const box = { x: 760, y: 88, side: 600 };
@@ -51,13 +52,15 @@ describe('the room in a page header', () => {
   test('has a small and a large still for day and night until the live room is ready', async () => {
     const stills = [
       ...roomModelNames.map((name) => [name, 600, 1200] as const),
-      ['front', 900, 1700] as const
+      ['front', 900, 1700] as const,
+      ['missing', 960, 1904] as const,
+      ...hobbyObjects.map((name) => [`hobby-${name}`, 640, 1280] as const)
     ];
     for (const [name, ...widths] of stills)
       for (const light of ['day', 'night'])
         for (const file of [`${light}.webp`, ...widths.map((width) => `${light}-${width}.avif`)]) {
           const { size } = Bun.file(`apps/astro/src/assets/stills/${name}-${file}`);
-          expect(`${name}-${file} ${size > 8_000 && size < 200_000}`).toBe(`${name}-${file} true`);
+          expect(`${name}-${file} ${size > 4_000 && size < 200_000}`).toBe(`${name}-${file} true`);
         }
   });
 

@@ -12,7 +12,8 @@ export const playIds = [
   'penspinning',
   'kendama',
   'juggling',
-  'photos'
+  'photos',
+  'dog'
 ] as const;
 
 export type PlayId = (typeof playIds)[number];
@@ -22,6 +23,7 @@ export type PlayPose = {
   lookAt: THREE.Vector3;
   fov?: number;
   aperture?: number;
+  dim?: number;
 };
 
 export type PlayContext = {
@@ -31,11 +33,13 @@ export type PlayContext = {
   stats: HTMLElement;
   controls: HTMLElement;
   copy: PlayCopy;
+  later: (step: (delta: number) => boolean) => void;
 };
 
 export type PlaySession = {
   readonly pose: PlayPose;
   readonly cursor?: string;
+  readonly casts?: boolean;
   intro: string;
   update: (dt: number) => void;
   pointerDown: (ndc: THREE.Vector2) => void;

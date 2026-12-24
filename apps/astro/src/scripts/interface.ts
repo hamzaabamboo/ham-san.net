@@ -1,12 +1,7 @@
-import {
-  cornerImage,
-  daylightAt,
-  fieldColour,
-  type Corner,
-  type RoomModelName
-} from '~/utils/corners';
+import { daylightAt, fieldColour, type RoomModelName } from '~/utils/corners';
+import type { HobbyObject } from '~/utils/hobby-object';
 import { scrolledInto } from '~/utils/page-scroll';
-import { frontStill, modelStill } from '~/utils/stills';
+import { frontStill, hobbyStill, missingStill, modelStill } from '~/utils/stills';
 
 const bar = () => document.getElementById('main-nav');
 const phone = window.matchMedia('(max-width: 720px)');
@@ -30,27 +25,26 @@ window.addEventListener(
   { passive: true }
 );
 
+const scenes = ['room-model', 'front-still', 'hobby-still', 'missing-still']
+  .map((name) => `img[data-${name}]`)
+  .join();
 const light = () => {
   const now = daylightAt();
   document.documentElement.dataset.light = now;
-  document
-    .querySelectorAll<HTMLImageElement>('img[data-room-model], img[data-front-still]')
-    .forEach((image) => {
-      const { roomModel } = image.dataset;
-      const { src, srcset } = roomModel
-        ? modelStill(roomModel as RoomModelName, now)
-        : frontStill(now);
-      if (image.getAttribute('src') === src) return;
-      image.previousElementSibling?.setAttribute('srcset', srcset);
-      image.src = src;
-    });
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fieldColour[now]);
-  document.querySelectorAll<HTMLImageElement>('img[data-corner-image]').forEach((image) => {
-    const { src, srcset } = cornerImage(image.dataset.cornerImage as Corner, now);
+  document.querySelectorAll<HTMLImageElement>(scenes).forEach((image) => {
+    const { roomModel, hobbyStill: hobby } = image.dataset;
+    const { src, srcset } = roomModel
+      ? modelStill(roomModel as RoomModelName, now)
+      : hobby
+        ? hobbyStill(hobby as HobbyObject, now)
+        : 'missingStill' in image.dataset
+          ? missingStill(now)
+          : frontStill(now);
     if (image.getAttribute('src') === src) return;
-    image.srcset = srcset;
+    image.previousElementSibling?.setAttribute('srcset', srcset);
     image.src = src;
   });
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fieldColour[now]);
 };
 window.setInterval(light, 60_000);
 

@@ -240,7 +240,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     traversing = false;
     if (toRoom) {
       history.replaceState(history.state, '', location.pathname + location.search);
-      enter(null);
+      enter(document.querySelector<HTMLElement>('button[data-room-enter]'));
       return;
     }
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
@@ -272,7 +272,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
           pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
           pageState.pageLeaving = back ? 'back' : 'forward';
         }
-        wordsGoneAt = now + (words ? wordsLeave : 0);
+        if (words) wordsGoneAt = now + wordsLeave;
       }
       const left = new Promise<void>((done) => setTimeout(done, wordsGoneAt - now));
       return { left, plain };

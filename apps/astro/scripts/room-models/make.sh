@@ -23,21 +23,28 @@ for _ in $(seq 1 240); do
 done
 [ "$(state)" = '"ready"' ] || { echo "The room did not open: $(state)"; exit 1; }
 save() {
-  ab eval "take('$1', $2)" | python3 -c '
+  case $1 in
+    missing) call="lost($2)" ;;
+    hobby-*) call="closeup('${1#hobby-}', $2)" ;;
+    *) call="take('$1', $2)" ;;
+  esac
+  ab eval "$call" | python3 -c '
 import base64, io, json, sys
 from PIL import Image
 text = sys.stdin.read().strip()
 if not text.startswith("\"data:image"): sys.exit(1)
 image = Image.open(io.BytesIO(base64.b64decode(json.loads(text).split(",", 1)[1])))
 name, light, out = sys.argv[1:4]
-wide, fine, spare = ((900, 1700), 42, (1280, 80)) if name == "front" else ((600, 1200), 46, (800, 76))
-at = lambda width: image.resize((width, width * 4 // 5), Image.LANCZOS)
+kinds = {"front": ((900, 1700), 42, (1280, 80)), "missing": ((960, 1904), 44, (1280, 76)), "hobby": ((640, 1280), 48, (960, 78))}
+wide, fine, spare = kinds.get(name.split("-")[0], ((600, 1200), 46, (800, 76)))
+at = lambda width: image.resize((width, round(width * image.height / image.width)), Image.LANCZOS)
 for width in wide:
     at(width).save(f"{out}/{name}-{light}-{width}.avif", quality=fine, speed=4, subsampling="4:4:4")
 at(spare[0]).save(f"{out}/{name}-{light}.webp", quality=spare[1], method=6)
 ' "$1" "$3" "$out"
 }
-for name in ${NAMES:-front projects photos notes events hobbies about contact tags}; do
+hobbies=$(ab eval 'Object.keys(closeups).map((name) => `hobby-${name}`).join(" ")' | tr -d '"')
+for name in ${NAMES:-front projects photos notes events hobbies about contact tags missing $hobbies}; do
   for light in day night; do
     night=$([ $light = night ] && echo true || echo false)
     for try in 1 2 3 4; do

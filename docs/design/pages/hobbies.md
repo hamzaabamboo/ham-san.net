@@ -8,6 +8,8 @@
 
 This is an index of Ham's hobbies (photography, typing, music, darts, Rubik's, posture, pen spinning, kendama, GeoGuessr, cardistry, drawing, yo-yo), each linking to its notes.
 
+Each tile shows a close-up of the hobby's real object in the current room, with a day and a night version (`hobbyStill` in `utils/stills.ts`). The camera positions are in `scripts/room-models/closeups.ts`; after the room changes, start the dev server and run `NAMES="hobby-camera …" apps/astro/scripts/room-models/make.sh`, or run it without names for every picture. A hobby whose title matches nothing in `utils/hobby-object.ts` gets the notebook.
+
 Photography comes first and opens the photo gallery ([photos.md](photos.md)) with its photo and post counts. The Camera note is not a tile of its own: the gallery links to it, and it links back.
 
 ## Anatomy
@@ -23,7 +25,7 @@ Wishlist / Research
 ──────────────────────────────────────────────────────────────
 ```
 
-Each row starts with an image tile (the hobby's image, or a grid-line plate with its display-face initial), then an optional content-type label, the title (display face), a description (only when the hobby has source content) and meta pills for status, last updated, and link and page counts.
+Each tile starts with its picture (the note's own banner, or the close-up from the room), then the title, a description (only when the hobby has source content) and the facts: status, content type, link and page counts, last update.
 
 ## Data and caching
 
@@ -43,6 +45,6 @@ Each row starts with an image tile (the hobby's image, or a grid-line plate with
 
 ## Rules
 
-- Missing media renders the grid-line letter plate: deliberate fallback art, never an empty box (spec 03, comp 11).
+- A banner that cannot be loaded falls back to the close-up from the room, never to an empty box.
 - Hobbies without source content show the `hobbies.overview-empty-page` description.
 - Row hover: a faint amber wash and underlined title, both driven from `hobbyRow` and `hobbyCardTitle`.
