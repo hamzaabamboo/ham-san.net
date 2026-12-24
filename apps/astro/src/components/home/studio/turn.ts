@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { homeStops } from '~/utils/corners';
 import type { Shot } from './shots';
 import { albumSpot } from './things/photo-album';
+import { middleOf } from './things/letter-spots';
 import { boxAt } from './things/ticket-box';
 
 const { clamp, degToRad, euclideanModulo, lerp, radToDeg, smootherstep } = THREE.MathUtils;
@@ -98,7 +99,7 @@ export const models = {
   heroEvents: hero(-97, [3.05, 1.36, 0.36], 2.6, 8),
   heroPhotos: hero(175, [1.52, 1.24, 1.65], 2.8, 7),
   heroAbout: hero(-15, [-0.12, 1.12, -1.3], 3.3, 9),
-  heroContact: hero(57, [-1.5, 1.06, 0.18], 2.5, 13),
+  heroContact: hero(57, [-1.5, 1.06, 0.27], 2.55, 13),
   heroTags: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
   heroScreen: hero(76, [-1.66, 1.15, -0.84], 1.15, 5),
   heroPage: hero(-52, [1.95, 0.38, -0.75], 0.95, 38),
@@ -117,16 +118,20 @@ export const models = {
   heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
-const narrow: Partial<Record<Model, Triple>> = {
-  heroProjects: [-1.6, 1.18, 0.74],
-  heroNotes: [1.75, 1.22, -1],
-  heroHobbies: [1.72, 0.7, -0.92],
-  heroEvents: [3.05, 1.3, 1.02],
-  heroPhotos: [1.45, 1.2, 1.65],
-  heroAbout: [-0.78, 1.1, -1.3],
-  heroContact: [-1.55, 1, 0.6],
-  heroTags: [1.75, 1.22, -1],
-  heroNow: [-1.45, 0.92, -0.55]
+const narrowHeight: Partial<Record<Model, number>> = {
+  heroProjects: 1.02,
+  heroNotes: 1.2,
+  heroHobbies: 0.74,
+  heroEvents: 1.3,
+  heroPhotos: 1.16,
+  heroAbout: 1.12,
+  heroContact: 0.98,
+  heroTags: 1.2
+};
+const narrowAim = (model: Model, usual: Triple): Triple => {
+  const middle = middleOf(model);
+  if (model === 'heroEvents') return [usual[0], narrowHeight[model]!, 1.03];
+  return middle ? [middle[0], narrowHeight[model] ?? usual[1], middle[1]] : usual;
 };
 export type Target = {
   page: string;
@@ -141,7 +146,7 @@ export type Target = {
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
   const { yaw, pitch, reach, aim: usual, middle }: Angle = models[model];
-  const aim = (width / height < 1.05 && narrow[model]) || usual;
+  const aim = width / height < 1.05 ? narrowAim(model, usual) : usual;
   return {
     yaw,
     pitch,

@@ -85,6 +85,13 @@ export const spin = (site: Site) => {
       heroContact: site.names.contact,
       heroTags: site.names.tags
     },
+    {
+      heroProjects: site.names.openProjects,
+      heroNotes: site.names.openNotes,
+      heroHobbies: site.names.openHobbies,
+      heroPhotos: site.names.openPhotos,
+      heroEvents: site.names.openEvents
+    },
     site.redraw
   );
   const street = windowView(() => world.night, site.redraw);
@@ -423,8 +430,8 @@ export const spin = (site: Site) => {
       }
       clock += delta;
       street.show(outside && Boolean(target.model?.startsWith('hero')));
-      const named = outside && !table.travelling ? target.model : undefined;
-      if (title.update(named, clock, delta, reduced)) site.shade();
+      const named = outside && (reduced || !table.travelling) ? target.model : undefined;
+      if (title.update(named, clock, delta, reduced, Boolean(target.fixed))) site.shade();
       const showing = outside && target.scene === 'events';
       if (lights) {
         lights.group.visible = showing;

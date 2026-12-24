@@ -6,6 +6,7 @@ export const windowView = (night: () => boolean, changed: () => void) => {
   const map = new THREE.Texture();
   map.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 5.38), steady(map));
+  mesh.material.side = THREE.FrontSide;
   mesh.name = 'Window view';
   mesh.position.set(1.2, 1.62, -3.5);
   mesh.raycast = () => {};

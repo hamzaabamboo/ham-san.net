@@ -5,7 +5,7 @@
   }
 
   :root:has(.room-tour[data-room-live][data-home-flow='hero']) .room-tour-content {
-    height: 640svh;
+    height: 560svh;
   }
 
   .room-tour:is([data-home-flow='turns'], [data-home-flow='menu']) .room-tour-position {
@@ -31,7 +31,7 @@
   }
 
   :root:has(.room-tour[data-home-flow='menu']) .home-front {
-    --shift: -5vw;
+    --shift: -7vw;
   }
 
   :root:has(.room-tour[data-home-flow='menu']) .front-room {
@@ -73,6 +73,10 @@
 }
 
 .flow-menu {
+  display: none;
+}
+
+:root:has(.room-tour[data-room-live]) .flow-menu {
   position: fixed;
   z-index: 3;
   top: 50svh;
@@ -105,16 +109,20 @@
 }
 
 @media (max-aspect-ratio: 21/20) {
-  .flow-menu {
+  :root:has(.room-tour[data-room-live]) .flow-menu {
     top: auto;
     right: var(--front-edge);
-    bottom: 17.5rem;
+    bottom: 15.6rem;
     left: var(--front-edge);
     grid-template-columns: repeat(3, auto);
     justify-content: space-between;
     justify-items: start;
     translate: none;
-    font-size: 1.15rem;
+    font-size: 1rem;
+  }
+
+  :root:has(.room-tour[data-home-flow='menu']) .front-room {
+    translate: 0 -5svh;
   }
 }
 

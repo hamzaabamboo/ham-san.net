@@ -46,10 +46,10 @@ const heroes: Record<string, Chapter> = {
   'home-crowd': { model: 'heroEvents', scene: 'events' },
   'home-photos': { model: 'heroPhotos', scene: 'photos' },
   'home-builds': { model: 'heroProjects', scene: 'projects' },
-  'home-now': { model: 'heroNow', scene: 'projects' },
   'home-outro': { model: 'front' }
 };
 const heroOrder = Object.keys(heroes);
+const sharing: Record<string, string> = { 'home-now': 'home-builds', 'home-work': 'home-notes' };
 const links: Record<number, string> = {
   1: 'home-builds',
   3: 'home-photos',
@@ -73,7 +73,7 @@ const wholeScreen = (): Box => {
   const [width, height] = [window.innerWidth, window.innerHeight];
   const bar = parseFloat(getComputedStyle(document.documentElement).fontSize) * 4;
   const tall = height * 0.7;
-  const side = Math.max(width, tall * 1.5);
+  const side = Math.min(Math.max(width, tall * 1.5), tall * 2.5);
   return { x: (width - side) / 2, y: bar + tall / 2 - side * 0.4, side };
 };
 
@@ -134,7 +134,11 @@ const livingWords = (root: HTMLElement, content: HTMLElement, signal: AbortSigna
     button.type = 'button';
     button.textContent = item.textContent!.trim();
     item.replaceChildren(button);
-    button.addEventListener('click', () => tell('room-touch', item.dataset.roomThing), { signal });
+    button.addEventListener(
+      'click',
+      () => tell('room-touch', { id: item.dataset.roomThing, from: button }),
+      { signal }
+    );
   });
   const things: [string, string][] = [
     ['.home-notes a', 'notes'],
@@ -209,7 +213,10 @@ export const flowPage = (
       else dot.removeAttribute('aria-current');
     });
     const away = current === chapters[0] ? 0 : 1;
-    const gone = Math.min(1, window.scrollY / (window.innerHeight * 0.5));
+    const end = document.documentElement;
+    const left = flow === 'hero' ? stride() * (chapters.length - 1) - window.scrollY : Infinity;
+    const near = Math.min(window.scrollY, Math.max(0, left));
+    const gone = Math.min(1, near / (end.clientHeight * 0.5));
     root.toggleAttribute('data-front-top', !away && window.scrollY < 40);
     content.style.setProperty('--gone', String(gone));
     content.style.setProperty('--name-gone', String(gone));
@@ -240,6 +247,26 @@ export const flowPage = (
       look = leans[id] ?? [0, 0];
     });
   if (flow === 'turns') livingWords(root, content, signal);
+  if (flow === 'hero') {
+    const chip = root.querySelector<HTMLElement>('[data-tour-focus]');
+    content.addEventListener('focusout', () => chip?.setAttribute('hidden', ''), { signal });
+    content.addEventListener(
+      'focusin',
+      ({ target }) => {
+        if (!(target instanceof HTMLElement)) return;
+        const id = found.find(({ section }) => section.contains(target))?.id ?? '';
+        const at = chapters.findIndex((chapter) => chapter.id === (sharing[id] ?? id));
+        if (at < 0) return;
+        if (chip && at && target.matches(':focus-visible')) {
+          chip.textContent = target.innerText.trim().replace(/\s*\n\s*/g, ', ');
+          chip.hidden = false;
+        }
+        if (chapters[at] !== current) window.scrollTo({ top: at * stride(), behavior: 'instant' });
+      },
+      { signal }
+    );
+    signal.addEventListener('abort', () => chip?.setAttribute('hidden', ''));
+  }
   measure();
   const visit = (stop: number, instant = false) => {
     const link = found
@@ -251,8 +278,14 @@ export const flowPage = (
   return {
     visit,
     seek() {
-      const chapter = chapters.find(({ id }) => `#${id}` === location.hash);
-      chapter?.section.scrollIntoView({ behavior: 'instant', block: 'start' });
+      const asked = location.hash.slice(1);
+      const chapter = chapters.find(
+        ({ id }) => id === (flow === 'hero' ? (sharing[asked] ?? asked) : asked)
+      );
+      if (!chapter) return;
+      if (flow === 'hero')
+        window.scrollTo({ top: chapters.indexOf(chapter) * stride(), behavior: 'instant' });
+      else chapter.section.scrollIntoView({ behavior: 'instant', block: 'start' });
     },
     get lifted() {
       return 0;

@@ -56,7 +56,7 @@ export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSi
   const measure = () => {
     const { x: left, y, side: width } = boxOf(dock);
     const height = dock.offsetHeight;
-    const side = Math.max(width, height * 1.5);
+    const side = Math.min(Math.max(width, height * 1.5), height * 2.5);
     box = { x: left + (width - side) / 2, y: y + height / 2 - side * 0.4, side };
     openWindow(root, [
       y,

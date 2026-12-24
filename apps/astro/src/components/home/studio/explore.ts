@@ -414,7 +414,10 @@ export const explore = (
   );
   root.addEventListener(
     'room-touch',
-    (event) => enter(null, (event as CustomEvent<TargetId>).detail),
+    (event) => {
+      const { id, from } = (event as CustomEvent<{ id: TargetId; from: HTMLElement }>).detail;
+      enter(from, id);
+    },
     { signal }
   );
   playExit.addEventListener('click', stopPlay, { signal });
