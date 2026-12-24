@@ -180,9 +180,9 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
   margin: 0;
 }
 
+:root[data-corners] .room-dock img,
 :root:has(.room-tour[data-room-corners]) .room-dock img {
-  height: 100%;
-  object-fit: cover;
+  display: none;
 }
 
 :root:has(.room-tour[data-room-corners]) .masthead:not(.masthead-plain, .missing) .masthead-inner {

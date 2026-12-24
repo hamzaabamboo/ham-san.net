@@ -65,6 +65,16 @@ const localeFonts = localeFontHref(lang);
     }
     <title>{title}</title>
     <slot name="head" />
+    {
+      import.meta.env.PUBLIC_ROOM_FREE_VIEW && (
+        <script is:inline>
+          {`const asked = new URLSearchParams(location.search).get('flow');
+if (asked) sessionStorage.setItem('room-flow', asked);
+const flow = sessionStorage.getItem('room-flow');
+if (flow && flow !== 'now') document.documentElement.dataset.corners = '';`}
+        </script>
+      )
+    }
   </head>
   <body>
     <slot />

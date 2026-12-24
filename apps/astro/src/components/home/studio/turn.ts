@@ -119,14 +119,14 @@ export const models = {
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
 const narrowHeight: Partial<Record<Model, number>> = {
-  heroProjects: 1.02,
-  heroNotes: 1.2,
+  heroProjects: 0.9,
+  heroNotes: 1.06,
   heroHobbies: 0.74,
   heroEvents: 1.3,
   heroPhotos: 1.16,
   heroAbout: 1.12,
   heroContact: 0.98,
-  heroTags: 1.2
+  heroTags: 1.06
 };
 const narrowAim = (model: Model, usual: Triple): Triple => {
   const middle = middleOf(model);

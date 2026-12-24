@@ -22,6 +22,19 @@ const pair = (hall: Parts, side: number) => {
       0.006,
       2
     );
+    const [edge, face] = [0.034, -thick - 0.0022];
+    const wide = leaf - 0.004;
+    const across = (direction * leaf) / 2;
+    for (const side of [-1, 1])
+      panel.box(
+        'veneer',
+        [across + side * (wide / 2 - edge / 2), middle, face],
+        [edge, tall - 0.004, 0.0044],
+        0.0016,
+        2
+      );
+    for (const y of [middle - tall / 2 + 0.05, middle + 0.02, middle + tall / 2 - 0.045])
+      panel.box('veneer', [across, y, face], [wide - edge * 2, 0.07, 0.0044], 0.0016, 2);
     return panel;
   });
   inner.box('rubber', [direction * leaf, middle, -0.006], [0.009, tall, 0.009]);
