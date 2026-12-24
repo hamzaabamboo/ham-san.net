@@ -100,7 +100,7 @@ export const models = {
   heroPhotos: hero(175, [1.52, 1.24, 1.65], 2.8, 7),
   heroAbout: hero(-15, [-0.12, 1.12, -1.3], 3.3, 9),
   heroContact: hero(57, [-1.5, 1.06, 0.27], 2.55, 13),
-  heroTags: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
+  heroTags: hero(-78, [1.8, 0.86, 0.02], 3.5, 9),
   heroScreen: hero(76, [-1.66, 1.15, -0.84], 1.15, 5),
   heroPage: hero(-52, [1.95, 0.38, -0.75], 0.95, 38),
   heroCamera: hero(168, [0.45, 0.84, 1.62], 1.05, 14),
@@ -118,20 +118,20 @@ export const models = {
   heroDarts: hero(-6, [0.95, 1.02, -1.6], 2.6, 9)
 } satisfies Record<string, Angle>;
 export type Model = keyof typeof models;
-const narrowHeight: Partial<Record<Model, number>> = {
-  heroProjects: 0.9,
-  heroNotes: 1.06,
-  heroHobbies: 0.74,
-  heroEvents: 1.3,
-  heroPhotos: 1.16,
-  heroAbout: 1.12,
-  heroContact: 0.98,
-  heroTags: 1.06
+const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: number }>> = {
+  heroProjects: { aim: [-1.79, 0.98, 0.38], back: 1.12 },
+  heroNotes: { height: 1.06 },
+  heroHobbies: { height: 0.74 },
+  heroEvents: { aim: [3.05, 1.3, 1.03] },
+  heroPhotos: { aim: [1.6, 1.08, 1.65], back: 1.42 },
+  heroAbout: { height: 1.12 },
+  heroContact: { aim: [-1.79, 1, 0.42], back: 1.34 },
+  heroTags: { height: 0.8 }
 };
 const narrowAim = (model: Model, usual: Triple): Triple => {
+  const { aim, height = usual[1] } = narrow[model] ?? {};
   const middle = middleOf(model);
-  if (model === 'heroEvents') return [usual[0], narrowHeight[model]!, 1.03];
-  return middle ? [middle[0], narrowHeight[model] ?? usual[1], middle[1]] : usual;
+  return aim ?? (middle ? [middle[0], height, middle[1]] : usual);
 };
 export type Target = {
   page: string;
@@ -146,11 +146,12 @@ export type Target = {
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
   const { yaw, pitch, reach, aim: usual, middle }: Angle = models[model];
-  const aim = width / height < 1.05 ? narrowAim(model, usual) : usual;
+  const upright = width / height < 1.05;
+  const aim = upright ? narrowAim(model, usual) : usual;
   return {
     yaw,
     pitch,
-    reach,
+    reach: upright ? reach * (narrow[model]?.back ?? 1) : reach,
     aim,
     fov: 2 * radToDeg(Math.atan((half * height) / box.side)),
     shift: [
