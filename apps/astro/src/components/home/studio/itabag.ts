@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Parts, Point } from './parts';
+import { pause, type Parts, type Point } from './parts';
 import { atlasTile, dye, sew, type Dyes } from './dye';
 import { bow, rosette, ruffle, ruffleSeams } from './itabag-trim';
 import { handleHangs, itabagStraps, limpTogether, slingHangs } from './itabag-straps';
@@ -64,7 +64,7 @@ const badges = () => {
       const lean = bag.tilt(y);
       if (row === 2 && column === 2) at[2] = award[2] + 0.006;
       const cap = badge(list.length, at, lean);
-      const rim = dye(new THREE.TorusGeometry(badgeSize - 0.0002, 0.0007, 8, 48), silver, {
+      const rim = dye(new THREE.TorusGeometry(badgeSize - 0.0002, 0.0007, 6, 44), silver, {
         at,
         turn: [lean, 0, 0]
       });
@@ -136,7 +136,7 @@ const notebooks = () => {
   ];
 };
 
-export const itabag = (
+export const itabag = async (
   room: Parts,
   dyes: Dyes,
   art: THREE.MeshStandardMaterial,
@@ -157,7 +157,9 @@ export const itabag = (
   const { award, caps, rims, list } = badges();
   const { cards, hooks } = charms();
   const { frill, tails } = rosette(award, bag.tilt(award[1]));
-  const straps = itabagStraps(bag, canvas, thread);
+  await pause();
+  const straps = await itabagStraps(bag, canvas, thread);
+  await pause();
   const pocket = zip(bag.behind, 0.112, 0.178, 0xe2d9c4, thread);
   const clasp = bag.on(-0.17, 0.1, 0.02);
   const clip = [
@@ -189,22 +191,30 @@ export const itabag = (
       feel: { lever: [0, 0.05, 0.08], stiff: 170, drag: 7, x: [-0.006, 0.006], z: [-0.001, 0.004] }
     }
   ]);
+  await pause();
+  const shell = bag.shell(canvas, lining, canvas);
+  await pause();
+  const sewn = seams();
+  await pause();
+  const frame = dye(ruffle(bag, middle), (_, v) =>
+    Math.abs(Math.abs(v - 0.5) - 0.31) < 0.05 ? 0xedb70f : 0xffcf1c
+  );
+  await pause();
   item.mesh(
     sew([
-      ...bag.shell(canvas, lining, canvas),
-      ...seams(),
+      ...shell,
+      ...sewn,
       ...straps.seams,
       ...pocket.cloth,
       dye(pane(bag, opening, 0.0014, 0), 0xfbeecb),
-      dye(ruffle(bag, middle), (_, v) =>
-        Math.abs(Math.abs(v - 0.5) - 0.31) < 0.05 ? 0xedb70f : 0xffcf1c
-      ),
+      frame,
       ...frill,
       ...notebooks()
     ]),
     cloth,
     [0, 0, 0]
   );
+  await pause();
   const strapMesh = item.mesh(free.geometry, cloth, [0, 0, 0]);
   strapMesh.name = 'Itabag straps';
   const rimMesh = item.mesh(

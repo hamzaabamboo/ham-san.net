@@ -7,7 +7,7 @@ const yellow = 0xffd21f;
 
 export const ruffle = (bag: Tote, middle: number) => {
   const edge = border(0.1575, 0.1245, 0.034, 400);
-  return sheet(1000, 12, (u, v) => {
+  return sheet(900, 9, (u, v) => {
     const { point, out } = edge(u);
     const side = 2 * v - 1;
     const spread = u * Math.PI * 2;

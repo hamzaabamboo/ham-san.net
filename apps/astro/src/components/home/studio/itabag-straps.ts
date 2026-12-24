@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { dye, sew, strap } from './dye';
 import { sizeOf, weigh, type Limp } from './loose';
-import type { Point } from './parts';
+import { pause, type Point } from './parts';
 import { stitches } from './stitches';
 import type { Tote } from './tote';
 
@@ -20,7 +20,7 @@ const patch = (x: number, y: number, place: (x: number, y: number, lift: number)
   ];
 };
 
-export const itabagStraps = (bag: Tote, cloth: number, thread: number) => {
+export const itabagStraps = async (bag: Tote, cloth: number, thread: number) => {
   const ahead = (x: number, y: number, lift: number) => bag.on(x, y, lift);
   const behind = (x: number, y: number, lift: number) => bag.behind(x, y, lift);
   const handle: Point[] = [
@@ -97,6 +97,7 @@ export const itabagStraps = (bag: Tote, cloth: number, thread: number) => {
     return [dye(band, cloth), ...edges.map((edge) => dye(edge, thread))];
   };
   const front = make(handle, turned(0.05, 0.18), 90);
+  await pause();
   const back = make(sling, turned(0.1, 0.19), 180);
   const seams = [-0.088, 0.088]
     .flatMap((x) => patch(x, 0.243, behind))
