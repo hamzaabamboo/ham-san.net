@@ -7,6 +7,8 @@ import HomeBody from '~/components/home/HomeBody.astro';
 import StatusRow from '~/components/home/StatusRow.astro';
 import { loadHome } from '~/utils/home-data';
 import { getHomepageStatus } from '~/utils/homepage-status';
+import { daylightAt } from '~/utils/corners';
+import { frontSizes, frontStill } from '~/utils/stills';
 import '~/styles/home.css';
 
 export const prerender = false;
@@ -33,7 +35,11 @@ Astro.response.headers.set(
 );
 ---
 
-<MainLayout title={pageTitle} description={t('home.hero-subtitle')}>
+<MainLayout
+  title={pageTitle}
+  description={t('home.hero-subtitle')}
+  firstPicture={{ srcset: frontStill(daylightAt()).srcset, sizes: frontSizes }}
+>
   <div class="home-experience">
     <div class="room-tour-content">
       <section class="home-chapter home-intro" data-tour-place="0" aria-labelledby="home-title">

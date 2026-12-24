@@ -160,7 +160,7 @@
   .front-name path {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: front-letter 720ms calc(var(--wait, 0ms) + var(--turn, 0) * 70ms) backwards
+    animation: front-letter 420ms calc(var(--wait, 0ms) + var(--turn, 0) * 35ms) backwards
       linear(0, 0.32 11%, 0.78 24%, 1.06 36%, 1.1 44%, 1.03 58%, 0.985 72%, 1);
   }
 
@@ -174,7 +174,7 @@
 
   .home-front:not([data-arriving] *) .front-whole {
     transform-origin: 48% 78%;
-    animation: front-room 900ms 60ms backwards
+    animation: front-room 460ms backwards
       linear(0, 0.28 10%, 0.74 22%, 1.04 34%, 1.085 42%, 1.03 56%, 0.985 70%, 1);
   }
 }

@@ -12,5 +12,6 @@ const still = (name: string, widths: number[]) => ({
   srcset: widths.map((width) => `${at(`${name}-${width}.avif`)} ${width}w`).join(', ')
 });
 export const frontStill = (light: Daylight) => still(`front-${light}`, [900, 1700]);
+export const frontSizes = '(max-aspect-ratio: 21/20) 66vw, 56vw';
 export const modelStill = (model: RoomModelName, light: Daylight) =>
   still(`${model}-${light}`, [600, 1200]);
