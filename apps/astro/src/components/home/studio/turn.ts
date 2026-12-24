@@ -121,6 +121,7 @@ export type Target = {
   model?: Model;
   scene?: Model;
   fixed?: boolean;
+  live?: boolean;
   look?: [number, number];
 };
 

@@ -77,6 +77,20 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (!next.model || next.fixed || !flying() || arrivedOn !== next.page) return next;
     return { ...next, box: { ...next.box, y: next.box.y - window.scrollY } };
   };
+  const openPlace = (stop: number) => {
+    const places: Record<number, string> = {
+      1: 'projects',
+      3: 'hobbies/photography',
+      6: 'notes',
+      7: 'events',
+      9: 'hobbies'
+    };
+    const page = `/${root.dataset.locale}/${places[stop]}`;
+    if (page !== pageOf(location.pathname)) return void navigate(page);
+    const dock = document.querySelector<HTMLElement>('[data-room-dock]');
+    window.scrollTo({ top: (dock?.offsetHeight ?? 0) * 0.92, behavior: 'smooth' });
+  };
+  root.addEventListener('room-entering', () => takeOff(), { signal: life.signal });
   const enterButtons = () =>
     Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-room-enter]'));
   const showButtons = () =>
@@ -144,7 +158,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         land() {
           if (arrivedOn === target().page) delete root.dataset.roomFlying;
         },
-        visit: (stop) => home?.visit(stop, true),
+        visit: (stop) => (home ? home.visit(stop, true) : openPlace(stop)),
         go(href, away) {
           if (away) window.open(href, '_blank', 'noopener,noreferrer');
           else void navigate(href);
@@ -260,7 +274,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       return;
     }
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
-    const wanted = content || (dock && desk);
+    const wanted = content || (dock && (desk || corner));
     if (runtime && !broken) return;
     if (broken || slow || !wanted) return showStills();
     begin(0);

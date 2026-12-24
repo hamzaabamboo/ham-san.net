@@ -3,7 +3,7 @@ import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { mergeGeometries as fuse } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const panels = 6;
-const steps = 46;
+const steps = 150;
 
 export const sewBeanbag = (item: THREE.Object3D) => {
   const meshes: THREE.Mesh[] = [];
@@ -24,7 +24,7 @@ export const sewBeanbag = (item: THREE.Object3D) => {
   const surface = (way: THREE.Vector3) => {
     ray.set(middle, way);
     const hit = ray.intersectObject(body, false).at(-1);
-    return hit?.point.addScaledVector(way, 0.0012).applyMatrix4(inverse);
+    return hit?.point.addScaledVector(way, 0.0032).applyMatrix4(inverse);
   };
   const tubes: THREE.BufferGeometry[] = [];
   const stitch = (points: (THREE.Vector3 | undefined)[], closed: boolean) => {
@@ -35,7 +35,7 @@ export const sewBeanbag = (item: THREE.Object3D) => {
       return point.clone().multiplyScalar(2).add(a).add(b).multiplyScalar(0.25);
     });
     const curve = new THREE.CatmullRomCurve3(calm, closed, 'centripetal');
-    tubes.push(new THREE.TubeGeometry(curve, path.length * 3, 0.0032 / size, 6, closed));
+    tubes.push(new THREE.TubeGeometry(curve, path.length, 0.0036 / size, 6, closed));
   };
   for (let panel = 0; panel < panels; panel++) {
     const turn = (panel / panels) * Math.PI * 2 + 0.35;
@@ -55,8 +55,8 @@ export const sewBeanbag = (item: THREE.Object3D) => {
     );
   }
   stitch(
-    Array.from({ length: 60 }, (_, i) => {
-      const turn = (i / 60) * Math.PI * 2;
+    Array.from({ length: 110 }, (_, i) => {
+      const turn = (i / 110) * Math.PI * 2;
       return surface(
         new THREE.Vector3(
           Math.cos(turn) * Math.cos(1.16),

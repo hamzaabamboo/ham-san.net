@@ -309,6 +309,7 @@ export const explore = (
 
   const enter = (from: HTMLElement | null, then?: TargetId) => {
     if (entered) return;
+    root.dispatchEvent(new Event('room-entering'));
     wakeSound();
     entered = true;
     visit += 1;

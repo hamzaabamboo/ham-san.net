@@ -210,8 +210,18 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
     padding: 1.25rem var(--gutter) 0.5rem;
   }
 
-  :root:has(.room-tour[data-room-corners]) .masthead .masthead-inner > * {
+  :root:has(.room-tour[data-room-corners]) .masthead .masthead-inner > .masthead-title,
+  :root:has(.room-tour[data-room-corners]) .masthead .masthead-inner > :not(.masthead-title) {
     grid-area: auto;
     grid-column: 1;
   }
+}
+
+:root:has(.room-tour[data-room-corners]) .shell-content:has(.room-dock) {
+  pointer-events: none;
+}
+
+:root:has(.room-tour[data-room-corners]) .shell-content:has(.room-dock) .masthead-inner,
+:root:has(.room-tour[data-room-corners]) .shell-main > :not(.masthead) {
+  pointer-events: auto;
 }

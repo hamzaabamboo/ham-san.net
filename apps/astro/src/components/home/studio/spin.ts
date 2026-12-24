@@ -366,7 +366,7 @@ export const spin = (site: Site) => {
     update(delta: number, target: Target, reduced: boolean, outside: boolean) {
       const scene = target.scene ?? target.model;
       home = !target.model;
-      anywhere = Boolean(target.fixed);
+      anywhere = Boolean(target.fixed || target.live);
       here = target.model;
       const goal = target.stop ?? 0;
       lightLevel.value = world.night ? 0.86 : 0.78;

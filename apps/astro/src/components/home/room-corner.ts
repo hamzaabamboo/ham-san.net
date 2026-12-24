@@ -15,7 +15,7 @@ const corners: Record<string, { model: Model; scene?: Model }> = {
 
 export const wantsCorners = (root: HTMLElement) => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return false;
-  const flow = new URLSearchParams(location.search).get('flow') ?? keptFlow();
+  const flow = keptFlow();
   const on = Boolean(flow) && flow !== 'now';
   root.toggleAttribute('data-room-corners', on);
   return on;
@@ -49,5 +49,5 @@ export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSi
   window.addEventListener('scrollend', measure, { signal });
   document.addEventListener('astro:page-load', measure, { signal });
   measure();
-  return { target: (): Target => ({ page, box, model, scene }) };
+  return { target: (): Target => ({ page, box, model, scene, live: true }) };
 };
