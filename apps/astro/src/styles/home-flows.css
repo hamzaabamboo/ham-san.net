@@ -5,7 +5,7 @@
   }
 
   :root:has(.room-tour[data-room-live][data-home-flow='hero']) .room-tour-content {
-    height: 560svh;
+    height: 960svh;
   }
 
   .room-tour:is([data-home-flow='turns'], [data-home-flow='menu']) .room-tour-position {

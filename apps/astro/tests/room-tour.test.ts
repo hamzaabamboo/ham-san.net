@@ -75,6 +75,29 @@ describe('the room in a page header', () => {
   });
 });
 
+describe('a corner that follows the scroll', () => {
+  const corner = { page: 'home', box, model: 'heroNotes', close: 'closeNotes' } as const;
+
+  test('comes closer with the scroll and goes back the same way', () => {
+    const table = turntable();
+    const reachAt = (act: number) => {
+      for (let i = 0; i < 180; i++) pose(table, { ...corner, act }, 1 / 60);
+      return table.reach;
+    };
+    const wide = reachAt(0);
+    const near = reachAt(1);
+    expect(near).toBeLessThan(wide / 2);
+    expect(reachAt(0)).toBeCloseTo(wide);
+  });
+
+  test('costs nothing while the scroll rests', () => {
+    const table = turntable();
+    for (let i = 0; i < 180; i++) pose(table, { ...corner, act: 0.5 }, 1 / 60);
+    expect(table.leaping).toBe(false);
+    expect(table.steady).toBe(true);
+  });
+});
+
 describe('the room between pages', () => {
   test('stays where it was on the screen when a scrolled page is left', () => {
     const table = turntable();

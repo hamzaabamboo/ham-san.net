@@ -93,6 +93,12 @@ export const models = {
   wall: fitted(268, 17),
   back: fitted(308, 24),
   heroHome: { yaw: -52, pitch: 27, reach: 14.6, aim: [0.92, 0.86, -0.05], middle: [0.53, 0.36] },
+  closeHome: { yaw: -38, pitch: 19, reach: 9.6, aim: [1.15, 0.8, -0.35], middle: [0.5, 0.4] },
+  closeHobbies: hero(-56, [1.99, 0.44, -0.47], 1.12, 25),
+  closeNotes: hero(-58, [2.9, 1.2, -1.24], 1.02, 13),
+  closeEvents: hero(-91, [3.2, 1.53, 1.09], 1.16, 3),
+  closePhotos: hero(181, [albumSpot(true).x, 0.03, albumSpot(true).z], 0.72, 50),
+  closeProjects: hero(76, [-1.55, 1.08, -0.74], 1.3, 8),
   heroProjects: hero(64, [-1.55, 1.26, 0.06], 3.7, 8),
   heroNow: hero(66, [-1.45, 0.92, -0.62], 1.4, 14),
   heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
@@ -127,7 +133,12 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
   heroPhotos: { aim: [1.28, 0.46, 1.4], back: 1.14 },
   heroAbout: { height: 1.12 },
   heroContact: { aim: [-1.79, 1, 0.42], back: 1.34 },
-  heroTags: { height: 0.8 }
+  heroTags: { height: 0.8 },
+  closeHobbies: { back: 1.45 },
+  closeNotes: { back: 1.3 },
+  closeEvents: { back: 1.75 },
+  closePhotos: { aim: [albumSpot(false).x, 0.03, albumSpot(false).z], back: 1.5 },
+  closeProjects: { aim: [-1.6, 1.08, -0.82], back: 1.5 }
 };
 const tall: Partial<Record<Model, Angle>> = {
   heroProjects: hero(92, [-1.6, 0.64, 0.8], 4.1, 14),
@@ -150,6 +161,8 @@ export type Target = {
   fixed?: boolean;
   live?: boolean;
   look?: [number, number];
+  act?: number;
+  close?: Model;
 };
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
@@ -201,9 +214,9 @@ const views = (width: number, height: number, box: Box): View[] => {
   ];
 };
 
-const blend = (a: View, b: View, t: number, direct = false): View => {
+const blend = (a: View, b: View, t: number, direct = false, flat = false): View => {
   const way = direct ? euclideanModulo(b.yaw - a.yaw + 180, 360) - 180 : b.yaw - a.yaw;
-  const arc = Math.sin(Math.PI * t) ** 2;
+  const arc = flat ? 0 : Math.sin(Math.PI * t) ** 2;
   const swing = Math.abs(way);
   const apart = Math.hypot(...a.aim.map((value, i) => b.aim[i] - value));
   const rise = direct
@@ -218,6 +231,9 @@ const blend = (a: View, b: View, t: number, direct = false): View => {
     shift: [lerp(a.shift[0], b.shift[0], t), lerp(a.shift[1], b.shift[1], t)]
   };
 };
+
+const nearer = (model: Model, act: number) =>
+  model === 'heroHome' ? act : smootherstep(act, 0.16, 0.7);
 
 const cruise = 2.4;
 const pageTrip = 1.2;
@@ -237,6 +253,7 @@ export const turntable = () => {
   const gaze = new THREE.Vector2();
   let steady = false;
   let travelling = false;
+  let acted = 0;
   const at = (where: number) => {
     const index = Math.min(last - 1, Math.floor(where));
     return blend(stops[index], stops[index + 1], smootherstep(where - index, 0.14, 0.9));
@@ -267,6 +284,9 @@ export const turntable = () => {
     get travelling() {
       return travelling;
     },
+    get act() {
+      return acted;
+    },
     get steady() {
       return steady;
     },
@@ -284,7 +304,7 @@ export const turntable = () => {
       return now ? degToRad(now.yaw) + lean.x * 0.07 : degToRad(models.front.yaw);
     },
     pose(
-      { page: next, box, stop = 0, model, look }: Target,
+      { page: next, box, stop = 0, model, look, act = 0, close }: Target,
       delta: number,
       reduced: boolean,
       pointer: THREE.Vector2,
@@ -307,7 +327,14 @@ export const turntable = () => {
         lean.lerp(pointer, 1 - Math.exp(-4 * delta));
         if (!model) follow(stop, delta);
       }
+      const lag = act - acted;
+      acted =
+        next !== page || reduced || Math.abs(lag) < 0.0004
+          ? act
+          : acted + lag * (1 - Math.exp(-7 * delta));
       now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
+      if (model && close && !reduced)
+        now = blend(now, modelView(close, box, width, height), nearer(model, acted), true, true);
       if (leap) {
         leap.t = Math.min(1, leap.t + delta / leap.trip);
         now = blend(leap.from, now, smootherstep(leap.t, 0, 1), true);
@@ -319,6 +346,7 @@ export const turntable = () => {
       travelling = Boolean(leap) || next !== page || size !== measured || place !== before;
       steady =
         !travelling &&
+        acted === act &&
         gaze.distanceToSquared(turnedTo) < 1e-4 &&
         (reduced || lean.distanceToSquared(pointer) < 1e-6);
       page = next;

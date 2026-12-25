@@ -25,7 +25,7 @@ export const flowOf = (root: HTMLElement): Flow | undefined => {
   return flow;
 };
 
-type Chapter = { model: Model; scene?: Model };
+type Chapter = { model: Model; scene?: Model; close?: Model };
 const turns: Record<string, Chapter> = {
   'home-title': { model: 'front' },
   'home-builds': { model: 'desk', scene: 'projects' },
@@ -39,14 +39,16 @@ const turns: Record<string, Chapter> = {
 };
 
 const heroes: Record<string, Chapter> = {
-  'home-title': { model: 'heroHome' },
-  'home-practice': { model: 'heroHobbies', scene: 'hobbies' },
-  'home-notes': { model: 'heroNotes', scene: 'notes' },
-  'home-crowd': { model: 'heroEvents', scene: 'events' },
-  'home-photos': { model: 'heroPhotos', scene: 'photos' },
-  'home-builds': { model: 'heroProjects', scene: 'projects' },
-  'home-outro': { model: 'heroHome' }
+  'home-title': { model: 'heroHome', close: 'closeHome' },
+  'home-practice': { model: 'heroHobbies', scene: 'hobbies', close: 'closeHobbies' },
+  'home-notes': { model: 'heroNotes', scene: 'notes', close: 'closeNotes' },
+  'home-crowd': { model: 'heroEvents', scene: 'events', close: 'closeEvents' },
+  'home-photos': { model: 'heroPhotos', scene: 'photos', close: 'closePhotos' },
+  'home-builds': { model: 'heroProjects', scene: 'projects', close: 'closeProjects' },
+  'home-outro': { model: 'heroHome', close: 'closeHome' }
 };
+const stretch: Record<string, number> = { 'home-title': 0.75, 'home-outro': 0.55 };
+const usualStretch = 1.35;
 const heroOrder = Object.keys(heroes);
 const sharing: Record<string, string> = { 'home-now': 'home-builds', 'home-work': 'home-notes' };
 const links: Record<number, string> = {
@@ -192,7 +194,7 @@ export const flowPage = (
           dot.title = name;
           dot.setAttribute('aria-label', name);
           dot.addEventListener('click', () =>
-            window.scrollTo({ top: i * stride(), behavior: 'instant' })
+            window.scrollTo({ top: topOf(i), behavior: 'instant' })
           );
           return dot;
         })
@@ -204,10 +206,27 @@ export const flowPage = (
   let current = chapters[0];
   let look: [number, number] = [0, 0];
 
-  const stride = () =>
-    Math.max(1, content.offsetHeight - window.innerHeight) / (chapters.length - 1);
+  const parts = chapters.map(({ id }) => stretch[id] ?? usualStretch);
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((sum, part) => sum + part, 0));
+  const whole = starts.at(-1)! + parts.at(-1)!;
+  const span = () => Math.max(1, content.offsetHeight - window.innerHeight);
+  const along = () => (Math.min(span(), Math.max(0, window.scrollY)) / span()) * whole;
+  const topOf = (at: number) => {
+    if (!at) return 0;
+    return at === parts.length - 1 ? span() : ((starts[at] + 0.02) / whole) * span();
+  };
+  let act = 0;
   const find = () => {
-    if (flow === 'hero') return chapters[Math.round(window.scrollY / stride())] ?? chapters[0];
+    if (flow === 'hero') {
+      const reached = along();
+      const at = Math.max(
+        0,
+        starts.findLastIndex((start) => start <= reached)
+      );
+      const share = Math.min(1, (reached - starts[at]) / parts[at]);
+      act = at === parts.length - 1 ? 1 - share : share;
+      return chapters[at];
+    }
     const line = window.innerHeight * (portrait() ? 0.72 : 0.6);
     return (
       chapters.findLast(({ section }) => section.getBoundingClientRect().top < line) ?? chapters[0]
@@ -221,7 +240,7 @@ export const flowPage = (
     });
     const away = current === chapters[0] ? 0 : 1;
     const end = document.documentElement;
-    const left = flow === 'hero' ? stride() * (chapters.length - 1) - window.scrollY : Infinity;
+    const left = flow === 'hero' ? span() - window.scrollY : Infinity;
     const near = Math.min(window.scrollY, Math.max(0, left));
     const gone = Math.min(1, near / (end.clientHeight * 0.5));
     root.toggleAttribute('data-front-top', !away && window.scrollY < 40);
@@ -268,7 +287,7 @@ export const flowPage = (
           chip.textContent = target.innerText.trim().replace(/\s*\n\s*/g, ', ');
           chip.hidden = false;
         }
-        if (chapters[at] !== current) window.scrollTo({ top: at * stride(), behavior: 'instant' });
+        if (chapters[at] !== current) window.scrollTo({ top: topOf(at), behavior: 'instant' });
       },
       { signal }
     );
@@ -291,7 +310,7 @@ export const flowPage = (
       );
       if (!chapter) return;
       if (flow === 'hero')
-        window.scrollTo({ top: chapters.indexOf(chapter) * stride(), behavior: 'instant' });
+        window.scrollTo({ top: topOf(chapters.indexOf(chapter)), behavior: 'instant' });
       else chapter.section.scrollIntoView({ behavior: 'instant', block: 'start' });
     },
     get lifted() {
@@ -302,7 +321,7 @@ export const flowPage = (
     },
     target: (): Target => {
       const plan = flow === 'turns' ? turns : heroes;
-      const { model, scene } = flow === 'menu' ? turns['home-title'] : plan[current.id];
+      const { model, scene, close } = flow === 'menu' ? turns['home-title'] : plan[current.id];
       const start = model === 'front' || model === 'heroHome';
       return {
         page: `home ${model}`,
@@ -310,6 +329,7 @@ export const flowPage = (
         model,
         scene,
         fixed: true,
+        ...(close && { act, close }),
         look: flow === 'menu' ? look : undefined
       };
     }

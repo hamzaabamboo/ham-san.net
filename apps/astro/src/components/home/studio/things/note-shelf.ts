@@ -188,7 +188,7 @@ export const noteShelf = async (
   return {
     group,
     fit: () => clearRow(room),
-    update(open: number, over: number, delta: number, reduced: boolean) {
+    update(open: number, over: number, delta: number, reduced: boolean, far = 0.075) {
       let moved = false;
       books.forEach((book, i) => {
         const near = Math.max(0, 1 - Math.abs(open * books.length * 1.25 - i - 3) / 4);
@@ -197,7 +197,8 @@ export const noteShelf = async (
         const next = reduced ? goal : book.out + (goal - book.out) * (1 - Math.exp(-13 * delta));
         if (Math.abs(next - book.out) > 0.0005) moved = true;
         book.out = next;
-        book.mesh.position.x = book.home - next * 0.075;
+        book.mesh.position.x = book.home - next * (i === over ? 0.075 : far);
+        book.mesh.rotation.z = far > 0.1 && i !== over ? next * 0.16 : 0;
       });
       return moved;
     },

@@ -201,7 +201,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       controls?.fan ?? true,
       press
     );
-    diorama?.turn(turning?.table.yaw ?? 0);
+    diorama?.turn(turning?.table.yaw ?? 0, turning?.hush);
     if (!reduced && !dirty && ready) {
       average = THREE.MathUtils.lerp(average, dt * 1000, 0.07);
       if (now - lastScaleChange > 2000) {

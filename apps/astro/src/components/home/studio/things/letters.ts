@@ -37,6 +37,27 @@ const sign = (words: string) => {
   return { plate, long, height };
 };
 
+export const pageNames = (names: Record<string, string>) =>
+  [
+    {
+      heroHome: names.home,
+      heroProjects: names.projects,
+      heroNotes: names.notes,
+      heroHobbies: names.hobbies,
+      heroPhotos: names.photos,
+      heroAbout: names.about,
+      heroContact: names.contact,
+      heroTags: names.tags
+    },
+    {
+      heroProjects: names.openProjects,
+      heroNotes: names.openNotes,
+      heroHobbies: names.openHobbies,
+      heroPhotos: names.openPhotos,
+      heroEvents: names.openEvents
+    }
+  ] as const;
+
 export const letters = (
   names: Partial<Record<Model, string>>,
   links: Partial<Record<Model, string>>,
@@ -56,6 +77,7 @@ export const letters = (
   let shown: Model | undefined;
   let age = 0;
   let upright = false;
+  let typed = 0;
   const pressed = new Map<THREE.Group, number>();
 
   const make = (model: Model) => {
@@ -120,8 +142,10 @@ export const letters = (
     get grounded() {
       return Boolean(made.get('heroHome')?.word.visible);
     },
-    stand(tall: boolean) {
+    stand(tall: boolean, act: number) {
       upright = tall;
+      if (typed !== act) changed();
+      typed = act;
     },
     under(ray: THREE.Raycaster) {
       return made
@@ -180,7 +204,9 @@ export const letters = (
           glyph.rotation.y = resting ? 0 : Math.sin(seconds * 1.6 + i * 1.7) * 0.3 * calm;
         } else if (spot.flat) {
           const since = pressed.get(glyph);
-          const squash = since === undefined ? 1 : keyed(since / dip);
+          const struck = THREE.MathUtils.clamp((typed - 0.06 - i * 0.26) / 0.34, 0, 1);
+          const pushed = 1 - 0.74 * Math.sin(Math.PI * struck);
+          const squash = since === undefined ? pushed : keyed(since / dip);
           glyph.scale.z = Math.max(0.01, grown * squash);
         } else glyph.scale.set(1, Math.max(0.01, grown), 1);
       });

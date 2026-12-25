@@ -101,17 +101,18 @@ export const showLights = ({ tickets }: RoomEvents) => {
       });
       return best;
     },
-    update(active: boolean, month: number, delta: number, reduced: boolean) {
+    update(active: boolean, month: number, delta: number, reduced: boolean, share?: number) {
       if (active && !on) passed = 0;
       on = active;
-      passed = reduced ? story : Math.min(story, passed + delta);
+      if (reduced) passed = story;
+      else passed = share === undefined ? Math.min(story, passed + delta) : share * story;
       const step = Math.floor((passed / story) * order.length);
       year = order[Math.min(order.length - 1, active ? step : order.length - 1)];
       const months = years.get(year)!;
       if (month >= 0 && active)
         say(`${year}.${String(month + 1).padStart(2, '0')}`, String(months[month]));
       else say(String(year), String(total(year)));
-      let moving = active && passed < story;
+      let moving = active && share === undefined && passed < story;
       const ease = 1 - Math.exp(-(reduced ? 60 : 9) * delta);
       for (let i = 0; i < 12; i++) {
         const share = Math.sqrt(months[i] / busiest);

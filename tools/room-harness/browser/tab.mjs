@@ -27,7 +27,7 @@ const freshShaders = () => `{
 
 export const sleep = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
-export const openTab = async ({ width = 1440, height = 900, at, cold = false } = {}) => {
+export const openTab = async ({ width = 1440, height = 900, at, cold = false, onFrame } = {}) => {
   const socket = new WebSocket(process.env.CDP_URL);
   await new Promise((resolve) => (socket.onopen = resolve));
   const waiting = new Map();
@@ -45,6 +45,10 @@ export const openTab = async ({ width = 1440, height = 900, at, cold = false } =
       problems.add(params.exceptionDetails.exception?.description?.slice(0, 300));
     if (method === 'Runtime.consoleAPICalled' && params.type === 'error')
       problems.add(params.args.map(({ value, description }) => value ?? description).join(' '));
+    if (method === 'Page.screencastFrame') {
+      onFrame?.(params);
+      void send('Page.screencastFrameAck', { sessionId: params.sessionId });
+    }
     waiting.get(id)?.(result ?? error);
     waiting.delete(id);
   };

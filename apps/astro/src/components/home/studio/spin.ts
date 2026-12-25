@@ -13,7 +13,9 @@ import { clamp, lightLevel, readyFaces, type Card } from './things/paper';
 import { albumTurns, photoAlbum, type PhotoAlbum } from './things/photo-album';
 import { projectScreen, type ProjectScreen } from './things/project-screen';
 import { showLights, type ShowLights } from './things/show-lights';
-import { letters } from './things/letters';
+import { letters, pageNames } from './things/letters';
+import { places } from './things/letter-spots';
+import { roomActs } from './things/acts';
 import { ticketBox, type TicketBox } from './things/ticket-box';
 import { windowView } from './things/window-view';
 import type { World } from './world';
@@ -62,40 +64,13 @@ type Hit = { cursor: boolean; over?: number; thumb?: number; press?: () => void 
 
 const linger = 2.6;
 const latestEvery = 30;
-const places: Partial<Record<NonNullable<Target['model']>, string>> = {
-  heroProjects: 'projects',
-  heroNow: 'projects',
-  heroNotes: 'notes',
-  heroHobbies: 'hobbies',
-  heroEvents: 'events',
-  heroPhotos: 'hobbies/photography'
-};
-
 export const spin = (site: Site) => {
   const { world, camera, canvas, locale, words, mobile, signal, enabled, go, redraw } = site;
   const { scene, room } = world;
   const table = turntable();
   const hand = hands(scene, camera);
-  const title = letters(
-    {
-      heroHome: site.names.home,
-      heroProjects: site.names.projects,
-      heroNotes: site.names.notes,
-      heroHobbies: site.names.hobbies,
-      heroPhotos: site.names.photos,
-      heroAbout: site.names.about,
-      heroContact: site.names.contact,
-      heroTags: site.names.tags
-    },
-    {
-      heroProjects: site.names.openProjects,
-      heroNotes: site.names.openNotes,
-      heroHobbies: site.names.openHobbies,
-      heroPhotos: site.names.openPhotos,
-      heroEvents: site.names.openEvents
-    },
-    site.redraw
-  );
+  const title = letters(...pageNames(site.names), site.redraw);
+  const acts = roomActs(room);
   const street = windowView(() => world.night, site.redraw);
   const floor = ground();
   room.add(title.root, street.mesh, floor);
@@ -123,6 +98,7 @@ export const spin = (site: Site) => {
 
   const lift = (card: Card) => {
     if (signal.aborted) return;
+    heldAt = act;
     hand.lift(card);
     redraw();
   };
@@ -138,6 +114,11 @@ export const spin = (site: Site) => {
   let home = true;
   let anywhere = false;
   let here: Target['model'];
+  let playing = false;
+  let act = 0;
+  let step = 0;
+  let heldAt = 0;
+  let theme: keyof typeof stopOf | undefined;
   const find = (): Hit | undefined => {
     if (!home && !anywhere) return;
     ray.setFromCamera(pointer, camera);
@@ -145,18 +126,18 @@ export const spin = (site: Site) => {
       const glyph = title.under(ray);
       return glyph && { cursor: true, press: () => title.press(glyph) };
     }
-    if (!home) {
-      const path = here && places[here];
-      return path && ray.intersectObject(title.root, true).length
-        ? { cursor: true, press: page(path) }
-        : undefined;
-    }
+    const path = here && places[here];
+    if (!home && path && ray.intersectObject(title.root, true).length)
+      return { cursor: true, press: page(path) };
+    if (!home && !(playing && theme)) return;
     const { open } = hand;
     if (open)
       return hand.touches(ray)
         ? { cursor: true, press: () => go(open.href, open.away) }
         : { cursor: false, press: hand.drop };
-    const stop = Math.round(table.place);
+    const stop = home ? Math.round(table.place) : stopOf[theme!];
+    const spot = !home && theme === 'projects' ? laptop?.find(ray) : undefined;
+    if (spot) return { cursor: true, press: () => go(spot.href, spot.away) };
     if (stop === stopOf.projects) {
       if (!screen) return missing('projects');
       const shown = screen;
@@ -365,6 +346,7 @@ export const spin = (site: Site) => {
       })
     ]);
     built = true;
+    acts.ready();
     redraw();
     if (document.querySelector('[data-room-corners]'))
       await title.prepare((group) => ready(group, scene));
@@ -380,11 +362,17 @@ export const spin = (site: Site) => {
   return {
     table,
     build,
+    get hush() {
+      return acts.hush;
+    },
     get resting() {
       return resting && table.steady;
     },
     update(delta: number, target: Target, reduced: boolean, outside: boolean) {
       const scene = target.scene ?? target.model;
+      playing = target.act !== undefined;
+      act = playing ? table.act : 0;
+      theme = scene && scene in stopOf ? (scene as keyof typeof stopOf) : undefined;
       home = !target.model;
       anywhere = Boolean(target.fixed || target.live);
       here = target.model;
@@ -398,16 +386,36 @@ export const spin = (site: Site) => {
           ? 0
           : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (1.65 / (albumTurns - 1))))
         : scene === 'photos'
-          ? 3
+          ? playing
+            ? Math.ceil(clamp((act - 0.18) / 0.76, 0, 1) * (albumTurns - 1))
+            : 3
           : 0;
       const filed = home
         ? clamp((heading - stopOf.events - 0.14) / 0.74, 0, 1)
         : Number(scene === 'events');
       const albumAway = home && !table.leaping && Math.abs(album - 1.2) > 2.8;
-      if (hand.open && (Math.abs(goal - place) > 0.12 || !outside || !home)) hand.drop();
+      const moved = home
+        ? Math.abs(goal - place) > 0.12
+        : !playing || Math.abs(act - heldAt) > 0.05;
+      if (hand.open && (moved || !outside)) hand.drop();
       if (heading > 0.3 || scene === 'projects') void screen?.load();
       if ((home && Math.abs(album - 1) < 2.6) || scene === 'photos') photos?.ask();
       let moving = false;
+      const turned =
+        playing && scene === 'projects' ? Math.floor(clamp((act - 0.2) * 10, 0, 7.9)) : 0;
+      if (turned !== step && !table.leaping) {
+        if (playing && scene === 'projects') {
+          screen?.turn(turned - step);
+          screen?.prepare();
+        }
+        waited = 0;
+        step = turned;
+      }
+      if (!outside) acts.rest();
+      else if (acts.update(playing ? scene : undefined, act, clock, delta, reduced)) {
+        moving = true;
+        site.shade();
+      }
       if (
         outside &&
         (home || anywhere) &&
@@ -438,9 +446,9 @@ export const spin = (site: Site) => {
       clock += delta;
       street.show(outside && table.reach < 8.6 && Boolean(target.model?.startsWith('hero')));
       if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
-      title.stand(camera.aspect < 1.05);
+      title.stand(camera.aspect < 1.05, here === 'heroHome' ? act : 0);
       const arrived = !table.travelling && table.page === target.page;
-      const settled = reduced || arrived || target.model === 'heroHome';
+      const settled = reduced || arrived || playing;
       const named = outside && settled ? target.model : undefined;
       if (title.update(named, clock, delta, reduced, Boolean(target.fixed), outside)) site.shade();
       floor.visible = title.grounded;
@@ -449,12 +457,16 @@ export const spin = (site: Site) => {
         lights.group.visible = showing;
         ray.setFromCamera(pointer, camera);
         const month = showing && mouse ? lights.under(ray) : -1;
-        if (lights.update(showing, month, delta, reduced)) moving = true;
+        const years = playing ? clamp((act - 0.16) / 0.76, 0, 1) : undefined;
+        if (lights.update(showing, month, delta, reduced, years)) moving = true;
       }
       const atLaptop =
         !outside ||
-        (home ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45) : scene === 'projects');
-      if (laptop?.update(atLaptop, atLaptop || anywhere, delta, reduced)) moving = true;
+        (home
+          ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45)
+          : scene === 'projects' && (!playing || act > 0.25));
+      if (laptop?.update(atLaptop, atLaptop || (anywhere && !playing), delta, reduced))
+        moving = true;
       if (atLaptop && latest) {
         sinceLatest += delta;
         if (sinceLatest > latestEvery) {
@@ -462,8 +474,9 @@ export const spin = (site: Site) => {
           void latest().then((now) => now && laptop?.refresh(now));
         }
       }
-      const open = home ? clamp((place - stopOf.notes + 0.6) / 0.9, 0, 1) : 0;
-      if (shelf?.update(open, outside ? over : -1, delta, reduced)) {
+      const reading = playing && scene === 'notes' ? clamp((act - 0.2) / 0.78, 0, 1) : 0;
+      const open = home ? clamp((place - stopOf.notes + 0.6) / 0.9, 0, 1) : reading;
+      if (shelf?.update(open, outside ? over : -1, delta, reduced, playing ? 0.17 : undefined)) {
         moving = true;
         site.shade();
       }

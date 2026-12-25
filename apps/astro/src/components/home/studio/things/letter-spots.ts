@@ -30,3 +30,12 @@ export const middleOf = (model: Model): [number, number] | undefined => {
   const half = spot.wide / 2;
   return [spot.at[0] + Math.cos(spot.turn) * half, spot.at[2] - Math.sin(spot.turn) * half];
 };
+
+export const places: Partial<Record<Model, string>> = {
+  heroProjects: 'projects',
+  heroNow: 'projects',
+  heroNotes: 'notes',
+  heroHobbies: 'hobbies',
+  heroEvents: 'events',
+  heroPhotos: 'hobbies/photography'
+};

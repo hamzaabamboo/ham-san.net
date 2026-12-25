@@ -157,6 +157,10 @@ export const createDiorama = async (
     (o): o is THREE.DirectionalLight => o instanceof THREE.DirectionalLight
   )!;
   const lamps = scene.children.filter((o): o is THREE.PointLight => o instanceof THREE.PointLight);
+  const others = scene.children.filter(
+    (o): o is THREE.Light =>
+      o instanceof THREE.Light && o !== key && !(o instanceof THREE.PointLight)
+  );
   const reach = key.shadow.camera;
   const narrow = {
     left: reach.left,
@@ -166,7 +170,7 @@ export const createDiorama = async (
     far: reach.far
   };
   let backdrop: THREE.Scene['background'] = null;
-  let levels = { key: 0, lamps: [0], air: 0 };
+  let levels = { key: 0, lamps: [0], others: [0], air: 0 };
 
   const aimShadow = (area: typeof narrow) => {
     Object.assign(reach, area);
@@ -191,6 +195,7 @@ export const createDiorama = async (
         levels = {
           key: key.intensity,
           lamps: lamps.map(({ intensity }) => intensity),
+          others: others.map(({ intensity }) => intensity),
           air: scene.environmentIntensity
         };
         aimShadow({ left: -5.2, right: 5.2, bottom: -4.4, top: 4.4, far: 18 });
@@ -202,6 +207,7 @@ export const createDiorama = async (
       key.intensity = levels.key;
       scene.environmentIntensity = levels.air;
       lamps.forEach((lamp, index) => (lamp.intensity = levels.lamps[index]));
+      others.forEach((light, index) => (light.intensity = levels.others[index]));
       hung.forEach(({ object, at, size }) => {
         object.visible = true;
         object.position.copy(at);
@@ -214,7 +220,7 @@ export const createDiorama = async (
       });
       aimShadow(narrow);
     },
-    turn(yaw: number) {
+    turn(yaw: number, hush = 0) {
       if (!shown) return;
       if (!world.arriving) gather();
       const wall: Record<Wall, number> = {
@@ -243,10 +249,12 @@ export const createDiorama = async (
         object.scale.copy(size).multiplyScalar(Math.max(0.0001, scale));
         object.position.copy(at).sub(pivot).multiplyScalar(scale).add(pivot);
       }
-      key.intensity = levels.key * (world.night ? 1 : 0.62) * (1 - 0.4 * wall.door);
-      scene.environmentIntensity = world.night ? 0.5 : 0.92;
+      const lit = 1 - 0.9 * hush;
+      key.intensity = levels.key * (world.night ? 1 : 0.62) * (1 - 0.4 * wall.door) * lit;
+      scene.environmentIntensity = (world.night ? 0.5 : 0.92) * lit;
+      others.forEach((light, index) => (light.intensity = levels.others[index] * lit));
       lamps.forEach(
-        (lamp, index) => (lamp.intensity = levels.lamps[index] * (world.night ? 2.1 : 1))
+        (lamp, index) => (lamp.intensity = levels.lamps[index] * (world.night ? 2.1 : 1) * lit)
       );
       const now = `${Object.values(wall).map((up) => up.toFixed(2))} ${hung.length}`;
       if (now !== before) renderer.shadowMap.needsUpdate = true;
