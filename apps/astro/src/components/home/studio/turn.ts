@@ -94,20 +94,23 @@ export const models = {
   back: fitted(308, 24),
   heroHome: { yaw: -52, pitch: 27, reach: 14.6, aim: [0.92, 0.86, -0.05], middle: [0.53, 0.36] },
   closeHome: { yaw: -38, pitch: 19, reach: 9.6, aim: [1.15, 0.8, -0.35], middle: [0.5, 0.4] },
-  closeHobbies: hero(-56, [1.99, 0.44, -0.47], 1.12, 25),
+  closeFloor: hero(-40, [1.42, 0.45, -1.3], 1.24, 10),
+  closeCards: hero(-60, [1.92, 0.4, -0.54], 0.58, 24),
+  closePen: hero(-54, [1.94, 0.402, -0.39], 0.5, 18),
+  closeKendama: hero(-54, [2.2, 0.485, -0.47], 0.62, 9),
   closeNotes: hero(-58, [2.9, 1.2, -1.24], 1.02, 13),
   closeEvents: hero(-91, [3.2, 1.53, 1.09], 1.16, 3),
   closePhotos: hero(181, [albumSpot(true).x, 0.03, albumSpot(true).z], 0.72, 50),
   closeProjects: hero(76, [-1.55, 1.08, -0.74], 1.3, 8),
   heroProjects: hero(64, [-1.55, 1.26, 0.06], 3.7, 8),
   heroNow: hero(66, [-1.45, 0.92, -0.62], 1.4, 14),
-  heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),
-  heroHobbies: hero(-50, [1.86, 0.74, -0.9], 2.95, 17),
+  heroNotes: hero(-40, [2.2, 1.26, -1.45], 2.8, 8),
+  heroHobbies: hero(-54, [1.72, 0.37, -0.95], 3.1, 16),
   heroEvents: hero(-97, [3.05, 1.36, 0.36], 2.6, 8),
   heroPhotos: hero(187, [1.32, 0.36, 1.36], 2.85, 24),
-  heroAbout: hero(-15, [-0.12, 1.12, -1.3], 3.3, 9),
+  heroAbout: hero(-24, [0.14, 0.34, -0.9], 2.8, 16),
   heroContact: hero(57, [-1.5, 1.06, 0.27], 2.55, 13),
-  heroTags: hero(-78, [1.8, 0.86, 0.02], 3.5, 9),
+  heroTags: hero(-78, [1.9, 0.24, 0], 2.8, 22),
   heroScreen: hero(76, [-1.66, 1.15, -0.84], 1.15, 5),
   heroPage: hero(-52, [1.95, 0.38, -0.75], 0.95, 38),
   heroCamera: hero(168, [0.45, 0.84, 1.62], 1.05, 14),
@@ -128,13 +131,16 @@ export type Model = keyof typeof models;
 const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: number }>> = {
   heroProjects: { aim: [-1.79, 0.98, 0.38], back: 1.12 },
   heroNotes: { height: 1.06 },
-  heroHobbies: { height: 0.74 },
+  heroHobbies: { height: 0.36, back: 0.82 },
   heroEvents: { aim: [3.05, 1.3, 0.88] },
   heroPhotos: { aim: [1.28, 0.46, 1.4], back: 1.14 },
-  heroAbout: { height: 1.12 },
+  heroAbout: { height: 0.42 },
   heroContact: { aim: [-1.79, 1, 0.42], back: 1.34 },
-  heroTags: { height: 0.8 },
-  closeHobbies: { back: 1.45 },
+  heroTags: { height: 0.4 },
+  closeFloor: { back: 1.75 },
+  closeCards: { back: 1.35 },
+  closePen: { back: 1.3 },
+  closeKendama: { back: 1.35 },
   closeNotes: { back: 1.3 },
   closeEvents: { back: 1.75 },
   closePhotos: { aim: [albumSpot(false).x, 0.03, albumSpot(false).z], back: 1.5 },
@@ -142,8 +148,8 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
 };
 const tall: Partial<Record<Model, Angle>> = {
   heroProjects: hero(92, [-1.6, 0.64, 0.8], 4.1, 14),
-  heroHobbies: hero(-50, [1.52, 0.74, -1.08], 3.5, 18),
-  heroNotes: hero(-58, [1.38, 0.9, -1.02], 3.5, 14),
+  heroHobbies: hero(-46, [0.98, 0.62, -1], 3.7, 16),
+  heroNotes: hero(-42, [2.1, 1.05, -1.7], 3.1, 9),
   heroEvents: hero(-93, [3.05, 1.12, 1.05], 2.7, 10),
   heroPhotos: hero(183, [1.4, 0.46, 1.4], 4.7, 28)
 };
@@ -162,7 +168,10 @@ export type Target = {
   live?: boolean;
   look?: [number, number];
   act?: number;
-  close?: Model;
+  close?: Model[];
+  near?: number;
+  push?: number;
+  before?: { model: Model; close: Model[]; near: number; share: number; box: Box };
 };
 
 export const modelView = (model: Model, box: Box, width: number, height: number): View => {
@@ -232,8 +241,32 @@ const blend = (a: View, b: View, t: number, direct = false, flat = false): View 
   };
 };
 
-const nearer = (model: Model, act: number) =>
-  model === 'heroHome' ? act : smootherstep(act, 0.16, 0.7);
+export const opening = 0.14;
+const along = (
+  {
+    model,
+    close = [],
+    near = 0,
+    push = 1,
+    box
+  }: Pick<Target, 'close' | 'near' | 'push' | 'box'> & {
+    model: Model;
+  },
+  width: number,
+  height: number
+): View => {
+  const wide = modelView(model, box, width, height);
+  if (!close.length || !push || !near) return wide;
+  const at = (i: number) => (i < 0 ? wide : modelView(close[i], box, width, height));
+  if (close.length === 1) {
+    const share = model === 'heroHome' ? near : smootherstep(near, 0.16, 0.7);
+    return blend(wide, at(0), share * push, true, true);
+  }
+  const reached = Math.max(0, (near - opening) / (1 - opening)) * close.length;
+  const next = Math.min(close.length - 1, Math.floor(reached));
+  const share = smootherstep(reached - next, 0, 0.55);
+  return blend(wide, blend(at(next - 1), at(next), share, true, true), push, true, true);
+};
 
 const cruise = 2.4;
 const pageTrip = 1.2;
@@ -253,7 +286,7 @@ export const turntable = () => {
   const gaze = new THREE.Vector2();
   let steady = false;
   let travelling = false;
-  let acted = 0;
+  let walked = '';
   const at = (where: number) => {
     const index = Math.min(last - 1, Math.floor(where));
     return blend(stops[index], stops[index + 1], smootherstep(where - index, 0.14, 0.9));
@@ -284,9 +317,6 @@ export const turntable = () => {
     get travelling() {
       return travelling;
     },
-    get act() {
-      return acted;
-    },
     get steady() {
       return steady;
     },
@@ -304,14 +334,14 @@ export const turntable = () => {
       return now ? degToRad(now.yaw) + lean.x * 0.07 : degToRad(models.front.yaw);
     },
     pose(
-      { page: next, box, stop = 0, model, look, act = 0, close }: Target,
+      { page: next, box, stop = 0, model, look, close, near = 0, push = 1, before }: Target,
       delta: number,
       reduced: boolean,
       pointer: THREE.Vector2,
       width: number,
       height: number
     ): Shot {
-      const before = place;
+      const wasAt = place;
       const size = [width, height, box.x, box.y, box.side].join();
       if (size !== measured && !model) stops = views(width, height, box);
       if (next !== page) {
@@ -327,14 +357,17 @@ export const turntable = () => {
         lean.lerp(pointer, 1 - Math.exp(-4 * delta));
         if (!model) follow(stop, delta);
       }
-      const lag = act - acted;
-      acted =
-        next !== page || reduced || Math.abs(lag) < 0.0004
-          ? act
-          : acted + lag * (1 - Math.exp(-7 * delta));
       now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
-      if (model && close && !reduced)
-        now = blend(now, modelView(close, box, width, height), nearer(model, acted), true, true);
+      if (model && close && !reduced) {
+        now = along({ model, close, near, push, box }, width, height);
+        if (before) {
+          const start = along({ ...before, push }, width, height);
+          now = blend(start, now, smootherstep(before.share, 0, 1), true);
+        }
+      }
+      const spot = [near, push, before?.share].join();
+      const still = spot === walked;
+      walked = spot;
       if (leap) {
         leap.t = Math.min(1, leap.t + delta / leap.trip);
         now = blend(leap.from, now, smootherstep(leap.t, 0, 1), true);
@@ -343,10 +376,10 @@ export const turntable = () => {
       gaze.lerp(turnedTo.set(...(look ?? [0, 0])), reduced ? 1 : 1 - Math.exp(-5 * delta));
       if (look || gaze.lengthSq() > 1e-6)
         now = { ...now, yaw: now.yaw + gaze.x, pitch: now.pitch + gaze.y };
-      travelling = Boolean(leap) || next !== page || size !== measured || place !== before;
+      travelling = Boolean(leap) || next !== page || size !== measured || place !== wasAt;
       steady =
         !travelling &&
-        acted === act &&
+        still &&
         gaze.distanceToSquared(turnedTo) < 1e-4 &&
         (reduced || lean.distanceToSquared(pointer) < 1e-6);
       page = next;

@@ -271,9 +271,11 @@ export const spin = (site: Site) => {
       home.add(group);
       redraw();
     };
-    const named = hobbyLabels(locale, words.allHobbies, mobile);
+    const cornered = Boolean(document.querySelector('[data-room-corners]'));
+    const named = hobbyLabels(locale, words.allHobbies, mobile, cornered);
     await place(named.group, room);
     labels = named;
+    if (cornered) await place(acts.build(), room);
     await Promise.all([
       inTurn(feed.projects, async (projects) => {
         if (!projects.length) return;
@@ -347,10 +349,8 @@ export const spin = (site: Site) => {
       })
     ]);
     built = true;
-    acts.ready();
     redraw();
-    if (document.querySelector('[data-room-corners]'))
-      await title.prepare((group) => ready(group, scene));
+    if (cornered) await title.prepare((group) => ready(group, scene));
   };
 
   const pointed = (place: number) => {
@@ -372,7 +372,7 @@ export const spin = (site: Site) => {
     update(delta: number, target: Target, reduced: boolean, outside: boolean) {
       const scene = target.scene ?? target.model;
       playing = target.act !== undefined;
-      act = playing ? table.act : 0;
+      act = target.act ?? 0;
       theme = scene && scene in stopOf ? (scene as keyof typeof stopOf) : undefined;
       home = !target.model;
       anywhere = Boolean(target.fixed || target.live);
@@ -448,11 +448,11 @@ export const spin = (site: Site) => {
       clock += delta;
       street.show(outside && table.reach < 8.6 && Boolean(target.model?.startsWith('hero')));
       if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
-      title.stand(camera.aspect < 1.05, here === 'heroHome' ? act : 0);
+      title.stand(camera.aspect < 1.05, act);
       const arrived = !table.travelling && table.page === target.page;
       const settled = reduced || arrived || playing;
       const named = outside && settled ? target.model : undefined;
-      if (title.update(named, clock, delta, reduced, Boolean(target.fixed), outside)) site.shade();
+      if (title.update(named, delta, reduced, Boolean(target.fixed), outside)) site.shade();
       floor.visible = title.grounded;
       const showing = outside && target.scene === 'events';
       if (lights) {

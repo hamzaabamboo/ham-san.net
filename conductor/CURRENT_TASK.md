@@ -14,7 +14,7 @@
 - 次の一手：所有者が候補を選ぶ。作業用チェックアウト `../ham-san.net-bump` とポート4392のプレビューはそのために残してある。`night-shift` は push 済み、CI成功、本番未公開。
 - One place の追加調整：写真ページは開いたアルバムと機材棚を写す。タグは独自の構図。スマホは各ページの主役が入る構図（`turn.ts` の `narrow`）。部屋の文字と同じ見出しは画面上で省き、3Dが使えないとき（`data-room-broken`）は戻す（`PageMasthead.astro`）。昼の窓外は横に広げた街並み（`window-view.ts`）。ダーツ棚は奥から見るとき一式で畳む（`diorama.ts` の `onDartRack`）。
 - 2026-12-25 朝の訂正：プレビューの初期表示が公開版（Now）のままで、One place の最初の画面も公開版と同じだった。プレビューは One place で開くようにし（`keptFlow`）、最初の画面を専用に作り直した：部屋全体のアイソメは維持、床沿いに寝かせた立体の「Ham」（`letter-spots.ts` の `heroHome`、押すと鍵盤のように沈む）、地面と実際の影（`things/ground.ts`）、紹介文は左上。
-- One place のスクロール：カメラは引きの構図（`hero*`）から寄りの構図（`close*`、`turn.ts`）へスクロール量で近づき、角ごとに物が動く。ホーム：文字が鍵盤のように沈む。趣味：ダーツが飛び、キューブ・ペン・けん玉・ヨーヨー・カードが順に跳ねる（`things/acts.ts`）。ノート：本が順に出る。参戦：部屋の照明が落ち、年が進むにつれペンライトが点く（`diorama.turn` の `hush`）。写真：アルバムがめくれる。制作：モニターの作品が替わる。章の長さは `room-flows.ts` の `stretch`。録画は `tools/room-harness/browser/run.sh film <URL> <出力先> <秒>`。
+- One place のスクロール：`room-path.ts` がスクロール位置を速度制限つきで追いかけ、速く送っても角を飛ばさず順に見せる（点の選択と End/Home は直行）。カメラは引き（`hero*`）から寄り（`close*`）へ。趣味は寄り4か所で芸をする：お手玉と縄跳び（`things/floor-tricks.ts`、黄色いぬいぐるみが跳ぶ）、カード返しとキューブ、ペンとヨーヨー、けん玉とバリソンコーム（`comb.ts`、実寸は市販品の開22cm・閉13cm、色は仮で所有者の写真待ち）。参戦は照明が落ち年が進む。写真はアルバム、制作はモニターが替わる。各ページ名は吊らずに床・窓台・壁に立つ青い側面の立体（`letter-spots.ts`）。最後の画面は部屋全体をヘッダーとフッターの間に収める（`aboveFooter`）。録画は `tools/room-harness/browser/run.sh film <URL> <出力先> <秒>`。
 - 選ばれた後に必要：候補の仕組みを本実装へ整理、3Dを読まない端末用の静止画の撮り直し、`docs/design/pages/*` の更新、第三者レビュー、公開。
 ## 公開済み 2026-12-25 03:29（`main` 08114e6）
 - 版を全て更新：Node 26、Bun 1.5、Astro 7.5、React 19.3（CMSは18）、Strapi 5.68、three.js 0.186（0.187以降は反射光の形式が変わり重くなるため据え置き）、TypeScript 6（7は未対応の道具待ち）。Svelte・Nx・Lerna・Jestは撤去し、最終形は `svelte-final` に保存。

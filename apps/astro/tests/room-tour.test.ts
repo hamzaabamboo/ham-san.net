@@ -7,6 +7,7 @@ import {
   turntable,
   type Target
 } from '../src/components/home/studio/turn';
+import { roomPath } from '../src/components/home/room-path';
 import { homeStops, roomModelNames, roomStops } from '../src/utils/corners';
 import { hobbyObjects } from '../src/utils/hobby-object';
 
@@ -76,25 +77,66 @@ describe('the room in a page header', () => {
 });
 
 describe('a corner that follows the scroll', () => {
-  const corner = { page: 'home', box, model: 'heroNotes', close: 'closeNotes' } as const;
+  const corner = { page: 'home', box, model: 'heroNotes' as const, close: ['closeNotes' as const] };
 
   test('comes closer with the scroll and goes back the same way', () => {
     const table = turntable();
-    const reachAt = (act: number) => {
-      for (let i = 0; i < 180; i++) pose(table, { ...corner, act }, 1 / 60);
+    const reachAt = (near: number) => {
+      pose(table, { ...corner, near }, 1 / 60);
       return table.reach;
     };
     const wide = reachAt(0);
-    const near = reachAt(1);
-    expect(near).toBeLessThan(wide / 2);
+    expect(reachAt(1)).toBeLessThan(wide / 2);
     expect(reachAt(0)).toBeCloseTo(wide);
   });
 
   test('costs nothing while the scroll rests', () => {
     const table = turntable();
-    for (let i = 0; i < 180; i++) pose(table, { ...corner, act: 0.5 }, 1 / 60);
-    expect(table.leaping).toBe(false);
+    for (let i = 0; i < 3; i++) pose(table, { ...corner, near: 0.5 }, 1 / 60);
     expect(table.steady).toBe(true);
+    pose(table, { ...corner, near: 0.6 }, 1 / 60);
+    expect(table.steady).toBe(false);
+  });
+});
+
+describe('the way through the room', () => {
+  const stop = { model: 'heroNotes' as const, close: [], stretch: 1.5, lasts: 3 };
+  const started = () => {
+    const path = roomPath(Array.from({ length: 6 }, () => stop));
+    let now = 1000;
+    const run = (seconds: number) =>
+      Array.from({ length: Math.round(seconds * 60) }, () => path.read((now += 1000 / 60), false));
+    path.scroll(0);
+    run(1);
+    return { path, run };
+  };
+  const flick = ({ path, run }: ReturnType<typeof started>, to: number) => {
+    const frames = [];
+    for (let i = 1; i <= 20; i++) {
+      path.scroll((path.topOf(to) * i) / 20);
+      frames.push(...run(0.05));
+    }
+    return [...frames, ...run(9)];
+  };
+
+  test('shows every place in order after a hard flick, each long enough to see', () => {
+    const frames = flick(started(), 4).map(({ at }) => at);
+    expect(frames.filter((at, i) => at !== frames[i - 1])).toEqual([0, 1, 2, 3, 4]);
+    for (const place of [1, 2, 3])
+      expect(frames.filter((at) => at === place).length / 60).toBeGreaterThan(0.6);
+  });
+
+  test('goes straight to a place that was asked for', () => {
+    const { path, run } = started();
+    path.scroll(1);
+    path.hop();
+    expect(run(0.05).at(-1)!.at).toBe(5);
+  });
+
+  test('follows the scroll exactly when motion is off', () => {
+    const { path } = started();
+    path.scroll(path.topOf(3));
+    expect(path.read(9000, true).at).toBe(3);
   });
 });
 

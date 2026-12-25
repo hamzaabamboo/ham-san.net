@@ -9,6 +9,7 @@ type Spot = {
   turn: number;
   flat: boolean;
   size?: number;
+  stands?: boolean;
 };
 const facing = -Math.PI / 3;
 const top = 0.3612;
@@ -22,19 +23,39 @@ const spots: Spot[] = [
   { id: 'juggling', at: [0.92, 0.094, -1.478], turn: 0, flat: false, size: 2.3 }
 ];
 
-export const hobbyLabels = (locale: string, all: string, mobile: boolean) => {
+const beside: Record<string, [number, number]> = {
+  rubik: [2.022, -0.505],
+  kendama: [2.11, -0.312],
+  yoyo: [1.79, -0.3],
+  penspinning: [1.93, -0.36],
+  cardistry: [1.722, -0.488]
+};
+const upright = { size: 0.0078, turn: -0.98, lean: -0.38 };
+const extra = {
+  en: ['Jump rope', 'Balisong comb'],
+  ja: ['縄跳び', 'バリソンコーム'],
+  th: ['กระโดดเชือก', 'หวีบาลิซอง']
+};
+const standing = (): Spot[] =>
+  spots.map((spot) => {
+    const at = spot.flat && beside[spot.id ?? ''];
+    return at ? { ...spot, at: [at[0], top, at[1]], stands: true } : spot;
+  });
+
+export const hobbyLabels = (locale: string, all: string, mobile: boolean, stands = false) => {
   const names = roomCopy[locale as keyof typeof roomCopy] ?? roomCopy.en;
   const group = new THREE.Group();
   group.name = 'Hobby labels';
   const type = mobile ? 0.0175 : 0.0135;
   const fine = 9000;
-  const label = (words: string, size: number, { id, at, turn, flat }: Spot) => {
+  const label = (words: string, size: number, { id, at, turn, flat, stands }: Spot) => {
     const probe = document.createElement('canvas').getContext('2d')!;
     face(probe, size * fine, 800, 0.02);
     const wide = probe.measureText(words).width / fine + size * 1.3;
     const tall = size * 1.85;
     const shape = new THREE.PlaneGeometry(wide, tall);
-    if (flat) shape.rotateX(-Math.PI / 2);
+    if (stands) shape.rotateX(upright.lean).translate(0, (tall / 2) * Math.cos(upright.lean), 0);
+    else if (flat) shape.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(
       shape,
       plain(
@@ -48,15 +69,25 @@ export const hobbyLabels = (locale: string, all: string, mobile: boolean) => {
       )
     );
     mesh.position.set(...at);
-    mesh.rotation.y = turn;
+    mesh.rotation.y = stands ? upright.turn : turn;
     mesh.receiveShadow = true;
     if (id) mesh.userData.roomTarget = id;
     group.add(mesh);
     return mesh;
   };
-  spots.forEach((spot) =>
-    label(names[spot.id as keyof typeof names] as string, type * (spot.size ?? 1), spot)
+  (stands ? standing() : spots).forEach((spot) =>
+    label(
+      names[spot.id as keyof typeof names] as string,
+      spot.stands ? upright.size : type * (spot.size ?? 1),
+      spot
+    )
   );
+  if (stands) {
+    const [rope, comb] = extra[locale as keyof typeof extra] ?? extra.en;
+    const place = { turn: 0, flat: false, stands: true };
+    label(rope, 0.021, { ...place, at: [1.36, 0.002, -1.02] });
+    label(comb, upright.size, { ...place, at: [2.29, top, -0.52] });
+  }
   const sign = label(all, type * 1.7, {
     at: [1.6435, 0.327, -0.61],
     turn: -Math.PI / 2,

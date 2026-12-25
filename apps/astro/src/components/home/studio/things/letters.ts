@@ -52,7 +52,6 @@ export const pageNames = (names: Record<string, string>) =>
     {
       heroProjects: names.openProjects,
       heroNotes: names.openNotes,
-      heroHobbies: names.openHobbies,
       heroPhotos: names.openPhotos,
       heroEvents: names.openEvents
     }
@@ -70,7 +69,6 @@ export const letters = (
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(0, 1, 0)
   );
-  const thread = new THREE.MeshStandardMaterial({ color: 0xd9cdb8, roughness: 0.9 });
   const made = new Map<Model, { word: THREE.Group; glyphs: THREE.Group[]; plate?: THREE.Mesh }>();
   const root = new THREE.Group();
   root.name = 'Page names';
@@ -95,31 +93,17 @@ export const letters = (
       const holder = new THREE.Group();
       holder.position.x = indent + left * scale;
       const geometry = new THREE.ExtrudeGeometry(shapes, {
-        depth: spot.flat ? 0.15 : spot.ceiling ? 0.13 : 0.1,
+        depth: spot.flat || spot.floor ? 0.16 : 0.12,
         bevelEnabled: true,
         bevelThickness: 0.012,
         bevelSize: 0.005,
         bevelSegments: 2,
         curveSegments: 4
       });
-      const mesh = new THREE.Mesh(geometry, spot.flat ? [ink, edge] : ink);
+      const mesh = new THREE.Mesh(geometry, [ink, edge]);
       mesh.scale.setScalar(scale);
       mesh.castShadow = mesh.receiveShadow = true;
       holder.add(mesh);
-      if (spot.ceiling) {
-        geometry.computeBoundingBox();
-        const { min, max } = geometry.boundingBox!;
-        const long = spot.ceiling - spot.at[1] - max.y * scale;
-        for (const share of [0.28, 0.72]) {
-          const line = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, long, 6), thread);
-          line.position.set(
-            THREE.MathUtils.lerp(min.x, max.x, share) * scale,
-            max.y * scale + long / 2 - 0.01,
-            0.065 * scale
-          );
-          holder.add(line);
-        }
-      }
       word.add(holder);
       return holder;
     });
@@ -128,8 +112,9 @@ export const letters = (
     const words = links[model];
     const tag = words ? sign(words) : undefined;
     if (tag) {
-      const drop = width ? 0.26 * scale + tag.height * 0.75 : 0;
-      tag.plate.position.set(indent + tag.long / 2, -drop, spot.ceiling ? 0.06 : 0.02);
+      const drop = width ? 0.2 * scale + tag.height * 0.75 : 0;
+      if (spot.floor) tag.plate.position.set(indent + tag.long / 2, tag.height / 2, 0.36);
+      else tag.plate.position.set(indent + tag.long / 2, -drop, spot.sign ?? 0.02);
       word.add(tag.plate);
     }
     const entry = { word, glyphs: letterGroups, plate: tag?.plate };
@@ -166,7 +151,6 @@ export const letters = (
     },
     update(
       model: Model | undefined,
-      seconds: number,
       delta: number,
       reduced: boolean,
       signed: boolean,
@@ -193,24 +177,25 @@ export const letters = (
         else pressed.set(glyph, since + delta);
       });
       const done = (reduced || age > count * stagger + pop + 0.1) && !pressed.size;
-      const calm = Math.exp(-age / 1.8);
-      const resting = reduced || age > 9;
       made.forEach(({ word }) => (word.visible = word === active.word));
       active.glyphs.forEach((glyph, i) => {
         const grown = done ? 1 : spring((age - 0.25 - i * stagger) / pop);
         glyph.visible = grown > 0;
-        if (spot.ceiling) {
-          glyph.position.y = (1 - grown) * 0.9;
-          glyph.rotation.y = resting ? 0 : Math.sin(seconds * 1.6 + i * 1.7) * 0.3 * calm;
-        } else if (spot.flat) {
+        if (spot.flat) {
           const since = pressed.get(glyph);
           const struck = THREE.MathUtils.clamp((typed - 0.06 - i * 0.26) / 0.34, 0, 1);
           const pushed = 1 - 0.74 * Math.sin(Math.PI * struck);
           const squash = since === undefined ? pushed : keyed(since / dip);
           glyph.scale.z = Math.max(0.01, grown * squash);
-        } else glyph.scale.set(1, Math.max(0.01, grown), 1);
+        } else {
+          const away = spot.floor
+            ? THREE.MathUtils.smootherstep(typed, 0.09 + i * 0.006, 0.14 + i * 0.006)
+            : 0;
+          glyph.scale.set(1, Math.max(0.01, grown * (1 - away)), 1);
+          glyph.visible &&= away < 1;
+        }
       });
-      if (!done || (spot.ceiling && !resting)) changed();
+      if (!done) changed();
       return !done;
     }
   };
