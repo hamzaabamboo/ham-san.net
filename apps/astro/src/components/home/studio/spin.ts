@@ -402,6 +402,7 @@ export const spin = (site: Site) => {
       if (heading > 0.3 || scene === 'projects') void screen?.load();
       const soon = playing && scene === 'events' && act > 0.35;
       if ((home && Math.abs(album - 1) < 2.6) || scene === 'photos' || soon) photos?.ask();
+      if (soon || (playing && scene === 'photos')) screen?.ahead();
       let moving = false;
       const turned =
         playing && scene === 'projects' ? Math.floor(clamp((act - 0.2) * 10, 0, 7.9)) : 0;

@@ -20,7 +20,8 @@ const [thumbWide, thumbTall] = [54, 35];
 const wide = { x: 44, y: 44, w: 1180, h: 800 };
 const compact = { x: 0, y: 0, w: W, h: 736 };
 const arrow = 290;
-const mostKept = 8;
+const mostKept = 10;
+export const flips = 8;
 const pointerSettles = 110;
 
 type Found = { thumb: number; turn: number; sign: boolean };
@@ -190,6 +191,7 @@ export const projectScreen = (
   mesh.userData.roomTarget = 'projects';
   mesh.position.set(-1.6622, 1.1555, -0.84);
   let asked = false;
+  let early = false;
   const loadThumbs = async () => {
     const waiting = projects.map((_, i) => i);
     const thumbs = strip.getContext('2d')!;
@@ -216,6 +218,11 @@ export const projectScreen = (
       if (!signal.aborted) paint(kept.get(current));
     },
     prepare: () => void request((current + 1) % total),
+    ahead() {
+      if (early) return;
+      early = true;
+      for (let i = 0; i <= flips; i++) void request((current + i) % total);
+    },
     href: () => `/${locale}/projects/${projects[current].slug}`,
     find(ray: THREE.Raycaster): Found | undefined {
       const [hit] = ray.intersectObject(mesh, false);
