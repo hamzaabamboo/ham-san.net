@@ -431,7 +431,7 @@ export const spin = (site: SpinSite) => {
       const away = outside || camera.position.distanceTo(middle) > 3.6;
       const model = away && Boolean(target.model?.startsWith('hero'));
       street.show(model && outside && table.reach < 8.6);
-      sky.show(model && !street.mesh.visible, world.night, clock, table.yaw);
+      sky.show(model && !street.mesh.visible, world.night, clock, camera.position.z > -1.92);
       if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
       title.stand(camera.aspect < 1.05, act);
       const arrived = !table.travelling && table.page === target.page;

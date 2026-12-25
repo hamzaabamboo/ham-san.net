@@ -35,13 +35,7 @@ const onDartRack = ({ name }: THREE.Object3D, { x, z }: THREE.Vector3) =>
   (name.startsWith('Item ') && z < -1.4 && x > 0.45 && x < 1.15);
 export type Wall = 'desk' | 'shelf' | 'window' | 'door';
 
-type Hung = {
-  object: THREE.Object3D;
-  side: Wall;
-  at: THREE.Vector3;
-  size: THREE.Vector3;
-  pivot: THREE.Vector3;
-};
+type Hung = { object: THREE.Object3D; side: Wall };
 
 export const createDiorama = async (
   world: World,
@@ -91,17 +85,11 @@ export const createDiorama = async (
             ? 'shelf'
             : undefined;
     if (!side) return;
-    hung.push({
-      object,
-      side,
-      at: object.position.clone(),
-      size: object.scale.clone(),
-      pivot: new THREE.Vector3(centre.x, box.min.y, centre.z)
-    });
+    hung.push({ object, side });
   };
-  const sheets: { object: THREE.Object3D; side: Wall; y: number; tall: number }[] = [];
+  const sheets: Hung[] = [];
   const fold = (object: THREE.Object3D | undefined, side: Wall) => {
-    if (object) sheets.push({ object, side, y: object.position.y, tall: object.scale.y });
+    if (object) sheets.push({ object, side });
   };
   const adopt = (part: THREE.Object3D) => {
     if (part.userData.unseen) return hide(part);
@@ -208,19 +196,10 @@ export const createDiorama = async (
       scene.environmentIntensity = levels.air;
       lamps.forEach((lamp, index) => (lamp.intensity = levels.lamps[index]));
       others.forEach((light, index) => (light.intensity = levels.others[index]));
-      hung.forEach(({ object, at, size }) => {
-        object.visible = true;
-        object.position.copy(at);
-        object.scale.copy(size);
-      });
-      sheets.forEach(({ object, y, tall }) => {
-        object.visible = true;
-        object.position.y = y;
-        object.scale.y = tall;
-      });
+      for (const { object } of [...sheets, ...hung]) object.visible = true;
       aimShadow(narrow);
     },
-    turn(yaw: number, hush = 0) {
+    turn(yaw: number, eye: THREE.Vector3, hush = 0) {
       if (!shown) return;
       if (!world.arriving) gather();
       const wall: Record<Wall, number> = {
@@ -229,26 +208,23 @@ export const createDiorama = async (
         window: smootherstep(Math.cos(yaw), -0.12, 0.34),
         door: smootherstep(-Math.cos(yaw), -0.12, 0.34)
       };
+      const stands: Record<Wall, boolean> = {
+        desk: eye.x > left,
+        shelf: eye.x < right,
+        window: eye.z > back,
+        door: eye.z < front
+      };
+      const up = (side: Wall) => (stands[side] ? tall : 0) - 0.04;
       const [x0, x1] = [left - lerp(0.035, 0.09, wall.desk), right + lerp(0.035, 0.09, wall.shelf)];
       const [z0, z1] = [
         back - lerp(0.035, 0.13, wall.window),
         front + lerp(0.035, 0.09, wall.door)
       ];
       fill(slab, [x0, x1, -0.17, -0.042, z0, z1]);
-      fill(desk, [left - 0.085, left + 0.015, -0.04, tall * wall.desk - 0.04, z0, z1]);
-      fill(shelf, [right - 0.01, right + 0.09, -0.04, tall * wall.shelf - 0.04, z0, z1]);
-      fill(door, [x0, x1, -0.04, tall * wall.door - 0.04, front - 0.004, front + 0.09]);
-      for (const { object, side, y, tall: full } of sheets) {
-        object.visible = wall[side] > 0.004;
-        object.position.y = y * wall[side];
-        object.scale.y = full * Math.max(0.001, wall[side]);
-      }
-      for (const { object, side, at, size, pivot } of hung) {
-        const scale = smootherstep(wall[side], 0.4, 1);
-        object.visible = scale > 0.01;
-        object.scale.copy(size).multiplyScalar(Math.max(0.0001, scale));
-        object.position.copy(at).sub(pivot).multiplyScalar(scale).add(pivot);
-      }
+      fill(desk, [left - 0.085, left + 0.015, -0.04, up('desk'), z0, z1]);
+      fill(shelf, [right - 0.01, right + 0.09, -0.04, up('shelf'), z0, z1]);
+      fill(door, [x0, x1, -0.04, up('door'), front - 0.004, front + 0.09]);
+      for (const { object, side } of [...sheets, ...hung]) object.visible = stands[side];
       const lit = 1 - 0.9 * hush;
       key.intensity = levels.key * (world.night ? 1 : 0.62) * (1 - 0.4 * wall.door) * lit;
       scene.environmentIntensity = (world.night ? 0.5 : 0.92) * lit;
@@ -256,7 +232,7 @@ export const createDiorama = async (
       lamps.forEach(
         (lamp, index) => (lamp.intensity = levels.lamps[index] * (world.night ? 2.1 : 1) * lit)
       );
-      const now = `${Object.values(wall).map((up) => up.toFixed(2))} ${hung.length}`;
+      const now = `${Object.values(stands)} ${hung.length}`;
       if (now !== before) renderer.shadowMap.needsUpdate = true;
       before = now;
     }

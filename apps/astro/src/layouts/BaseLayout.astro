@@ -19,13 +19,15 @@ const alternateUrl = (code: string) => `${origin}/${code}${localePath}${Astro.ur
 
 const light = daylightAt();
 const localeFonts = localeFontHref(lang);
-const flowScript = `(() => {
+const flowScript = import.meta.env.PUBLIC_ROOM_FREE_VIEW
+  ? `(() => {
   const asked = new URLSearchParams(location.search).get('flow');
   if (asked) sessionStorage.setItem('room-flow', asked);
   const flow = sessionStorage.getItem('room-flow') ?? 'hero';
   document.documentElement.dataset.flow = flow;
   if (flow !== 'now') document.documentElement.dataset.corners = '';
-})();`;
+})();`
+  : `Object.assign(document.documentElement.dataset, { flow: 'hero', corners: '' });`;
 ---
 
 <html lang={lang} class="dark" data-light={light}>
@@ -73,7 +75,7 @@ const flowScript = `(() => {
     }
     <title>{title}</title>
     <slot name="head" />
-    {import.meta.env.PUBLIC_ROOM_FREE_VIEW && <script is:inline set:html={flowScript} />}
+    <script is:inline set:html={flowScript} />
   </head>
   <body>
     <slot />

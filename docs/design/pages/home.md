@@ -6,27 +6,29 @@
 
 ## Purpose
 
-The home page is Ham's room (ADR 0008). It opens on the whole room seen from outside, like a model on a flat orange field with a large "Ham" behind it. Scrolling turns the room one full circle. The content is printed on the real things in it, so nothing floats over the 3D picture.
+The home page is Ham's room (ADR 0008). It opens on the whole room seen from outside, like a model on a flat tangerine field, with "Ham" as big sky-blue letters lying on the ground beside it. Scrolling moves the camera from corner to corner, from a wide view into a close one. The content is on the real things, so nothing floats over the 3D picture.
 
 ## What each stop shows
 
-Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The camera views are in `studio/turn.ts`.
+The stops, their length and their camera views are `heroes` in `room-flows.ts`; the views are in `studio/turn.ts`. `room-path.ts` follows the scroll with a speed limit, so a fast flick still passes every corner. The dots, Home and End go straight there.
 
 | Stop | Things | Content |
 | --- | --- | --- |
-| 0 | the whole room, "Ham", role, "Enter the room", contact | |
-| 1 | the monitor (`things/project-screen.ts`) | every project, with a strip of small pictures to choose from. On touch screens: large text and two arrows |
-| 2 | the laptop on the desk (`things/laptop-screen.ts`) | live numbers: fastest typing, coding hours, GitHub contributions, shows this year, and the song playing now or last |
-| 3 to 5 | a photo album beside the camera (`things/photo-album.ts`, `album-book.ts`, `album-cover.ts`, `album-page.ts`) | recent photo posts, mixed so that people and shows vary, one post per spread. The album leans on the camera shelf, slides flat, opens, and its pages turn with the scroll. The cover and the last page open Hobbies / Photography |
-| 6 | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
-| 7 and 8 | a ticket box under the towels (`things/ticket-box.ts`, `ticket-face.ts`) | one ticket per attended event, filed by year behind tabs. Scrolling flips through them. The front plate and three cards at the back give the total, the next event, the most seen artist and the venues |
-| 9 | the low table (`things/hobby-labels.ts`) | the name of each hobby beside its real object. Clicking one enters the room and starts it |
-| 10 | the dartboard and the shelf under it | darts and juggling, in the same way |
-| 11 | the whole room again | "Enter the room", contact |
+| Start | the whole room, the letters, role, "Enter the room", contact | |
+| Hobbies | floor, cards and cube, pen and yo-yo, kendama and comb (`things/acts.ts`) | each toy performs in the corner being looked at, two at a time |
+| Notes | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
+| Events | the penlights and an LED board (`things/show-lights.ts`) | the lights go down and the years pass, one penlight per month |
+| Photography | the album on the floor (`things/photo-album.ts`) | recent photo posts, one post per spread; the pages turn by themselves |
+| Projects | the monitor (`things/project-screen.ts`) and the laptop | every project, live numbers and the song playing now |
+| End | the whole room again, fitted between header and footer | "Enter the room", contact |
+
+## Life in the room
+
+The room keeps moving when nobody scrolls, but never more than two acts at once (`together` in `things/party.ts`): three plushies cross the letters, one bounces on the beanbag, the cat plays the keyboard. The others bob and turn to the visitor. Nothing moves with motion off. Without input for 25 seconds, and on phones that are not being scrolled, it draws 30 frames a second.
 
 ## Rules for the things
 
-- No text panels over the 3D picture. Words are printed on objects: signs are blue with cream words, tickets and books use the ticket colours, album pages are black card with cream words.
+- No text panels over the 3D picture. Words are printed on objects: signs are sky blue with ink words, tickets and books use the ticket colours, album pages are black card with cream words.
 - The room stays whole. Nothing is taken out of it, enlarged or cut up. Walls between the camera and the room fold down.
 - Photos are never cropped and never cover the walls. A picked-up photo links to its post on X.
 - A photo, book or ticket can be picked up. It flies to the camera and tilts with the pointer. Clicking it again opens its page; clicking elsewhere or Escape puts it back.
@@ -38,7 +40,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 
 ## Camera rules
 
-- The room turns in one direction, and the camera rests at every stop.
+- The camera travels level from corner to corner in one order and never swings over the room.
 - A jump of more than about two stops moves straight to the new view instead of racing past everything between.
 - There are no fades and no cuts.
 - After the last stop the page scrolls on like any other: the room, the words and the buttons move up together and the footer follows below them. The footer never covers them (`--lifted`).
@@ -56,7 +58,7 @@ Scroll positions are the stops in `homeStops` (`src/utils/corners.ts`). The came
 
 ## Start-up
 
-- There is no stand-in picture. The first screen is plain HTML, and the live room opens in the page part by part (`studio/fit-out.ts`): floor and walls first, then the desk side, the shelf side, the soft toys, and last the closet, the balcony and the street. Those are only for someone who walks inside: `diorama.ts` keeps that whole part hidden from outside (`userData.unseen`), because its pieces switch themselves on when they are ready. Each part rises from the floor. The room can be turned from the first part on. Someone who scrolls before that sees "Preparing the room…".
+- The first screen opens on a picture of the real empty room (`src/assets/stills/opening-*.webp`), taken with the same camera, so the live room replaces it without a jump. After changing the shell, the light, the letters or the first view, take it again with `tools/room-harness/browser/run.sh opening`. The live room then opens part by part (`studio/fit-out.ts`): floor and walls first, then the desk side, the shelf side, the soft toys, and last the closet, the balcony and the street. Those are only for someone who walks inside: `diorama.ts` keeps that whole part hidden from outside (`userData.unseen`), because its pieces switch themselves on when they are ready. Each part rises from the floor. The room can be turned from the first part on. Someone who scrolls before that sees "Preparing the room…".
 - Before the first part shows, the builder works in long slices (`pause` in `studio/parts.ts`). After that it works in long slices only while nothing moves, and takes at most 12 ms of a frame otherwise. The things load after it, each from its own feed (`/{locale}/room-things/{projects,photos,events,shelf}.json`), so one slow source never holds up the others.
 - The slow part of a first visit is the graphics driver compiling shaders, and a browser that has seen the room before hides it. Measure with `tools/room-harness/browser/run.sh first-load`. To keep it short, all solid materials share one shader program (`studio/unify.ts`): use `MeshStandardMaterial`, pass new meshes through `unify` or `lens.compile`, and do not add a material type or a map kind for one object.
 - Heavy work after the first picture waits for a quiet moment (`studio/calm.ts`), so it never falls into a scroll or a flight.

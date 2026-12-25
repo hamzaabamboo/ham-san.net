@@ -9,13 +9,13 @@ const flows: Flow[] = ['turns', 'menu', 'hero'];
 const kept = 'room-flow';
 
 export const keptFlow = () => {
+  if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return 'hero';
   const asked = new URLSearchParams(location.search).get('flow');
   if (asked) sessionStorage.setItem(kept, asked);
   return sessionStorage.getItem(kept) ?? 'hero';
 };
 
 export const flowOf = (root: HTMLElement): Flow | undefined => {
-  if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return undefined;
   const wanted = keptFlow();
   const flow = flows.find((name) => name === wanted);
   document.documentElement.dataset.flow = wanted;

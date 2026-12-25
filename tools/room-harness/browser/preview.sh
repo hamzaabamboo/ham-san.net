@@ -8,7 +8,7 @@ heavy=$HOME/.awesome-agent/meta/heavy
 [ -x "$heavy" ] || heavy=
 cd "$app"
 [ -f .env ] && set -a && . ./.env && set +a
-export PUBLIC_ROOM_FREE_VIEW=1 ASTRO_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
+export PUBLIC_ROOM_FREE_VIEW=${FREE_VIEW-1} ASTRO_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1
 $heavy ./node_modules/.bin/astro build >"$copy.log" 2>&1 || { tail -15 "$copy.log"; exit 1; }
 old=$(lsof -tnP -iTCP:"$port" -sTCP:LISTEN || true)
 [ -n "$old" ] && kill $old

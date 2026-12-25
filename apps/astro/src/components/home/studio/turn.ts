@@ -100,7 +100,7 @@ export const models = {
   closeKendama: hero(-54, [2.2, 0.485, -0.47], 0.62, 9),
   closeNotes: hero(-58, [2.9, 1.2, -1.24], 1.02, 13),
   closeEvents: hero(-91, [3.2, 1.53, 1.09], 1.16, 3),
-  closePhotos: hero(181, [albumSpot(true).x, 0.03, albumSpot(true).z], 0.72, 50),
+  closePhotos: hero(181, [albumSpot(true).x, 0.03, albumSpot(true).z], 0.6, 52),
   closeProjects: hero(76, [-1.55, 1.08, -0.74], 1.3, 8),
   heroProjects: hero(64, [-1.55, 1.26, 0.06], 3.7, 8),
   heroNow: hero(66, [-1.45, 0.92, -0.62], 1.4, 14),
@@ -143,7 +143,7 @@ const narrow: Partial<Record<Model, { height?: number; aim?: Triple; back?: numb
   closeKendama: { back: 1.35 },
   closeNotes: { back: 1.3 },
   closeEvents: { back: 1.75 },
-  closePhotos: { aim: [albumSpot(false).x, 0.03, albumSpot(false).z], back: 1.5 },
+  closePhotos: { aim: [albumSpot(false).x, 0.03, albumSpot(false).z], back: 1.4 },
   closeProjects: { aim: [-1.6, 1.08, -0.82], back: 1.5 }
 };
 const tall: Partial<Record<Model, Angle>> = {

@@ -217,7 +217,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       controls?.fan ?? true,
       press
     );
-    diorama?.turn(turning?.table.yaw ?? 0, turning?.hush);
+    diorama?.turn(turning?.table.yaw ?? 0, camera.position, turning?.hush);
     if (!reduced && !dirty && ready && !slow) {
       average = THREE.MathUtils.lerp(average, dt * 1000, 0.07);
       if (now - lastScaleChange > 2000) {
@@ -319,7 +319,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
         .add(new THREE.Vector3(0.75, 0.9, 0));
       camera.lookAt(0.75, 0.9, 0);
       camera.updateMatrixWorld();
-      diorama?.turn(THREE.MathUtils.degToRad(yaw));
+      diorama?.turn(THREE.MathUtils.degToRad(yaw), camera.position);
       lens.prime(scene);
       redraw();
       window.setTimeout(() => rehearse(others), 90);

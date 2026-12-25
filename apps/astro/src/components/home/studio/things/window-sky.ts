@@ -52,10 +52,8 @@ export const windowSky = () => {
   mesh.visible = false;
   return {
     mesh,
-    show(on: boolean, dark: boolean, seconds: number, yaw: number) {
-      const up = THREE.MathUtils.smootherstep(Math.cos(yaw), -0.12, 0.34);
-      mesh.visible = on && up > 0.02;
-      mesh.scale.y = Math.max(0.001, up);
+    show(on: boolean, dark: boolean, seconds: number, front: boolean) {
+      mesh.visible = on && front;
       time.value = seconds;
       night.value = Number(dark);
     }

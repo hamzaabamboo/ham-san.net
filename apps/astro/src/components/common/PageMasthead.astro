@@ -22,8 +22,7 @@ const sayingTheSame: Partial<Record<RoomModelName, string>> = {
   tags: t('common.tags'),
   contact: t('contact.hero-title')
 };
-const inRoom =
-  import.meta.env.PUBLIC_ROOM_FREE_VIEW && !embedded && sayingTheSame[corner] === heading;
+const inRoom = !embedded && sayingTheSame[corner] === heading;
 ---
 
 <header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead>
