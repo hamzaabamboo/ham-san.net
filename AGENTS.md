@@ -79,11 +79,11 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 ## Color System
 
 - Whole-app UI refinement may revise the Atelier styling when it improves the result. Preserve the site's identity and real behavior; the existing palette and chrome are a starting point, not an immutable requirement. Keep any changes coordinated through shared tokens.
-- The palette is `The Builder's Atelier`, defined in `stitch_exports/4878703984446574546/01_design-system.md`.
+- The token names come from `The Builder's Atelier` (`stitch_exports/4878703984446574546/01_design-system.md`); its grayscale and amber values are no longer used.
 - The single source of truth in code is the `--atelier-*` custom property block in `apps/astro/src/index.css`, mirrored as Panda tokens in `apps/astro/src/theme/tokens/atelier.ts`.
 - Components and stylesheets reference `var(--atelier-*)`. Raw hex literals in component or page source are a defect.
 - `@pandacss/no-hardcoded-color` is the guardrail. It is currently `warn` because the remaining `rgba()` washes are not tokenised; raise it to `error` once they are.
-- Surfaces stay grayscale. Amber is the only signal color. Introducing a second hue requires a design-system change first, not a component-local literal.
+- Tangerine is the field on every page and sky blue the second colour; text on sky blue is ink. Roles and values are in `docs/design/README.md`. A new hue is a design-system change first, not a component-local literal.
 
 ## 3Dホームの設計方針
 

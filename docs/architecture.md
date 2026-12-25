@@ -102,6 +102,9 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 
 ## Gotchas
 
+- The room draws every frame while its first view or a corner is on screen, because something in it always moves. Work done at the start of an act shows as a hitch: keep it cached (`standsOn` in `things/letters.ts` works out the landing spots once; doing it with ray casts cost 0.1 s per plushie).
+- To count triangles or reach the running scene from a browser script, set `window.__THREE_DEVTOOLS__ = new EventTarget()` before the page loads and listen for `observe`; `tools/room-harness/browser/opening.mjs` does this.
+- `heading-rank-differential` takes 20 s and has a 60 s limit, and `page-memory` checks timing. Both can fail on an overloaded computer; run those two files again before looking for a cause.
 - Browsers keep whole pages alive for the Back button. `room-runtime.ts` drops its graphics context on `pagehide` and takes it back on `pageshow`; without that every kept page holds over 500 MB.
 - three.js stays on 0.186. From 0.187 the reflection light is a cube of at least 256 px instead of the small strip in `src/assets/room/light-*.bin`; moving on means baking and downloading roughly ten times as much light and filtering it on the visitor's graphics chip.
 - TypeScript stays on 6 until `typescript-eslint` and `@astrojs/check` accept 7.
