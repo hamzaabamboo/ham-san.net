@@ -62,7 +62,10 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
         const tall = 2 * depth * Math.tan(degToRad(camera.fov / 2));
         const wide = tall * camera.aspect * (camera.aspect > 1.05 ? 0.62 : 0.88);
         const h = Math.min(tall * 0.8, (wide * card.height) / card.width);
-        to.set(0, 0, -depth).applyMatrix4(camera.matrixWorld);
+        const { offsetX = 0, offsetY = 0, fullHeight = 1 } = camera.view ?? {};
+        to.set((offsetX / fullHeight) * tall, (-offsetY / fullHeight) * tall, -depth).applyMatrix4(
+          camera.matrixWorld
+        );
         facing
           .copy(camera.quaternion)
           .multiply(tilt.setFromEuler(angle.set(lean.y * 0.32, lean.x * 0.42, 0)));

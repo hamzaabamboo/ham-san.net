@@ -175,7 +175,7 @@ export const roomActs = (room: THREE.Object3D) => {
         moving = true;
       }
       const dark =
-        scene === 'events'
+        scene === 'events' && !reduced
           ? smootherstep(act, 0.14, 0.4) * (1 - 0.55 * smootherstep(act, 0.93, 1))
           : 0;
       const step = reduced ? 1 : 1 - Math.exp(-5 * delta);

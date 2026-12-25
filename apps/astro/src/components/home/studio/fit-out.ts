@@ -227,7 +227,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
       drapes?.draw(curtain);
       fanSpeed = damp(fanSpeed, Number(fan), 2, delta);
       if (!reduced) rotor?.rotateX(fanSpeed * 14 * delta);
-      if (!reduced) pulseBlades?.(seconds);
+      pulseBlades?.(seconds);
       light.tick(seconds);
       outdoors?.tick(seconds);
     },

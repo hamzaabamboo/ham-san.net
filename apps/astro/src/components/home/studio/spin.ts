@@ -98,7 +98,7 @@ export const spin = (site: Site) => {
 
   const lift = (card: Card) => {
     if (signal.aborted) return;
-    heldAt = act;
+    [heldAt, heldIn] = [act, here];
     hand.lift(card);
     redraw();
   };
@@ -118,6 +118,7 @@ export const spin = (site: Site) => {
   let act = 0;
   let step = 0;
   let heldAt = 0;
+  let heldIn: Target['model'];
   let theme: keyof typeof stopOf | undefined;
   const find = (): Hit | undefined => {
     if (!home && !anywhere) return;
@@ -396,10 +397,11 @@ export const spin = (site: Site) => {
       const albumAway = home && !table.leaping && Math.abs(album - 1.2) > 2.8;
       const moved = home
         ? Math.abs(goal - place) > 0.12
-        : !playing || Math.abs(act - heldAt) > 0.05;
+        : !playing || here !== heldIn || Math.abs(act - heldAt) > 0.05;
       if (hand.open && (moved || !outside)) hand.drop();
       if (heading > 0.3 || scene === 'projects') void screen?.load();
-      if ((home && Math.abs(album - 1) < 2.6) || scene === 'photos') photos?.ask();
+      const soon = playing && scene === 'events' && act > 0.35;
+      if ((home && Math.abs(album - 1) < 2.6) || scene === 'photos' || soon) photos?.ask();
       let moving = false;
       const turned =
         playing && scene === 'projects' ? Math.floor(clamp((act - 0.2) * 10, 0, 7.9)) : 0;
