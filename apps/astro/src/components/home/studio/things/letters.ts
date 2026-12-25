@@ -1,18 +1,21 @@
 import * as THREE from 'three';
 import { pause } from '../parts';
 import type { Model } from '../turn';
-import { letterSpots } from './letter-spots';
+import { letterSpots, phoneShift } from './letter-spots';
 import { blue, face, sheet, steady, white } from './paper';
 import { traceWords } from './trace';
 
 const stagger = 0.045;
 const pop = 0.5;
+const dip = 0.8;
 
 const spring = (t: number) => {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   return 1 - Math.exp(-6.5 * t) * Math.cos(9 * t);
 };
+
+const keyed = (t: number) => (t < 0.2 ? 1 - 3.6 * t : 0.28 + 0.72 * spring((t - 0.2) / 0.8));
 
 const sign = (words: string) => {
   const [tall, inset] = [96, 34];
@@ -40,12 +43,20 @@ export const letters = (
   changed: () => void
 ) => {
   const ink = new THREE.MeshStandardMaterial({ color: 0x1a140b, roughness: 0.42 });
+  const edge = new THREE.MeshStandardMaterial({ color: 0x3f6bc4, roughness: 0.6 });
+  const laid = new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 1, 0)
+  );
   const thread = new THREE.MeshStandardMaterial({ color: 0xd9cdb8, roughness: 0.9 });
   const made = new Map<Model, { word: THREE.Group; glyphs: THREE.Group[]; plate?: THREE.Mesh }>();
   const root = new THREE.Group();
   root.name = 'Page names';
   let shown: Model | undefined;
   let age = 0;
+  let upright = false;
+  const pressed = new Map<THREE.Group, number>();
 
   const make = (model: Model) => {
     const spot = letterSpots[model];
@@ -56,19 +67,20 @@ export const letters = (
     const indent = width ? (spot.wide - width * scale) / 2 : 0;
     const word = new THREE.Group();
     word.position.set(...spot.at);
-    word.rotation.y = spot.turn;
+    if (spot.flat) word.quaternion.setFromRotationMatrix(laid);
+    else word.rotation.y = spot.turn;
     const letterGroups = glyphs.map(({ shapes, left }) => {
       const holder = new THREE.Group();
       holder.position.x = indent + left * scale;
       const geometry = new THREE.ExtrudeGeometry(shapes, {
-        depth: spot.ceiling ? 0.13 : 0.1,
+        depth: spot.flat ? 0.15 : spot.ceiling ? 0.13 : 0.1,
         bevelEnabled: true,
         bevelThickness: 0.012,
         bevelSize: 0.005,
         bevelSegments: 2,
         curveSegments: 4
       });
-      const mesh = new THREE.Mesh(geometry, ink);
+      const mesh = new THREE.Mesh(geometry, spot.flat ? [ink, edge] : ink);
       mesh.scale.setScalar(scale);
       mesh.castShadow = mesh.receiveShadow = true;
       holder.add(mesh);
@@ -105,6 +117,21 @@ export const letters = (
 
   return {
     root,
+    get grounded() {
+      return Boolean(made.get('heroHome')?.word.visible);
+    },
+    stand(tall: boolean) {
+      upright = tall;
+    },
+    under(ray: THREE.Raycaster) {
+      return made
+        .get('heroHome')
+        ?.glyphs.find((glyph) => ray.intersectObject(glyph, true).length > 0);
+    },
+    press(glyph: THREE.Group) {
+      pressed.set(glyph, 0);
+      changed();
+    },
     async prepare(ready: (group: THREE.Object3D) => Promise<unknown>) {
       for (const model of Object.keys(names) as Model[]) {
         await pause();
@@ -118,7 +145,8 @@ export const letters = (
       seconds: number,
       delta: number,
       reduced: boolean,
-      signed: boolean
+      signed: boolean,
+      outside: boolean
     ) {
       if (model !== shown) {
         shown = model;
@@ -126,14 +154,21 @@ export const letters = (
       }
       const active = model && (made.get(model) ?? make(model));
       if (!active) {
-        made.forEach(({ word }) => (word.visible = false));
+        made.forEach(({ word }, name) => {
+          word.visible &&= outside && Boolean(letterSpots[name]?.flat);
+        });
         return false;
       }
       const spot = letterSpots[model]!;
       age += delta;
       const count = active.glyphs.length;
       if (active.plate) active.plate.visible = signed;
-      const done = reduced || age > count * stagger + pop + 0.1;
+      if (spot.flat) active.word.position.z = spot.at[2] + (upright ? phoneShift : 0);
+      pressed.forEach((since, glyph) => {
+        if (reduced || since > dip) pressed.delete(glyph);
+        else pressed.set(glyph, since + delta);
+      });
+      const done = (reduced || age > count * stagger + pop + 0.1) && !pressed.size;
       const calm = Math.exp(-age / 1.8);
       const resting = reduced || age > 9;
       made.forEach(({ word }) => (word.visible = word === active.word));
@@ -143,6 +178,10 @@ export const letters = (
         if (spot.ceiling) {
           glyph.position.y = (1 - grown) * 0.9;
           glyph.rotation.y = resting ? 0 : Math.sin(seconds * 1.6 + i * 1.7) * 0.3 * calm;
+        } else if (spot.flat) {
+          const since = pressed.get(glyph);
+          const squash = since === undefined ? 1 : keyed(since / dip);
+          glyph.scale.z = Math.max(0.01, grown * squash);
         } else glyph.scale.set(1, Math.max(0.01, grown), 1);
       });
       if (!done || (spot.ceiling && !resting)) changed();

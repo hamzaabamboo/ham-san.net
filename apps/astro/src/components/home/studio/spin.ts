@@ -4,6 +4,7 @@ import type { RoomEvents, RoomPhoto, RoomProject, RoomShelf } from '~/utils/room
 import type { Compile } from './fit-out';
 import { pause } from './parts';
 import { last, stopOf, turntable, type Target } from './turn';
+import { ground } from './things/ground';
 import { hobbyLabels, type HobbyLabels } from './things/hobby-labels';
 import { hands } from './things/hold';
 import { laptopScreen, type LaptopScreen } from './things/laptop-screen';
@@ -77,6 +78,7 @@ export const spin = (site: Site) => {
   const hand = hands(scene, camera);
   const title = letters(
     {
+      heroHome: site.names.home,
       heroProjects: site.names.projects,
       heroNotes: site.names.notes,
       heroHobbies: site.names.hobbies,
@@ -95,7 +97,8 @@ export const spin = (site: Site) => {
     site.redraw
   );
   const street = windowView(() => world.night, site.redraw);
-  room.add(title.root, street.mesh);
+  const floor = ground();
+  room.add(title.root, street.mesh, floor);
   let clock = 0;
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -138,6 +141,10 @@ export const spin = (site: Site) => {
   const find = (): Hit | undefined => {
     if (!home && !anywhere) return;
     ray.setFromCamera(pointer, camera);
+    if (here === 'heroHome') {
+      const glyph = title.under(ray);
+      return glyph && { cursor: true, press: () => title.press(glyph) };
+    }
     if (!home) {
       const path = here && places[here];
       return path && ray.intersectObject(title.root, true).length
@@ -431,8 +438,12 @@ export const spin = (site: Site) => {
       clock += delta;
       street.show(outside && table.reach < 8.6 && Boolean(target.model?.startsWith('hero')));
       if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
-      const named = outside && (reduced || !table.travelling) ? target.model : undefined;
-      if (title.update(named, clock, delta, reduced, Boolean(target.fixed))) site.shade();
+      title.stand(camera.aspect < 1.05);
+      const arrived = !table.travelling && table.page === target.page;
+      const settled = reduced || arrived || target.model === 'heroHome';
+      const named = outside && settled ? target.model : undefined;
+      if (title.update(named, clock, delta, reduced, Boolean(target.fixed), outside)) site.shade();
+      floor.visible = title.grounded;
       const showing = outside && target.scene === 'events';
       if (lights) {
         lights.group.visible = showing;

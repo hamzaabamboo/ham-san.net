@@ -10,14 +10,13 @@ const kept = 'room-flow';
 export const keptFlow = () => {
   const asked = new URLSearchParams(location.search).get('flow');
   if (asked) sessionStorage.setItem(kept, asked);
-  return sessionStorage.getItem(kept);
+  return sessionStorage.getItem(kept) ?? 'hero';
 };
 
 export const flowOf = (root: HTMLElement): Flow | undefined => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return undefined;
-  const asked = new URLSearchParams(location.search).get('flow');
-  if (asked) sessionStorage.setItem(kept, asked);
-  const flow = flows.find((name) => name === sessionStorage.getItem(kept));
+  const wanted = keptFlow();
+  const flow = flows.find((name) => name === wanted);
   document
     .querySelectorAll<HTMLElement>('[data-flow]')
     .forEach((link) => link.toggleAttribute('aria-current', link.dataset.flow === (flow ?? 'now')));
@@ -40,13 +39,13 @@ const turns: Record<string, Chapter> = {
 };
 
 const heroes: Record<string, Chapter> = {
-  'home-title': { model: 'front' },
+  'home-title': { model: 'heroHome' },
   'home-practice': { model: 'heroHobbies', scene: 'hobbies' },
   'home-notes': { model: 'heroNotes', scene: 'notes' },
   'home-crowd': { model: 'heroEvents', scene: 'events' },
   'home-photos': { model: 'heroPhotos', scene: 'photos' },
   'home-builds': { model: 'heroProjects', scene: 'projects' },
-  'home-outro': { model: 'front' }
+  'home-outro': { model: 'heroHome' }
 };
 const heroOrder = Object.keys(heroes);
 const sharing: Record<string, string> = { 'home-now': 'home-builds', 'home-work': 'home-notes' };
@@ -304,7 +303,7 @@ export const flowPage = (
     target: (): Target => {
       const plan = flow === 'turns' ? turns : heroes;
       const { model, scene } = flow === 'menu' ? turns['home-title'] : plan[current.id];
-      const start = model === 'front';
+      const start = model === 'front' || model === 'heroHome';
       return {
         page: `home ${model}`,
         box: start ? front : aside,

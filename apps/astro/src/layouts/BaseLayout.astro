@@ -22,8 +22,9 @@ const localeFonts = localeFontHref(lang);
 const flowScript = `(() => {
   const asked = new URLSearchParams(location.search).get('flow');
   if (asked) sessionStorage.setItem('room-flow', asked);
-  const flow = sessionStorage.getItem('room-flow');
-  if (flow && flow !== 'now') document.documentElement.dataset.corners = '';
+  const flow = sessionStorage.getItem('room-flow') ?? 'hero';
+  document.documentElement.dataset.flow = flow;
+  if (flow !== 'now') document.documentElement.dataset.corners = '';
 })();`;
 ---
 

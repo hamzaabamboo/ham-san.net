@@ -92,6 +92,7 @@ export const models = {
   shelf: fitted(218, 22),
   wall: fitted(268, 17),
   back: fitted(308, 24),
+  heroHome: { yaw: -52, pitch: 27, reach: 14.6, aim: [0.92, 0.86, -0.05], middle: [0.53, 0.36] },
   heroProjects: hero(64, [-1.55, 1.26, 0.06], 3.7, 8),
   heroNow: hero(66, [-1.45, 0.92, -0.62], 1.4, 14),
   heroNotes: hero(-58, [2.4, 1.32, -1.1], 3.2, 8),

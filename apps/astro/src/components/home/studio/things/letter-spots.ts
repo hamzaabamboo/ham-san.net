@@ -6,11 +6,14 @@ export type Spot = {
   tall: number;
   wide: number;
   ceiling?: number;
+  flat?: boolean;
 };
 
 const quarter = Math.PI / 2;
+export const phoneShift = 1.5;
 
 export const letterSpots: Partial<Record<Model, Spot>> = {
+  heroHome: { at: [-3.16, -0.17, -2.2], turn: 0, tall: 1.6, wide: 3.05, flat: true },
   heroProjects: { at: [-1.79, 1.44, 1.66], turn: quarter, tall: 0.4, wide: 1.36 },
   heroNotes: { at: [0.98, 1.5, -1.5], turn: -0.95, tall: 0.36, wide: 1, ceiling: 2.34 },
   heroTags: { at: [1.3, 1, -0.75], turn: -quarter, tall: 0.42, wide: 1.2, ceiling: 2.34 },
@@ -23,7 +26,7 @@ export const letterSpots: Partial<Record<Model, Spot>> = {
 
 export const middleOf = (model: Model): [number, number] | undefined => {
   const spot = letterSpots[model];
-  if (!spot) return undefined;
+  if (!spot || spot.flat) return undefined;
   const half = spot.wide / 2;
   return [spot.at[0] + Math.cos(spot.turn) * half, spot.at[2] - Math.sin(spot.turn) * half];
 };

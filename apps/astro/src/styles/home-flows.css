@@ -130,15 +130,88 @@
   transition: translate 420ms var(--ease);
 }
 
-:root:has(.room-tour[data-home-flow='hero'][data-room-leaping]) :is(.front-words, .front-actions) {
+:root:has(.room-tour[data-home-flow='hero'][data-room-leaping]) .front-actions {
   translate: 0 calc(100% + var(--front-edge) + 9.6rem);
+}
+
+:root[data-flow='hero']:not(:has(.room-tour[data-room-broken])) {
+  .front-name > svg {
+    visibility: hidden;
+  }
+
+  .home-front {
+    --frame: min(112svh, 72vw);
+  }
+
+  .front-room {
+    top: calc(47.4svh - 0.4 * var(--frame));
+    left: calc(60vw - 0.53 * var(--frame));
+  }
+
+  .front-words {
+    top: calc(var(--bar) + 1.6rem);
+    bottom: auto;
+    width: min(30rem, 30vw);
+    translate: 0 calc(var(--gone, 0) * -100svh);
+  }
+
+  .front-role {
+    font-size: clamp(1.6rem, 3vw, 3.2rem);
+    line-height: 1.02;
+  }
+
+  .front-role:lang(ja) {
+    font-size: clamp(1.2rem, 2vw, 2.2rem);
+    line-height: 1.2;
+  }
+
+  .front-words > :not(.front-role) {
+    max-width: max(14rem, 16.5vw);
+  }
+
+  &:has([data-room-leaping], [data-leaving]) .front-words {
+    translate: 0 -100svh;
+  }
+
+  @media (max-aspect-ratio: 21/20) {
+    .home-front {
+      --frame: min(47svh, 97vw);
+    }
+
+    .front-room {
+      top: calc(50svh - 0.4 * var(--frame));
+      left: calc(50vw - 0.505 * var(--frame));
+    }
+
+    .front-words {
+      top: calc(var(--bar) + 0.75rem);
+      width: auto;
+      gap: 0.6rem;
+    }
+
+    .front-words > :not(.front-role) {
+      max-width: 22rem;
+    }
+
+    .front-role {
+      font-size: clamp(1.7rem, min(9.4vw, 4.6svh), 3rem);
+    }
+
+    .front-role:lang(ja) {
+      font-size: min(6.9vw, 2.4rem);
+    }
+
+    .front-actions {
+      bottom: max(3.4rem, env(safe-area-inset-bottom));
+    }
+  }
 }
 
 .flow-switch {
   position: fixed;
   z-index: 50;
-  bottom: 0.8rem;
-  left: 50%;
+  bottom: 0.6rem;
+  left: 64%;
   display: flex;
   translate: -50% 0;
   background: var(--atelier-ink);
@@ -149,9 +222,18 @@
 
 .flow-switch a {
   min-height: 2.75rem;
-  padding: 0.8rem 1rem;
+  padding: 0.8rem 0.8rem;
   color: inherit;
   text-decoration: none;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .flow-switch {
+    bottom: 0;
+    left: 50%;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
 }
 
 .flow-switch a[aria-current] {
