@@ -5,6 +5,7 @@ import { createPlushBody, rotate, type Quat, type Vec } from './plush-body';
 import { cutPlush, dressPlush } from './plush-coat';
 import { block, floorAt, mound, wall, type Collider } from './plush-solids';
 import { findNode } from './stage';
+import { atRest } from '../studio/things/crew';
 
 const size = 0.24;
 const seat = 'Item plush-striped-dog';
@@ -25,7 +26,7 @@ const legs = 0.055;
 const solids = (room: THREE.Object3D): Collider[] => {
   const boxOf = (name: string) => {
     const node = findNode(room, name);
-    return node ? [new THREE.Box3().setFromObject(node)] : [];
+    return node ? [atRest(node, () => new THREE.Box3().setFromObject(node))] : [];
   };
   const vec = (point: THREE.Vector3) => point.toArray() as Vec;
   const table = boxOf('Low table').flatMap(({ min, max }) =>

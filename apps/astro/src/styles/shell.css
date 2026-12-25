@@ -67,6 +67,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 
 .shell-nav-link {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -81,8 +82,9 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 .shell-nav-link::after {
   content: '';
   position: absolute;
-  inset: auto 0.7rem 0.4rem;
-  height: 4px;
+  inset: auto 0.45rem 0.72rem;
+  z-index: -1;
+  height: 0.62rem;
   background: var(--atelier-signal);
   transform: scaleX(0);
   transform-origin: left;
@@ -248,8 +250,9 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--atelier-signal);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: var(--mark-tall);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--mark-drop);
 }
 
 .masthead-room svg {

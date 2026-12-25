@@ -99,19 +99,22 @@
        edge; hand-set paddings had them 32px outboard and 24px inboard respectively, at
        every width. */
     --content-inset: 2rem;
-    --atelier-field-day: #ffb877;
-    --atelier-field-night: #eea468;
+    --atelier-field-day: #ffa047;
+    --atelier-field-night: #f5943c;
     --atelier-ink: #17130a;
     --atelier-paper: #fff6e9;
-    --atelier-signal: #2f5bb7;
-    --atelier-on-signal: var(--atelier-paper);
+    --atelier-signal: #63c6ff;
+    --atelier-signal-deep: #0a5590;
+    --mark-tall: 0.46em;
+    --mark-drop: -0.2em;
+    --atelier-on-signal: var(--atelier-ink);
     --atelier-bg: var(--atelier-field-day);
     --atelier-fg: var(--atelier-ink);
     --atelier-surface-lowest: var(--atelier-bg);
-    --atelier-surface-low: #ffc68f;
+    --atelier-surface-low: #ffb76e;
     --atelier-surface: #fff6e9;
-    --atelier-surface-high: #ffecd6;
-    --atelier-surface-highest: #ffdcb8;
+    --atelier-surface-high: #ffe9cf;
+    --atelier-surface-highest: #ffd3a3;
     --atelier-fg-muted: #4f2f16;
     --atelier-outline: #4f2f16;
     --atelier-line: rgb(63 36 12 / 0.28);
@@ -142,11 +145,12 @@
 
   html[data-light='night'] {
     --atelier-bg: var(--atelier-field-night);
-    --atelier-signal: #2b52a6;
-    --atelier-surface-low: #f4b27c;
+    --atelier-signal: #54b4ee;
+    --atelier-signal-deep: #084a80;
+    --atelier-surface-low: #f5a660;
     --atelier-surface: #ffeedb;
-    --atelier-surface-high: #ffe2c4;
-    --atelier-surface-highest: #ffd2a6;
+    --atelier-surface-high: #ffdfbd;
+    --atelier-surface-highest: #ffcb96;
     --atelier-fg-muted: #43260f;
     --atelier-outline: #43260f;
     --atelier-line: rgb(63 36 12 / 0.34);
@@ -169,10 +173,13 @@
     --atelier-outline: #a99f8e;
     --atelier-line: rgb(255 244 226 / 0.3);
     --atelier-accent: var(--atelier-signal);
-    --atelier-accent-soft: #ffd2a6;
+    --atelier-accent-soft: #ffcb96;
     --atelier-on-accent: var(--atelier-ink);
     --atelier-danger: #ffb4ab;
-    --atelier-signal: #ffb877;
+    --atelier-signal: #ffa047;
+    --atelier-signal-deep: var(--atelier-signal);
+    --mark-tall: 2px;
+    --mark-drop: 0.3em;
     --atelier-on-signal: var(--atelier-ink);
   }
 

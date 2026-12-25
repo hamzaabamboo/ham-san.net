@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { NowTile, RoomNow } from '~/utils/live-stats';
 import {
-  blue,
+  sky,
   clamp,
   cream,
   face,
@@ -19,7 +19,7 @@ const [W, H] = [1600, 1026];
 const [wide, tall] = [0.292, 0.1872];
 const looks = [
   [orange, ink],
-  [blue, cream],
+  [sky, ink],
   [cream, ink],
   ['#2b2338', cream]
 ];
@@ -92,7 +92,7 @@ const record = (pen: Pen, side: number) => {
     [0.32, ink],
     [0.25, '#2c251a'],
     [0.24, ink],
-    [0.15, blue],
+    [0.15, sky],
     [0.02, cream]
   ] as const) {
     pen.fillStyle = colour;

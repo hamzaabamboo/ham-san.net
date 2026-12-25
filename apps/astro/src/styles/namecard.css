@@ -332,7 +332,7 @@
   grid-row: span 2;
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--atelier-signal);
+  color: var(--atelier-signal-deep);
 }
 
 .namecard-links b {
@@ -388,8 +388,9 @@
   .namecard-links a:hover b {
     text-decoration: underline;
     text-decoration-color: var(--atelier-signal);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.25em;
+    text-decoration-thickness: var(--mark-tall);
+    text-decoration-skip-ink: none;
+    text-underline-offset: var(--mark-drop);
   }
   .namecard-friends img:first-child:hover {
     translate: 0 0;

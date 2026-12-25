@@ -7,7 +7,8 @@ import { stir, type Point } from './studio/parts';
 import type { Explore } from './studio/explore';
 import type { Switches } from './studio/switches';
 import { entrance, frameShot, shot } from './studio/shots';
-import type { RoomFeed, Spin, SpinWords } from './studio/spin';
+import type { Spin } from './studio/spin';
+import type { RoomFeed, SpinWords } from './studio/spin-types';
 import type { Diorama } from './studio/diorama';
 import { compass, type Target } from './studio/turn';
 import { roomPhaseForTokyoHour, tokyoTime } from './room-logic';
@@ -28,6 +29,8 @@ export type RoomTour = {
 
 const indoors = import('./studio/indoors');
 indoors.catch(() => {});
+const easyAfter = 400;
+const idleAfter = 25000;
 const sharpenAfter = 2600;
 const quiet = { unseen: 900, rehearsal: 350, sharper: 1200 };
 const angles = [40, 100, 164, 230, 308];
@@ -152,10 +155,23 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
   };
   const sharpenLater = () =>
     window.setTimeout(() => calm.after(quiet.sharper, sharpen), sharpenAfter);
+  let touchedAt = 0;
+  const touched = () => {
+    touchedAt = performance.now();
+  };
+  for (const type of ['pointermove', 'pointerdown', 'scroll', 'keydown'])
+    window.addEventListener(type, touched, { passive: true, signal });
+  const lazy = (now: number) =>
+    Boolean(turning?.table.steady) &&
+    !room?.entered &&
+    !room?.moving &&
+    !world.arriving &&
+    now - touchedAt > (mobile ? easyAfter : idleAfter);
   const draw = (now: number) => {
     if (signal.aborted || stage.hidden || document.hidden) return;
     frame = requestAnimationFrame(draw);
-    if (now - last < 14 && !dirty) return;
+    const slow = lazy(now);
+    if (now - last < (slow ? 30 : 14) && !(dirty && !slow)) return;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     const reduced = tour.reducedMotion() ?? motion.matches;
@@ -173,7 +189,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       const busy =
         room?.entered || room?.moving || room?.settling || turning.table.leaping || world.arriving;
       if (revealed && !busy && outOfView(target)) return;
-      turning.update(dt, target, reduced || !revealed, !room?.entered);
+      turning.update(dt, target, reduced || !revealed, !room?.entered, Boolean(room?.playing));
       base = turning.table.pose(target, dt, reduced, pointer, viewportWidth, viewportHeight);
       if (world.arriving || !turning.table.steady) stir();
       if (turning.table.travelling || room?.moving) calm.moved();
@@ -202,7 +218,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       press
     );
     diorama?.turn(turning?.table.yaw ?? 0, turning?.hush);
-    if (!reduced && !dirty && ready) {
+    if (!reduced && !dirty && ready && !slow) {
       average = THREE.MathUtils.lerp(average, dt * 1000, 0.07);
       if (now - lastScaleChange > 2000) {
         const next = THREE.MathUtils.clamp(
@@ -326,6 +342,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     const walked = explore(ui, world, camera, renderer, controls, touchStop, redraw);
     room = walked;
     const spinning = spin({
+      root,
       world,
       camera,
       canvas,

@@ -90,6 +90,8 @@ export const furnish = async (room: THREE.Object3D, file: string, placements: Pl
     holder.position.set(...at);
     holder.rotation.set(...(spin ?? ([0, turn, 0] as Point)));
     holder.scale.setScalar(height);
+    holder.updateMatrix();
+    holder.userData.home = holder.matrix.clone();
     room.add(holder);
     if (id === 'beanbag')
       item.traverse((object) => {

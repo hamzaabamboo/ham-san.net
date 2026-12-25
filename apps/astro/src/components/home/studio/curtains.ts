@@ -21,21 +21,26 @@ const panels = [
 
 export const hangCurtains = (side: THREE.Object3D, palette: Finishes, room: THREE.Object3D) => {
   const time = { value: 0 };
-  const sway = (material: THREE.Material) => {
+  const sway = (material: THREE.Material, breeze: number) => {
     material.onBeforeCompile = (shader) => {
       shader.uniforms.sway = time;
+      shader.uniforms.breeze = { value: breeze };
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float sway;')
+        .replace('#include <common>', '#include <common>\nuniform float sway, breeze;')
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-          transformed.z += .011 * sin(position.x * 9. + sway * 1.3) * max(0., .5 - position.y);`
+          float hangs = max(0., .5 - position.y);
+          float gust = pow(.5 + .5 * sin(sway * .62 + position.x * .4), 3.);
+          transformed.z += .011 * sin(position.x * 9. + sway * 1.3) * hangs;
+          transformed.z += breeze * gust * pow(hangs, 1.6) *
+            (.72 + .28 * sin(position.x * 7. - sway * 2.6));`
         );
     };
   };
-  sway(palette.olive);
-  sway(palette.powder);
-  sway(palette.sheer);
+  sway(palette.olive, 0.06);
+  sway(palette.powder, 0.06);
+  sway(palette.sheer, 0.04);
   const hang = (
     material: THREE.Material,
     x: number,

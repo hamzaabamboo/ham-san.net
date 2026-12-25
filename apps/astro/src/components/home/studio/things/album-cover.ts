@@ -1,4 +1,4 @@
-import { blue, cream, face, ink, wrap, type Pen } from './paper';
+import { cream, face, ink, sky, wrap, type Pen } from './paper';
 import { upright } from './album-page';
 import { cover } from './album-book';
 
@@ -25,10 +25,10 @@ const threaded = (pen: Pen, threads: HTMLCanvasElement, fine: number, colour: st
 
 const stamped = (pen: Pen, fine: number, draw: () => void) => {
   pen.save();
-  pen.shadowColor = 'rgb(8 18 48 / .55)';
-  pen.shadowOffsetX = pen.shadowOffsetY = -0.0006 * fine;
+  pen.shadowColor = 'rgb(255 255 255 / .5)';
+  pen.shadowOffsetX = pen.shadowOffsetY = 0.0006 * fine;
   pen.shadowBlur = 0.0008 * fine;
-  pen.fillStyle = cream;
+  pen.fillStyle = ink;
   draw();
   pen.restore();
 };
@@ -64,7 +64,7 @@ const inset = (pen: Pen, fine: number, [x, y, w, h]: number[], picture?: ImageBi
 
 export const paintCover = (pen: Pen, art: Front) => {
   const { fine, turned, threads, count, caption, picture, ratio } = art;
-  threaded(pen, threads, fine, blue);
+  threaded(pen, threads, fine, sky);
   upright(pen, turned, () => {
     const lip = 0.015;
     if (turned) {
@@ -132,10 +132,10 @@ export const paintLining = (
     pen.shadowColor = 'rgb(70 30 0 / .4)';
     pen.shadowBlur = 0.004 * fine;
     pen.shadowOffsetY = 0.0014 * fine;
-    pen.fillStyle = sign ? blue : cream;
+    pen.fillStyle = sign ? sky : cream;
     pen.fillRect(x, y, wide, tall);
     pen.restore();
-    pen.fillStyle = sign ? cream : ink;
+    pen.fillStyle = ink;
     words.forEach((line, i) =>
       pen.fillText(
         line,

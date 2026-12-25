@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { roomCopy } from '../../room-copy';
 import type { TargetId } from '../bindings';
-import { blue, cream, face, plain, sheet } from './paper';
+import { face, ink, plain, sheet, sky } from './paper';
 
 type Spot = {
   id?: TargetId;
@@ -60,9 +60,9 @@ export const hobbyLabels = (locale: string, all: string, mobile: boolean, stands
       shape,
       plain(
         sheet(Math.round(wide * fine), Math.round(tall * fine), (pen) => {
-          pen.fillStyle = blue;
+          pen.fillStyle = sky;
           pen.fillRect(0, 0, pen.canvas.width, pen.canvas.height);
-          pen.fillStyle = cream;
+          pen.fillStyle = ink;
           face(pen, size * fine, 800, 0.02);
           pen.fillText(words, size * 0.65 * fine, size * 1.27 * fine);
         })

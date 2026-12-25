@@ -24,8 +24,9 @@
   color: var(--atelier-accent);
   text-decoration: underline;
   text-decoration-color: var(--atelier-signal);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.22em;
+  text-decoration-thickness: var(--mark-tall);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--mark-drop);
   transition: text-decoration-color var(--quick) ease-out;
 }
 

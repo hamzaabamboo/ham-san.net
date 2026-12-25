@@ -45,6 +45,7 @@ const scroll = `(now) => {
   const content = document.querySelector('.room-tour-content');
   scrollTo({ top: (Math.min(1, now / ${time}) * (content.offsetHeight - innerHeight)), behavior: 'instant' });
 }`;
+line('standing', await tab.run(watch('() => {}', 8000)));
 line('scrolling', await tab.run(watch(scroll, time)));
 for (const path of ['projects', 'events', 'hobbies', 'notes', 'about', '']) {
   const link = path ? `a[href$="/${path}"]` : '.shell-nav-brand';

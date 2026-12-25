@@ -156,6 +156,7 @@
 
 .report-bar nav a {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -171,8 +172,9 @@
 .report-bar nav a::after {
   content: '';
   position: absolute;
-  inset: auto 0.75rem 0.35rem;
-  height: 4px;
+  inset: auto 0.5rem 0.72rem;
+  z-index: -1;
+  height: 0.62rem;
   background: var(--atelier-signal);
   transform: scaleX(0);
   transform-origin: left;

@@ -6,10 +6,10 @@ The owner replaced the dark Atelier look on 2026-12-24 (ADR 0008). The Atelier c
 
 ## Principles
 
-1. **One place.** Every page shares one flat, soft orange field, a little deeper at night (Tokyo time). A saturated orange was tried and was too strong. The room stands on it, and the same running room moves from page to page.
+1. **One place.** Every page shares one flat tangerine field, a little deeper at night (Tokyo time). A fully saturated orange was tried and was too strong. The room stands on it, and the same running room moves from page to page.
 2. **The front page is loud, the other pages are calm.** The home page is the room and the things in it. Every other page is a plain page on the same field: a large title, the room at header size, then content.
 3. **Nothing floats over the 3D picture.** Words in the room are printed on its objects.
-4. **Orange is the main colour, blue is the second.** Orange is the field. Blue (`--atelier-signal`) marks what can be pressed and what is current: main buttons, selected filters, the current page and stop, hovered links, link underlines, chart bars, the signs in the room and the corners of the mark. Blue is a fill with cream on it (`--atelier-on-signal`) or a rule, never small text on orange. Pink, mint, lilac and yellow belong to tickets and book covers only.
+4. **Tangerine is the main colour, sky blue is the second.** Tangerine is the field. Sky blue (`--atelier-signal`) is the footer and the letters of the name, and marks what can be pressed and what is current: main buttons, selected filters, the current page and stop, hovered links, link markers, chart bars, the signs in the room and the corners of the mark. Sky blue is a fill with ink on it (`--atelier-on-signal`), never text on tangerine. Pink, mint, lilac and yellow belong to tickets and book covers only.
 5. **Paper for things you read or fill in.** Search fields, the latest note and other raised surfaces are cream.
 6. **Link to the source.** Photos are shown straight from X and every one links to its original post. Nothing is re-hosted.
 
@@ -27,7 +27,7 @@ The owner replaced the dark Atelier look on 2026-12-24 (ADR 0008). The Atelier c
 
 - Corners: `M2 2h9v2H4v7H2z` and `M28 21h2v9h-9v-2h7z`, filled `--atelier-signal`.
 - H: `M9 8h4v6h6V8h4v16h-4v-6h-6v6H9z`, filled `currentColor` (normally `--atelier-fg`).
-- The favicon is redrawn on a 16-unit grid (not scaled) inside a soft orange `#ffb877` tile with 3-unit radius, so every edge lands on a pixel at 16 px.
+- The favicon is redrawn on a 16-unit grid (not scaled) inside a tangerine `#ffa047` tile with 3-unit radius, so every edge lands on a pixel at 16 px.
 
 **The wordmark** is "Ham" in `--font-display`, weight 800, 23 px in the header, letter-spacing −0.05em, like the large "Ham" on the home page. It is never uppercased or set in mono. Below 640 px only the mark is shown; the link keeps `aria-label="Ham"`.
 
@@ -39,17 +39,20 @@ All colours come from the `--atelier-*` custom properties in `apps/astro/src/ind
 
 | Token | Day | Night | Role |
 | --- | --- | --- | --- |
-| `--atelier-bg` | `#ffb877` | `#eea468` | the field every page stands on |
-| `--atelier-surface-low` | `#ffc68f` | `#f4b27c` | tinted panels |
-| `--atelier-surface` / `-high` / `-highest` | `#fff6e9` / `#ffecd6` / `#ffdcb8` | `#ffeedb` / `#ffe2c4` / `#ffd2a6` | paper: fields, raised cards, hover fills |
+| `--atelier-bg` | `#ffa047` | `#f5943c` | the field every page stands on |
+| `--atelier-surface-low` | `#ffb76e` | `#f5a660` | tinted panels |
+| `--atelier-surface` / `-high` / `-highest` | `#fff6e9` / `#ffe9cf` / `#ffd3a3` | `#ffeedb` / `#ffdfbd` / `#ffcb96` | paper: fields, raised cards, hover fills |
 | `--atelier-fg` | `#17130a` | `#17130a` | text |
 | `--atelier-fg-muted`, `--atelier-outline` | `#4f2f16` | `#43260f` | secondary text |
 | `--atelier-line` | brown at 28% | brown at 34% | borders and rules |
 | `--atelier-accent` | `#17130a` | `#17130a` | focus outline, the largest bar in a chart |
 | `--atelier-on-accent` | `#fff6e9` | `#fff6e9` | text on the accent |
-| `--atelier-signal` | `#2f5bb7` | `#2b52a6` | the second colour, see principle 4 |
-| `--atelier-on-signal` | `#fff6e9` | `#fff6e9` | text on blue |
+| `--atelier-signal` | `#63c6ff` | `#54b4ee` | sky blue, the second colour, see principle 4 |
+| `--atelier-on-signal` | `#17130a` | `#17130a` | text on sky blue, always ink |
+| `--atelier-signal-deep` | `#0a5590` | `#084a80` | thin lines and icons that sky blue is too light for |
 | `--atelier-danger` | `#8a1c14` | `#74130d` | errors |
+
+Links and the current page carry a sky-blue marker stroke behind the lower half of the words (`--mark-tall`, `--mark-drop`). The footer is a full sky-blue band. Sky blue and tangerine are equally light, so sky blue never carries meaning alone: buttons and chips add an ink border.
 
 `BaseLayout`'s theme colour comes from `fieldColour` in `src/utils/corners.ts`, which has to match the two field values. Controls inside the entered room, and the not-found page, sit on a dark scene (`.scene`), where the signal colour is orange.
 
@@ -89,8 +92,8 @@ The room is one element that survives the change (`mount-room.ts`, `room-tour.ts
 | `RoomModel` | `components/common/RoomModel.astro` | The room's place in a header, with a still until the live room is ready. |
 | `SectionHeading` | `components/common/SectionHeading.astro` | h2 in the display face followed by a hairline rule. The only section-title form on the site. |
 | `BrandMark` | `components/brand/BrandMark.tsx` | Mark plus wordmark. Must stay crisp at 32 px (`shapeRendering="crispEdges"`). |
-| Buttons | `.action`, `.action.action-quiet` (`styles/controls.css`), `.front-enter` | The main one is blue with cream words, the quiet one an ink outline. |
-| Chips | `.chip` (`styles/controls.css`) | 1 px `--atelier-line` border; the selected one is blue. |
+| Buttons | `.action`, `.action.action-quiet` (`styles/controls.css`), `.front-enter` | The main one is sky blue with ink words and an ink border, the quiet one an ink outline. |
+| Chips | `.chip` (`styles/controls.css`) | 1 px `--atelier-line` border; the selected one is sky blue with an ink border. |
 | Project | projects page | Screenshot when the project has one; otherwise a grid-line plate with the project monogram. |
 | Gallery tile | `pages/[locale]/hobbies/photography/index.astro` | Justified collage tile at the photo's real aspect ratio, linking to the X post, with an expand button that opens the viewer. |
 

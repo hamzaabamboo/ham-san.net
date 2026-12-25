@@ -11,7 +11,7 @@ export const daylightAt = (date = new Date()): Daylight => {
   return hour >= 6 && hour < 18 ? 'day' : 'night';
 };
 
-export const fieldColour: Record<Daylight, string> = { day: '#ffb877', night: '#eea468' };
+export const fieldColour: Record<Daylight, string> = { day: '#ffa047', night: '#f5943c' };
 export const roomModelNames = [
   'projects',
   'notes',

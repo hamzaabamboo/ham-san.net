@@ -22,5 +22,6 @@ export const atelier = defineTokens.colors({
   ink: { value: 'var(--atelier-ink)' },
   paper: { value: 'var(--atelier-paper)' },
   signal: { value: 'var(--atelier-signal)' },
+  signalDeep: { value: 'var(--atelier-signal-deep)' },
   onSignal: { value: 'var(--atelier-on-signal)' }
 });

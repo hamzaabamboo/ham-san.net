@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openTab, sleep } from './tab.mjs';
 
-const [url, out, seconds = '20'] = process.argv.slice(2);
+const [url, out, seconds = '20', standing = '0.9'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const shots = [];
 const tab = await openTab({
@@ -16,9 +16,9 @@ const tab = await openTab({
 await tab.go(url);
 if (!(await tab.roomReady())) throw new Error('The room did not start');
 await sleep(3000);
-await tab.run(`document.querySelector('.flow-switch')?.remove()`);
+await tab.run(`document.querySelectorAll('.flow-switch, astro-dev-toolbar').forEach((bar) => bar.remove())`);
 await tab.send('Page.startScreencast', { format: 'jpeg', quality: 82 });
-await sleep(900);
+await sleep(Number(standing) * 1000);
 await tab.run(`new Promise((done) => {
   const content = document.querySelector('.room-tour-content');
   const from = performance.now();

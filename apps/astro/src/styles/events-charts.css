@@ -367,11 +367,11 @@
 }
 
 .calendar [data-level='1'] {
-  background: color-mix(in oklab, var(--atelier-signal) 38%, var(--atelier-on-signal));
+  background: color-mix(in oklab, var(--atelier-signal) 45%, var(--atelier-paper));
 }
 
 .calendar [data-level='2'] {
-  background: color-mix(in oklab, var(--atelier-signal) 70%, var(--atelier-on-signal));
+  background: color-mix(in oklab, var(--atelier-signal) 75%, var(--atelier-paper));
 }
 
 .calendar [data-level='3'] {

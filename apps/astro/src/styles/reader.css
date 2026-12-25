@@ -23,7 +23,7 @@
   top: var(--bar-top);
   inset-inline: 0;
   z-index: 20;
-  height: 3px;
+  height: 6px;
   background: var(--atelier-signal);
   transform: scaleX(var(--read, 0));
   transform-origin: left;

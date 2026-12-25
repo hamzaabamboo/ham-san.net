@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { RoomPhoto } from '~/utils/room-things';
 import {
-  blue,
+  sky,
   clamp,
   dice,
   face,
@@ -24,6 +24,21 @@ const leaning = 1.31;
 const shelf = 1.412;
 const lidRoom = book.across + 0.02;
 export const albumTurns = leaves + 1;
+const leafEvery = 4;
+export const leafing = () => {
+  let waited = 0;
+  let more = 0;
+  return (delta: number, reached: number) => {
+    waited += delta;
+    if (reached && waited > leafEvery) {
+      waited = 0;
+      more++;
+    }
+    const loop = (albumTurns - 1) * 2;
+    const at = (reached + more) % loop;
+    return reached ? Math.max(1, Math.min(at, loop - at)) : 0;
+  };
+};
 export const albumSpot = (landscape: boolean) =>
   landscape ? { x: 0.79, z: shelf - book.along / 2 } : { x: 0.47, z: shelf - lidRoom };
 
@@ -113,7 +128,7 @@ export const photoAlbum = (
   const printed = (map: THREE.Texture, roughness: number) =>
     new THREE.MeshStandardMaterial({ map, roughness });
   const parts = binding({
-    blue: cloth(threads, new THREE.Color(blue).getHex()),
+    blue: cloth(threads, new THREE.Color(sky).getHex()),
     linen: cloth(threads, 0xe6d3b1),
     edge: new THREE.MeshStandardMaterial({ color: 0xf3e6cf, roughness: 0.95 }),
     lid: printed(lid, 0.9),

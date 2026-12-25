@@ -53,6 +53,7 @@
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--atelier-signal);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: var(--mark-tall);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--mark-drop);
 }

@@ -128,8 +128,9 @@
   color: var(--atelier-fg);
   text-decoration: underline;
   text-decoration-color: var(--atelier-signal);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
+  text-decoration-thickness: var(--mark-tall);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--mark-drop);
   transition:
     color var(--quick) ease-out,
     text-decoration-color var(--quick) ease-out;

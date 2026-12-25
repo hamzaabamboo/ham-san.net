@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { pause } from '../parts';
 import type { Model } from '../turn';
 import { letterSpots, phoneShift } from './letter-spots';
-import { blue, face, sheet, steady, white } from './paper';
-import { traceWords } from './trace';
+import { face, ink as dark, sheet, sky, steady } from './paper';
+import { inside, traceWords } from './trace';
 
+const thick = 0.172;
 const stagger = 0.045;
 const pop = 0.5;
 const dip = 0.8;
@@ -23,9 +24,9 @@ const sign = (words: string) => {
   face(probe, 50, 800, 0.02);
   const wide = Math.ceil(probe.measureText(words).width) + inset * 2;
   const map = sheet(wide, tall, (pen) => {
-    pen.fillStyle = blue;
+    pen.fillStyle = sky;
     pen.fillRect(0, 0, wide, tall);
-    pen.fillStyle = white;
+    pen.fillStyle = dark;
     face(pen, 50, 800, 0.02);
     pen.textBaseline = 'middle';
     pen.fillText(words, inset, tall / 2 + 3);
@@ -35,6 +36,36 @@ const sign = (words: string) => {
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(long, height), steady(map));
   plate.name = 'Page sign';
   return { plate, long, height };
+};
+
+export type Perch = { glyph: THREE.Group; at: THREE.Vector3 };
+
+const standsOn = (shapes: THREE.Shape[], lane: number, scale: number) => {
+  const parts = shapes.map((shape) => ({
+    edge: shape.getPoints(4),
+    holes: shape.holes.map((hole) => hole.getPoints(4))
+  }));
+  const box = new THREE.Box2().setFromPoints(parts.flatMap(({ edge }) => edge));
+  const size = box.getSize(new THREE.Vector2());
+  const solid = (spot: THREE.Vector2) =>
+    parts.some(
+      ({ edge, holes }) => inside(spot, edge) && !holes.some((hole) => inside(spot, hole))
+    );
+  const at = (across: number, up: number) =>
+    new THREE.Vector2(across, up).multiply(size).add(box.min);
+  const margin = 0.05 / scale;
+  const around = [-margin, margin].flatMap((by) => [
+    new THREE.Vector2(by, 0),
+    new THREE.Vector2(0, by)
+  ]);
+  const spots = Array.from({ length: 63 }, (_, i) =>
+    at(0.1 + 0.1 * Math.floor(i / 7), 0.14 + 0.12 * (i % 7))
+  ).filter((spot) => around.every((by) => solid(spot.clone().add(by))));
+  return (size.x * scale > 0.5 ? [0.18, 0.82] : [0.5]).flatMap((part) => {
+    const goal = at(part, lane);
+    const [best] = spots.sort((a, b) => a.distanceTo(goal) - b.distanceTo(goal));
+    return best ? [best.clone()] : [];
+  });
 };
 
 export const pageNames = (names: Record<string, string>) =>
@@ -63,20 +94,41 @@ export const letters = (
   changed: () => void
 ) => {
   const ink = new THREE.MeshStandardMaterial({ color: 0x1a140b, roughness: 0.42 });
-  const edge = new THREE.MeshStandardMaterial({ color: 0x3f6bc4, roughness: 0.6 });
+  const edge = new THREE.MeshStandardMaterial({ color: 0x46adff, roughness: 0.6 });
+  const top = new THREE.MeshStandardMaterial({
+    color: 0x74c4ff,
+    emissive: 0x3aa6ff,
+    emissiveIntensity: 0.3,
+    roughness: 0.5
+  });
+  const side = new THREE.MeshStandardMaterial({
+    color: 0x2b95ea,
+    emissive: 0x1f86e0,
+    emissiveIntensity: 0.28,
+    roughness: 0.6
+  });
   const laid = new THREE.Matrix4().makeBasis(
     new THREE.Vector3(0, 0, 1),
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(0, 1, 0)
   );
-  const made = new Map<Model, { word: THREE.Group; glyphs: THREE.Group[]; plate?: THREE.Mesh }>();
+  const made = new Map<
+    Model,
+    {
+      word: THREE.Group;
+      glyphs: THREE.Group[];
+      shapes: THREE.Shape[][];
+      stands: Map<string, THREE.Vector2[]>;
+      plate?: THREE.Mesh;
+    }
+  >();
   const root = new THREE.Group();
   root.name = 'Page names';
   let shown: Model | undefined;
   let age = 0;
   let upright = false;
   let typed = 0;
-  const pressed = new Map<THREE.Group, number>();
+  const pressed = new Map<THREE.Group, { since: number; deep: number }>();
 
   const make = (model: Model) => {
     const spot = letterSpots[model];
@@ -100,7 +152,7 @@ export const letters = (
         bevelSegments: 2,
         curveSegments: 4
       });
-      const mesh = new THREE.Mesh(geometry, [ink, edge]);
+      const mesh = new THREE.Mesh(geometry, spot.flat ? [top, side] : [ink, edge]);
       mesh.scale.setScalar(scale);
       mesh.castShadow = mesh.receiveShadow = true;
       holder.add(mesh);
@@ -117,7 +169,13 @@ export const letters = (
       else tag.plate.position.set(indent + tag.long / 2, -drop, spot.sign ?? 0.02);
       word.add(tag.plate);
     }
-    const entry = { word, glyphs: letterGroups, plate: tag?.plate };
+    const entry = {
+      word,
+      glyphs: letterGroups,
+      shapes: glyphs.map(({ shapes }) => shapes),
+      stands: new Map<string, THREE.Vector2[]>(),
+      plate: tag?.plate
+    };
     made.set(model, entry);
     return entry;
   };
@@ -137,8 +195,26 @@ export const letters = (
         .get('heroHome')
         ?.glyphs.find((glyph) => ray.intersectObject(glyph, true).length > 0);
     },
-    press(glyph: THREE.Group) {
-      pressed.set(glyph, 0);
+    perches(lane: number): Perch[] {
+      const entry = made.get('heroHome');
+      if (!entry?.word.visible) return [];
+      const { x, y, z } = entry.word.position;
+      return entry.glyphs.flatMap((glyph, i) => {
+        const { scale } = glyph.children[0];
+        const known = entry.stands.get(`${i} ${lane}`) ?? standsOn(entry.shapes[i], lane, scale.x);
+        entry.stands.set(`${i} ${lane}`, known);
+        return known.map((spot) => ({
+          glyph,
+          at: new THREE.Vector3(
+            x + spot.y * scale.x,
+            y + thick * scale.x,
+            z + glyph.position.x + spot.x * scale.x
+          )
+        }));
+      });
+    },
+    press(glyph: THREE.Group, deep = 1) {
+      pressed.set(glyph, { since: 0, deep });
       changed();
     },
     async prepare(ready: (group: THREE.Object3D) => Promise<unknown>) {
@@ -172,9 +248,9 @@ export const letters = (
       const count = active.glyphs.length;
       if (active.plate) active.plate.visible = signed;
       if (spot.flat) active.word.position.z = spot.at[2] + (upright ? phoneShift : 0);
-      pressed.forEach((since, glyph) => {
-        if (reduced || since > dip) pressed.delete(glyph);
-        else pressed.set(glyph, since + delta);
+      pressed.forEach((push, glyph) => {
+        if (reduced || push.since > dip) pressed.delete(glyph);
+        else push.since += delta;
       });
       const done = (reduced || age > count * stagger + pop + 0.1) && !pressed.size;
       made.forEach(({ word }) => (word.visible = word === active.word));
@@ -182,10 +258,10 @@ export const letters = (
         const grown = done ? 1 : spring((age - 0.25 - i * stagger) / pop);
         glyph.visible = grown > 0;
         if (spot.flat) {
-          const since = pressed.get(glyph);
+          const push = pressed.get(glyph);
           const struck = THREE.MathUtils.clamp((typed - 0.06 - i * 0.26) / 0.34, 0, 1);
           const pushed = 1 - 0.74 * Math.sin(Math.PI * struck);
-          const squash = since === undefined ? pushed : keyed(since / dip);
+          const squash = push ? 1 - (1 - keyed(push.since / dip)) * push.deep : pushed;
           glyph.scale.z = Math.max(0.01, grown * squash);
         } else {
           const away = spot.floor

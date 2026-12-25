@@ -98,6 +98,7 @@
   padding: 0 1.6rem;
   color: var(--atelier-on-signal);
   background: var(--atelier-signal);
+  border: 2px solid var(--atelier-ink);
   font-size: 1.05rem;
   font-weight: var(--weight-display);
   letter-spacing: -0.01em;
@@ -122,8 +123,9 @@
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: var(--atelier-signal);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: var(--mark-tall);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--mark-drop);
 }
 
 .front-actions :is(a, button):focus-visible {

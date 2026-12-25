@@ -1,5 +1,5 @@
 import type { RoomTicket } from '~/utils/room-things';
-import { blue, cream, face, fitted, ink, wrap, type Pen } from './paper';
+import { face, fitted, ink, sky, wrap, type Pen } from './paper';
 
 export type Year = { year: string; count: number };
 export const stubs = ['#ff8fb8', '#fff4e2', '#7fe0c8', '#c3a6ff', '#ffd84d'];
@@ -86,9 +86,9 @@ export const paintSign = (
   small: string,
   strip = h
 ) => {
-  pen.fillStyle = blue;
+  pen.fillStyle = sky;
   pen.fillRect(0, 0, w, h);
-  pen.fillStyle = cream;
+  pen.fillStyle = ink;
   const edge = strip * 0.2;
   let size = strip * 0.74;
   do face(pen, size, 800, 0.05);

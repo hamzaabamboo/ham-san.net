@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 export const { clamp, lerp, smootherstep, degToRad, radToDeg } = THREE.MathUtils;
 export const ink = '#17130a';
-export const orange = '#ffb063';
-export const blue = '#2f5bb7';
+export const orange = '#ffa047';
+export const sky = '#63c6ff';
 export const cream = '#fff4e2';
 export const white = '#fffdf8';
 const faces =

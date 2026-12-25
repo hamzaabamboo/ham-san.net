@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { flipComb } from '../comb';
 import { recolour } from '../recolour';
-import { arch, during, hold, type Held, type Trick } from './tricks';
+import { member, type Member } from './crew';
+import { arch, during, hold, type Trick } from './tricks';
 
 const { lerp, smootherstep } = THREE.MathUtils;
 const right = new THREE.Vector3(1, 0, 1).normalize();
@@ -44,7 +45,7 @@ export const jugglingBalls = (room: THREE.Object3D) => {
       object.position.lerpVectors(at, goal, there);
       object.position.y += arch(there) * 0.12;
       object.position.addScaledVector(toward, arch(there) * 0.16);
-      roll.setFromAxisAngle(right, share * 34 + i);
+      roll.setFromAxisAngle(right, (share * Math.PI * 4) / 0.36 + i);
       object.quaternion.copy(turn).premultiply(there ? roll : roll.identity());
     });
   };
@@ -80,7 +81,7 @@ export const jumpRope = (room: THREE.Object3D, red: THREE.Material) => {
   group.add(rope);
   const [flat, held, aim] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const way = new THREE.Quaternion();
-  let jumper: Held | undefined;
+  let jumper: Member | undefined;
 
   const draw = (lift: number, angle: number) => {
     grips.forEach((grip, k) => {
@@ -133,8 +134,9 @@ export const jumpRope = (room: THREE.Object3D, red: THREE.Material) => {
     draw(lift, Math.PI + spun * Math.PI * 2);
     const chick = room.getObjectByName('Item plush-chick');
     if (!chick) return;
-    jumper ??= hold(chick);
-    const { object, at, turn } = jumper;
+    jumper ??= member(chick);
+    if (!share) return jumper.rest();
+    const { home: at } = jumper;
     const there = during(share, 0, 0.17) - during(share, 0.87, 1);
     const [first, second] = [during(there, 0, 0.5), during(there, 0.5, 1)];
     aim.lerpVectors(at, halfway, first);
@@ -142,9 +144,8 @@ export const jumpRope = (room: THREE.Object3D, red: THREE.Material) => {
     const phase = (((spun + 0.5) % 1) + 1) % 1;
     const over = lift > 0.5 ? Math.max(0, 1 - ((phase - 0.5) / 0.27) ** 2) * 0.1 : 0;
     aim.y += arch(first) * 0.2 + arch(second) * 0.13 + over;
-    object.position.copy(aim);
-    way.setFromAxisAngle(up, there * -0.55);
-    object.quaternion.copy(way).multiply(turn);
+    const down = over ? 0 : lift * Math.max(0, 1 - Math.abs(((phase + 0.5) % 1) - 0.5) / 0.23);
+    jumper.place({ at: aim, yaw: jumper.yaw - there * 0.55, squash: 1 - 0.14 * down });
   };
   return { group, trick };
 };

@@ -28,7 +28,7 @@
   color: var(--atelier-on-signal);
   text-decoration: none;
   background: var(--atelier-signal);
-  border: 1px solid var(--atelier-signal);
+  border: 1px solid var(--atelier-ink);
   cursor: pointer;
   transition:
     background-color var(--quick) ease-out,
@@ -77,7 +77,7 @@
 .chip:is([aria-current='true'], [aria-pressed='true']) {
   color: var(--atelier-on-signal);
   background: var(--atelier-signal);
-  border-color: var(--atelier-signal);
+  border-color: var(--atelier-ink);
 }
 
 .chip:is([aria-current='true'], [aria-pressed='true']) > [data-facet-count] {
@@ -147,8 +147,9 @@
   color: var(--atelier-accent-soft);
   text-decoration: underline;
   text-decoration-color: var(--atelier-signal);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: var(--mark-tall);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--mark-drop);
   transition: text-decoration-color var(--quick) ease-out;
 }
 

@@ -51,7 +51,7 @@
   :root:has(.room-tour[data-home-flow='turns'])
     [data-room-thing]
     button:is(:hover, :focus-visible) {
-    color: var(--atelier-signal);
+    color: var(--atelier-signal-deep);
     translate: 0.4rem 0;
   }
 

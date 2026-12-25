@@ -6,7 +6,7 @@ import { homePage, normalPage, pageOf } from './room-pages';
 import type { RoomRuntime } from './room-runtime';
 import { motionSwitch, slowLink } from './room-settings';
 import { fetchEarly, readsRoomPictures } from './studio/files';
-import type { RoomFeed, SpinWords } from './studio/spin';
+import type { RoomFeed, SpinWords } from './studio/spin-types';
 import type { Target } from './studio/turn';
 
 const wordsLeave = 380;

@@ -90,7 +90,7 @@
 .rank li i {
   grid-column: 1 / -1;
   width: max(var(--size), 3px);
-  height: 4px;
+  height: 8px;
   margin-top: 0.5rem;
   background: var(--atelier-signal);
 }
@@ -156,7 +156,7 @@
 
 .attendance tbody tr {
   background: linear-gradient(var(--atelier-signal), var(--atelier-signal)) left bottom /
-    var(--size) 4px no-repeat;
+    var(--size) 8px no-repeat;
 }
 
 .attendance tbody td:last-child,

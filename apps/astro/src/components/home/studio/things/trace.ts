@@ -102,24 +102,25 @@ const loopsOf = (alpha: Uint8ClampedArray, wide: number, tall: number) => {
   return loops;
 };
 
+export const inside = (point: THREE.Vector2, ring: THREE.Vector2[]) => {
+  let within = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = [ring[i], ring[j]];
+    if (
+      a.y > point.y !== b.y > point.y &&
+      point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x
+    )
+      within = !within;
+  }
+  return within;
+};
+
 const shapesOf = (loops: THREE.Vector2[][]) => {
   const sorted = loops
     .map((loop) => ({ loop, area: THREE.ShapeUtils.area(loop) }))
     .sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
   const facing = Math.sign(sorted[0]?.area ?? 1);
   const shapes: { shape: THREE.Shape; loop: THREE.Vector2[] }[] = [];
-  const inside = (point: THREE.Vector2, ring: THREE.Vector2[]) => {
-    let within = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [a, b] = [ring[i], ring[j]];
-      if (
-        a.y > point.y !== b.y > point.y &&
-        point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x
-      )
-        within = !within;
-    }
-    return within;
-  };
   for (const { loop, area } of sorted) {
     if (Math.sign(area) === facing) shapes.push({ shape: new THREE.Shape(loop), loop });
     else

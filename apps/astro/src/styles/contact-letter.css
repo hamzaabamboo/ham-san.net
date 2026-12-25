@@ -155,7 +155,7 @@
 @media (hover: hover) and (pointer: fine) {
   .letter-field :is(input, select, textarea):not(:focus-visible, [aria-invalid='true']):hover {
     background: var(--atelier-surface-high);
-    border-color: var(--atelier-signal);
+    border-color: var(--atelier-signal-deep);
   }
 }
 

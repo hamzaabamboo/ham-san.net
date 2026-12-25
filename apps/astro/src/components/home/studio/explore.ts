@@ -453,6 +453,9 @@ export const explore = (
     get entered() {
       return entered;
     },
+    get playing() {
+      return Boolean(play || seats.lying);
+    },
     get moving() {
       return Boolean(play || transition);
     },

@@ -7,7 +7,7 @@ const [across, down, dot] = [160, 18, 8];
 const pitch = 0.005;
 const [wallX, middleY, middleZ] = [3.204, 1.525, 1.085];
 const story = 5.5;
-const lit = '#ffb063';
+const lit = '#ffa047';
 
 export const showLights = ({ tickets }: RoomEvents) => {
   const years = new Map<number, number[]>();

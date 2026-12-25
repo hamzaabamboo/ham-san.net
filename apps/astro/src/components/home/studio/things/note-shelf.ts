@@ -3,7 +3,7 @@ import type { RoomJob, RoomNote } from '~/utils/room-things';
 import { pause } from '../parts';
 import {
   atlas,
-  blue,
+  sky,
   cream,
   dice,
   face,
@@ -171,9 +171,9 @@ export const noteShelf = async (
     new THREE.PlaneGeometry(0.24, 0.034).rotateY(-Math.PI / 2),
     plain(
       sheet(1200, 170, (pen) => {
-        pen.fillStyle = blue;
+        pen.fillStyle = sky;
         pen.fillRect(0, 0, 1200, 170);
-        pen.fillStyle = cream;
+        pen.fillStyle = ink;
         face(pen, 108, 800, 0.025);
         const text = words.shelf
           .replace('{notes}', String(notes.length))
