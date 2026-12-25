@@ -42,7 +42,7 @@ export const tote = ({ wide, tall, deep, taper, lean, dip, crease: rumple = 0.00
   };
   const tilt = (y: number) => Math.atan2(on(0, y + 0.01)[2] - on(0, y - 0.01)[2], 0.02);
   const shell = (cloth: number, inside: number, trim: number) => {
-    const outer = surface(160, 40, (u, v) => {
+    const outer = surface(96, 24, (u, v) => {
       const curl = Math.min(1, v / 0.1);
       const high = Math.max(0, (v - 0.1) / 0.9);
       const point = skin(u, high, 0.018 * (1 - Math.sin((curl * Math.PI) / 2)));
@@ -54,18 +54,18 @@ export const tote = ({ wide, tall, deep, taper, lean, dip, crease: rumple = 0.00
     return [
       dye(outer, cloth),
       dye(
-        surface(120, 14, (u, v) => skin(u, 1 - v * 0.6, 0.004 + 0.004 * v)),
+        surface(80, 9, (u, v) => skin(u, 1 - v * 0.6, 0.004 + 0.004 * v)),
         inside
       ),
       dye(
-        surface(80, 5, (u, v) => {
+        surface(56, 4, (u, v) => {
           const [x, y, z] = skin(u, 0.42, 0.007);
           return [x * v, y, z * v];
         }),
         inside
       ),
       dye(
-        surface(120, 2, (u, v) => {
+        surface(80, 2, (u, v) => {
           const [x, y, z] = skin(u, 0, 0.018);
           return [x * (1 - v), y + 0.001, z * (1 - v)];
         }),

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Point } from './parts';
+import { leanShape, sidesFor } from './simplify';
 
 const grid = (
   columns: number,
@@ -66,13 +67,13 @@ export const pleats = (width: number, height: number, folds: number, depth: numb
   );
 
 export const slab = (outline: THREE.Shape, depth: number, bevel: number, segments = 4) => {
-  const geometry = new THREE.ExtrudeGeometry(outline, {
+  const geometry = new THREE.ExtrudeGeometry(leanShape(outline), {
     depth: Math.max(0.0001, depth - bevel * 2),
     bevelEnabled: bevel > 0,
     bevelSize: bevel,
     bevelThickness: bevel,
-    bevelSegments: segments,
-    curveSegments: 20
+    bevelSegments: Math.min(segments, 2),
+    curveSegments: 1
   });
   geometry.translate(0, 0, -(depth - bevel * 2) / 2);
   geometry.clearGroups();
@@ -90,7 +91,7 @@ export const outline = (points: [number, number][], smooth = 0.5) => {
 export const lathe = (points: [number, number][], segments = 64) =>
   new THREE.LatheGeometry(
     points.map(([r, y]) => new THREE.Vector2(r, y)),
-    segments
+    sidesFor(segments, Math.max(...points.map(([r]) => r)))
   );
 
 export const tile = (width: number, height: number, radius: number) => {

@@ -4,7 +4,7 @@ import Still from '~/components/common/Still.astro';
 import type { Languages } from '~/i18n/ui';
 import { useTranslations } from '~/i18n/utils';
 import { daylightAt } from '~/utils/corners';
-import { frontSizes, frontStill } from '~/utils/stills';
+import { frontSizes, frontStill, openingStill } from '~/utils/stills';
 import '~/styles/home-front.css';
 
 interface Props {
@@ -37,6 +37,20 @@ const letters = [
       width="1280"
       height="1024"
     />
+    {
+      import.meta.env.PUBLIC_ROOM_FREE_VIEW && (
+        <picture class="front-opening">
+          <source media="(max-aspect-ratio: 21/20)" srcset={openingStill(daylightAt(), true)} />
+          <img
+            src={openingStill(daylightAt(), false)}
+            alt=""
+            fetchpriority="high"
+            decoding="sync"
+            draggable="false"
+          />
+        </picture>
+      )
+    }
   </div>
   <div class="front-words">
     <p class="front-role">{t('home.hero-text')}</p>

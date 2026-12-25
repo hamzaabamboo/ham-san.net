@@ -64,7 +64,7 @@ const badges = () => {
       const lean = bag.tilt(y);
       if (row === 2 && column === 2) at[2] = award[2] + 0.006;
       const cap = badge(list.length, at, lean);
-      const rim = dye(new THREE.TorusGeometry(badgeSize - 0.0002, 0.0007, 6, 44), silver, {
+      const rim = dye(new THREE.TorusGeometry(badgeSize - 0.0002, 0.0007, 5, 28), silver, {
         at,
         turn: [lean, 0, 0]
       });
@@ -93,7 +93,7 @@ const charms = () => {
       ])
     ),
     hooks: spots.map((x) =>
-      dye(new THREE.TorusGeometry(0.0026, 0.0005, 8, 22), 0xe0b24c, {
+      dye(new THREE.TorusGeometry(0.0026, 0.0005, 5, 14), 0xe0b24c, {
         at: bag.on(x, 0.0935, 0.007)
       })
     )
@@ -163,8 +163,8 @@ export const itabag = async (
   const pocket = zip(bag.behind, 0.112, 0.178, 0xe2d9c4, thread);
   const clasp = bag.on(-0.17, 0.1, 0.02);
   const clip = [
-    dye(new THREE.TorusGeometry(0.0055, 0.0011, 8, 30), silver, { at: clasp }),
-    dye(new THREE.TorusGeometry(0.0032, 0.0008, 8, 24), silver, {
+    dye(new THREE.TorusGeometry(0.0055, 0.0011, 6, 20), silver, { at: clasp }),
+    dye(new THREE.TorusGeometry(0.0032, 0.0008, 6, 16), silver, {
       at: [clasp[0], clasp[1] - 0.0085, clasp[2] + 0.002],
       turn: [0, 1.2, 0]
     })

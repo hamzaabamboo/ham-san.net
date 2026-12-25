@@ -41,7 +41,7 @@ const floorThings = (room: Parts) => {
         [Math.cos(a) * 0.064, 0.031 + ring * 0.054, Math.sin(a) * 0.064],
         [0.012, 0.043, 0.03],
         0.004,
-        2
+        1
       );
       block.rotation.y = -a;
     }
@@ -83,7 +83,7 @@ const floorThings = (room: Parts) => {
     }),
     true
   );
-  cushion.mesh(new THREE.TubeGeometry(piping, 360, 0.005, 8, true), matte(0xf3f0e4, 0.9), [
+  cushion.mesh(new THREE.TubeGeometry(piping, 200, 0.005, 6, true), matte(0xf3f0e4, 0.9), [
     cx,
     0,
     cz
@@ -134,7 +134,7 @@ const floorThings = (room: Parts) => {
   const ball = room.group('Massage ball');
   const ice = matte(0x8fc3ea, 0.35);
   const at: Point = [1.39, 0.036, -1.6];
-  ball.mesh(new THREE.SphereGeometry(0.03, 36, 24), ice, at);
+  ball.mesh(new THREE.SphereGeometry(0.03, 24, 16), ice, at);
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < 90; i++) {
     const y = 1 - (i / 89) * 2;
@@ -202,7 +202,7 @@ const rackThings = (room: Parts) => {
       wood,
       [0, 0.06, 0]
     ).rotation.z = Math.PI / 2;
-    toy.mesh(new THREE.SphereGeometry(0.026, 28, 18), matte(tint, 0.35), [0.024, 0.012, 0.012]);
+    toy.mesh(new THREE.SphereGeometry(0.026, 20, 12), matte(tint, 0.35), [0.024, 0.012, 0.012]);
   });
 };
 

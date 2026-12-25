@@ -84,7 +84,7 @@ const drawBoard = (pen: Pen) => {
 const darts = (room: Parts, coat: THREE.Material) => {
   const board = room.group('Dartboard', 'darts');
   const [x, y, z] = [0.795, 1.54, -1.7445];
-  const rings = boardRings.map((r) => new THREE.TorusGeometry(r, 0.0006, 6, r < 0.02 ? 48 : 128));
+  const rings = boardRings.map((r) => new THREE.TorusGeometry(r, 0.0006, 6, r < 0.02 ? 32 : 72));
   const spokes = boardOrder.map((_, i) => {
     const spoke = new THREE.CylinderGeometry(0.0006, 0.0006, 0.1585, 6).translate(0, 0.0952, 0);
     return spoke.rotateZ(((i + 0.5) * Math.PI) / 10);
@@ -152,7 +152,7 @@ const penlights = (room: Parts, coat: THREE.MeshStandardMaterial) => {
     handle.setValues({ name: `Penlight handle ${lightNames[kind]}`, color });
     const blade = 0.15 - (i % 3) * 0.006;
     const tube = (radius: number) =>
-      new THREE.CylinderGeometry(radius, radius, blade, 40, 1, true).translate(0, -blade / 2, 0);
+      new THREE.CylinderGeometry(radius, radius, blade, 24, 1, true).translate(0, -blade / 2, 0);
     const look = { color, emissive: color, emissiveMap: film, roughness: 0.35 };
     const core = finish({ name: `Penlight core ${lightNames[kind]}`, ...look });
     const light = rack.group(`Penlight row2 ${String(i + 1).padStart(2, '0')}`);
@@ -168,7 +168,7 @@ const penlights = (room: Parts, coat: THREE.MeshStandardMaterial) => {
     const clip = new RoundedBoxGeometry(0.0036, 0.034, 0.011, 2, 0.0012);
     return [
       cable(bend, 18, 0.0022, 10),
-      new THREE.SphereGeometry(0.0026, 14, 10).translate(3.206, y + 0.0095, z),
+      new THREE.SphereGeometry(0.0026, 8, 6).translate(3.206, y + 0.0095, z),
       clip.translate(3.2384, y - 0.004, z)
     ].map((piece) => paint(piece, 0xf3f3f0, 'satin'));
   });
@@ -181,7 +181,7 @@ const rubik = (room: Parts) => {
   const cube = room.group('Rubik', 'rubik');
   const center = new THREE.Vector3(2.0594, tableTop + 0.0287, -0.5356);
   const core = finish({ name: 'Rubik core', color: 0x16171a, roughness: 0.45 });
-  const cubie = new RoundedBoxGeometry(0.0186, 0.0186, 0.0186, 2, 0.0024);
+  const cubie = new RoundedBoxGeometry(0.0186, 0.0186, 0.0186, 1, 0.0024);
   const [middle, outer] = [0.0036, 0.0018].map((radius) =>
     slab(rounded(0.0085, 0.0085, radius), 0.0016, 0.0005, 2)
   );
@@ -226,7 +226,7 @@ const kendama = (room: Parts, coat: THREE.Material, cord: THREE.Material) => {
   });
   toy.mesh(ken, finish({ map, roughness: 0.5 }), [2.155, 0.3951, -0.354]).name = 'Kendama ken';
   const shell = (from: number, to: number) =>
-    new THREE.SphereGeometry(0.03, 64, 28, 0, Math.PI * 2, from, to - from);
+    new THREE.SphereGeometry(0.03, 40, 18, 0, Math.PI * 2, from, to - from);
   const bore = [108, 280, 101, 274, 98, 262, 92, 120, 62, 80, 58, -60, 0, -85];
   const facing = new THREE.Vector3(-0.35, 0.62, 0.55).normalize();
   const tama = fuse([
@@ -248,7 +248,7 @@ const kendama = (room: Parts, coat: THREE.Material, cord: THREE.Material) => {
 const juggling = (room: Parts, coat: THREE.Material) => {
   const group = room.group('Juggling', 'juggling');
   const gore = (index: number) => {
-    const wedge = new THREE.SphereGeometry(0.033, 12, 30, (index * Math.PI) / 3, Math.PI / 3);
+    const wedge = new THREE.SphereGeometry(0.033, 7, 18, (index * Math.PI) / 3, Math.PI / 3);
     const { position, uv } = wedge.attributes;
     for (let i = 0; i < uv.count; i++) {
       const puff = 1 - 0.024 * Math.abs(uv.getX(i) * 2 - 1) ** 6;
@@ -282,7 +282,7 @@ const yoyo = (room: Parts, coat: THREE.Material, cord: THREE.Material) => {
   const cup = [38, 23, 94, 23, 102, 31, 126, 44, 176, 78, 222, 116, 256, 148];
   const rim = [256, 148, 272, 156, 280, 168, 280, 192, 274, 205, 262, 208, 250, 203, 244, 192];
   const hub = [244, 192, 226, 158, 186, 132, 118, 122, 92, 124, 84, 136, 62, 142, 0, 142];
-  const bearing = new THREE.CylinderGeometry(0.0064, 0.0064, 0.0048, 40).rotateX(Math.PI / 2);
+  const bearing = new THREE.CylinderGeometry(0.0064, 0.0064, 0.0048, 24).rotateX(Math.PI / 2);
   const half = fuse([
     paint(turned(eased(cup, 24), 72), 0x1d8f9e, 'metal'),
     paint(turned(rim, 72), 0xd7dade, 'metal'),

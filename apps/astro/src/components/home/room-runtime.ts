@@ -101,7 +101,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
   const resize = () => {
     viewportWidth = Math.max(1, stage.clientWidth);
     viewportHeight = Math.max(1, stage.clientHeight);
-    aspect = viewportWidth / viewportHeight;
+    aspect = camera.aspect = viewportWidth / viewportHeight;
     maxRatio = Math.min(
       devicePixelRatio,
       mobile ? 1.35 : 1.5,
@@ -366,6 +366,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
         diorama.show(true);
         diorama.adopt(part);
       },
+      pictured: () => document.documentElement.dataset.flow === 'hero',
       opened() {
         redraw();
         if (opened) return;

@@ -58,7 +58,7 @@ export const paint = (
 export const pairs = (flat: number[]) =>
   range(flat.length / 2, (i) => new THREE.Vector2(flat[i * 2], flat[i * 2 + 1]));
 
-export const turned = (profile: number[], sides = 40) =>
+export const turned = (profile: number[], sides = 28) =>
   new THREE.LatheGeometry(pairs(profile.map((value) => value * 0.0001)), sides);
 
 export const eased = (profile: number[], steps: number) => {
@@ -75,7 +75,13 @@ export const cable = (
 ) => {
   const points = range(flat.length / 3, (i) => new THREE.Vector3().fromArray(flat, i * 3));
   const curve = new THREE.CatmullRomCurve3(points, closed, 'centripetal');
-  return new THREE.TubeGeometry(curve, steps, radius, sides, closed);
+  return new THREE.TubeGeometry(
+    curve,
+    Math.ceil(steps * 0.7),
+    radius,
+    Math.min(sides, radius < 0.002 ? 5 : 8),
+    closed
+  );
 };
 
 export const rounded = (halfWidth: number, halfHeight: number, radius: number) => {

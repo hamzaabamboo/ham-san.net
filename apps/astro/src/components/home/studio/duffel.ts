@@ -22,7 +22,7 @@ export const duffel = (room: Parts, at: Point, turn: number) => {
   bag.root.rotation.y = turn;
   const canvas = matte(0x202125, 0.88, true);
   const strap = matte(0x2a2f3d, 0.8);
-  const outer = surface(160, 40, (u, v) => {
+  const outer = surface(96, 24, (u, v) => {
     const curl = Math.min(1, v / 0.12);
     const point = ring(
       u,
@@ -33,9 +33,9 @@ export const duffel = (room: Parts, at: Point, turn: number) => {
     return point;
   });
   bag.mesh(outer, canvas, [0, 0, 0]);
-  const lining = surface(160, 24, (u, v) => ring(u, 1 - v * 0.66, 0.006 + 0.012 * v));
+  const lining = surface(96, 14, (u, v) => ring(u, 1 - v * 0.66, 0.006 + 0.012 * v));
   bag.mesh(lining, matte(0x7a4fb0, 0.8, true), [0, 0, 0]);
-  const floor = surface(96, 6, (u, v) => {
+  const floor = surface(64, 4, (u, v) => {
     const [x, y, z] = ring(u, 0.36, 0.017);
     return [x * v, y + 0.004 * Math.sin(u * 19) * v, z * v];
   });
@@ -44,7 +44,7 @@ export const duffel = (room: Parts, at: Point, turn: number) => {
     Array.from({ length: 90 }, (_, i) => new THREE.Vector3(...ring(i / 90, 1, 0.002))),
     true
   );
-  bag.mesh(new THREE.TubeGeometry(rim, 240, 0.0042, 10, true), matte(0xe9e2bb, 0.6), [0, 0, 0]);
+  bag.mesh(new THREE.TubeGeometry(rim, 130, 0.0042, 6, true), matte(0xe9e2bb, 0.6), [0, 0, 0]);
   for (const side of [-1, 1]) {
     const z = side * (halfDeep + 0.004);
     const handle = new THREE.CatmullRomCurve3(
@@ -59,10 +59,10 @@ export const duffel = (room: Parts, at: Point, turn: number) => {
         [0.085, 0.1, 0.004]
       ].map(([x, y, out]) => new THREE.Vector3(x, y, z + side * out * (y > 0.24 ? 1 : 0.6)))
     );
-    bag.mesh(new THREE.TubeGeometry(handle, 90, 0.0085, 12), strap, [0, 0, 0]);
+    bag.mesh(new THREE.TubeGeometry(handle, 56, 0.0085, 8), strap, [0, 0, 0]);
   }
   const ball = new THREE.Vector3(0.075, 0.185, 0.02);
-  bag.mesh(new THREE.SphereGeometry(0.0335, 48, 32), matte(0xb9d134, 0.95), ball.toArray());
+  bag.mesh(new THREE.SphereGeometry(0.0335, 28, 18), matte(0xb9d134, 0.95), ball.toArray());
   const seam = new THREE.CatmullRomCurve3(
     Array.from({ length: 64 }, (_, i) => {
       const t = (i / 64) * Math.PI * 2;
@@ -74,5 +74,5 @@ export const duffel = (room: Parts, at: Point, turn: number) => {
     }),
     true
   );
-  bag.mesh(new THREE.TubeGeometry(seam, 160, 0.0009, 6, true), matte(0xf3f4ea), ball.toArray());
+  bag.mesh(new THREE.TubeGeometry(seam, 90, 0.0009, 5, true), matte(0xf3f4ea), ball.toArray());
 };

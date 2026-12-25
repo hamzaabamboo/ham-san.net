@@ -49,6 +49,7 @@ tools/room-harness/browser/run.sh walk http://127.0.0.1:4321 '[["go","/en/room"]
 
 - `first-load` is a true first visit: it disables the HTTP cache and gives every shader a new text, because the graphics driver keeps compiled shaders and a second visit in the same browser hides several seconds. `--warm` leaves the caches on. It prints when the text, the first part and the whole room appeared, and lists everything that was drawn and then went away again, which is how a flash shows up. `--at 2026-12-25T12:30:00+09:00` sets the clock for the day look, `--phone` the size.
 - `frames` counts late frames while the home page scrolls and while pages change. Repeat a bad result before believing it: other work on the computer shows up as single long frames.
+- `opening <url> <file.webp> <wide|tall> [time]` photographs the empty room from the first view, for the picture shown while the room loads (`apps/astro/src/assets/stills/opening-*.webp`; shrink the result with sharp).
 - `film <url> <folder> <seconds>` scrolls the home page once and saves the pictures with their timing (`list.txt`, for `ffmpeg -f concat`).
 - `walk` plays steps (`go`, `ready`, `wait`, `click`, `eval`, `scroll`, `key`, `hold`, `letgo`, `move`, `down`, `up`, `swipe`, `shot`).
 - `memory <url> [--phone]` lists what fills the graphics memory. About 540 MB on a desktop, 130 MB of it the smoothed picture. Loading several pages in one tab adds a whole room per page until Chrome lets the old ones go, so move by links when a check visits many pages.

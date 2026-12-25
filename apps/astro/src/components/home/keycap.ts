@@ -23,14 +23,20 @@ const capProfile = [
   [0.001, 0.352, 0.0001]
 ];
 
-export const createKeycap = (width = 1) => {
+const plainRings = new Set([0, 3, 5, 6, 8, 10, 12, 14, 16, 18]);
+
+export const createKeycap = (width = 1, plain = false) => {
   const positions: number[] = [];
   const indices: number[] = [];
-  const arcSteps = 10;
-  const sideSteps = 12;
+  const profile = capProfile
+    .map((ring, at) => ({ ring, at }))
+    .filter(({ at }) => !plain || plainRings.has(at));
+  const dish = profile.findIndex(({ at }) => at > 12);
+  const arcSteps = plain ? 4 : 10;
+  const sideSteps = plain ? 3 : 12;
   const cornerSteps = arcSteps + sideSteps;
   const perimeter = 4 * cornerSteps;
-  capProfile.forEach(([half, y, radius], ring) => {
+  profile.forEach(({ ring: [half, y, radius], at }, ring) => {
     for (let corner = 0; corner < 4; corner += 1) {
       const signX = corner === 0 || corner === 3 ? 1 : -1;
       const signZ = corner < 2 ? 1 : -1;
@@ -43,7 +49,7 @@ export const createKeycap = (width = 1) => {
         const z = signZ * halfZ * (corner % 2 ? 1 - side * 2 : 1) + radius * Math.sin(theta);
         const u = width === 1 ? x : 0;
         const height = 0.352 + 0.143 * (u * u + 0.5 * z * z);
-        positions.push(x, ring >= 12 ? height : y, z);
+        positions.push(x, at >= 12 ? height : y, z);
         if (!ring) continue;
         const i = corner * cornerSteps + step;
         const a = ring * perimeter + i;
@@ -52,7 +58,7 @@ export const createKeycap = (width = 1) => {
       }
     }
   });
-  const last = (capProfile.length - 1) * perimeter;
+  const last = (profile.length - 1) * perimeter;
   for (let i = 1; i < perimeter - 1; i += 1) indices.push(last, last + i + 1, last + i);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -65,7 +71,7 @@ export const createKeycap = (width = 1) => {
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   const normals = geometry.getAttribute('normal');
-  for (let i = 13 * perimeter; i < normals.count; i += 1) {
+  for (let i = dish * perimeter; i < normals.count; i += 1) {
     normals.setXYZ(
       i,
       width === 1 ? -0.286 * positions[i * 3] : 0,
@@ -203,7 +209,7 @@ export const createBoard = ({ keys, glass, uniforms }: ReturnType<typeof createK
       ? []
       : [{ ...key, cell, stretch: (key.width - 1) / 2 }]
   );
-  const board = instances(createKeycap(), keys, caps);
+  const board = instances(createKeycap(1, true), keys, caps);
   const place = ({ x, z }: Key, i: number, drop: number) => {
     matrix.makeRotationX(z * 0.035).setPosition(x, rise(z) - drop, z);
     board.setMatrixAt(i, matrix);

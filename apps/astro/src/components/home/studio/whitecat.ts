@@ -12,7 +12,7 @@ export const whiteCat = (room: Parts, at: Point, turn: number, size: number) => 
   const pink = matte(0xf2a7b2, 0.8);
   const dark = matte(0x2b2624, 0.25);
   const ball = (surface: THREE.Material, center: Point, radius: Point, tilt: Point = [0, 0, 0]) => {
-    const mesh = cat.mesh(new THREE.SphereGeometry(1, 56, 36), surface, center);
+    const mesh = cat.mesh(new THREE.SphereGeometry(1, 32, 20), surface, center);
     mesh.scale.set(...radius);
     mesh.rotation.set(...tilt);
   };

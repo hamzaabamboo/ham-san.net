@@ -16,7 +16,7 @@ const tab = await openTab({
 await tab.go(url);
 if (!(await tab.roomReady())) throw new Error('The room did not start');
 await sleep(3000);
-await tab.run(`document.querySelectorAll('.flow-switch, astro-dev-toolbar').forEach((bar) => bar.remove())`);
+await tab.run(`document.querySelector('astro-dev-toolbar')?.remove()`);
 await tab.send('Page.startScreencast', { format: 'jpeg', quality: 82 });
 await sleep(Number(standing) * 1000);
 await tab.run(`new Promise((done) => {

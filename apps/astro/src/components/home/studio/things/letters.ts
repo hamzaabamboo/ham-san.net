@@ -128,6 +128,7 @@ export const letters = (
   let age = 0;
   let upright = false;
   let typed = 0;
+  let ready = document.documentElement.dataset.flow === 'hero';
   const pressed = new Map<THREE.Group, { since: number; deep: number }>();
 
   const make = (model: Model) => {
@@ -149,7 +150,7 @@ export const letters = (
         bevelEnabled: true,
         bevelThickness: 0.012,
         bevelSize: 0.005,
-        bevelSegments: 2,
+        bevelSegments: 1,
         curveSegments: 4
       });
       const mesh = new THREE.Mesh(geometry, spot.flat ? [top, side] : [ink, edge]);
@@ -234,7 +235,8 @@ export const letters = (
     ) {
       if (model !== shown) {
         shown = model;
-        age = 0;
+        age = ready && model === 'heroHome' ? 9 : 0;
+        ready = false;
       }
       const active = model && (made.get(model) ?? make(model));
       if (!active) {

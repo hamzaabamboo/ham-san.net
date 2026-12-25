@@ -149,6 +149,20 @@
     --frame: min(112svh, 72vw);
   }
 
+  .front-whole {
+    display: none;
+  }
+
+  .front-opening {
+    display: block;
+  }
+
+  .front-opening img {
+    top: -2.901%;
+    left: -54.143%;
+    width: 178.571%;
+  }
+
   .front-room {
     top: calc(47.4svh - 0.4 * var(--frame));
     left: calc(60vw - 0.53 * var(--frame));
@@ -184,6 +198,12 @@
       --frame: min(47svh, 97vw);
     }
 
+    .front-opening img {
+      top: -82.97%;
+      left: -57.89%;
+      width: 216.8%;
+    }
+
     .front-room {
       top: calc(50svh - 0.4 * var(--frame));
       left: calc(50vw - 0.505 * var(--frame));
@@ -211,45 +231,6 @@
       bottom: max(3.4rem, env(safe-area-inset-bottom));
     }
   }
-}
-
-.flow-switch {
-  position: fixed;
-  z-index: 50;
-  bottom: 0.6rem;
-  left: 64%;
-  display: flex;
-  translate: -50% 0;
-  background: var(--atelier-ink);
-  color: var(--atelier-paper);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.flow-switch a {
-  min-height: 2.75rem;
-  padding: 0.8rem 0.8rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (max-aspect-ratio: 21/20) {
-  .flow-switch {
-    bottom: 0;
-    left: 50%;
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-}
-
-.flow-switch a[aria-current] {
-  background: var(--atelier-signal);
-  color: var(--atelier-on-signal);
-}
-
-.room-tour[data-room-entered] ~ .flow-switch,
-body:has(.room-tour[data-room-entered]) .flow-switch {
-  display: none;
 }
 
 .room-tour[data-room-corners] .room-stage {
@@ -376,5 +357,9 @@ body:has(.room-tour[data-room-entered]) .flow-switch {
 }
 
 :root:has(.room-tour[data-room-corners]) .room-scene + .hobby .hobby-side:has([data-hobby-still]) {
+  display: none;
+}
+
+.front-opening {
   display: none;
 }

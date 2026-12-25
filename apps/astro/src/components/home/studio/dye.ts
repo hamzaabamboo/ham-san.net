@@ -70,8 +70,15 @@ const curve = (path: Point[], closed = false) =>
     'centripetal'
   );
 
+const cordSides = (radius: number) => (radius < 0.0015 ? 5 : radius < 0.004 ? 6 : 8);
 export const cord = (path: Point[], radius: number, steps = 60, sides = 8, closed = false) =>
-  new THREE.TubeGeometry(curve(path, closed), steps, radius, sides, closed);
+  new THREE.TubeGeometry(
+    curve(path, closed),
+    Math.ceil(steps * 0.62),
+    radius,
+    Math.min(sides, cordSides(radius)),
+    closed
+  );
 
 export const strap = (
   path: Point[],
@@ -82,7 +89,7 @@ export const strap = (
 ) => {
   const line = curve(path);
   const round = (n: number) => Math.sign(n) * Math.abs(n) ** 0.5;
-  return surface(12, steps, (u, t) => {
+  return surface(10, Math.ceil(steps * 0.6), (u, t) => {
     const along = line.getTangentAt(t);
     const side = new THREE.Vector3(...across(t));
     side.addScaledVector(along, -side.dot(along)).normalize();

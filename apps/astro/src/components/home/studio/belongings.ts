@@ -8,12 +8,12 @@ const steel = 0xc9ced4;
 
 const doll = (hair: number, shade: number, top: number, bottom: number, eye: number) => {
   const ball = (r: number, tint: number, at: Point, scale: Point = [1, 1, 1]) =>
-    dye(new THREE.SphereGeometry(r, 28, 20), tint, { at, scale });
+    dye(new THREE.SphereGeometry(r, 18, 12), tint, { at, scale });
   const skin = 0xfde0c6;
   return [
     ball(0.0265, skin, [0, 0.066, 0], [1, 0.95, 0.9]),
     dye(
-      new THREE.SphereGeometry(0.0285, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.6).rotateX(-0.62),
+      new THREE.SphereGeometry(0.0285, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.6).rotateX(-0.62),
       hair,
       { at: [0, 0.0672, -0.001], scale: [1.02, 0.98, 0.94] }
     ),

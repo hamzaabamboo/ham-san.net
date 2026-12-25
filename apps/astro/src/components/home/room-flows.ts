@@ -18,9 +18,6 @@ export const flowOf = (root: HTMLElement): Flow | undefined => {
   if (!import.meta.env.PUBLIC_ROOM_FREE_VIEW) return undefined;
   const wanted = keptFlow();
   const flow = flows.find((name) => name === wanted);
-  document
-    .querySelectorAll<HTMLElement>('[data-flow]')
-    .forEach((link) => link.toggleAttribute('aria-current', link.dataset.flow === (flow ?? 'now')));
   document.documentElement.dataset.flow = wanted;
   if (flow) root.dataset.homeFlow = flow;
   else delete root.dataset.homeFlow;

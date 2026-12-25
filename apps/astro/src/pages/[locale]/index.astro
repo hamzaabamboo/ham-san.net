@@ -34,22 +34,6 @@ Astro.response.headers.set(
 ---
 
 <MainLayout title={pageTitle} description={t('home.hero-subtitle')}>
-  {
-    import.meta.env.PUBLIC_ROOM_FREE_VIEW && (
-      <nav class="flow-switch" data-flow-switch data-astro-reload>
-        {[
-          ['now', 'Now'],
-          ['hero', 'One place'],
-          ['turns', 'Quarter turns'],
-          ['menu', 'Menu']
-        ].map(([flow, name]) => (
-          <a href={`/${locale}?flow=${flow}`} data-flow={flow} data-astro-reload>
-            {name}
-          </a>
-        ))}
-      </nav>
-    )
-  }
   <div class="home-experience">
     <div class="room-tour-content">
       <section class="home-chapter home-intro" data-tour-place="0" aria-labelledby="home-title">

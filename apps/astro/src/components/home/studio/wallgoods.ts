@@ -45,7 +45,7 @@ const wristStraps = () => {
         strap(loop, 0.0098, 0.0013, () => [1, 0, 0.12], 44),
         tint
       ),
-      dye(new THREE.CapsuleGeometry(0.0042, 0.013, 6, 14), i % 7 === 2 ? 0x222327 : white, {
+      dye(new THREE.CapsuleGeometry(0.0042, 0.013, 3, 10), i % 7 === 2 ? 0x222327 : white, {
         at: [x + swing * 1.05, y - long - 0.007, 0.018]
       }),
       dye(new THREE.TorusGeometry(0.0028, 0.0006, 6, 16), 0xd0d3d6, {
@@ -89,7 +89,7 @@ const globeLight = (x: number, y: number, out: number) => {
       gold,
       { at: [x, y, out] }
     ),
-    dye(new THREE.TorusGeometry(0.0432, 0.0008, 6, 60), 0xb9d2e2, { at: [x, y + 0.05, out] }),
+    dye(new THREE.TorusGeometry(0.0432, 0.0008, 5, 36), 0xb9d2e2, { at: [x, y + 0.05, out] }),
     dye(new THREE.BoxGeometry(0.0062, 0.012, 0.003), 0x5f86c6, {
       at: [x, y - 0.024, out + 0.0115]
     }),
@@ -125,14 +125,14 @@ const microphone = (x: number, y: number, out: number, lean: number) => {
       0x3a3c42
     ),
     dye(
-      new THREE.SphereGeometry(0.0238, 40, 26),
+      new THREE.SphereGeometry(0.0238, 26, 16),
       (u, v) => ((Math.floor(u * 40) + Math.floor(v * 26)) % 2 ? 0x2c2e33 : 0x54575e),
       {
         at: [0, 0.023, 0],
         scale: [1, 0.96, 1]
       }
     ),
-    dye(new THREE.TorusGeometry(0.0236, 0.0016, 8, 44), 0x3f4248, {
+    dye(new THREE.TorusGeometry(0.0236, 0.0016, 6, 28), 0x3f4248, {
       at: [0, 0.021, 0],
       turn: [Math.PI / 2, 0, 0]
     }),
@@ -204,7 +204,7 @@ export const wallgoods = (room: Parts, dyes: Dyes, print: THREE.Texture) => {
   );
   wall.mesh(
     sew([
-      new THREE.SphereGeometry(0.043, 40, 28).translate(1.53, 1.75, 0.046),
+      new THREE.SphereGeometry(0.043, 28, 18).translate(1.53, 1.75, 0.046),
       holders([
         [1.6275, 0.126],
         [1.455, 0.118]

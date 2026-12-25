@@ -13,6 +13,8 @@ const still = (name: string, widths: number[]) => ({
   srcset: widths.map((width) => `${at(`${name}-${width}.avif`)} ${width}w`).join(', ')
 });
 export const frontStill = (light: Daylight) => still(`front-${light}`, [900, 1700]);
+export const openingStill = (light: Daylight, tall: boolean) =>
+  at(`opening-${light}${tall ? '-tall' : ''}.webp`);
 export const frontSizes = '(max-aspect-ratio: 21/20) 66vw, 56vw';
 export const hobbyStill = (object: HobbyObject, light: Daylight) =>
   still(`hobby-${object}-${light}`, [640, 1280]);

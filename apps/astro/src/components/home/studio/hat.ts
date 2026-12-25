@@ -11,7 +11,7 @@ export const pointedHat = (room: Parts, at: Point, turn: number, tilt: number) =
   hat.root.rotation.set(tilt, turn, 0);
   const orange = matte(0xf59312, 0.85, true);
   const green = matte(0x14813c, 0.42, true);
-  const crown = surface(64, 40, (u, v) => {
+  const crown = surface(44, 24, (u, v) => {
     const angle = u * Math.PI * 2;
     const radius = 0.06 * (1 - v) ** 0.82 + 0.0035 * Math.sqrt(Math.max(0, 1 - v));
     const bend = v ** 2.2;
@@ -23,13 +23,13 @@ export const pointedHat = (room: Parts, at: Point, turn: number, tilt: number) =
     ];
   });
   hat.mesh(crown, orange, [0, 0, 0]);
-  const brim = surface(96, 12, (u, v) => {
+  const brim = surface(64, 8, (u, v) => {
     const angle = u * Math.PI * 2;
     const radius = 0.056 + 0.059 * v;
     return [Math.cos(angle) * radius, 0.004 + droop(angle, radius), Math.sin(angle) * radius];
   });
   hat.mesh(brim, orange, [0, 0, 0]);
-  const band = surface(96, 6, (u, v) => {
+  const band = surface(64, 4, (u, v) => {
     const angle = u * Math.PI * 2;
     const radius = 0.0635 - 0.0075 * v + 0.0012 * Math.sin(Math.PI * v);
     return [Math.cos(angle) * radius, 0.005 + 0.021 * v, Math.sin(angle) * radius];

@@ -84,9 +84,9 @@ const shrine = (room: Parts) => {
       0.029
     );
     const lion = side * 0.034;
-    blue.mesh(new THREE.SphereGeometry(0.0125, 24, 16), sky, [lion, 0.022, 0.034]);
-    blue.mesh(new THREE.SphereGeometry(0.0105, 24, 16), cream, [lion, 0.041, 0.036]);
-    blue.mesh(new THREE.SphereGeometry(0.0078, 20, 14), sky, [lion, 0.044, 0.041]);
+    blue.mesh(new THREE.SphereGeometry(0.0125, 16, 10), sky, [lion, 0.022, 0.034]);
+    blue.mesh(new THREE.SphereGeometry(0.0105, 16, 10), cream, [lion, 0.041, 0.036]);
+    blue.mesh(new THREE.SphereGeometry(0.0078, 14, 9), sky, [lion, 0.044, 0.041]);
   }
   plate(
     [
@@ -167,12 +167,12 @@ const noodleCup = (room: Parts) => {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   cup.mesh(
-    new THREE.CylinderGeometry(0.056, 0.042, 0.19, 64, 1, true),
+    new THREE.CylinderGeometry(0.056, 0.042, 0.19, 40, 1, true),
     new THREE.MeshStandardMaterial({ map, roughness: 0.55 }),
     [0, 0.096, 0]
   ).rotation.y = 2.2;
   cup.mesh(
-    new THREE.TorusGeometry(0.0565, 0.0026, 12, 64),
+    new THREE.TorusGeometry(0.0565, 0.0026, 8, 40),
     matte(0xf8f5ee),
     [0, 0.191, 0]
   ).rotation.x = Math.PI / 2;
@@ -215,7 +215,7 @@ const cheerFan = (room: Parts) => {
     }),
     true
   );
-  fan.mesh(new THREE.TubeGeometry(frill, 720, 0.0075, 10, true), matte(0xe3b04a, 0.45), [0, 0, 0]);
+  fan.mesh(new THREE.TubeGeometry(frill, 360, 0.0075, 5, true), matte(0xe3b04a, 0.45), [0, 0, 0]);
   fan.box(orange, [0, -0.19, 0], [0.022, 0.14, 0.009], 0.004, 3);
   const bothSides = (piece: THREE.BufferGeometry, x: number, y: number) =>
     [-1, 1].forEach((side) => fan.mesh(piece.clone(), orange, [x, y, side * 0.0045]));

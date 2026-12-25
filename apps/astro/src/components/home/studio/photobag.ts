@@ -36,7 +36,7 @@ const lacing = (side: number) => {
     );
   const eyelets = columns.flatMap((x) =>
     rows.map((y) =>
-      dye(new THREE.TorusGeometry(0.0038, 0.0012, 8, 22), silver, { at: bag.on(x, y, 0.001) })
+      dye(new THREE.TorusGeometry(0.0038, 0.0012, 5, 14), silver, { at: bag.on(x, y, 0.001) })
     )
   );
   return [...crossings, ...eyelets];

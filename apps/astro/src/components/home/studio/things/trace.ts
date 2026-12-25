@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { simplified } from '../simplify';
 import { face } from './paper';
 
 const size = 170;
@@ -24,31 +25,6 @@ const turns: Record<number, [number, number][]> = {
   12: [[1, 3]],
   13: [[1, 2]],
   14: [[2, 3]]
-};
-
-const simplified = (points: THREE.Vector2[], slack: number): THREE.Vector2[] => {
-  const keep = new Uint8Array(points.length);
-  const last = points.length - 1;
-  keep[0] = keep[last] = 1;
-  const stack = [[0, last]];
-  while (stack.length) {
-    const [from, to] = stack.pop()!;
-    const [a, b] = [points[from], points[to]];
-    const long = a.distanceTo(b);
-    let worst = slack;
-    let at = -1;
-    for (let i = from + 1; i < to; i++) {
-      const p = points[i];
-      const off = long
-        ? Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / long
-        : p.distanceTo(a);
-      if (off > worst) [worst, at] = [off, i];
-    }
-    if (at < 0) continue;
-    keep[at] = 1;
-    stack.push([from, at], [at, to]);
-  }
-  return points.filter((_, i) => keep[i]);
 };
 
 const loopsOf = (alpha: Uint8ClampedArray, wide: number, tall: number) => {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { roundedBox } from './rounded-box';
+import { sidesFor } from './simplify';
 import type { Finishes } from './surfaces';
 
 export type Point = [number, number, number];
@@ -77,7 +78,11 @@ export class Parts {
 
   box(surface: Surface, center: Point, size: Point, radius = 0, bevel = 1) {
     const geometry = radius
-      ? roundedBox(size, bevel, Math.min(...size.map((n) => n / 2), radius))
+      ? roundedBox(
+          size,
+          Math.min(bevel, radius < 0.0035 ? 1 : 2),
+          Math.min(...size.map((n) => n / 2), radius)
+        )
       : new THREE.BoxGeometry(...size);
     return this.mesh(geometry, surface, center);
   }
@@ -91,7 +96,7 @@ export class Parts {
     sides = 48
   ) {
     const mesh = this.mesh(
-      new THREE.CylinderGeometry(radius, radius, length, sides),
+      new THREE.CylinderGeometry(radius, radius, length, sidesFor(sides, radius)),
       surface,
       center
     );
@@ -123,7 +128,11 @@ export class Parts {
     thickness: number,
     axis: 'x' | 'y' | 'z' = 'y'
   ) {
-    const mesh = this.mesh(new THREE.TorusGeometry(radius, thickness, 8, 80), surface, center);
+    const mesh = this.mesh(
+      new THREE.TorusGeometry(radius, thickness, 8, sidesFor(80, radius) + 8),
+      surface,
+      center
+    );
     if (axis === 'x') mesh.rotation.y = Math.PI / 2;
     if (axis === 'y') mesh.rotation.x = Math.PI / 2;
     return mesh;

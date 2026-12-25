@@ -28,6 +28,7 @@ export type Stages = {
   compile: Compile;
   adopt?: (part: THREE.Object3D) => Promise<void> | void;
   opened?: () => void;
+  pictured?: () => boolean;
 };
 type Site = {
   scene: THREE.Scene;
@@ -77,7 +78,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
   const wing = async (
     name: string,
     steps: Step[],
-    { compile, adopt, opened }: Stages,
+    { compile, adopt, opened, pictured }: Stages,
     unseen = false
   ) => {
     const parts = new Parts(palette, name);
@@ -94,7 +95,7 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     if (disposed) return discard(root);
     room.add(root);
     renderer.shadowMap.needsUpdate = true;
-    if (adopt && !unseen) {
+    if (adopt && !unseen && !(name === 'Shell' && pictured?.())) {
       root.scale.y = 0.0001;
       rising.push({ part: root, t: 0 });
     }
