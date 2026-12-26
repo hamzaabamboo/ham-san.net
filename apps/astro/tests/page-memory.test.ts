@@ -151,4 +151,144 @@ describe('pageMemory', () => {
     expect(head.headers.get('cdn-cache-control')).toContain('max-age=60');
     expect(times()).toBe(1);
   });
+
+  it('keeps late renders and late 404s from replacing a newer answer', async () => {
+    for (const status of [200, 404]) {
+      let clock = 0;
+      const answer = pageMemory(1e6, () => clock);
+      const slow = Promise.withResolvers<Response>();
+      const first = answer(ask('/en'), () => slow.promise);
+      clock = 15_000;
+      await answer(ask('/en'), async () => page('newer'));
+      slow.resolve(page('late', undefined, { status }));
+      await first;
+      expect(await read(await answer(ask('/en'), async () => page('missing')))).toBe('newer');
+    }
+  });
+
+  it('lets waiters share one recovery after the first render fails', async () => {
+    const answer = pageMemory();
+    const slow = Promise.withResolvers<Response>();
+    const first = answer(ask('/en'), () => slow.promise);
+    const { render, times } = counted(() => page('back'));
+    const waiting = Array.from({ length: 8 }, () => answer(ask('/en'), render));
+    slow.resolve(page('down', 'no-store', { status: 503 }));
+    const unavailable = await first;
+    expect(unavailable.status).toBe(503);
+    expect(unavailable.headers.get('cache-control')).toBe('no-store');
+    expect(await Promise.all(waiting.map(async (request) => read(await request)))).toEqual(
+      Array(8).fill('back')
+    );
+    expect(times()).toBe(1);
+  });
+
+  it('bounds the work of streamed searches, cold pages and header requests together', async () => {
+    const answer = pageMemory();
+    const block = Promise.withResolvers<void>();
+    const started: string[] = [];
+    const askSlow = (path: string, method = 'GET', signal?: AbortSignal) =>
+      answer(ask(path, { method, signal }), async () => {
+        started.push(path);
+        return new Response(
+          new ReadableStream({
+            async start(controller) {
+              await block.promise;
+              controller.close();
+            }
+          }),
+          { headers: { 'content-type': 'text/html' } }
+        );
+      });
+    const controller = new AbortController();
+    const queries = ['a', 'b', 'c'].map((q) => askSlow('/en/events?q=' + q));
+    const head = askSlow('/ja', 'HEAD');
+    const cold = askSlow('/th');
+    const gone = askSlow('/en/gone', 'GET', controller.signal);
+    controller.abort();
+    await Bun.sleep(5);
+    const before = [...started];
+    block.resolve();
+    await Promise.all([...queries, head, cold, gone]);
+    expect(before).toHaveLength(3);
+    expect(started.slice(3)).toEqual(['/ja', '/th']);
+  });
+
+  it('sheds excess work without delaying a hot page, then recovers', async () => {
+    const answer = pageMemory();
+    await answer(ask('/en'), async () => page('ready'));
+    const block = Promise.withResolvers<void>();
+    const jobs = Array.from({ length: 40 }, (_, i) =>
+      answer(ask('/en/' + i), async () => {
+        await block.promise;
+        return page('done');
+      })
+    );
+    const hot = await read(await answer(ask('/en'), async () => page('unexpected')));
+    block.resolve();
+    const results = await Promise.all(jobs);
+    const busy = results.filter((res) => res.status === 503);
+    expect(busy.length).toBeGreaterThan(0);
+    expect(busy[0].headers.get('retry-after')).toBeTruthy();
+    expect(busy[0].headers.get('cache-control')).toBe('no-store');
+    expect(hot).toBe('ready');
+    expect(await read(await answer(ask('/en/39'), async () => page('back')))).toBe('back');
+  });
+
+  it('pauses repeated failed refreshes and stops downstream caching of stale pages', async () => {
+    let clock = 0;
+    const answer = pageMemory(1e6, () => clock);
+    await answer(ask('/en'), async () => page('good'));
+    const { render, times } = counted(() => page('down', 'no-store', { status: 503 }));
+    clock = 60_000;
+    for (let i = 0; i < 4; i++) {
+      const stale = await answer(ask('/en'), render);
+      expect(await read(stale)).toBe('good');
+      expect(stale.headers.get('cdn-cache-control')).toBe('no-store');
+      expect(stale.headers.get('cache-control')).toBe('no-store');
+    }
+    expect(times()).toBe(2);
+    clock += 30_000;
+    await answer(ask('/en'), render);
+    expect(times()).toBe(3);
+  });
+
+  it('respects disabled gzip and keeps user-specific responses separate', async () => {
+    const answer = pageMemory();
+    const request = ask('/en', { headers: { 'accept-encoding': 'br, gzip;q=0.0' } });
+    const plain = await answer(request, async () => page('hello'));
+    expect(plain.headers.has('content-encoding')).toBe(false);
+    expect(await plain.text()).toBe('hello');
+    for (const [header, value] of [
+      ['vary', 'Accept-Language'],
+      ['cache-control', 'private']
+    ]) {
+      const { render, times } = counted(() => {
+        const res = page('private');
+        res.headers.set(header, value);
+        return res;
+      });
+      await answer(ask('/th/' + header), render);
+      await answer(ask('/th/' + header), render);
+      expect(times()).toBe(2);
+    }
+    const signed = ask('/en', { headers: { cookie: 'view=mine' } });
+    expect(await read(await answer(signed, async () => page('mine')))).toBe('mine');
+    expect(await read(await answer(request, async () => page('unexpected')))).toBe('hello');
+  });
+
+  it('retires a public copy as soon as a refresh redirects or withdraws it', async () => {
+    for (const status of [200, 301, 401, 403, 410]) {
+      let clock = 0;
+      const answer = pageMemory(1e6, () => clock);
+      const request = ask('/en/projects/withdrawn');
+      await answer(request, async () => page('published'));
+      clock = 60_000;
+      const withdraw = async () => page('hidden', 'private, no-store', { status });
+      await answer(request, withdraw);
+      await Bun.sleep(5);
+      const next = await answer(request, withdraw);
+      expect(next.status).toBe(status);
+      expect(await read(next)).toBe('hidden');
+    }
+  });
 });

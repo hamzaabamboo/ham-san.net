@@ -1,11 +1,17 @@
 const lastGood = new Map<string, unknown>();
 const savedAt = new Map<string, number>();
-const refreshing = new Set<string>();
+const retryAfter = new Map<string, number>();
 const MAX_ENTRIES = 256;
 const fresh = new Map<string, { value: unknown; storedAt: number }>();
 const inFlight = new Map<string, Promise<{ value: unknown; fromCache: boolean }>>();
 
-export const withLastGoodState = async <T>(
+const forget = (key: string) => {
+  lastGood.delete(key);
+  savedAt.delete(key);
+  retryAfter.delete(key);
+};
+
+const load = async <T>(
   key: string,
   fetcher: () => Promise<T>,
   shouldStore?: (value: T) => boolean
@@ -15,14 +21,12 @@ export const withLastGoodState = async <T>(
     if (!shouldStore || shouldStore(value)) {
       if (!lastGood.has(key) && lastGood.size >= MAX_ENTRIES) {
         const oldest = lastGood.keys().next().value;
-        if (oldest !== undefined) {
-          lastGood.delete(oldest);
-          savedAt.delete(oldest);
-        }
+        if (oldest !== undefined) forget(oldest);
       }
       lastGood.delete(key);
       lastGood.set(key, value);
       savedAt.set(key, Date.now());
+      retryAfter.delete(key);
     }
     return { value, fromCache: false };
   } catch (error) {
@@ -31,6 +35,18 @@ export const withLastGoodState = async <T>(
     }
     throw error;
   }
+};
+
+export const withLastGoodState = <T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  shouldStore?: (value: T) => boolean
+) => {
+  const pending = inFlight.get(key);
+  if (pending) return pending as Promise<{ value: T; fromCache: boolean }>;
+  const request = load(key, fetcher, shouldStore).finally(() => inFlight.delete(key));
+  inFlight.set(key, request);
+  return request;
 };
 
 export const withLastGood = async <T>(
@@ -49,16 +65,18 @@ export const withQuickLastGood = async <T>(
   maxAge = 60_000
 ): Promise<T> => {
   if (!lastGood.has(key)) return withLastGood(key, fetcher, shouldStore);
-  if (Date.now() - (savedAt.get(key) ?? 0) >= maxAge && !refreshing.has(key)) {
-    refreshing.add(key);
-    void withLastGood(key, fetcher, shouldStore)
-      .then((value) => {
-        if (!shouldStore || shouldStore(value)) return;
-        lastGood.delete(key);
-        savedAt.delete(key);
+  const now = Date.now();
+  if (
+    now - (savedAt.get(key) ?? 0) >= maxAge &&
+    now >= (retryAfter.get(key) ?? 0) &&
+    !inFlight.has(key)
+  ) {
+    void withLastGoodState(key, fetcher, shouldStore)
+      .then(({ value, fromCache }) => {
+        if (fromCache && lastGood.has(key)) retryAfter.set(key, Date.now() + 30_000);
+        else if (shouldStore && !shouldStore(value)) forget(key);
       })
-      .catch(() => undefined)
-      .finally(() => refreshing.delete(key));
+      .catch(() => undefined);
   }
   return lastGood.get(key) as T;
 };
@@ -74,10 +92,7 @@ export const withFreshLastGoodState = async <T>(
     return { value: cached.value as T, fromCache: false };
   }
 
-  const pending = inFlight.get(key);
-  if (pending) return pending as Promise<{ value: T; fromCache: boolean }>;
-
-  const request = withLastGoodState(key, fetcher)
+  return withLastGoodState(key, fetcher)
     .then((result) => {
       if (!result.fromCache) {
         fresh.delete(key);
@@ -92,22 +107,21 @@ export const withFreshLastGoodState = async <T>(
     .catch((error) => {
       if (cached) return { value: cached.value as T, fromCache: true };
       throw error;
-    })
-    .finally(() => inFlight.delete(key));
-  inFlight.set(key, request);
-  return request;
+    });
 };
 
-export const withinLastGood = <T>(key: string, promise: Promise<T>, ms: number) =>
-  Promise.race([
-    promise,
-    new Promise<T>((resolve, reject) =>
-      setTimeout(
-        () => {
-          if (lastGood.has(key)) resolve(lastGood.get(key) as T);
-          else reject(new Error('timeout'));
-        },
-        lastGood.has(key) ? Math.min(ms, 50) : ms
-      )
-    )
-  ]);
+export const withinLastGood = async <T>(key: string, promise: Promise<T>, ms: number) => {
+  const { promise: fallback, resolve, reject } = Promise.withResolvers<T>();
+  const timer = setTimeout(
+    () => {
+      if (lastGood.has(key)) resolve(lastGood.get(key) as T);
+      else reject(new Error('timeout'));
+    },
+    lastGood.has(key) ? Math.min(ms, 50) : ms
+  );
+  try {
+    return await Promise.race([promise, fallback]);
+  } finally {
+    clearTimeout(timer);
+  }
+};

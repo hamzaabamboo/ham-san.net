@@ -192,4 +192,48 @@ describe('withQuickLastGood', () => {
     await Bun.sleep(1);
     expect(await ask()).toBeUndefined();
   });
+
+  it('shares a cold request with other readers and clears it after failure', async () => {
+    const source = Promise.withResolvers<string>();
+    let calls = 0;
+    const read = () => {
+      calls++;
+      return source.promise;
+    };
+    const key = 'quick:cold';
+    const first = withQuickLastGood(key, read);
+    const second = withQuickLastGood(key, read);
+    const third = withFreshLastGoodState(key, read);
+    source.reject(new Error('down'));
+    const settled = await Promise.allSettled([first, second, third]);
+    expect(settled.map((result) => result.status)).toEqual(['rejected', 'rejected', 'rejected']);
+    expect(calls).toBe(1);
+    expect(await withQuickLastGood(key, async () => 'back')).toBe('back');
+  });
+
+  it('keeps serving the previous value while a failed source rests', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    let calls = 0;
+    const read = async () => {
+      calls++;
+      if (calls === 2) throw new Error('down');
+      return calls;
+    };
+    const ask = () => withQuickLastGood('quick:backoff', read, undefined, 1000);
+    try {
+      expect(await ask()).toBe(1);
+      clock.mockReturnValue(2000);
+      expect(await ask()).toBe(1);
+      await Bun.sleep(1);
+      clock.mockReturnValue(2500);
+      expect(await ask()).toBe(1);
+      expect(calls).toBe(2);
+      clock.mockReturnValue(32_000);
+      expect(await ask()).toBe(1);
+      await Bun.sleep(1);
+      expect(await ask()).toBe(3);
+    } finally {
+      clock.mockRestore();
+    }
+  });
 });

@@ -38,7 +38,7 @@ type Pagination = {
 const pageSize = 100;
 const cacheTtl = 60_000;
 const cacheLimit = 4;
-const cache = new Map<string, { value: CatalogResult; storedAt: number }>();
+const cache = new Map<string, { value: CatalogResult; storedAt: number; retry: number }>();
 const inFlight = new Map<string, Promise<CatalogResult>>();
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
@@ -316,7 +316,7 @@ const fetchCatalog = async (base: URL): Promise<CatalogResult> => {
 
 const retainRecent = (key: string, value: CatalogResult) => {
   cache.delete(key);
-  cache.set(key, { value, storedAt: Date.now() });
+  cache.set(key, { value, storedAt: Date.now(), retry: 0 });
   while (cache.size > cacheLimit) {
     const oldest = cache.keys().next().value;
     if (oldest === undefined) break;
@@ -329,7 +329,7 @@ export const getPhotoCatalog = async (): Promise<CatalogResult> => {
   const key = base.href;
   const cached = cache.get(key);
   const age = cached ? Date.now() - cached.storedAt : Infinity;
-  if (cached && age >= 0 && age < cacheTtl) return cached.value;
+  if (cached && age >= 0 && (age < cacheTtl || cached.retry > Date.now())) return cached.value;
 
   const pending = inFlight.get(key);
   if (pending) {
@@ -337,14 +337,19 @@ export const getPhotoCatalog = async (): Promise<CatalogResult> => {
     return pending;
   }
 
+  const fallback = () => {
+    if (cached) cached.retry = Date.now() + 30_000;
+  };
   const request = (async () => {
     const result = await withLastGoodState(`photo-catalog:${key}`, () => fetchCatalog(base));
-    if (!result.fromCache) retainRecent(key, result.value);
+    if (result.fromCache) fallback();
+    else retainRecent(key, result.value);
     return result.value;
   })()
     .catch((error) => {
-      if (cached) return cached.value;
-      throw error;
+      if (!cached) throw error;
+      fallback();
+      return cached.value;
     })
     .finally(() => inFlight.delete(key));
 

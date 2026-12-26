@@ -67,7 +67,7 @@ Astro.response.headers.set(
     });
   };
 
-  let refreshRun = 0;
+  let refresh: AbortController | undefined;
   const swapDegraded = (html: string) => {
     const next = new DOMParser().parseFromString(html, 'text/html');
     document.querySelectorAll<HTMLElement>('[data-home-degraded]').forEach((section) => {
@@ -82,39 +82,33 @@ Astro.response.headers.set(
     mountHomePhotos();
   };
 
-  const retryDelays = [800, 2000, 4000, 8000];
-  const refreshDegraded = (run: number, path: string, attempt = 0): Promise<void> => {
-    if (run !== refreshRun || !document.querySelector('[data-home-degraded]'))
-      return Promise.resolve();
-    if (attempt >= retryDelays.length) {
-      document.querySelectorAll<HTMLElement>('[data-home-waiting]').forEach((note) => {
-        note.textContent = note.dataset.failed ?? '';
-        delete note.dataset.homeWaiting;
-      });
-      return Promise.resolve();
+  const refreshDegraded = async (signal: AbortSignal, path: string) => {
+    for (const delay of [1800, 7500]) {
+      if (signal.aborted || !document.querySelector('[data-home-degraded]')) return;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      if (signal.aborted) return;
+      const html = await fetch(path, {
+        headers: { accept: 'text/html' },
+        cache: 'reload',
+        signal: 'any' in AbortSignal ? AbortSignal.any([signal, AbortSignal.timeout(5000)]) : signal
+      })
+        .then((response) => (response.ok ? response.text() : undefined))
+        .catch(() => undefined);
+      if (signal.aborted) return;
+      if (html) swapDegraded(html);
     }
-    return new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]))
-      .then(() =>
-        run === refreshRun
-          ? fetch(`${path}?refresh=${Date.now()}`, { headers: { accept: 'text/html' } })
-          : undefined
-      )
-      .then((response) =>
-        response?.ok && run === refreshRun ? response.text().then(swapDegraded) : undefined
-      )
-      .then(
-        () => refreshDegraded(run, path, attempt + 1),
-        () => refreshDegraded(run, path, attempt + 1)
-      );
+    document.querySelectorAll<HTMLElement>('[data-home-waiting]').forEach((note) => {
+      note.textContent = note.dataset.failed ?? '';
+      delete note.dataset.homeWaiting;
+    });
   };
 
   mountHomePhotos();
   document.addEventListener('astro:page-load', mountHomePhotos);
   document.addEventListener('astro:page-load', () => {
-    refreshRun += 1;
-    void refreshDegraded(refreshRun, location.pathname);
+    refresh?.abort();
+    refresh = new AbortController();
+    void refreshDegraded(refresh.signal, location.pathname);
   });
-  document.addEventListener('astro:before-swap', () => {
-    refreshRun += 1;
-  });
+  document.addEventListener('astro:before-swap', () => refresh?.abort());
 </script>

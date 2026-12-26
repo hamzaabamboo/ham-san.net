@@ -15,6 +15,7 @@ if (!validateLocale(locale)) {
 }
 const t = useTranslations(locale);
 const pageTitle = `${t('name-card.all-namecards')} | ${t('common.name')}`;
+Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 ---
 
 <MainLayout title={pageTitle}>

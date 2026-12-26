@@ -7,44 +7,70 @@ const locales = ['en', 'ja', 'th'];
 const sections = [
   '',
   '/projects',
+  '/about',
+  '/contact',
   '/notes',
   '/hobbies',
   '/hobbies/photography',
+  '/tags',
   '/events',
-  '/about',
-  '/tags'
+  '/namecard/default',
+  '/namecard/all'
 ];
 
-const load = async (path, tries = 4) => {
-  for (let attempt = 1; attempt <= tries; attempt++) {
-    const page = await fetch(origin + path)
-      .then(async (response) => ({
-        html: await response.text(),
-        ready: response.status < 500 && response.headers.get('cdn-cache-control') !== 'no-store'
-      }))
-      .catch(() => undefined);
-    if (page?.ready) return page.html;
-    if (attempt < tries) await new Promise((resolve) => setTimeout(resolve, attempt * 3000));
+const load = async (path) => {
+  try {
+    const response = await fetch(origin + path, {
+      signal: AbortSignal.timeout(8000),
+      redirect: 'manual'
+    });
+    const html = await response.text();
+    const rule = response.headers.get('cdn-cache-control') ?? '';
+    if (response.status === 200 && /max-age=[1-9]/.test(rule) && !/no-store/.test(rule))
+      return html;
+    if (response.status >= 300 && response.status < 500) return '';
+    return null;
+  } catch {
+    return null;
   }
-  return '';
 };
 
 const warm = async () => {
   const started = Date.now();
-  const details = new Set();
-  for (const section of sections) {
-    for (const locale of locales) {
-      const html = await load(`/${locale}${section}`);
-      if (locale !== 'en') continue;
-      for (const [, path] of html.matchAll(
-        /href="(\/en\/(?:projects|notes|hobbies|tags)\/[^"#?]+)"/g
-      ))
-        details.add(path);
+  const pages = sections.flatMap((section) => locales.map((locale) => `/${locale}${section}`));
+  const first = new Set();
+  const rest = new Set();
+  const cold = [];
+  const visit = async (path) => {
+    const html = await load(path);
+    if (!html) return html;
+    const paths = new Set();
+    for (const [, link] of html.matchAll(
+      /href="(\/(?:en|ja|th)\/(?:projects|notes|hobbies|tags)\/[^"#?]+)"/g
+    )) {
+      if (link.slice(0, 4) !== path.slice(0, 4) || pages.includes(link)) continue;
+      paths.add(link);
+      if (paths.size <= 3) first.add(link);
+      else if (link.startsWith('/en/')) rest.add(link);
     }
+    return html;
+  };
+  let missed = 0;
+  for (const path of pages) {
+    const html = await visit(path);
+    if (html === null) cold.push(path);
+    else if (!html) missed++;
   }
-  for (const path of details) await load(path, 1);
+  for (const path of cold) {
+    if (!(await visit(path))) missed++;
+  }
+  const details = new Set([...first, ...rest]);
+  let ready = 0;
+  for (const path of details) {
+    if (await load(path)) ready++;
+  }
   console.log(
-    `Warmed ${details.size} detail pages in ${Math.round((Date.now() - started) / 1000)} s`
+    `Warmed ${ready}/${details.size} detail pages in ${Math.round((Date.now() - started) / 1000)} s. ${missed} sections still unavailable.`
   );
 };
 

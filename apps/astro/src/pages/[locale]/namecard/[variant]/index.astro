@@ -39,6 +39,7 @@ if (card.variant !== variant) {
 
 const t = useTranslations(locale);
 const pageTitle = `${t('common.name-card')} | ${t('common.name')}`;
+Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 
 const iconMap = {
   twitter: FaTwitter,

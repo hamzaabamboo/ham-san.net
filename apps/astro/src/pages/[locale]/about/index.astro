@@ -182,7 +182,7 @@ const facts = [
 
 Astro.response.headers.set(
   'CDN-Cache-Control',
-  aboutUnavailable ? 'public, max-age=60, must-revalidate' : 'public, max-age=300, must-revalidate'
+  aboutUnavailable ? 'no-store' : 'public, max-age=300, must-revalidate'
 );
 ---
 
