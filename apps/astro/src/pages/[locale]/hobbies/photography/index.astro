@@ -5,6 +5,7 @@ import PhotoViewer from '~/components/photos/PhotoViewer.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
+import { within } from '~/utils/cms-cache';
 import { fetchHobbyList } from '~/utils/hobby-list';
 import { findCamera } from '~/utils/hobby-object';
 import { getPhotoCatalog } from '~/utils/photo-catalog';
@@ -34,16 +35,17 @@ if (!validateLocale(locale)) {
 const t = useTranslations(locale);
 const pageTitle = `${t('photos.title')} | ${t('common.name')}`;
 
-const [catalog, camera] = await Promise.all([
+const [catalog, hobbies] = await Promise.all([
   getPhotoCatalog().catch(() => null),
-  fetchHobbyList(String(t('hobbies.untitled'))).then(findCamera, () => undefined)
+  within(fetchHobbyList(String(t('hobbies.untitled'))), 850).catch(() => null)
 ]);
+const camera = hobbies && findCamera(hobbies);
 const entries = catalog?.entries ?? [];
 
-if (catalog) {
+if (catalog && hobbies) {
   Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=60, must-revalidate');
 } else {
-  Astro.response.status = 503;
+  if (!catalog) Astro.response.status = 503;
   Astro.response.headers.set('Cache-Control', 'no-store');
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 }
@@ -85,8 +87,7 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
   calendar: 'gregory'
 });
 const formatDate = (value: string) => dateFormatter.format(new Date(`${value}T00:00:00+09:00`));
-const mediaUrl = (url: string, size: 'small' | 'medium' | 'large') =>
-  `${url}?format=webp&name=${size}`;
+const mediaUrl = (url: string, size: 'small' | 'medium') => `${url}?format=webp&name=${size}`;
 const nameSeparator = locale === 'ja' ? '、' : ', ';
 const namesOf = ({ entry }: PhotoTile) =>
   entry.subjects.map((subject) => subject.name).join(nameSeparator);
@@ -94,17 +95,6 @@ const describe = (tile: PhotoTile) =>
   [namesOf(tile), tile.entry.event, formatDate(tile.entry.shotOn)]
     .filter(Boolean)
     .join(nameSeparator);
-const viewerPhotos = tiles.map((tile) => ({
-  src: mediaUrl(tile.media.url, 'large'),
-  thumb: mediaUrl(tile.media.url, 'small'),
-  alt: tile.media.alt ?? describe(tile),
-  ratio: tile.width / tile.height,
-  name: namesOf(tile),
-  event: tile.entry.event,
-  date: formatDate(tile.entry.shotOn),
-  caption: tile.entry.caption,
-  url: tile.entry.url
-}));
 ---
 
 <MainLayout title={pageTitle} description={t('photos.lede')}>
@@ -232,6 +222,8 @@ const viewerPhotos = tiles.map((tile) => ({
               hidden={!tile.visible}
               data-item
               data-post={tile.entry.url}
+              data-shot-on={formatDate(tile.entry.shotOn)}
+              data-caption={tile.entry.caption || undefined}
               data-starts-post={tile.startsPost ? '' : undefined}
               data-words={photoWords(tile.entry)}
               data-person={facetValues(tile.entry, 'person')}
@@ -297,11 +289,6 @@ const viewerPhotos = tiles.map((tile) => ({
         </footer>
 
         <PhotoViewer />
-        <script
-          type="application/json"
-          data-photo-list
-          set:html={JSON.stringify(viewerPhotos).replace(/</g, '\\u003c')}
-        />
       </div>
     )
   }

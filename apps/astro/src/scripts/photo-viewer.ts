@@ -1,25 +1,20 @@
-type Photo = Record<
-  'src' | 'thumb' | 'alt' | 'name' | 'event' | 'date' | 'caption' | 'url',
-  string
-> & {
-  ratio: number;
-};
+import { slowLink } from '~/components/home/room-settings';
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const swipeDistance = 48;
 
 export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
   const viewer = root.querySelector<HTMLDialogElement>('[data-photo-viewer]');
-  const list = root.querySelector('[data-photo-list]');
-  if (!viewer || !list) return;
-  const photos: Photo[] = JSON.parse(list.textContent ?? '[]');
+  if (!viewer) return;
   const part = <T extends HTMLElement = HTMLElement>(name: string) =>
     viewer.querySelector<T>(`[data-viewer-${name}]`)!;
   const stage = part('stage');
   const image = part<HTMLImageElement>('image');
   const error = part('error');
   const link = part<HTMLAnchorElement>('link');
-  const requests = new Map<string, HTMLImageElement>();
+  const words = viewer.querySelector<HTMLElement>('.photo-viewer-words')!;
+  const requests = new Map<number, HTMLImageElement>();
+  let loading: AbortController | undefined;
   let current = 0;
   let closing = false;
 
@@ -28,27 +23,40 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
   const pictureOf = (index: number) => tiles[index].querySelector<HTMLImageElement>('img')!;
   const loaded = (picture: HTMLImageElement) => picture.complete && picture.naturalWidth > 0;
 
+  const discard = (index: number) => {
+    requests.get(index)?.removeAttribute('src');
+    requests.delete(index);
+  };
+
   const request = (index: number) => {
-    const { src } = photos[index];
-    const known = requests.get(src);
+    const known = requests.get(index);
     if (known) return known;
+    const source = new URL(pictureOf(index).src);
+    source.searchParams.set('name', 'large');
     const large = new Image();
     large.referrerPolicy = 'no-referrer';
     large.decoding = 'async';
-    large.src = src;
-    requests.set(src, large);
-    large.addEventListener('error', () => requests.delete(src), { once: true });
+    large.src = source.href;
+    requests.set(index, large);
+    large.addEventListener(
+      'error',
+      () => {
+        if (requests.get(index) === large) requests.delete(index);
+      },
+      { once: true }
+    );
     return large;
   };
 
   const showImage = (index: number) => {
-    const photo = photos[index];
+    loading?.abort();
+    loading = new AbortController();
     const small = pictureOf(index);
+    const ratio = Number(small.getAttribute('width')) / Number(small.getAttribute('height'));
     const large = request(index);
     const settle = (failed: boolean) => {
-      if (current !== index) return;
       delete viewer.dataset.loading;
-      if (!failed) image.src = photo.src;
+      if (!failed) image.src = large.src;
       else if (!loaded(image)) {
         error.hidden = false;
         image.hidden = true;
@@ -56,35 +64,40 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
     };
     error.hidden = true;
     image.hidden = false;
-    image.alt = photo.alt;
-    image.style.setProperty('--ratio', String(photo.ratio));
-    if (loaded(large)) {
-      delete viewer.dataset.loading;
-      image.src = photo.src;
-      return;
-    }
+    image.alt = small.alt;
+    image.style.setProperty('--ratio', String(ratio));
+    if (loaded(large)) return settle(false);
     viewer.dataset.loading = '';
-    image.src = loaded(small) ? small.currentSrc : photo.thumb;
-    large.addEventListener('load', () => settle(false), { once: true });
-    large.addEventListener('error', () => settle(true), { once: true });
+    image.src = loaded(small) ? small.currentSrc : small.src;
+    const options = { once: true, signal: loading.signal };
+    large.addEventListener('load', () => settle(false), options);
+    large.addEventListener('error', () => settle(true), options);
   };
 
   const show = (index: number) => {
-    const photo = photos[index];
+    const tile = tiles[index];
     const order = visible();
     const place = order.indexOf(index);
+    const nearby = new Set([index]);
+    if (!slowLink() && order.length > 1) {
+      for (const step of [1, -1]) nearby.add(order[(place + step + order.length) % order.length]);
+    }
+    for (const key of requests.keys()) if (!nearby.has(key)) discard(key);
     current = index;
     showImage(index);
-    part('name').textContent = photo.name;
-    part('event').textContent = photo.event;
-    part('date').textContent = photo.date;
-    part('caption').textContent = photo.caption;
-    link.href = photo.url;
+    for (const key of nearby) if (key !== current) request(key);
+    part('name').textContent = tile.querySelector('.photo-name')?.textContent ?? '';
+    part('event').textContent = tile.dataset.event
+      ? (tile.querySelector('.photo-event')?.textContent?.trim() ?? '')
+      : '';
+    part('date').textContent = tile.dataset.shotOn ?? '';
+    part('caption').textContent = tile.dataset.caption ?? '';
+    words.scrollTop = 0;
+    link.href = tile.dataset.post!;
     part('position').textContent = (viewer.dataset.position ?? '')
       .replace('{n}', String(place + 1))
       .replace('{total}', String(order.length));
     viewer.toggleAttribute('data-single', order.length < 2);
-    for (const step of [1, -1]) request(order[(place + step + order.length) % order.length]);
   };
 
   const morph = async (from: HTMLElement | null, to: () => HTMLElement | null, run: () => void) => {
@@ -132,6 +145,10 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
     const tile = tiles[current];
     const back = () => {
       viewer.close();
+      loading?.abort();
+      for (const index of requests.keys()) discard(index);
+      image.removeAttribute('src');
+      delete viewer.dataset.loading;
       const { top, bottom } = tile.getBoundingClientRect();
       if (top < 80 || bottom > window.innerHeight)
         tile.scrollIntoView({ block: 'center', behavior: 'instant' });

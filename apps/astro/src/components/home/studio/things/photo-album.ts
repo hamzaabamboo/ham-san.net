@@ -33,7 +33,7 @@ export const leafing = () => {
       waited = more = 0;
       return 0;
     }
-    waited += delta;
+    waited = delta ? waited + delta : 0;
     if (waited > leafEvery) {
       waited = 0;
       more++;
@@ -255,6 +255,7 @@ export const photoAlbum = (
       const dealt = deal(chosen, sheets.length, turned);
       sheets.forEach((page, at) => {
         release(page);
+        page.lifted.clear();
         page.page = dealt[at];
       });
       paintBoards();
@@ -312,8 +313,9 @@ export const photoAlbum = (
     },
     take({ at, print }: Extract<AlbumHit, { sign: false }>, sharper: () => void): Card {
       const held = sheets[at];
-      const { name, event, date, url, src, ratio } = held.page!.photos[print];
-      const { x, y, w, h, tilt } = held.page!.prints[print];
+      const original = held.page!;
+      const { name, event, date, url, src, ratio } = original.photos[print];
+      const { x, y, w, h, tilt } = original.prints[print];
       const width = ratio > 1.1 ? 1300 : 900;
       const edge = width * 0.045;
       const inner = width - edge * 2;
@@ -365,7 +367,9 @@ export const photoAlbum = (
         from: start,
         href: url,
         away: true,
+        canReturn: () => held.page === original,
         hide(on) {
+          if (held.page !== original) return;
           if (on) held.lifted.add(print);
           else held.lifted.delete(print);
           paint(held);

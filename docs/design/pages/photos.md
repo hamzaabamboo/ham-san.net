@@ -53,14 +53,12 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
 
 ## Interactions
 
-- **Tile click** opens the X post in a new tab. That is the primary action, and it works without JavaScript.
-- **Expand button** (top-right of each tile, 44px, visible on hover or focus, always visible on touch) opens the full-screen viewer:
-  - a `<dialog>` with the `name=large` image from X;
-  - names, date and event, and the caption;
-  - "Open on X";
-  - ←/→ keys, swipe, Escape, and backdrop click to close.
-- **Filters** are plain links and a GET search form, so every lookup has a URL.
-- **Protection:** the context menu and dragging are blocked on images, and a tile whose image fails to load hides itself (post deleted on X).
+- An ordinary click opens the photo viewer. The link leads straight to X without JavaScript or on a modified click.
+- The dialog shows the name, date, event, caption and the link to the original post. The large image replaces the thumbnail when ready. Reuse the tile metadata and load only the current picture when data saving is on or the link is slow. Otherwise prepare one picture in each direction. Release the requests on close.
+- Use the arrows, arrow keys or a swipe to move through the current results. Close with Escape, the close button or the backdrop. Return focus to the current tile.
+- The filters work as links and a GET form. Each filtered view has a URL.
+- A failed thumbnail leaves a link and a message. Occasional failures outside the viewport can be skipped when most images are loading successfully.
+- Wait up to 850 ms for the optional camera link. Keep the gallery available without it. Do not cache the incomplete page.
 
 ## Responsive
 
@@ -68,7 +66,7 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
 - Tile captions always show the person's name; the event line appears on hover or focus.
 - The search form has a visible Search button and a Clear link when a query is set; facet chips are 44px tall; a Back to top link ends the grid.
 - When failed images hide tiles, the result line and the viewer's previous/next skip them, and the empty message shows if none remain.
-- Viewer navigation buttons are hidden at ≤700 px in favour of swipe.
+- Keep the viewer controls available in both orientations. Place the caption beside the photo on wide and short landscape screens and below it on narrow screens. At large text sizes, let the link and arrows occupy separate rows.
 
 ## Rules
 

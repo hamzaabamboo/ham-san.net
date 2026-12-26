@@ -21,6 +21,7 @@ export type Card = {
   from: THREE.Matrix4;
   href: string;
   away: boolean;
+  canReturn?: () => boolean;
   hide: (on: boolean) => void;
 };
 

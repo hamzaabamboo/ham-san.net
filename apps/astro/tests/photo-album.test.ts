@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { pick, selectAlbum } from '../src/utils/room-photos';
 import { arrange, deal, pageArea } from '../src/components/home/studio/things/album-page';
+import { leafing } from '../src/components/home/studio/things/photo-album';
 
 const photo = (post: number, name: string, event: string, ratio = 0.667) => ({
   src: `https://pictures.example/${post}`,
@@ -9,6 +10,16 @@ const photo = (post: number, name: string, event: string, ratio = 0.667) => ({
   name,
   event,
   ratio
+});
+
+test('leaves a full reading interval after putting a print back', () => {
+  const turn = leafing();
+  expect(turn(3.9, 3)).toBe(3);
+  expect(turn(0, 3)).toBe(3);
+  expect(turn(0.15, 3)).toBe(3);
+  expect(turn(3.9, 3)).toBe(4);
+  expect(turn(0, 3)).toBe(4);
+  expect(turn(0.4, 3)).toBe(4);
 });
 
 describe('an album page', () => {

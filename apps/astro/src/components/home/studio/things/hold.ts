@@ -51,9 +51,10 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
       let moved = false;
       for (const item of [...held]) {
         const { card, mesh, open } = item;
-        item.t = reduced
-          ? Number(open)
-          : clamp(item.t + (open ? delta / 0.55 : -delta / 0.4), 0, 1);
+        item.t =
+          reduced || (!open && card.canReturn?.() === false)
+            ? Number(open)
+            : clamp(item.t + (open ? delta / 0.55 : -delta / 0.4), 0, 1);
         if (!open && item.t === 0) {
           release(item);
           moved = true;
