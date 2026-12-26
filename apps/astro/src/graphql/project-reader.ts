@@ -2,6 +2,7 @@ import type { GraphQLClient } from 'graphql-request';
 import gql from 'graphql-tag';
 import { languages } from '../i18n/ui';
 import { withFreshLastGoodState } from '../utils/cms-cache';
+import { readCatalog } from './project-catalog';
 import {
   ProjectPreviewFragmentDoc,
   type ProjectPreviewFragment,
@@ -39,7 +40,7 @@ const projectList = gql`
   ${ProjectPreviewFragmentDoc}
 `;
 
-export const projectReader = (client: GraphQLClient): FetchProjects => {
+export const projectReader = (client: GraphQLClient, base?: string): FetchProjects => {
   const load: FetchProjects = async (variables, requestHeaders, signal) => {
     const request = { requestHeaders, signal };
     const { projects } = await client.request<{ projects: Pick<ProjectRow, 'id' | 'locale'>[] }>({
@@ -87,8 +88,13 @@ export const projectReader = (client: GraphQLClient): FetchProjects => {
   };
   return async (variables, headers, signal) => {
     if (headers || signal) return load(variables, headers, signal);
-    const key = `project-list:${variables?.locale ?? 'default'}:${variables?.limit ?? 100}`;
-    const result = await withFreshLastGoodState(key, () => load(variables));
+    const limit = variables?.limit ?? 100;
+    const key = `project-list:${variables?.locale ?? 'default'}:${limit}`;
+    const result = await withFreshLastGoodState(key, () =>
+      base
+        ? readCatalog(base, limit, variables?.locale).catch(() => load(variables))
+        : load(variables)
+    );
     return result.value;
   };
 };
