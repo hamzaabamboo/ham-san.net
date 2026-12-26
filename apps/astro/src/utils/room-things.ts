@@ -101,7 +101,7 @@ const readNotes = async (untitled: string) => {
   const items = notes.map(
     (note): RoomNote => ({
       id: note.id,
-      title: note.documentTitle || untitled,
+      title: note.documentTitle?.trim() || untitled,
       date: dated(noteDateOf(note)),
       text: makeExcerpt(note.documentSummary, 420) ?? ''
     })

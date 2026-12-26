@@ -57,7 +57,7 @@ const notes = (list?.notes ?? []).map((note, index) => {
   const year = date
     ? yearFormatter.formatToParts(date).find(({ type }) => type === 'year')?.value
     : undefined;
-  const title: string = note.documentTitle || t('note.untitled');
+  const title: string = note.documentTitle?.trim() || t('note.untitled');
   const collection: string | undefined = note.collectionName ?? undefined;
   const excerpt = makeExcerpt(note.documentSummary, index === 0 ? 220 : 130);
   return {

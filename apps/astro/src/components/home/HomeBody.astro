@@ -10,6 +10,7 @@ import { homeStops } from '~/utils/corners';
 import { pickLocale } from '~/utils/fallbackLocale';
 import type { HomeData } from '~/utils/home-data';
 import { projectMonogram } from '~/utils/monogram';
+import { newestNotes, noteDateOf } from '~/utils/note-list';
 import { photosPath } from '~/utils/site-links';
 
 interface Props {
@@ -59,13 +60,9 @@ const experiences = (careerRecords ?? [])
   .filter((item: any) => item?.title && item?.start)
   .sort((a: any, b: any) => String(b.start).localeCompare(String(a.start)))
   .slice(0, 4);
-const noteDate = (note: any): string | undefined => note.documentCreatedAt ?? note.createdAt;
-const latestNotes = (noteRecords ?? [])
-  .filter((note: any) => note?.id && note?.documentTitle)
-  .sort(
-    (a: any, b: any) => (Date.parse(noteDate(b) ?? '') || 0) - (Date.parse(noteDate(a) ?? '') || 0)
-  )
-  .slice(0, 3);
+const latestNotes = newestNotes(noteRecords ?? [])
+  .slice(0, 3)
+  .map((note) => ({ ...note, date: noteDateOf(note) }));
 const kamekoEntries = catalog?.entries ?? [];
 const photoLang = locale === 'ja' ? undefined : 'ja';
 const recentPhotos = kamekoEntries
@@ -252,14 +249,14 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
     {
       latestNotes.length > 0 && (
         <ul class="home-note-list">
-          {latestNotes.map((note: any) => (
+          {latestNotes.map((note) => (
             <li>
               <a href={`/${locale}/notes/${note.id}`}>
-                <span class="home-note-title">{note.documentTitle}</span>
-                {noteDate(note) && (
-                  <span class="home-note-date">
-                    {dateFormatter.format(new Date(noteDate(note)!))}
-                  </span>
+                <span class="home-note-title">
+                  {note.documentTitle?.trim() || t('note.untitled')}
+                </span>
+                {note.date && (
+                  <span class="home-note-date">{dateFormatter.format(new Date(note.date))}</span>
                 )}
               </a>
             </li>

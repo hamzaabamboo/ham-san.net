@@ -25,8 +25,15 @@ type Share = Dated & {
   documentSummary?: string;
 };
 
-export const noteDateOf = (note: Dated) => note.documentCreatedAt ?? note.createdAt;
-const noteTimeOf = (note: Dated) => Date.parse(noteDateOf(note) ?? '') || 0;
+const validDate = (value?: string) =>
+  value && Number.isFinite(Date.parse(value)) ? value : undefined;
+export const noteDateOf = (note: Dated) =>
+  validDate(note.documentCreatedAt) ?? validDate(note.createdAt);
+export const newestNotes = <T extends Dated>(notes: T[]) =>
+  notes
+    .map((note) => ({ note, time: Date.parse(noteDateOf(note) ?? '') || 0 }))
+    .sort((a, b) => b.time - a.time)
+    .map(({ note }) => note);
 
 type FirstPage = Awaited<ReturnType<typeof readFirstPage<Share>>>;
 
@@ -56,22 +63,25 @@ export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
     });
 
   return {
-    recentShares: async () => {
-      const { value, fromCache } = await keepWhileRefreshing(first(), saved());
+    recentShares: async ({ freshOnly = false } = {}) => {
+      const { value, fromCache } = await keepWhileRefreshing(
+        first(),
+        freshOnly ? undefined : saved()
+      );
+      if (freshOnly && fromCache) throw new Error('Notes could not be refreshed');
       return { rows: value.rows.slice(), stale: fromCache };
     },
     fetchNoteList: async () => {
       const head = saved();
-      const current = recentEntry<FirstPage>(latest)?.value;
-      const all =
-        current && !current.more
-          ? Promise.resolve({ value: current.rows, fromCache: false })
-          : withQuickLastGoodState(key, () => withFailureDelay(key, complete));
+      const all = withQuickLastGoodState(key, () => withFailureDelay(key, complete));
       const { value, fromCache } = await keepWhileRefreshing(
         all,
         head?.more ? undefined : head?.rows
       );
-      return { notes: value.toSorted((a, b) => noteTimeOf(b) - noteTimeOf(a)), stale: fromCache };
+      const current = recentEntry<FirstPage>(latest)?.value;
+      const updated = current && !current.more ? current.rows : undefined;
+      const notes = newestNotes(updated ?? value);
+      return { notes, stale: !updated && fromCache };
     }
   };
 };

@@ -1,5 +1,5 @@
 import { expect, spyOn, test } from 'bun:test';
-import { createNoteReader } from '../src/utils/note-list';
+import { createNoteReader, newestNotes, noteDateOf } from '../src/utils/note-list';
 import { readOutlineList, requireOutlineOk } from '../src/utils/outline-response';
 
 test('rejects non-ok Outline responses before they can enter last-good caches', () => {
@@ -163,4 +163,68 @@ test('a saved complete first page survives a failed read without becoming fresh 
   } finally {
     clock.mockRestore();
   }
+});
+
+test('only a complete list can replace a saved single page on the shelf', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const rows = [{ id: 'whole' }];
+  const recent = [{ id: 'new' }];
+  let calls = 0;
+  const reader = createNoteReader('test:notes:partial-refresh', async (offset) => {
+    if (++calls === 1) return { data: rows };
+    return { data: recent, pagination: { limit: 1, offset } };
+  });
+  try {
+    await reader.recentShares();
+    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: false });
+    clock.mockReturnValue(62_000);
+    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(await reader.recentShares()).toEqual({ rows: recent, stale: false });
+    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(calls).toBe(3);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test('a feed waits for the shared refresh and never publishes fallback notes', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const refresh = Promise.withResolvers<{ data: { id: string }[] }>();
+  const rows = [{ id: 'before' }];
+  let calls = 0;
+  const reader = createNoteReader('test:notes:feed', async () => {
+    calls++;
+    if (calls === 1) return { data: rows };
+    if (calls === 2) return refresh.promise;
+    throw new Error('offline');
+  });
+  const feed = () => reader.recentShares({ freshOnly: true });
+  try {
+    await reader.recentShares();
+    clock.mockReturnValue(62000);
+    const pending = feed();
+    expect(await reader.recentShares()).toEqual({ rows, stale: true });
+    const newer = [{ id: 'latest' }];
+    refresh.resolve({ data: newer });
+    expect(await pending).toEqual({ rows: newer, stale: false });
+    expect(calls).toBe(2);
+    clock.mockReturnValue(124000);
+    await expect(feed()).rejects.toThrow('Notes could not be refreshed');
+    expect(await reader.recentShares()).toEqual({ rows: newer, stale: true });
+    expect(calls).toBe(3);
+  } finally {
+    refresh.resolve({ data: rows });
+    clock.mockRestore();
+  }
+});
+
+test('home and directory order undated notes without passing an invalid date to the formatter', () => {
+  const notes = [
+    { id: 'invalid', documentCreatedAt: 'invalid' },
+    { id: 'valid', documentCreatedAt: '2026-01-01', createdAt: '2026-07-01' },
+    { id: 'fallback', documentCreatedAt: '', createdAt: '2026-03-01' }
+  ];
+  expect(newestNotes(notes).map((n) => n.id)).toEqual(['fallback', 'valid', 'invalid']);
+  expect(notes.map(noteDateOf)).toEqual([undefined, '2026-01-01', '2026-03-01']);
 });

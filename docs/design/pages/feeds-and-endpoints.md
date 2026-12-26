@@ -5,8 +5,8 @@ These routes have no visual design, but they are part of the site's public surfa
 ## RSS: `/{locale}/rss.xml`
 
 - **Source:** `apps/astro/src/pages/[locale]/rss.xml.ts`
-- **Content:** Outline `shares.list`, one `<item>` per public note (title, link to `/{locale}/notes/{id}`, excerpt). The channel title and description come from `note.rss-title` and `note.rss-description`.
-- **Caching:** `Cache-Control: public, max-age=3600`. When Outline fails it returns 503 with an empty item list and `no-store`.
+- **Content:** The first 25 public notes in the same `shares.list` order as Home, one `<item>` per note (title, link to `/{locale}/notes/{id}`, excerpt). The channel title and description come from `note.rss-title` and `note.rss-description`.
+- **Caching:** `Cache-Control: public, max-age=3600`. A failed refresh returns 503 with `no-store`, an empty list and a retry after three seconds.
 
 ## Sitemap: `/{locale}/sitemap.xml`
 

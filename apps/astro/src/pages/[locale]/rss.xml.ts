@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
 import { escapeXml } from 'utils/xml';
 import { useTranslations, validateLocale } from '~/i18n/utils';
+import { within } from '~/utils/cms-cache';
 import { makeExcerpt } from '~/utils/excerpt';
-import { outlineClient } from '~/utils/outline-api';
-import { requireOutlineOk } from '~/utils/outline-response';
+import { recentShares } from '~/utils/note-list';
 
 export const prerender = false;
 
@@ -16,25 +16,17 @@ export const GET: APIRoute = async ({ params }) => {
   let cmsUnavailable = false;
 
   try {
-    const shareRequest = await outlineClient.POST('/shares.list', {
-      body: { sort: 'createdAt', direction: 'DESC', limit: 25 },
-      headers: { Authorization: undefined as unknown as 'Bearer hoge' }
-    });
-    requireOutlineOk(shareRequest, 'shares.list');
-
-    const articles = shareRequest.data?.data ?? [];
+    const { rows } = await within(recentShares({ freshOnly: true }), 7000);
     const esc = escapeXml;
 
-    items = articles
+    items = rows
+      .slice(0, 25)
       .map((share) => {
-        const s = share as typeof share & {
-          documentTitle?: string;
-          documentSummary?: string;
-        };
-        const title = s.documentTitle ?? t('note.untitled');
-        const pubDate = s.createdAt ? new Date(s.createdAt).toUTCString() : undefined;
-        const link = `${SITE_URL}/${locale}/notes/${s.id ?? ''}`;
-        const description = makeExcerpt(s.documentSummary, 280) ?? '';
+        const title = share.documentTitle?.trim() || t('note.untitled');
+        const created = Date.parse(share.createdAt ?? '');
+        const pubDate = Number.isFinite(created) ? new Date(created).toUTCString() : undefined;
+        const link = `${SITE_URL}/${locale}/notes/${share.id}`;
+        const description = makeExcerpt(share.documentSummary, 280) ?? '';
 
         return `    <item>
       <title>${esc(title)}</title>
@@ -68,6 +60,7 @@ ${items}
     status: cmsUnavailable ? 503 : 200,
     headers: {
       'Content-Type': 'application/rss+xml; charset=utf-8',
+      ...(cmsUnavailable && { 'Retry-After': '3' }),
       'Cache-Control': cmsUnavailable ? 'no-store' : 'public, max-age=3600',
       'CDN-Cache-Control': cmsUnavailable ? 'no-store' : 'public, max-age=3600, must-revalidate'
     }
