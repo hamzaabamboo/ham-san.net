@@ -28,15 +28,15 @@ The sections use the `common.events-report-*` keys: overview, highlights, charts
 
 ## Data and caching
 
-- `getEventernoteReport()` wrapped in `withLastGoodState('events:report')`. A stale-but-good report is marked `cached` and the rail shows "Cached data / Refreshes daily".
-- The year filter rebuilds the report locally with `buildEventernoteReport`.
-- `CDN-Cache-Control` is 3600 s, or 60 s when the fetch fails.
+- The room and Events share the calendar. Parse list rows as the HTML is read. A failed profile waits a minute before another attempt. If only artist histories are missing, retry those from the same calendar without discarding the others.
+- At midnight in Tokyo, recount from the saved calendar and refresh the source in the background. Preserve the time the calendar was fetched. Use the same counting date for the year filter.
+- Complete pages can stay at the CDN for up to an hour. Saved reports from a previous day and incomplete attendance get at most a minute. Neither the page cache nor the CDN may extend these copies beyond midnight. Errors are not stored.
 
 ## Layout notes
 
 - Below 1080px the Sections and Years rail is a collapsed `<details>`, so data starts on the second screen.
 - Charts sit in horizontal scroll containers on narrow screens so tick labels stay at least 11px, and every chart has a `<desc>` with its values.
-- Highlight cards: "Ham's style", most-seen artist, highest attendance rate (minimum 20 events), home venue, longest streak. Facts already in the summary are not repeated.
+- Highlight cards: "Ham's style", most-seen artist, highest attendance rate (complete histories only, minimum 20 events), home venue, longest streak. Facts already in the summary are not repeated.
 - The hero's gutter rule is transparent at 1024px and wider, beside the rail border.
 - Upcoming shows "10 of N" with a link to the full list on Eventernote.
 

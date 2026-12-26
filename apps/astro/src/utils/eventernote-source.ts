@@ -1,4 +1,5 @@
 import { parseHTML } from 'linkedom';
+import { eventRows } from './eventernote-rows';
 import type { EventernoteEvent, RankedItem, EventernoteProfile } from './eventernote-types';
 
 const BASE_URL = 'https://www.eventernote.com';
@@ -60,70 +61,48 @@ export async function fetchFavoriteArtistEvents(artists: RankedItem[]) {
   return result;
 }
 
-export function parseEventernoteEvents(html: string): EventernoteEvent[] {
+const rowsOf = (html: string, datesOnly = false) => {
+  const rows = eventRows(html, datesOnly);
+  if (rows) return rows;
   const { document } = parseHTML(html);
-  if (!document.querySelector('.gb_event_list > ul')) {
-    const empty = Array.from(document.querySelectorAll('.span8.page > p.t2')).some(
-      (node) => cleanText(node.textContent) === 'イベントはありません'
+  const empty = Array.from(document.querySelectorAll('.span8.page > p.t2')).some(
+    (node) => cleanText(node.textContent) === 'イベントはありません'
+  );
+  const emptyArtist =
+    datesOnly &&
+    Array.from(document.querySelectorAll('.span8.page > h2 + p')).some(
+      (node) => cleanText(node.textContent) === 'イベント情報はありません。'
     );
-    if (empty) return [];
-    throw new Error('Invalid Eventernote event list');
-  }
-  const nodes = Array.from(document.querySelectorAll('.gb_event_list > ul > li'));
+  if (empty || emptyArtist) return [];
+  throw new Error('Invalid Eventernote event list');
+};
 
-  const events = nodes
-    .map((node) => {
-      const eventLink = node.querySelector('.event h4 a');
-      const title = cleanText(eventLink?.textContent);
-      const href = eventLink?.getAttribute('href') ?? '';
-      const id = href.match(/\/events\/([^/?#]+)/)?.[1] ?? title;
-      const dateText = cleanText(node.querySelector('.date p')?.textContent);
-      const dateKey = parseDateKey(dateText);
-      const venueLink = node.querySelector('.event .place a');
-      const venue = cleanVenueName(venueLink?.textContent);
-      const venueHref = venueLink?.getAttribute('href') ?? undefined;
-      const artists = Array.from(node.querySelectorAll('.actor li a'))
-        .map((artist) => cleanText(artist.textContent))
-        .filter(Boolean);
-
-      if (!title || !href || !dateKey) return undefined;
-
-      return {
-        id,
-        title,
-        url: toAbsoluteUrl(href),
-        dateText,
-        dateKey,
-        venue,
-        venueUrl: venueHref ? toAbsoluteUrl(venueHref) : undefined,
-        artists
-      };
-    })
-    .filter((event): event is EventernoteEvent => Boolean(event));
-
-  if (events.length !== nodes.length) throw new Error('Invalid Eventernote event data');
-  return events;
+export function parseEventernoteEvents(html: string): EventernoteEvent[] {
+  return rowsOf(html).map(({ event, date, venue, artists }) => {
+    const title = cleanText(event?.text);
+    const href = event?.href;
+    const dateText = cleanText(date?.text);
+    const dateKey = parseDateKey(dateText);
+    if (!title || !href || !dateKey) throw new Error('Invalid Eventernote event data');
+    return {
+      id: href.match(/\/events\/([^/?#]+)/)?.[1] ?? title,
+      title,
+      url: toAbsoluteUrl(href),
+      dateText,
+      dateKey,
+      venue: cleanVenueName(venue?.text),
+      venueUrl: venue?.href ? toAbsoluteUrl(venue.href) : undefined,
+      artists: artists.map(({ text }) => cleanText(text)).filter(Boolean)
+    };
+  });
 }
 
 export function parseEventDates(html: string) {
-  const { document } = parseHTML(html);
-  if (!document.querySelector('.gb_event_list > ul')) {
-    const empty = Array.from(document.querySelectorAll('.span8.page > p.t2')).some(
-      (node) => cleanText(node.textContent) === 'イベントはありません'
-    );
-    const emptyArtist = Array.from(document.querySelectorAll('.span8.page > h2 + p')).some(
-      (node) => cleanText(node.textContent) === 'イベント情報はありません。'
-    );
-    if (empty || emptyArtist) return [];
-    throw new Error('Invalid Eventernote event list');
-  }
-
-  const nodes = Array.from(document.querySelectorAll('.gb_event_list > ul > li'));
-  const dates = nodes.map((node) =>
-    parseDateKey(cleanText(node.querySelector('.date p')?.textContent))
-  );
-  if (dates.some((date) => !date)) throw new Error('Invalid Eventernote event date');
-  return dates;
+  return rowsOf(html, true).map(({ date }) => {
+    const key = parseDateKey(cleanText(date?.text));
+    if (!key) throw new Error('Invalid Eventernote event date');
+    return key;
+  });
 }
 
 export function parseEventernoteProfile(html: string): EventernoteProfile {

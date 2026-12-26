@@ -39,35 +39,45 @@ export {
 } from './eventernote-source';
 export type * from './eventernote-types';
 
-export const EVENTERNOTE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const startOfDay = (time: number) => Date.parse(`${toJstDateKey(time)}T00:00:00+09:00`);
+const tomorrow = (time: number) => startOfDay(time) + 86_400_000;
+const retryDelay = 60_000;
 
-type CachedReport = {
-  report: EventernoteReport;
-  fetchedAt: number;
-};
-
-let cachedReport: CachedReport | undefined;
+let cachedReport: EventernoteReport | undefined;
 let pendingReport: Promise<EventernoteReport> | undefined;
+let nextReportAttempt = 0;
 
 export async function getEventernoteReport() {
   const now = Date.now();
-  const expired =
-    !cachedReport ||
-    toJstDateKey(now) !== toJstDateKey(cachedReport.fetchedAt) ||
-    now - cachedReport.fetchedAt >=
-      (cachedReport.report.attendanceIncomplete ? 60_000 : EVENTERNOTE_CACHE_TTL_MS);
-
-  if (expired && !pendingReport) {
-    pendingReport = loadEventernoteReport(now).finally(() => {
-      pendingReport = undefined;
-    });
+  if (cachedReport && toJstDateKey(now) !== toJstDateKey(cachedReport.countedAt)) {
+    const { events, profile, fetchedAt } = cachedReport;
+    cachedReport = { ...buildEventernoteReport(profile, events, now), fetchedAt };
+  }
+  if (!pendingReport && now >= nextReportAttempt) {
+    pendingReport = loadEventernoteReport(cachedReport)
+      .catch((error) => {
+        nextReportAttempt = Date.now() + retryDelay;
+        throw error;
+      })
+      .finally(() => {
+        pendingReport = undefined;
+      });
   }
   if (cachedReport) {
     pendingReport?.catch(() => undefined);
-    return { ...cachedReport.report, cached: true };
+    return { ...cachedReport, cached: true };
   }
-  return pendingReport!;
+  if (!pendingReport) throw new Error('Eventernote report unavailable');
+  return pendingReport;
 }
+
+export const reportDeadline = (report: EventernoteReport, now = Date.now()) => {
+  const stale = now >= tomorrow(Date.parse(report.fetchedAt));
+  return Math.min(
+    tomorrow(report.countedAt),
+    now + (stale || report.attendanceIncomplete ? retryDelay : 3_600_000)
+  );
+};
 
 const calendarKey = 'events:calendar';
 let nextCalendarAttempt = 0;
@@ -85,8 +95,7 @@ const readCalendar = async () => {
 
 const calendar = () => {
   const now = Date.now();
-  const today = Date.parse(`${toJstDateKey(now)}T00:00:00+09:00`);
-  return withFreshLastGoodState(calendarKey, readCalendar, now - today + 1);
+  return withFreshLastGoodState(calendarKey, readCalendar, now - startOfDay(now) + 1);
 };
 
 let previous:
@@ -106,12 +115,29 @@ export async function getEventernoteSummary() {
   return previous.summary;
 }
 
-async function loadEventernoteReport(now: number) {
+async function readProfile(saved?: EventernoteProfile) {
+  if (saved?.favoriteArtists.every((artist) => artist.href)) return saved;
+  const profile = parseEventernoteProfile(await fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL));
+  if (!saved) return profile;
+  const histories = new Map(saved.favoriteArtists.map((artist) => [artist.href, artist]));
+  profile.favoriteArtists = profile.favoriteArtists.map((artist) => {
+    const previous = artist.href ? histories.get(artist.href) : undefined;
+    return previous?.eventDates
+      ? { ...artist, eventDates: previous.eventDates, totalEvents: previous.totalEvents }
+      : artist;
+  });
+  return profile;
+}
+
+async function loadEventernoteReport(saved?: EventernoteReport) {
   const history = await calendar();
   if (history.fromCache) throw new Error('Eventernote calendar unavailable');
-  const profile = parseEventernoteProfile(await fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL));
   const { events, fetchedAt } = history.value;
-  const favoriteArtistEvents = await fetchFavoriteArtistEvents(profile.favoriteArtists);
+  const profile = await readProfile(
+    saved && Date.parse(saved.fetchedAt) === fetchedAt ? saved.profile : undefined
+  );
+  const missing = profile.favoriteArtists.filter((artist) => !artist.eventDates);
+  const favoriteArtistEvents = await fetchFavoriteArtistEvents(missing);
   const hydratedProfile = {
     ...profile,
     favoriteArtists: profile.favoriteArtists.map((artist) => {
@@ -119,14 +145,12 @@ async function loadEventernoteReport(now: number) {
       return eventData ? { ...artist, ...eventData } : artist;
     })
   };
+  const now = Date.now();
   const report = buildEventernoteReport(hydratedProfile, events, now);
-
   report.fetchedAt = new Date(fetchedAt).toISOString();
-  cachedReport = {
-    report,
-    fetchedAt: report.attendanceIncomplete ? now : fetchedAt
-  };
-
+  const midnight = tomorrow(fetchedAt);
+  nextReportAttempt = report.attendanceIncomplete ? Math.min(midnight, now + retryDelay) : midnight;
+  cachedReport = report;
   return report;
 }
 
@@ -235,6 +259,7 @@ export function buildEventernoteReport(
     busiestMonth: [...monthlyBreakdown].sort((a, b) => b.count - a.count)[0],
     favoriteDay: [...weekdayBreakdown].sort((a, b) => b.count - a.count)[0],
     dateRange,
+    countedAt: now,
     fetchedAt: new Date(now).toISOString(),
     cached: false
   };

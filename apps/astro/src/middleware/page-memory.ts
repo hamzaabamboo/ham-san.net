@@ -12,6 +12,7 @@ const feed = /^\/(en|th|ja)\/(finder\.json|room-things\/[^/]+\.json|(rss|sitemap
 
 type Kept = {
   until: number;
+  expires: number;
   packed: Uint8Array<ArrayBuffer>;
   headers: [string, string][];
   failures: number;
@@ -43,7 +44,12 @@ const lifetime = ({ status, headers }: Response) => {
   return Math.min(Number(/max-age=(\d+)/i.exec(rule)?.[1] ?? 0), longest) * 1000;
 };
 
-const answer = async ({ packed, headers }: Kept, request: Request, stale = false) => {
+const answer = async (
+  { packed, headers, expires }: Kept,
+  request: Request,
+  now: () => number,
+  stale = false
+) => {
   const small = request.headers
     .get('accept-encoding')
     ?.split(',')
@@ -57,6 +63,14 @@ const answer = async ({ packed, headers }: Kept, request: Request, stale = false
   response.headers.delete('Content-Length');
   response.headers.set('Vary', 'Accept-Encoding');
   if (small) response.headers.set('Content-Encoding', 'gzip');
+  if (Number.isFinite(expires)) {
+    const seconds = Math.max(0, Math.floor((expires - now()) / 1000));
+    const rule = response.headers.get('CDN-Cache-Control')!;
+    response.headers.set(
+      'CDN-Cache-Control',
+      rule.replace(/max-age=(\d+)/i, (_, age) => `max-age=${Math.min(seconds, Number(age))}`)
+    );
+  }
   if (stale) {
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('CDN-Cache-Control', 'no-store');
@@ -127,8 +141,10 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
           return plain;
         }
         const packed = new Uint8Array(await pack(await response.arrayBuffer()));
+        const deadline = Date.parse(response.headers.get('expires') ?? '');
         const page = {
           until: now() + time,
+          expires: Number.isFinite(deadline) ? deadline : Infinity,
           packed,
           headers: [...response.headers],
           failures: 0,
@@ -136,7 +152,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
         };
         if (current()) keep(path, page);
         result = page;
-        return answer(page, request);
+        return answer(page, request, now);
       });
     } finally {
       if (rendering.get(path) === mine) {
@@ -158,16 +174,17 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
     if (search || request.headers.has('authorization') || request.headers.has('cookie'))
       return separate(request, render);
 
-    const ready = pages.get(pathname);
+    const kept = pages.get(pathname);
+    const ready = kept && kept.expires > now() ? kept : undefined;
     const pending = rendering.get(pathname);
     const left = pending ? pending.since + patience - now() : 0;
-    if (ready && ready.until > now()) return answer(ready, request);
+    if (ready && ready.until > now()) return answer(ready, request, now);
     if (ready && ready.until + grace > now()) {
       if (request.method === 'GET' && left <= 0 && ready.retry <= now())
         void renderOnce(pathname, request, render).catch((error) =>
           console.warn('A page could not be refreshed', error)
         );
-      return answer(ready, request, true);
+      return answer(ready, request, now, true);
     }
 
     if (pending && left > 0) {
@@ -175,7 +192,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
       waiting++;
       const page = await soon(pending.page, left, request.signal).finally(() => waiting--);
       if (page === 'separate') return separate(request, render);
-      if (page) return answer(page, request);
+      if (page && page.expires > now()) return answer(page, request, now);
       return retry ? serve(request, render, false) : busy(request);
     }
     if (request.method === 'HEAD') return separate(request, render);

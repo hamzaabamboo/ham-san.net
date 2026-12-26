@@ -1,13 +1,16 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import {
+  EVENTERNOTE_PROFILE_URL,
   buildEventernoteReport,
   fetchFavoriteArtistEvents,
   getEventernoteReport,
   getEventernoteSummary,
   parseEventDates,
   parseEventernoteEvents,
-  parseEventernoteProfile
+  parseEventernoteProfile,
+  reportDeadline
 } from '../src/utils/eventernote-report';
+import { reportForYear } from '../src/utils/eventernote-view';
 
 const profileHtml = `
   <div class="gb_users_side_profile clearfix">
@@ -70,26 +73,60 @@ const eventsHtml = `
 describe('eventernote report', () => {
   test('shares the calendar and recounts at midnight in Tokyo even during an outage', async () => {
     const midnight = Date.parse('2027-01-01T00:00:00+09:00');
-    const clock = spyOn(Date, 'now').mockReturnValue(midnight - 1);
+    const clock = spyOn(Date, 'now').mockReturnValue(midnight - 240_000);
+    let unavailable = 'profile';
     const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
-      const body = url.endsWith('/users/HamP_punipuni') ? profileHtml : eventsHtml;
-      return new Response(body, { status: 200 });
+      const profile = url === EVENTERNOTE_PROFILE_URL;
+      if (
+        (profile && unavailable === 'profile') ||
+        (url.includes('/actors/b/') && unavailable === 'artist')
+      )
+        return new Response('unavailable', { status: 503 });
+      if (!profile) return new Response(eventsHtml);
+      return new Response(
+        unavailable === 'link' ? profileHtml.replace('href="/actors/b/2"', '') : profileHtml
+      );
     });
     try {
       const [first, second] = await Promise.all([getEventernoteSummary(), getEventernoteSummary()]);
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       expect(String(fetchSpy.mock.calls[0][0])).toEndWith('/events?limit=10000');
       expect(first).toBe(second);
-      const [report] = await Promise.all([getEventernoteReport(), getEventernoteReport()]);
+      await expect(getEventernoteReport()).rejects.toThrow();
+      await expect(getEventernoteReport()).rejects.toThrow();
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      clock.mockReturnValue(midnight - 180_000);
+      unavailable = 'link';
+      const unlinked = await getEventernoteReport();
+      expect(unlinked.attendanceIncomplete).toBe(true);
       expect(fetchSpy).toHaveBeenCalledTimes(4);
+      clock.mockReturnValue(midnight - 120_000);
+      unavailable = 'artist';
+      await Promise.all([getEventernoteReport(), getEventernoteReport()]);
+      await Bun.sleep(0);
+      const partial = await getEventernoteReport();
+      expect(fetchSpy).toHaveBeenCalledTimes(6);
+      expect(String(fetchSpy.mock.calls[4][0])).toBe(EVENTERNOTE_PROFILE_URL);
+      expect(String(fetchSpy.mock.calls[5][0])).toEndWith('/actors/b/2/events?limit=10000');
+      expect(partial.attendanceIncomplete).toBe(true);
+      expect(reportDeadline(partial)).toBe(midnight - 60_000);
+      unavailable = '';
+      clock.mockReturnValue(midnight - 60_000);
+      await Promise.all([getEventernoteReport(), getEventernoteReport()]);
+      await Bun.sleep(0);
+      const report = await getEventernoteReport();
+      expect(report.attendanceIncomplete).toBe(false);
+      expect(fetchSpy).toHaveBeenCalledTimes(7);
+      expect(String(fetchSpy.mock.calls[6][0])).toEndWith('/actors/b/2/events?limit=10000');
+      expect(reportDeadline(report)).toBe(midnight);
       expect(first.attendedEvents).toEqual(report.attendedEvents);
       expect(first.nextEvents).toEqual(report.nextEvents);
       expect(first.dateWindows).toEqual(report.dateWindows);
       expect(first.topArtists).toEqual(report.topArtists);
       expect(first.maxEventsInDay).toEqual(report.maxEventsInDay);
       expect(first.streaks).toEqual(report.streaks);
-      const thisYear = (summary: typeof first) =>
+      const thisYear = (summary: Pick<typeof first, 'dateWindows'>) =>
         summary.dateWindows.find(({ label }) => label === 'this-year')?.count;
       expect(thisYear(first)).toBe(2);
       clock.mockReturnValue(midnight);
@@ -99,12 +136,16 @@ describe('eventernote report', () => {
       expect(thisYear(counted)).toBe(0);
       stalled.reject(new Error('down'));
       expect((await getEventernoteSummary()).attendedEvents).toEqual(first.attendedEvents);
-      await getEventernoteReport();
+      const recounted = await getEventernoteReport();
+      expect(recounted.fetchedAt).toBe(report.fetchedAt);
+      expect(thisYear(recounted)).toBe(0);
+      expect(thisYear(reportForYear(recounted, '2026')!)).toBe(0);
+      expect(reportDeadline(recounted)).toBe(midnight + 60_000);
       await Bun.sleep(0);
-      expect(fetchSpy).toHaveBeenCalledTimes(5);
+      expect(fetchSpy).toHaveBeenCalledTimes(8);
       clock.mockReturnValue(midnight + 300000);
       expect(thisYear(await getEventernoteSummary())).toBe(0);
-      expect(fetchSpy).toHaveBeenCalledTimes(6);
+      expect(fetchSpy).toHaveBeenCalledTimes(9);
     } finally {
       clock.mockRestore();
       fetchSpy.mockRestore();
@@ -146,6 +187,12 @@ describe('eventernote report', () => {
     const invalidRow = '<div class="gb_event_list"><ul><li>Unavailable</li></ul></div>';
     expect(() => parseEventernoteEvents(invalidRow)).toThrow();
     expect(() => parseEventDates(invalidRow)).toThrow();
+    const truncated = eventsHtml.slice(0, eventsHtml.lastIndexOf('</ul>'));
+    const nested = eventsHtml.replace('Past Live', eventsHtml);
+    for (const html of [truncated, nested]) {
+      expect(() => parseEventernoteEvents(html)).toThrow();
+      expect(() => parseEventDates(html)).toThrow();
+    }
     const emptyPage = '<div class="span8 page"><p class="t2">イベントはありません</p></div>';
     expect(parseEventernoteEvents(emptyPage)).toEqual([]);
     expect(parseEventDates(emptyPage)).toEqual([]);
@@ -162,6 +209,50 @@ describe('eventernote report', () => {
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+
+  test('reads only the links and dates inside each list row, including nested text', () => {
+    const page = `
+      <div class="actor">
+        <div class="gb_event_list">
+          <ul>
+            <li>
+              <a href="/other">Outside</a>
+              <h4><span class="event"><a href="/other">Wrong order</a></span></h4>
+              <div class="place"><a href="/other">Other venue</a></div>
+              <div class="date"><p>2026-01-23 (<b>金</b>)</p></div>
+              <section class="event">
+                <h4><a href="/events/123?x=1&amp;y=2">Music <b>&amp;</b> More</a></h4>
+                <div class="place"><a href="/places/42">!__The <em>hall</em></a></div>
+                <div class="actor">
+                  <ul>
+                    <li><a href="/actors/1">One &amp; Two</a></li>
+                    <li><a href="/actors/2"><strong>Three</strong></a></li>
+                  </ul>
+                </div>
+              </section>
+            </li>
+          </ul>
+        </div>
+      </div>`;
+    const combined = page + eventsHtml;
+    expect(parseEventernoteEvents(combined)).toEqual([
+      {
+        id: '123',
+        title: 'Music & More',
+        url: 'https://www.eventernote.com/events/123?x=1&y=2',
+        dateText: '2026-01-23 (金)',
+        dateKey: '2026-01-23',
+        venue: 'The hall',
+        venueUrl: 'https://www.eventernote.com/places/42',
+        artists: ['One & Two', 'Three']
+      },
+      ...parseEventernoteEvents(eventsHtml)
+    ]);
+    expect(parseEventDates(combined)).toEqual(['2026-01-23', '2026-11-14', '2026-05-01']);
+    expect(() =>
+      parseEventDates(page + '<div class="gb_event_list"><ul><li></li></ul></div>')
+    ).toThrow();
   });
 
   test('rejects incomplete scores and impossible event dates', () => {

@@ -37,6 +37,25 @@ describe('pageMemory', () => {
     expect(times()).toBe(2);
   });
 
+  it('respects the day boundary even while an older page would be usable', async () => {
+    let clock = 0;
+    const answer = pageMemory(1e6, () => clock);
+    const { render, times } = counted((time) => {
+      const response = page(`day ${time}`, 'public, max-age=3600, must-revalidate');
+      response.headers.set('Expires', new Date(time * 340_000).toUTCString());
+      return response;
+    });
+    const next = () => answer(ask('/ja/events'), render);
+    expect(await read(await next())).toBe('day 1');
+    clock = 290_400;
+    const saved = await next();
+    expect(saved.headers.get('cdn-cache-control')).toBe('public, max-age=49, must-revalidate');
+    expect(await read(saved)).toBe('day 1');
+    clock = 340_000;
+    expect(await read(await next())).toBe('day 2');
+    expect(times()).toBe(2);
+  });
+
   it('does not answer with a copy that is far too old', async () => {
     let clock = 0;
     const answer = pageMemory(1e6, () => clock);

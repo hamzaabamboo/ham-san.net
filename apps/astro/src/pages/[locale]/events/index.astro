@@ -7,14 +7,12 @@ import YearChart from '~/components/events/YearChart.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
-import { withLastGoodState } from '~/utils/cms-cache';
 import { createEventFormat } from '~/utils/eventernote-format';
 import {
   EVENTERNOTE_PROFILE_URL,
   EVENTERNOTE_USERNAME,
-  EVENTERNOTE_CACHE_TTL_MS,
   getEventernoteReport,
-  type EventernoteReport
+  reportDeadline
 } from '~/utils/eventernote-report';
 import { reportForYear } from '~/utils/eventernote-view';
 import '~/styles/events-report.css';
@@ -33,29 +31,18 @@ const t = useTranslations(locale);
 const f = createEventFormat(locale, t);
 const pageTitle = `${t('common.event')} | ${t('common.name')}`;
 
-let history: EventernoteReport | undefined;
-let stale = false;
-
-try {
-  const { value, fromCache } = await withLastGoodState(
-    'events:report',
-    () => getEventernoteReport(),
-    (report) => !report.attendanceIncomplete
-  );
-  stale = fromCache || Date.now() - Date.parse(String(value.fetchedAt)) >= EVENTERNOTE_CACHE_TTL_MS;
-  history = { ...value, cached: value.cached || fromCache };
-} catch {
-  history = undefined;
+const history = await getEventernoteReport().catch(() => undefined);
+const headers = Astro.response.headers;
+if (history) {
+  const now = Date.now();
+  const until = reportDeadline(history, now);
+  const seconds = Math.max(0, Math.floor((until - now) / 1000));
+  headers.set('Expires', new Date(until).toUTCString());
+  headers.set('Cache-Control', 'max-age=0, must-revalidate');
+  headers.set('CDN-Cache-Control', `public, max-age=${seconds}, must-revalidate`);
+} else {
+  headers.set('CDN-Cache-Control', 'no-store');
 }
-
-Astro.response.headers.set(
-  'CDN-Cache-Control',
-  !history
-    ? 'no-store'
-    : stale || history.attendanceIncomplete
-      ? 'public, max-age=60, must-revalidate'
-      : 'public, max-age=3600, must-revalidate'
-);
 
 const params = Astro.url.searchParams;
 const requested = params.get('year');

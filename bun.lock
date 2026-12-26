@@ -48,6 +48,7 @@
         "astro": "^7.5.3",
         "graphql-request": "^7.4.0",
         "graphql-tag": "^2.12.6",
+        "htmlparser2": "^10.1.0",
         "linkedom": "^0.18.15",
         "mdast-util-from-markdown": "^2.0.3",
         "mdast-util-gfm": "^3.1.0",

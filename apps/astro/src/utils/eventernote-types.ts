@@ -135,6 +135,7 @@ export type EventernoteReport = {
   busiestMonth?: MonthlyItem;
   favoriteDay?: RankedItem;
   dateRange?: string;
+  countedAt: number;
   fetchedAt: string;
   cached: boolean;
 };

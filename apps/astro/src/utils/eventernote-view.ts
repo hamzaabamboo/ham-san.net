@@ -17,7 +17,7 @@ export const reportForYear = (report: EventernoteReport, year: string) => {
     ...buildEventernoteReport(
       report.profile,
       events,
-      new Date(report.fetchedAt).getTime(),
+      report.countedAt,
       `${year}-12-31`,
       `${year}-01-01`
     ),
