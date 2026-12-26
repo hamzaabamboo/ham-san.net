@@ -34,6 +34,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-content {
 
 .shell-nav {
   view-transition-name: site-bar;
+  container: site-bar / inline-size;
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
@@ -52,6 +53,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 
 .shell-nav-brand {
   display: inline-flex;
+  flex: none;
   align-items: center;
   min-width: 44px;
   min-height: 44px;
@@ -70,7 +72,9 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   isolation: isolate;
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
+  justify-content: center;
   padding-inline: 0.7rem;
   font-size: 0.9375rem;
   white-space: nowrap;
@@ -123,6 +127,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   padding-inline: 0.75rem;
   font-size: 0.9375rem;
   color: var(--atelier-fg);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -149,7 +154,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.5rem;
+  min-width: max(44px, 2.5rem);
   min-height: 44px;
   font-size: 0.8125rem;
   text-transform: uppercase;
@@ -169,14 +174,33 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 }
 
 @media (min-width: 1080px) {
-  .shell-nav-links {
-    display: flex;
+  @container site-bar (width >= 61rem) {
+    .shell-nav-links {
+      display: flex;
+    }
+
+    .shell-nav-menu {
+      display: none;
+    }
   }
+
+  @container site-bar (width >= 65rem) {
+    .shell-nav-find kbd {
+      display: inline-block;
+    }
+  }
+}
+
+@container site-bar (width < 27rem) {
+  .shell-nav-find,
   .shell-nav-menu {
-    display: none;
+    gap: min(0.55rem, 9px);
+    padding-inline: min(0.75rem, 12px);
   }
-  .shell-nav-find kbd {
-    display: inline-block;
+
+  .shell-nav-find span {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 
@@ -184,6 +208,22 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   .shell-nav-find span {
     position: absolute;
     clip-path: inset(50%);
+  }
+}
+
+@container site-bar (width < 13rem) {
+  .shell-nav-menu span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 640px) {
+  @container site-bar (width < 21rem) {
+    .shell-nav-menu span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
 }
 

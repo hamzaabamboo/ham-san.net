@@ -58,13 +58,9 @@ const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
         ))
       }
     </div>
-    {
-      !embedded && (
-        <button type="button" class="shell-nav-menu" data-open-menu aria-haspopup="dialog">
-          <Glyph name="menu" />
-          <span>{t('common.menu')}</span>
-        </button>
-      )
-    }
+    <button type="button" class="shell-nav-menu" data-open-menu aria-haspopup="dialog">
+      <Glyph name="menu" />
+      <span>{t('common.menu')}</span>
+    </button>
   </div>
 </nav>

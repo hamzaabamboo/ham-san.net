@@ -48,27 +48,57 @@ const score = (hit: Hit, terms: string[]) => {
   return total;
 };
 
+const reading = (results: HTMLElement) => {
+  const area = results.getBoundingClientRect();
+  return Array.from(results.querySelectorAll('a')).flatMap((link) => {
+    const box = link.getBoundingClientRect();
+    const height = Math.min(box.bottom, area.bottom) - Math.max(box.top, area.top);
+    return height >= Math.min(8, box.height)
+      ? [{ href: link.getAttribute('href')!, offset: box.top - area.top }]
+      : [];
+  });
+};
+
+const reveal = (results: HTMLElement, option: HTMLElement) => {
+  const area = results.getBoundingClientRect();
+  const row = option.getBoundingClientRect();
+  if (row.height > area.height) {
+    option.querySelector('span')?.scrollIntoView({ block: 'start' });
+    return;
+  }
+  const group = option.parentElement!.firstElementChild!;
+  const height = group.getBoundingClientRect().height;
+  const space = area.height - row.height;
+  const margin = Math.min(height, space / 2);
+  const above = option.previousElementSibling === group && height <= space ? height : margin;
+  const below = Math.min(margin, space - above);
+  if (row.top < area.top + above) results.scrollTop += row.top - area.top - above;
+  else if (row.bottom > area.bottom - below) results.scrollTop += row.bottom - area.bottom + below;
+};
+
 const choose = (
   results: HTMLElement,
   input: HTMLInputElement,
   next: HTMLElement | null,
-  manual = true
+  source?: string
 ) => {
   results.querySelectorAll('[role=option]').forEach((option) => {
     option.setAttribute('aria-selected', String(option === next));
   });
   if (next) {
-    next.toggleAttribute('data-chosen', manual);
+    if (source) next.dataset.chosen = source;
+    else delete next.dataset.chosen;
     input.setAttribute('aria-activedescendant', next.id);
-    next.scrollIntoView({ block: 'nearest' });
   } else input.removeAttribute('aria-activedescendant');
 };
 
 const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index, keep = false) => {
   const { input, results, note } = ui;
-  const chosen = keep
-    ? results.querySelector('[aria-selected=true][data-chosen]')?.getAttribute('href')
+  const previous = keep
+    ? results.querySelector<HTMLAnchorElement>('[aria-selected=true][data-chosen]')
     : null;
+  const visible = keep && (results.scrollTop || previous) ? reading(results) : [];
+  const chosen = visible.find(({ href }) => href === previous?.getAttribute('href'))?.href;
   const query = input.value;
   const terms = fold(query).split(/\s+/).filter(Boolean);
   const first = hits[0]?.group;
@@ -79,13 +109,22 @@ const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index,
         .sort((a, b) => b.value - a.value)
         .map(({ hit }) => hit)
     : hits.filter(({ group }) => group === first);
+  const retained = new Set(visible.map(({ href }) => href));
+  if (chosen) retained.add(chosen);
   const found = matches.slice(0, 24);
-  const at = chosen ? matches.findIndex((hit) => hit.href === chosen) : -1;
-  if (at >= found.length) found[found.length - 1] = matches[at];
+  if (retained.size) {
+    for (const hit of matches.slice(24)) {
+      if (!retained.has(hit.href)) continue;
+      const last = found.findLastIndex(({ href }) => !retained.has(href));
+      if (last < 0) break;
+      found.splice(last, 1);
+      found.push(hit);
+    }
+  }
   const groups = new Map<string, Hit[]>();
   found.forEach((hit) => groups.set(hit.group, [...(groups.get(hit.group) ?? []), hit]));
   let index = 0;
-  let selected: HTMLAnchorElement | undefined;
+  const options = new Map<string, HTMLAnchorElement>();
   results.replaceChildren(
     ...Array.from(groups, ([name, list]) => {
       const group = document.createElement('div');
@@ -99,7 +138,7 @@ const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index,
         ...list.map((hit) => {
           const option = document.createElement('a');
           option.href = hit.href;
-          if (hit.href === chosen) selected = option;
+          options.set(hit.href, option);
           option.id = `finder-${index++}`;
           option.setAttribute('role', 'option');
           option.tabIndex = -1;
@@ -121,12 +160,19 @@ const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index,
   if (state === 'loading' && terms.length) note.textContent = note.dataset.loading!;
   else if (state === 'partial' && terms.length) note.textContent = note.dataset.failed!;
   else if (!found.length) note.textContent = note.dataset.none!.replace('{q}', query.trim());
-  choose(
-    results,
-    input,
-    selected ?? results.querySelector<HTMLElement>('[role=option]'),
-    !!selected
-  );
+  const selected = chosen ? options.get(chosen) : undefined;
+  const anchor = visible.find(({ href }) => options.has(href));
+  if (anchor) {
+    const row = options.get(anchor.href)!.getBoundingClientRect();
+    results.scrollTop += row.top - results.getBoundingClientRect().top - anchor.offset;
+  } else results.scrollTop = 0;
+  const active =
+    selected ??
+    (anchor && options.get(anchor.href)) ??
+    results.querySelector<HTMLElement>('[role=option]');
+  const source = selected ? previous?.dataset.chosen : undefined;
+  choose(results, input, active, source);
+  if (active && (!anchor || source === 'keyboard')) reveal(results, active);
 };
 
 const open = async () => {
@@ -170,10 +216,11 @@ document.addEventListener('pointerover', (event) => {
   warm();
 });
 document.addEventListener('pointermove', (event) => {
-  if (!(event.target instanceof Element)) return;
+  if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
   const option = event.target.closest<HTMLElement>('.finder-results [role=option]');
   const ui = option && parts();
-  if (ui && option.getAttribute('aria-selected') !== 'true') choose(ui.results, ui.input, option);
+  if (ui && option.getAttribute('aria-selected') !== 'true')
+    choose(ui.results, ui.input, option, 'pointer');
 });
 document.addEventListener('keydown', (event) => {
   const typing =
@@ -195,7 +242,9 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
     const step = event.key === 'ArrowDown' ? 1 : -1;
-    choose(ui.results, ui.input, options[(at + step + options.length) % options.length] ?? null);
+    const next = options[(at + step + options.length) % options.length];
+    choose(ui.results, ui.input, next ?? null, 'keyboard');
+    if (next) reveal(ui.results, next);
   } else if (event.key === 'Enter' && options[at]) {
     event.preventDefault();
     options[at].click();

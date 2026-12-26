@@ -9,38 +9,6 @@
       }
     }
 
-    &:has(.home-front) .shell-nav {
-      container: home-bar / inline-size;
-    }
-
-    @container home-bar (width < 27rem) {
-      .shell-nav :is(.shell-nav-find, .shell-nav-menu) {
-        gap: min(0.55rem, 9px);
-        padding-inline: min(0.75rem, 12px);
-      }
-
-      .shell-nav .shell-nav-find span {
-        position: absolute;
-        clip-path: inset(50%);
-      }
-    }
-
-    @container home-bar (width < 13rem) {
-      .shell-nav .shell-nav-menu span {
-        position: absolute;
-        clip-path: inset(50%);
-      }
-    }
-
-    @media (min-width: 640px) {
-      @container home-bar (width < 21rem) {
-        .shell-nav .shell-nav-menu span {
-          position: absolute;
-          clip-path: inset(50%);
-        }
-      }
-    }
-
     .home-front {
       display: grid;
       grid-template: minmax(96px, 1fr) minmax(0, max-content) auto / minmax(0, 1fr);

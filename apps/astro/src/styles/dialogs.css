@@ -4,6 +4,11 @@ html:has(dialog:modal) {
 }
 
 .site-menu {
+  --menu-gutter: max(var(--gutter), calc((100cqw - var(--page)) / 2));
+  --menu-bar: min(var(--bar), 70px);
+  --menu-type: clamp(2rem, min(7svh, 9vw), 4.5rem);
+  container: site-menu / size;
+  scroll-padding-block: calc(var(--menu-bar) + 6px) 6px;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -24,8 +29,9 @@ html:has(dialog:modal) {
 }
 
 .site-menu[open] {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
   translate: 0;
 }
 
@@ -40,16 +46,18 @@ html:has(dialog:modal) {
 }
 
 .site-menu-views {
-  position: absolute;
-  inset: 0;
+  grid-area: 2 / 2 / 4 / 3;
+  container: menu-picture / size;
+  position: relative;
   z-index: -1;
   overflow: clip;
 }
 
 .site-menu-views > div {
+  --overhang: min(14vw, 18cqh);
   position: absolute;
-  inset: auto -14vw 6svh auto;
-  width: min(78vw, 60rem);
+  inset: auto calc(-1 * var(--overhang)) 0 auto;
+  width: min(78vw, 60rem, 125cqh, 100% + var(--overhang));
   translate: 110% 0;
   transition: translate var(--slow) var(--ease);
 }
@@ -65,26 +73,35 @@ html:has(dialog:modal) {
 }
 
 .site-menu-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  grid-area: 1 / 1 / 2 / -1;
+  background-color: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--bar);
-  padding-inline: max(var(--gutter), calc((100% - var(--page)) / 2));
+  min-height: var(--menu-bar);
+  padding-inline: var(--menu-gutter);
 }
 
 .site-menu-links {
   display: grid;
   align-content: start;
   justify-items: start;
-  flex: 1;
-  padding: 3svh max(var(--gutter), calc((100% - var(--page)) / 2)) 1rem;
+  grid-area: 2 / 1 / 3 / 2;
+  padding: 3svh 1rem 1rem var(--menu-gutter);
 }
 
 .site-menu-links a {
   padding-block: 0.12em;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-size: clamp(2rem, min(7svh, 9vw), 4.5rem);
+  min-height: 44px;
+  min-width: 44px;
+  font-size: var(--menu-type);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   letter-spacing: -0.03em;
   line-height: 1.12;
   color: var(--atelier-fg);
@@ -104,12 +121,15 @@ html:has(dialog:modal) {
 
 .site-menu-langs {
   display: flex;
-  gap: 1.25rem;
-  padding-inline: max(var(--gutter), calc((100% - var(--page)) / 2));
+  flex-wrap: wrap;
+  grid-area: 4 / 1 / 5 / -1;
+  gap: 0.25rem 1.25rem;
+  padding-inline: var(--menu-gutter);
 }
 
 .site-menu-langs a {
   display: inline-flex;
+  min-width: 44px;
   align-items: center;
   min-height: 44px;
   color: var(--atelier-fg-muted);
@@ -121,153 +141,43 @@ html:has(dialog:modal) {
   color: var(--atelier-accent);
 }
 
+@container site-menu (width < 17rem) or ((width < 42rem) and (aspect-ratio < 1)) {
+  .site-menu-links {
+    grid-area: 2 / 1 / 3 / -1;
+    padding-inline-end: var(--menu-gutter);
+    padding-bottom: 0;
+  }
+
+  .site-menu-views {
+    grid-area: 3 / 1 / 4 / -1;
+    min-height: clamp(6rem, 17svh, 8rem);
+  }
+}
+
+@container site-menu (width >= 42rem) and (aspect-ratio < 1) {
+  .site-menu-links {
+    --menu-type: clamp(2rem, min(5.5svh, 6.4vw), 4.5rem);
+  }
+}
+
+@container site-menu (width < 16rem) {
+  .site-menu-top,
+  .site-menu-links,
+  .site-menu-langs {
+    padding-inline: 0.8rem;
+  }
+  .site-menu-close {
+    gap: 0.3rem;
+    padding-inline: 0.25rem;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .site-menu-links a:hover {
     translate: 0.75rem 0;
   }
   .site-menu-langs a:hover {
     color: var(--atelier-fg);
-  }
-}
-
-.finder {
-  width: min(42rem, calc(100% - 2rem));
-  max-width: none;
-  max-height: none;
-  margin: min(14svh, 8rem) auto auto;
-  padding: 0;
-  color: var(--atelier-fg);
-  background: var(--atelier-surface);
-  border: 0;
-}
-
-.finder::backdrop {
-  background: color-mix(in srgb, var(--atelier-ink) 55%, transparent);
-}
-
-.finder-panel {
-  display: flex;
-  flex-direction: column;
-  max-height: 86dvh;
-}
-
-.finder-field {
-  display: flex;
-  flex: none;
-  align-items: center;
-  min-height: 60px;
-  padding-inline-end: 0.5rem;
-  border-bottom: 1px solid var(--atelier-line);
-}
-
-.finder-field label {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 0.8rem;
-  min-width: 0;
-  padding-inline: 1.1rem 0.8rem;
-  cursor: text;
-}
-
-.finder-field label:focus-within {
-  box-shadow: inset 0 -2px var(--atelier-fg);
-}
-
-.finder-field svg {
-  flex: none;
-  font-size: 1.4rem;
-  color: var(--atelier-fg-muted);
-}
-
-.finder-field input {
-  flex: 1;
-  min-width: 0;
-  min-height: 58px;
-  font-size: 1.125rem;
-  color: var(--atelier-fg);
-  background: none;
-  border: 0;
-  outline: 0;
-}
-
-.finder-field input::placeholder {
-  color: var(--atelier-outline);
-}
-
-.finder-close {
-  min-height: 44px;
-  padding-inline: 0.75rem;
-  color: var(--atelier-fg-muted);
-  cursor: pointer;
-}
-
-.finder-results {
-  max-height: min(56svh, 30rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.finder-results:not(:empty) {
-  padding: 0.5rem;
-}
-
-.finder-results p {
-  padding: 0.7rem 0.75rem 0.3rem;
-  font-size: 0.875rem;
-  color: var(--atelier-fg-muted);
-}
-
-.finder-results a {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.65rem 0.75rem;
-  color: var(--atelier-fg);
-  text-decoration: none;
-  scroll-margin-block: 2.5rem;
-}
-
-.finder-results a > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.finder-results small {
-  flex: none;
-  max-width: 45%;
-  font-size: 0.875rem;
-  text-align: end;
-  color: var(--atelier-fg-muted);
-}
-
-.finder-results a[aria-selected='true'] {
-  color: var(--atelier-on-signal);
-  background: var(--atelier-signal);
-}
-
-.finder-results a[aria-selected='true'] small {
-  color: inherit;
-}
-
-.finder-note:not(:empty) {
-  flex: none;
-  padding: 1.1rem 1.25rem 1.35rem;
-  color: var(--atelier-fg-muted);
-}
-
-@media (max-width: 720px) {
-  .finder {
-    width: 100%;
-    margin-top: 0;
-    border-width: 0 0 1px;
-  }
-  .finder-panel {
-    max-height: 100dvh;
-  }
-  .finder-results {
-    max-height: none;
   }
 }
 

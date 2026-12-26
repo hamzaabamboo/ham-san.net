@@ -73,11 +73,11 @@ Weights must be ones the font request actually serves; `apps/astro/tests/atelier
 
 ## Layout
 
-- **Bar** (`Navigation.astro`): the brand, the page links from 1080 px, search, and the three languages. The current page is underlined. On the home page the bar is transparent over the first and last view and solid between them.
-- **Menu** (`SiteMenu.astro`): the same links full screen, opened from the bar below 1080 px.
+- **Bar** (`Navigation.astro`) keeps the brand and search in reach. Show the three languages from 640 px. Show the page links from 1080 px when the bar has at least 61 rem of usable width. The shortcut hint needs 65 rem. The current page is underlined. On the home page the bar is transparent over the first and last view and solid between them.
+- **Menu** (`SiteMenu.astro`) gives the same links and languages full screen whenever the page links do not fit in the bar. Close stays within reach as the links scroll. Give the room its own space beside the links or above the languages on narrow screens. On portrait tablets use smaller link type to leave more of the room in view.
 - **Header** (`PageMasthead.astro`): title, one line of explanation and "See it in the room" on the left, the room on the right. On phones the room comes first.
 - **Footer** (`Footer.astro`): copyright and links, aligned to the content column.
-- **Embedded pages** (`?roomEmbed=1`, inside the room's own dialog) have no bar, no room and a plain header.
+- **Embedded pages** (`?roomEmbed=1`) use a plain heading and omit the room. The room’s dialog hides the bar and footer. Opening the same URL directly keeps the links and shows Menu when they do not fit.
 - **Inside the room** the scene fills the screen with its own overlay header, over the page it was entered from. `/room` is not a page: links to it enter the running room in place, and the address itself redirects to the home page and goes in.
 
 ## Moving between pages
