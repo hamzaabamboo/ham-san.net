@@ -157,6 +157,15 @@
     width: 178.571%;
   }
 
+  @media (min-aspect-ratio: 21/20) {
+    .front-opening img {
+      mask-image:
+        linear-gradient(to right, var(--atelier-fg) 86%, transparent 94%),
+        linear-gradient(to bottom, var(--atelier-fg) 97.5%, transparent);
+      mask-composite: intersect;
+    }
+  }
+
   .front-room {
     top: calc(47.4svh - 0.4 * var(--frame));
     left: calc(60vw - 0.53 * var(--frame));
@@ -187,7 +196,7 @@
     translate: 0 -100svh;
   }
 
-  @media (max-aspect-ratio: 21/20) {
+  @media (aspect-ratio < 21/20) {
     .home-front {
       --frame: min(47svh, 97vw);
     }

@@ -1,0 +1,288 @@
+@media screen and (max-width: 60rem) and (max-height: 750px) and ((aspect-ratio < 21/20) or (max-height: 520px) or (pointer: coarse)),
+  screen and (max-height: 520px) and (pointer: coarse) and (min-aspect-ratio: 21/20) {
+  :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])) {
+    &:has(.home-front) {
+      --bar: min(4rem, 70px);
+
+      @media (max-width: 720px) {
+        --bar: min(3.5rem, 70px);
+      }
+    }
+
+    &:has(.home-front) .shell-nav {
+      container: home-bar / inline-size;
+    }
+
+    @container home-bar (width < 27rem) {
+      .shell-nav :is(.shell-nav-find, .shell-nav-menu) {
+        gap: min(0.55rem, 9px);
+        padding-inline: min(0.75rem, 12px);
+      }
+
+      .shell-nav .shell-nav-find span {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+    }
+
+    @container home-bar (width < 13rem) {
+      .shell-nav .shell-nav-menu span {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+    }
+
+    @media (min-width: 640px) {
+      @container home-bar (width < 21rem) {
+        .shell-nav .shell-nav-menu span {
+          position: absolute;
+          clip-path: inset(50%);
+        }
+      }
+    }
+
+    .home-front {
+      display: grid;
+      grid-template: minmax(96px, 1fr) minmax(0, max-content) auto / minmax(0, 1fr);
+      row-gap: min(0.5rem, 10px);
+      padding: calc(var(--bar) + min(0.5rem, 10px))
+        max(min(3.3rem, 66px), env(safe-area-inset-right))
+        max(min(0.85rem, 17px), env(safe-area-inset-bottom))
+        max(min(1rem, 20px), env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    &:has([data-room-live]) .home-front {
+      position: fixed;
+      z-index: 2;
+    }
+
+    .home-front :is(.front-room, .front-words, .front-actions) {
+      position: relative;
+      inset: auto;
+      width: auto;
+    }
+
+    .home-front .front-room {
+      grid-area: 1 / 1;
+      place-self: start center;
+      top: max(0px, (100% - 100vw + min(4.3rem, 86px)) / 2);
+      height: min(78%, (100vw - min(4.3rem, 86px)) * 0.8);
+      max-width: 100%;
+    }
+
+    .home-front .front-words {
+      grid-area: 2 / 1;
+      container-type: inline-size;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      grid-auto-rows: max-content;
+      grid-template-columns: minmax(0, 1fr);
+      overflow-wrap: anywhere;
+      gap: 0.34rem;
+      font-size: clamp(0.82rem, 2.6svh, 0.95rem);
+      line-height: 1.4;
+    }
+
+    .front-words:focus-visible {
+      outline: 2px solid var(--atelier-fg);
+      outline-offset: 2px;
+    }
+
+    .front-words > :not(.front-role) {
+      max-width: 100%;
+    }
+
+    .front-role {
+      font-size: clamp(1.2rem, 4.3svh, 1.8rem);
+      line-height: 1.06;
+    }
+
+    .front-role:lang(ja) {
+      font-size: clamp(1rem, min(6.75vw, 8.5cqw, 4svh), 1.52rem);
+    }
+
+    .front-actions {
+      grid-area: 3 / 1;
+      gap: 0.1rem;
+      margin-right: max(-2.3rem, -46px);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .front-actions a {
+      font-size: 0.875rem;
+      min-height: min(2.75rem, 55px);
+    }
+
+    .front-enter {
+      min-height: min(2.875rem, 58px);
+      padding-inline: min(1.6rem, 24px);
+    }
+
+    .room-tour-position button {
+      width: min(2.75rem, 55px);
+      height: var(--step, min(2.75rem, 55px));
+    }
+
+    .room-tour-position button::before {
+      width: min(0.55rem, 11px);
+      height: min(0.55rem, 11px);
+    }
+
+    .room-tour-position button svg {
+      width: min(1.1rem, 22px);
+      height: min(1.1rem, 22px);
+    }
+  }
+}
+
+@media screen and (max-width: 60rem) and (aspect-ratio < 21/20) and (max-height: 750px) {
+  :root:has(.room-tour[data-home-flow='hero']) .home-front {
+    .front-words {
+      translate: 0 calc(var(--words-gone, 0) * 100svh);
+    }
+
+    .front-enter {
+      padding: 3px 0.25rem;
+    }
+
+    .front-actions {
+      text-align: center;
+      translate: 0 calc(var(--gone, 0) * 100svh);
+    }
+  }
+
+  :root:has([data-room-leaping], [data-leaving])
+    .room-tour-content
+    .home-front
+    :is(.front-words, .front-actions) {
+    translate: 0 100svh;
+  }
+
+  .room-tour[data-home-flow='hero'] .room-tour-position {
+    --actions: max(min(7.5rem, 170px), env(safe-area-inset-bottom) + min(6.65rem, 153px));
+    --step: clamp(
+      24px,
+      (100svh - var(--bar) - min(0.5rem, 10px) - var(--actions)) / 8,
+      min(2.75rem, 55px)
+    );
+    top: min(50svh, 100svh - var(--actions) - 4 * var(--step));
+  }
+}
+
+@media screen and (max-width: 60rem) and (min-aspect-ratio: 21/20) and (max-height: 750px) and ((max-height: 520px) or (pointer: coarse)),
+  screen and (max-height: 520px) and (pointer: coarse) and (min-aspect-ratio: 21/20) {
+  :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])) {
+    .room-tour-position button {
+      max-width: 12.5vw;
+    }
+
+    .home-front {
+      container: opening / size;
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(47%, 30rem - 90svh, 62%);
+      gap: 0.16rem min(0.85rem, 17px);
+      padding: calc(var(--bar) + 0.16rem) max(min(1.2rem, 24px), env(safe-area-inset-right))
+        max(min(3.1rem, 62px), env(safe-area-inset-bottom) + min(2.9rem, 58px))
+        max(min(1.2rem, 24px), env(safe-area-inset-left));
+    }
+
+    .home-front .front-room {
+      grid-area: 1 / 1 / 3;
+      align-self: center;
+      top: auto;
+      width: min(40vw, 110cqh, 86%);
+      height: auto;
+    }
+
+    .home-front .front-words {
+      grid-area: 1 / 2;
+      align-self: safe center;
+      max-height: 100%;
+      font-size: clamp(0.8rem, 3.7svh, 0.94rem);
+    }
+
+    .front-role {
+      font-size: clamp(1.1rem, 11svh - 1.08rem, 1.6rem);
+    }
+
+    .front-role:lang(ja) {
+      font-size: clamp(1rem, min(8.5cqw, 4.4svh), 1.5rem);
+    }
+
+    .front-actions {
+      grid-area: 2 / 2;
+      justify-items: start;
+      margin: 0;
+    }
+
+    .front-enter {
+      min-height: min(2.75rem, 55px);
+    }
+
+    @container opening (height < 14rem) {
+      .home-front .front-words:has(.front-status) {
+        line-height: 1.22;
+      }
+
+      .front-words:has(.front-status) > p:not(.front-role):lang(ja) {
+        word-break: normal;
+      }
+    }
+
+    @container opening (height < 12.5rem) {
+      .home-front .front-room {
+        width: min(86%, 32vw, 110cqh);
+      }
+
+      .home-front .front-words {
+        line-height: 1.22;
+      }
+
+      .front-words > p:not(.front-role):lang(ja) {
+        word-break: normal;
+      }
+
+      .front-role {
+        font-size: 1rem;
+      }
+
+      .front-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+
+      .front-actions a {
+        line-height: 1.25;
+      }
+
+      .front-enter {
+        padding: 0 0.3rem;
+        font-size: 0.87rem;
+      }
+    }
+
+    @container opening (height < 8.5rem) {
+      .home-front .front-room {
+        grid-area: 1 / 1;
+        width: min(84%, 53cqh);
+      }
+
+      .home-front .front-actions {
+        grid-column: 1 / -1;
+        grid-template-columns: 37% minmax(0, 1fr);
+        gap: 0.4rem;
+        text-align: center;
+        justify-items: center;
+      }
+
+      .home-front .front-enter {
+        padding: 3px 0.16rem;
+        width: 100%;
+      }
+    }
+  }
+}

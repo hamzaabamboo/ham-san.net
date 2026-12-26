@@ -259,7 +259,8 @@ html:has(.room-tour[data-room-entered]) {
   overflow: hidden;
 }
 
-@media (max-height: 520px) and (min-aspect-ratio: 21/20) {
+@media (max-height: 520px) and (min-aspect-ratio: 21/20),
+  screen and (pointer: coarse) and (max-width: 60rem) and (min-aspect-ratio: 21/20) and (max-height: 750px) {
   .room-tour-position {
     inset: auto auto max(0.2rem, env(safe-area-inset-bottom)) 50%;
     translate: -50% calc(-1 * var(--lifted, 0px));

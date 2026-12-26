@@ -23,6 +23,19 @@ const onceCalm = (signal: AbortSignal, go: () => void, since = 0, last = 0) =>
     else onceCalm(signal, go, since || now, now);
   });
 
+const fitIntroduction = (words: HTMLElement, signal: AbortSignal) => {
+  const focusable = () => {
+    if (words.scrollHeight > words.clientHeight && getComputedStyle(words).overflowY === 'auto')
+      words.tabIndex = 0;
+    else words.removeAttribute('tabindex');
+  };
+  const sizes = new ResizeObserver(focusable);
+  sizes.observe(words);
+  for (const paragraph of words.children) sizes.observe(paragraph);
+  signal.addEventListener('abort', () => sizes.disconnect());
+  focusable();
+};
+
 const showsHobby = (page: string) => /\/hobbies(?!\/photography)/.test(page);
 
 const signWords = ({ dataset }: HTMLElement): SpinWords => ({
@@ -247,6 +260,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     root.toggleAttribute('data-room-live', Boolean(content && !still));
     const flow = content ? flowOf(root) : undefined;
+    const intro = content?.querySelector<HTMLElement>('.front-words');
+    if (intro) fitIntroduction(intro, visitLife.signal);
     home = content
       ? flow && root.dataset.roomLive !== undefined
         ? flowPage(flow, root, content, visitLife.signal)

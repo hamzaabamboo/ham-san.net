@@ -206,6 +206,7 @@ export const flowPage = (
   signal: AbortSignal
 ): HomePage => {
   const picture = content.querySelector<HTMLElement>('[data-front-room]')!;
+  const intro = content.querySelector<HTMLElement>('.front-words');
   const track = root.querySelector<HTMLElement>('[data-tour-track]');
   const found = Array.from(content.querySelectorAll<HTMLElement>('section[aria-labelledby]')).map(
     (section) => ({ section, id: section.getAttribute('aria-labelledby')! })
@@ -240,6 +241,7 @@ export const flowPage = (
         })
       : [];
   track?.replaceChildren(...dots);
+  let footerShift: number | undefined;
   let front: Box = { x: 0, y: 0, side: 1 };
   const place = flow === 'hero' ? wholeScreen : beside;
   let aside = place();
@@ -309,11 +311,12 @@ export const flowPage = (
     content.style.setProperty('--name-gone', String(gone));
   };
   const aboveFooter = (): Box => {
+    const risen = root.hasAttribute('data-room-flying') ? lifted : 0;
+    if (footerShift !== undefined) return { ...front, y: front.y + footerShift - risen };
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const top = rem * 4.75;
     const bottom = window.innerHeight - rem * (portrait() ? 10 : 0.75);
     const side = Math.min(front.side, Math.max(1, bottom - top) / filled());
-    const risen = root.hasAttribute('data-room-flying') ? lifted : 0;
     return {
       x: front.x + (front.side - side) / 2,
       y: (top + bottom - side * filled()) / 2 - side * 0.017 - risen,
@@ -323,12 +326,22 @@ export const flowPage = (
   const measure = () => {
     const { left, top, width } = picture.getBoundingClientRect();
     front = { x: left, y: top, side: width };
+    footerShift = undefined;
+    if (intro && picture.offsetParent === intro.parentElement) {
+      const beside = left + width <= intro.getBoundingClientRect().left;
+      footerShift = beside ? 0 : intro.offsetHeight / 2;
+    }
     aside = place();
     read();
   };
   window.addEventListener('scroll', read, { passive: true, signal });
   const sizes = new ResizeObserver(measure);
   sizes.observe(picture);
+  if (flow === 'hero') {
+    if (intro) sizes.observe(intro);
+    const actions = content.querySelector('.front-actions');
+    if (actions) sizes.observe(actions);
+  }
   sizes.observe(document.documentElement);
   const inside = new MutationObserver(() => {
     const entered = root.hasAttribute('data-room-entered');

@@ -149,7 +149,7 @@ export const spin = (site: SpinSite) => {
         press: year ? page(`events?year=${year}`) : () => lift(tickets!.take(at))
       };
     }
-    if (stop >= stopOf.hobbies && stop < last && labels?.onSign(ray))
+    if (stop >= stopOf.hobbies && stop < last && labels?.group.visible && labels.onSign(ray))
       return { cursor: true, press: page('hobbies') };
   };
 
@@ -344,7 +344,8 @@ export const spin = (site: SpinSite) => {
     get resting() {
       return resting && table.steady;
     },
-    showSky() {
+    alignView(outside: boolean) {
+      if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
       street.show(streetOn && table.reach < 8.6);
       sky.show(skyOn && !street.mesh.visible, world.night, clock, camera.position.z > -1.92);
     },
@@ -432,11 +433,10 @@ export const spin = (site: SpinSite) => {
         riffled = false;
         site.shade();
       }
-      clock += delta;
+      if (!reduced) clock += delta;
       const away = outside || camera.position.distanceTo(middle) > 3.6;
       skyOn = away && Boolean(target.model?.startsWith('hero'));
       streetOn = skyOn && outside;
-      if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
       title.stand(camera.aspect < 1.05, act);
       const arrived = !table.travelling && table.page === target.page;
       const settled = reduced || arrived || playing;

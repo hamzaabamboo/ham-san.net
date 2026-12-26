@@ -98,7 +98,9 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
   const resize = () => {
     viewportWidth = Math.max(1, stage.clientWidth);
     viewportHeight = Math.max(1, stage.clientHeight);
-    aspect = camera.aspect = viewportWidth / viewportHeight;
+    const nextAspect = viewportWidth / viewportHeight;
+    if (aspect < 1.05 !== nextAspect < 1.05) renderer.shadowMap.needsUpdate = true;
+    aspect = camera.aspect = nextAspect;
     maxRatio = Math.min(
       devicePixelRatio,
       mobile ? 1.35 : 1.5,
@@ -200,12 +202,13 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
       ((import.meta.env.DEV || import.meta.env.PUBLIC_ROOM_FREE_VIEW) && freeView()) ||
       (room?.pose(now, dt, base, reduced) ?? base);
     if (reduced && !dirty && !room?.moving && !room?.settling && !world.arriving) return;
+    if (reduced && !room?.entered) renderer.shadowMap.needsUpdate = true;
     dirty = false;
     const inside =
       pose.eye.y < 2.3 && Math.abs(pose.eye.x - 0.75) < 2.6 && Math.abs(pose.eye.z) < 1.9;
     diorama?.show(Boolean(pose.frame) && !(inside && (room?.entered || room?.moving)));
     const focus = frameShot(camera, pose, aspect, aspect < 1.05);
-    turning?.showSky();
+    turning?.alignView(!room?.entered);
     const press = !reduced && Boolean(room?.entered);
     world.tick(
       dt,
