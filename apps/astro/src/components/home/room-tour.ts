@@ -108,20 +108,20 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (broken) return;
     const asked = waiting || root.hasAttribute('data-room-entered');
     broken = true;
-    root.dataset.roomBroken = '';
-    wantsCorners(root);
     wait(false);
-    delete root.dataset.roomLive;
+    delete root.dataset.roomFlying;
+    delete root.dataset.roomLeaping;
     root.toggleAttribute('data-room-refused', asked);
-    showStills();
+    arrive(true);
     status.textContent = root.dataset.roomError ?? '';
   };
-  const showStills = () =>
+  const showStills = () => {
+    document
+      .querySelectorAll<HTMLSourceElement>('.front-opening [data-furnished]')
+      .forEach((source) => (source.media = source.dataset.furnished ?? 'all'));
     document
       .querySelectorAll<HTMLTemplateElement>('template[data-still]')
       .forEach((still) => still.replaceWith(still.content.cloneNode(true)));
-  const goLive = () => {
-    if (root.dataset.roomPage === 'home') root.dataset.roomLive = '';
   };
   const load = (name: Exclude<keyof RoomFeed, 'latest'>, tries = 3): Promise<any> =>
     fetch(`/${root.dataset.locale}/room-things/${name}.json`, { signal: life.signal })
@@ -139,6 +139,12 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (runtime || starting || broken) return;
     starting = true;
     status.textContent = root.dataset.roomLoading ?? '';
+    const context = document.createElement('canvas').getContext('webgl2', {
+      alpha: true,
+      antialias: false,
+      powerPreference: 'high-performance'
+    });
+    if (!context) return failed();
     const code = Promise.all([import('./room-runtime'), import('./studio/indoors')]);
     code.catch(() => undefined);
     fetchEarly();
@@ -155,7 +161,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       const [{ initRoom }] = await code;
       if (!(await able)) throw new Error('This browser cannot read AVIF pictures');
       if (life.signal.aborted) return;
-      runtime = initRoom(root, {
+      runtime = initRoom(root, context, {
         target: seen,
         land() {
           if (arrivedOn === target().page) delete root.dataset.roomFlying;
@@ -172,15 +178,12 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         failed,
         restored() {
           broken = false;
-          delete root.dataset.roomBroken;
-          wantsCorners(root);
           delete root.dataset.roomRefused;
-          goLive();
-          showButtons();
+          arrive(true);
         },
         ready() {
           status.textContent = '';
-          goLive();
+          if (!broken && root.hasAttribute('data-room-still')) arrive(true);
           wait(false);
         }
       });
@@ -235,18 +238,20 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     delete pageState.pageLeaving;
     document.querySelector('.room-tour-content')?.removeAttribute('data-leaving');
   };
-  const arrive = () => {
+  const arrive = (samePage = false) => {
     visitLife.abort();
     visitLife = new AbortController();
     stay();
     const content = document.querySelector<HTMLElement>('.room-tour-content');
+    const toRoom = location.hash === '#room' && !broken;
+    const still = broken || (!runtime && !toRoom && slowLink());
+    root.toggleAttribute('data-room-still', still);
     const corners = wantsCorners(root);
     const dock = document.querySelector<HTMLElement>(
       corners ? '[data-room-dock], [data-room-scene]' : '[data-room-dock]'
     );
-    const slow = slowLink();
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
-    if (content && !broken && (!slow || runtime)) root.dataset.roomLive = '';
+    root.toggleAttribute('data-room-live', Boolean(content && !still));
     const flow = content ? flowOf(root) : undefined;
     home = content
       ? flow && root.dataset.roomLive !== undefined
@@ -260,7 +265,6 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       (corner ? cornerPage(root, dock, visitLife.signal) : normalPage(dock, visitLife.signal))
     ).target;
     onPage = pageOf(location.pathname);
-    const toRoom = location.hash === '#room' && !broken;
     const fly = () => {
       held = false;
       target = here;
@@ -272,7 +276,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     else delete pageState.pageArriving;
     slides = false;
     showButtons();
-    if (visits++ && content) content.dataset.arriving = '';
+    if (!samePage && visits++ && content) content.dataset.arriving = '';
     if (!traversing) home?.seek();
     traversing = false;
     if (toRoom) {
@@ -283,7 +287,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
     const wanted = content || (dock && (desk || corner));
     if (runtime && !broken) return;
-    if (broken || slow || !wanted) return showStills();
+    if (still || !wanted) return showStills();
     begin(0);
   };
   window.addEventListener('pageshow', ({ persisted }) => persisted && arrive(), {

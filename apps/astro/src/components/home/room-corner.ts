@@ -33,7 +33,7 @@ const scenes: Record<string, { model: Model; scene?: Model }> = {
 
 export const wantsCorners = (root: HTMLElement) => {
   const flow = keptFlow();
-  const on = Boolean(flow) && flow !== 'now' && !root.hasAttribute('data-room-broken');
+  const on = Boolean(flow) && flow !== 'now' && !root.hasAttribute('data-room-still');
   root.toggleAttribute('data-room-corners', on);
   document.documentElement.toggleAttribute('data-corners', on);
   return on;

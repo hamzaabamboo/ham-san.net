@@ -1,5 +1,18 @@
-# ホーム再設計
-## 公開 2026-12-25 夕方：部屋を巡るホーム（旧 `night-shift`）
+# Site work · 2026-12-26
+
+## Current work
+- Work on `site-round-2026-12-26` from `origin/main` d03bd3c, separate from the other checkouts. Main publishes the site. Wait for explicit approval for each release and monitor live responses for an hour after publishing. No production load tests, paid services or CMS edits.
+- Round 1 is ready for release approval. It restores the current room stills and localized titles and defers offscreen reels. Next address cold and failing requests, music availability, project discovery and room performance. Verify, obtain an independent review and fix confirmed defects in each round. The dated notes below are historical.
+- The live sweep recorded 102/102 responses at 390 and 1440 px, across 17 page types and three languages. Project cards start below the fold in all six lists. The 390 px English, Japanese and Thai views start at 873, 897 and 882 px. In all three the sorter reel loaded before scrolling, even with Data Saver. Catalog and page order match across 93 entries per language, 93 with images, 85 with reels, 36 recently updated. Preserve effort order, filters, links, galleries, names under review and the current CMS.
+- Data Saver showed an empty shell on home, hid page pictures and some titles and reserved an empty detail header. Use a furnished picture from the same camera for still displays. The normal loading shell remains. Keep day/night, the current sky and the newer signs. Only start asset and feed requests after acquiring a WebGL context. With 3D disabled, 24/24 local checks across 320 and 1440 px had no room feed or binary requests. The 390 px local Data Saver cases show the picture and titles. Local Outline access is absent, so verify populated content on the public site and keep failures distinct.
+- Round 1 passed the workspace check, build and 471 tests. Independent review found broken focus and hidden headings after context loss. Restored page order and cleared animation state. All 19 focus stops were visible on the retest. Isolated the camera used for loading and verified the sky remained in place across 441 draws. Rebuilt and checked the affected code, Thai deep link, Esc, context restore and Data Saver. Continue keyboard, motion, slow network and playback checks. Evidence is in ignored `.scratch/site-round/`. Use the owned browser and `tools/room-harness/browser/fallback.mjs` for the Data Saver regression. For a furnished opening pass `furnished` after the time to `opening.mjs` and encode wide and tall pictures for day and night.
+- Keep the One place composition. Show picture options for visible redesigns before implementing. Check the current listening sources, omit music without a real record. The comb color still needs a photo. Phone checks use emulation.
+
+## Reading and evidence
+- Read the project instructions, domain terms, architecture, eight decisions, design guide and all 17 page notes, plus local decisions. The current procedural room supersedes old Blender work.
+- Read through EOF for agent-browser, agent-usage, the-council, real-testing-evidence, dogfood and antislop with UI, mobile and copy references. Diagnosing-bugs, frontend-design and three-best-practices covered the reproduced fallback and capture failures. UI Radar and UIZZE returned icons only. Finish the interface and accessibility references for the full review.
+
+## Historical baseline · 2026-12-25 夕方：部屋を巡るホーム（旧 `night-shift`）
 - 所有者が選んだ案は One place。ホーム・各ページの見出し・詳細ページが同じ部屋の一角を映す。構成と規則は `docs/design/pages/home.md`、色は `docs/design/README.md`（タンジェリン #ffa047 とスカイブルー #63c6ff）。
 - 活気の度合い：「トイ・ストーリーの活気、ただし最初の版より一段静か」。見せ場は同時に二つまで（`things/party.ts`）。
 - 読み込み中は同じカメラで撮った実際の空の部屋の写真（`opening-*.webp`）。殻・窓・照明・文字・色を変えたら `run.sh opening` で撮り直す。
@@ -24,7 +37,7 @@
 - 不合格：平面の絵による読み込み画面、ひもで吊った文字、全員が一度に動く部屋、縮む壁や家具、3Dの上に浮かぶ文字枠、フェードや切替、色の帯、拡大した物、部屋の切り分け、階移動、飛び回る素材、裏返る地面、写真で埋めた壁、降ってくるチケット、実物と見分けのつく仮の絵、スクロールを遅らせるスクリプト、強すぎる橙と青。
 - 部屋は常に主役。内容は部屋の実物に載せる。柔らかいオレンジが主色、柔らかい青は押せる物。軽さと速さを最優先（初回3MB未満、34ms超のコマなし）。
 - 注意：このMacはメモリが少ない。ビルド・型検査・テストは `~/.awesome-agent/meta/heavy` で1つずつ、3Dのブラウザーは同時に1つ、Dockerのイメージ作成はGitHubで行う。
-## 現行の方針 2026-12-22（以下の旧記録より優先）
+## Historical production notes · 2026-12-22
 - ブランチ `home-studio-polish`。`main` への push は本番公開になるため、毎回所有者の許可を得る。
 - 形状・色・質感の基準は実写のみ：`~/Downloads/Photos-1-001 (1).zip` の18枚と `~/Downloads/PXL_20261127_101519129.mp4`。旧 `.blend`、`room.glb`、旧ライトマップ、旧レンダー、`docs/ref` の画面は参照にも素材にも使わない。
 - 配置は owner-floorplan-v2。濃紺・ガンメタル・真鍮・LED帯の架空スタジオ調は廃止。

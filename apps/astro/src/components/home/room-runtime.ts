@@ -42,7 +42,7 @@ const freeView = () => {
   return view && shot(view.eye, view.aim, view.fov ?? 45, 0, 0, 0);
 };
 
-export const initRoom = (root: HTMLElement, tour: RoomTour) => {
+export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tour: RoomTour) => {
   const ui = bind(root);
   if (!ui) throw new Error('The room is missing part of its page');
   const { signal, stage, copy, status } = ui;
@@ -63,11 +63,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
   };
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      alpha: true,
-      powerPreference: 'high-performance'
-    });
+    renderer = new THREE.WebGLRenderer({ canvas: context.canvas, context });
   } catch (error) {
     fail();
     throw error;
@@ -208,6 +204,7 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
       pose.eye.y < 2.3 && Math.abs(pose.eye.x - 0.75) < 2.6 && Math.abs(pose.eye.z) < 1.9;
     diorama?.show(Boolean(pose.frame) && !(inside && (room?.entered || room?.moving)));
     const focus = frameShot(camera, pose, aspect, aspect < 1.05);
+    turning?.showSky();
     const press = !reduced && Boolean(room?.entered);
     world.tick(
       dt,
@@ -307,22 +304,22 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     { signal }
   );
 
-  const rehearse = (rest = angles) => {
+  const rehearse = (rest = angles, preview = camera.clone()) => {
     const [yaw, ...others] = rest;
     if (yaw === undefined) return;
     calm.after(quiet.rehearsal, () => {
       if (room?.entered) return;
       const { out } = compass(yaw, 30);
-      camera.position
+      preview.position
         .copy(out)
         .multiplyScalar(14)
         .add(new THREE.Vector3(0.75, 0.9, 0));
-      camera.lookAt(0.75, 0.9, 0);
-      camera.updateMatrixWorld();
-      diorama?.turn(THREE.MathUtils.degToRad(yaw), camera.position);
-      lens.prime(scene);
+      preview.lookAt(0.75, 0.9, 0);
+      preview.updateMatrixWorld();
+      diorama?.turn(THREE.MathUtils.degToRad(yaw), preview.position);
+      lens.prime(scene, preview);
       redraw();
-      window.setTimeout(() => rehearse(others), 90);
+      window.setTimeout(() => rehearse(others, preview), 90);
     });
   };
 
@@ -376,7 +373,10 @@ export const initRoom = (root: HTMLElement, tour: RoomTour) => {
     };
     await world.assemble(fitOut, stages);
     if (signal.aborted) return;
-    completeRoom = () => void world.finish(stages).then(() => rehearse());
+    let finishing: Promise<void> | undefined;
+    completeRoom = () => {
+      finishing ??= world.finish(stages).then(() => rehearse());
+    };
     void world
       .bringSoftThings(stages)
       ?.catch((error: unknown) => console.error('Soft items did not load', error));

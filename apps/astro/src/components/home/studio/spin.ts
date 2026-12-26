@@ -62,6 +62,7 @@ export const spin = (site: SpinSite) => {
   let resting = false;
   let cornered = false;
   let sinceShade = 0;
+  let skyOn = false;
 
   const lift = (card: Card) => {
     if (signal.aborted) return;
@@ -344,6 +345,9 @@ export const spin = (site: SpinSite) => {
     get resting() {
       return resting && table.steady;
     },
+    showSky() {
+      sky.show(skyOn, world.night, clock, camera.position.z > -1.92);
+    },
     update(delta: number, target: Target, reduced: boolean, outside: boolean, busy: boolean) {
       const scene = target.scene ?? target.model;
       playing = target.act !== undefined;
@@ -431,7 +435,7 @@ export const spin = (site: SpinSite) => {
       const away = outside || camera.position.distanceTo(middle) > 3.6;
       const model = away && Boolean(target.model?.startsWith('hero'));
       street.show(model && outside && table.reach < 8.6);
-      sky.show(model && !street.mesh.visible, world.night, clock, camera.position.z > -1.92);
+      skyOn = model && !street.mesh.visible;
       if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
       title.stand(camera.aspect < 1.05, act);
       const arrived = !table.travelling && table.page === target.page;

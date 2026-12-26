@@ -3,20 +3,28 @@ import { createDiorama, type Diorama } from '~/components/home/studio/diorama';
 import { fitOut } from '~/components/home/studio/fit-out';
 import { createLens } from '~/components/home/studio/lens';
 import { frameShot, shot } from '~/components/home/studio/shots';
+import { roomActs } from '~/components/home/studio/things/acts';
+import { hobbyLabels } from '~/components/home/studio/things/hobby-labels';
 import { laptopScreen } from '~/components/home/studio/things/laptop-screen';
 import { noteShelf } from '~/components/home/studio/things/note-shelf';
 import { lightLevel, readyFaces } from '~/components/home/studio/things/paper';
 import { photoAlbum } from '~/components/home/studio/things/photo-album';
 import { projectScreen } from '~/components/home/studio/things/project-screen';
-import { hobbyLabels } from '~/components/home/studio/things/hobby-labels';
 import { ticketBox } from '~/components/home/studio/things/ticket-box';
+import { windowSky } from '~/components/home/studio/things/window-sky';
 import { compass, modelView, models, type Model } from '~/components/home/studio/turn';
 import { createWorld } from '~/components/home/studio/world';
 import { closeups, type Closeup } from './closeups';
 
 const sizeOf = (name: Model) => (name === 'front' ? [2400, 1920] : [1200, 960]);
 const never = new AbortController().signal;
-const read = async (part: string) => (await fetch(`/en/room-things/${part}.json`)).json();
+const read = async (part: string) => {
+  const response = await fetch(`/en/room-things/${part}.json`, {
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error(`${part} answered ${response.status}`);
+  return response.json();
+};
 
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
 renderer.shadowMap.enabled = true;
@@ -50,12 +58,12 @@ const screen = projectScreen(projects, '{n} / {total} projects', 'en', false, ne
 world.room.add(screen.mesh);
 await screen.load();
 const laptop = laptopScreen(now, 'en', false, never, () => {});
-laptop.update(true, 0, true);
+laptop.update(true, true, 0, true);
 world.room.getObjectByName('Laptop lid')!.add(laptop.mesh);
 const words = { shelf: '{notes} notes, {jobs} jobs', note: '', job: '', present: '' };
 const books = await noteShelf(shelf.notes, shelf.jobs, words, 'en', world.room);
-books.fit();
 world.room.add(books.group);
+books.fit();
 const album = photoAlbum(
   pictures,
   { photos: 'photos I took', tag: '#カメコしてみた', all: 'All photos', onX: '' },
@@ -67,11 +75,15 @@ album.stand(true);
 album.update(3, 0, true);
 album.ask();
 world.room.add(album.group);
-while (!album.ready) await new Promise((resolve) => setTimeout(resolve, 100));
+for (let i = 0; i < 150 && !album.ready; i++)
+  await new Promise((resolve) => setTimeout(resolve, 100));
+if (!album.ready) throw new Error('The photo album did not load');
 const tickets = await ticketBox(
   events,
   {
-    shows: 'shows since 2014',
+    shows: events.tickets.length
+      ? `shows since ${events.tickets.at(-1).date.slice(0, 4)}`
+      : 'shows',
     venues: 'venues',
     next: 'Next:',
     favourite: '{count} times',
@@ -81,8 +93,9 @@ const tickets = await ticketBox(
   false
 );
 
-const labels = hobbyLabels('en', 'All hobbies', false).group;
-world.room.add(tickets.group, labels);
+const labels = hobbyLabels('en', 'All hobbies', false, true).group;
+const sky = windowSky();
+world.room.add(tickets.group, labels, sky.mesh, roomActs(world.room).build());
 
 type View = { eye: THREE.Vector3; aim: THREE.Vector3; fov: number; near: number };
 type Setting = { width: number; height: number; night: boolean; open: number };
@@ -110,7 +123,10 @@ const expose = (view: View, set: Setting, shift = [0, 0], yaw = 0) => {
     aspect,
     false
   );
-  model.turn(THREE.MathUtils.degToRad(yaw));
+  const angle = THREE.MathUtils.degToRad(yaw);
+  model.turn(angle, camera.position);
+  if (Math.cos(angle) <= -0.3) labels.visible = false;
+  sky.show(set.open > 0, set.night, 0, camera.position.z > -1.92);
   renderer.shadowMap.needsUpdate = true;
   lens.render(world.scene, { focus, aperture: 0, night: set.night, seconds: 1, open: set.open });
   return renderer.domElement.toDataURL('image/png');

@@ -197,11 +197,11 @@ export const createLens = (
         program.getAttributes();
       }
     },
-    prime(scene: THREE.Scene) {
+    prime(scene: THREE.Scene, preview: THREE.PerspectiveCamera) {
       target.scissorTest = true;
       target.scissor.set(0, 0, 1, 1);
       renderer.setRenderTarget(target);
-      renderer.render(scene, camera);
+      renderer.render(scene, preview);
       renderer.setRenderTarget(null);
       target.scissorTest = false;
     },

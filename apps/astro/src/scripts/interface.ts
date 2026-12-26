@@ -1,9 +1,33 @@
+import { slowLink } from '~/components/home/room-settings';
 import { daylightAt, fieldColour, type RoomModelName } from '~/utils/corners';
 import type { HobbyObject } from '~/utils/hobby-object';
 import { scrolledInto } from '~/utils/page-scroll';
-import { frontStill, hobbyStill, missingStill, modelStill } from '~/utils/stills';
+import { frontStill, hobbyStill, missingStill, modelStill, openingStill } from '~/utils/stills';
 
 const bar = () => document.getElementById('main-nav');
+let clips: IntersectionObserver | undefined;
+const prepareClips = () => {
+  clips?.disconnect();
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-clip]');
+  if (!videos.length) return;
+  if (slowLink() || !('IntersectionObserver' in window)) {
+    const lead = document.querySelector<HTMLImageElement>('[data-gallery-slide] img');
+    if (lead) videos.forEach((video) => (video.poster = lead.currentSrc || lead.src));
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLVideoElement)) continue;
+        observer.unobserve(target);
+        if (target.paused && !target.readyState) target.preload = 'metadata';
+      }
+    },
+    { rootMargin: '160px 0px' }
+  );
+  clips = observer;
+  videos.forEach((video) => observer.observe(video));
+};
 const phone = window.matchMedia('(max-width: 720px)');
 let ticking = false;
 let lastY = 0;
@@ -31,6 +55,12 @@ const scenes = ['room-model', 'front-still', 'hobby-still', 'missing-still']
 const light = () => {
   const now = daylightAt();
   document.documentElement.dataset.light = now;
+  document
+    .querySelectorAll<HTMLSourceElement>('.front-opening [data-furnished]')
+    .forEach((source) => {
+      const srcset = openingStill(now, source.dataset.furnished !== 'all', true);
+      if (source.getAttribute('srcset') !== srcset) source.srcset = srcset;
+    });
   document.querySelectorAll<HTMLImageElement>(scenes).forEach((image) => {
     const { roomModel, hobbyStill: hobby } = image.dataset;
     const { src, srcset } = roomModel
@@ -53,6 +83,7 @@ document.addEventListener('astro:before-preparation', () => {
   delete document.documentElement.dataset.pageArrived;
 });
 document.addEventListener('astro:before-swap', () => {
+  clips?.disconnect();
   leftAt = scrolledInto();
 });
 document.addEventListener('astro:after-swap', () => {
@@ -131,6 +162,7 @@ document.addEventListener('focusin', preview);
 
 document.addEventListener('astro:page-load', () => {
   settle();
+  prepareClips();
   updateBar();
   light();
 });

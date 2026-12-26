@@ -16,7 +16,8 @@ export const MarkdownImage = ({ src, alt, linkLabels }: MarkdownImageProps) => {
         aria-label={caption || undefined}
         controls
         playsInline
-        preload="metadata"
+        preload="none"
+        data-clip=""
         display="block"
         aspectRatio="16 / 10"
         w="full"

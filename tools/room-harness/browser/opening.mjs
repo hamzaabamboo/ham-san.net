@@ -1,7 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { openTab, sleep } from './tab.mjs';
 
-const [url, out, shape = 'wide', at] = process.argv.slice(2);
+const [url, out, shape = 'wide', at, view = 'shell'] = process.argv.slice(2);
+const type = out.endsWith('.png') ? 'image/png' : 'image/webp';
 const size = shape === 'tall' ? { width: 860, height: 844 } : { width: 1800, height: 900 };
 const tab = await openTab({ ...size, at });
 await tab.send('Page.addScriptToEvaluateOnNewDocument', {
@@ -14,7 +15,7 @@ await tab.send('Page.addScriptToEvaluateOnNewDocument', {
       next((time) => {
         step(time);
         const canvas = window.wantOpening && document.querySelector('.room-stage canvas');
-        if (canvas) window.opening = canvas.toDataURL('image/webp', 0.86);
+        if (canvas && !window.opening) window.opening = canvas.toDataURL('${type}', 0.86);
       });`
 });
 await tab.go(url);
@@ -36,7 +37,7 @@ await tab.run(`(() => {
     shadowMap.needsUpdate = true;
     requestAnimationFrame(clear);
   };
-  clear();
+  if (${view === 'shell'}) clear();
 })()`);
 await sleep(1500);
 await tab.run('window.wantOpening = true');

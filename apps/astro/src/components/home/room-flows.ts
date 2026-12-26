@@ -216,10 +216,15 @@ export const flowPage = (
       : found;
   if (flow === 'hero') {
     const rank = (id: string) => heroOrder.indexOf(sharing[id] ?? id);
-    const inOrder = [...found].sort((a, b) => rank(a.id) - rank(b.id));
-    inOrder.reduce((last, next) => {
-      last.section.after(next.section);
-      return next;
+    const arrange = (sections: typeof found) =>
+      sections.reduce((last, next) => {
+        if (last.section.nextElementSibling !== next.section) last.section.after(next.section);
+        return next;
+      });
+    arrange([...found].sort((a, b) => rank(a.id) - rank(b.id)));
+    signal.addEventListener('abort', () => {
+      if (content.isConnected) arrange(found);
+      content.style.removeProperty('--words-gone');
     });
   }
   const dots =
