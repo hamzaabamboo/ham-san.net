@@ -9,6 +9,6 @@ The room shows the notes corner. Search the titles, collections, excerpts and da
 
 ## Data and caching
 
-- Home, search, the shelf, the directory and links between notes share the same Outline `shares.list` read. Home and search take the first 100 shares in source order. The directory and shelf order their own copy by document creation time.
+- Home, search, the shelf, the directory and links between notes share the same Outline `shares.list` read. Home and search use the first verified page in source order (up to 100 shares). The directory and shelf continue from there and order a complete copy by document creation time. A slow or failed later page does not hold up the first.
 - Retry a failed read once. Keep the last complete list during refresh. After a cold failure, wait three seconds before retrying. Do not replace the list with an incomplete or repeated page.
 - The CDN can keep a loaded directory for five minutes. Without a usable list, show the temporary failure and a retry link and send `no-store`. A successful empty list has its own message.

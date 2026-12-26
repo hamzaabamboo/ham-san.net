@@ -40,7 +40,7 @@ test('hobby list cache cannot leak localized fallbacks across locales', async ()
     reads++;
     return [
       { id: 'unnamed' },
-      { id: 'child', parentDocumentId: 'unnamed' },
+      { id: 'child', parentDocumentId: 'unnamed', title: ' ' },
       { id: 'named', parentDocumentId: 'unnamed', title: 'Darts' },
       { id: 'other', title: 'Music' }
     ];

@@ -35,13 +35,15 @@ export const loadHome = async (locale: Languages) => {
     catalog,
     report,
     career: career?.experiences ?? null,
-    notes,
+    notes: notes?.rows ?? null,
     projects:
       projects?.value
         .map((project) => pickLocale(project, locale))
         .filter((project): project is ProjectPreviewFragment => !!project) ?? null,
     now,
-    cacheUntil: Math.min(career?.cacheUntil ?? 0, directoryExpiry(started, projects))
+    cacheUntil: notes?.stale
+      ? 0
+      : Math.min(career?.cacheUntil ?? 0, directoryExpiry(started, projects))
   };
 };
 

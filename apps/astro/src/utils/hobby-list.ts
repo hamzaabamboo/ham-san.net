@@ -23,14 +23,14 @@ export const createHobbyReader =
     for (const document of documents) {
       if (!document.parentDocumentId) continue;
       const children = childrenByParent.get(document.parentDocumentId) ?? [];
-      children.push({ id: document.id, title: document.title ?? untitled });
+      children.push({ id: document.id, title: document.title?.trim() || untitled });
       childrenByParent.set(document.parentDocumentId, children);
     }
     return documents
       .filter((document) => !document.parentDocumentId)
       .map((document) => ({
         ...document,
-        title: document.title ?? untitled,
+        title: document.title?.trim() || untitled,
         childPages: childrenByParent.get(document.id) ?? []
       }));
   };

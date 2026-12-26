@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ params }) => {
 
   let stale = false;
   const projects = readProjects().then((data): Hit[] => {
-    stale = data.stale;
+    stale ||= data.stale;
     return (data.projects ?? [])
       .map((project) => pickLocale(project, locale))
       .filter((project: any) => !!project)
@@ -32,14 +32,15 @@ export const GET: APIRoute = async ({ params }) => {
       }));
   });
 
-  const notes = recentShares().then((value): Hit[] =>
-    value.map((share) => ({
+  const notes = recentShares().then((data): Hit[] => {
+    stale ||= data.stale;
+    return data.rows.map((share) => ({
       group: t('common.note'),
-      title: share.documentTitle ?? t('note.untitled'),
+      title: share.documentTitle?.trim() || t('note.untitled'),
       detail: share.collectionName ?? undefined,
       href: `${root}/notes/${share.id}`
-    }))
-  );
+    }));
+  });
 
   const hobbies = fetchHobbyList(String(t('hobbies.untitled'))).then((list): Hit[] =>
     list.flatMap((hobby) => [

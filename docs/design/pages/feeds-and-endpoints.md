@@ -20,7 +20,7 @@ These routes have no visual design, but they are part of the site's public surfa
 ## Search index at `/{locale}/finder.json`
 
 - Load the site links, projects, recent notes and hobbies. Each source gets up to 2.5 seconds. If one times out, return the other results with `X-Finder-Partial`, `Retry-After` of three seconds and `no-store`. The open search tries again once.
-- Keep complete, fresh results for one minute. Do not cache stale projects or incomplete results.
+- Keep a complete index for one minute. Do not cache incomplete results, stale projects or notes returned after a failed refresh. A hobby refresh can run in the background.
 
 ## Room feeds: `/{locale}/room-things/{part}.json`
 
