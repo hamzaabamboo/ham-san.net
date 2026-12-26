@@ -8,7 +8,8 @@ import type { Explore } from './studio/explore';
 import type { Switches } from './studio/switches';
 import { entrance, frameShot, shot } from './studio/shots';
 import type { Spin } from './studio/spin';
-import type { RoomFeed, SpinWords } from './studio/spin-types';
+import type { SpinWords } from './studio/spin-types';
+import type { RoomFeed } from './room-feed';
 import type { Diorama } from './studio/diorama';
 import { compass, type Target } from './studio/turn';
 import { roomPhaseForTokyoHour, tokyoTime } from './room-logic';
@@ -336,7 +337,7 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
       turning?.table.call();
       tour.visit(stop);
     };
-    const walked = explore(ui, world, camera, renderer, controls, touchStop, redraw);
+    const walked = explore(ui, world, camera, renderer, controls, touchStop, redraw, () => soft);
     room = walked;
     const spinning = spin({
       root,
@@ -371,15 +372,19 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
         show();
       }
     };
-    await world.assemble(fitOut, stages);
+    const built = world.assemble(fitOut, stages);
+    const soft = Promise.all([built, tour.feed.soft]).then(() =>
+      signal.aborted ? undefined : world.bringSoftThings(stages)
+    );
+    void soft.catch((error: unknown) => {
+      if (!signal.aborted) console.error('Soft items did not load', error);
+    });
+    await built;
     if (signal.aborted) return;
     let finishing: Promise<void> | undefined;
     completeRoom = () => {
       finishing ??= world.finish(stages).then(() => rehearse());
     };
-    void world
-      .bringSoftThings(stages)
-      ?.catch((error: unknown) => console.error('Soft items did not load', error));
     void spinning.build(tour.feed, lens.compile).then(() => {
       calm.after(quiet.unseen, completeRoom);
     });

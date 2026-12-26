@@ -15,13 +15,20 @@ export const roomBlob = (name: string) => {
 };
 
 const first = ['oak.avif', 'oak-normal.avif', 'wallpaper-normal.avif', 'veneer.avif'];
-const heavy = ['items.bin', 'towels.avif', 'stands-small.avif', 'itabag.avif', 'soft.bin'];
-export const fetchEarly = () =>
-  [...first, ...heavy].forEach((name, at) => {
-    const file = read(name, at < first.length ? 'high' : 'low');
-    file.catch(() => undefined);
-    early.set(name, file);
+const heavy = ['items.bin', 'towels.avif', 'stands-small.avif', 'itabag.avif'];
+const preload = (name: string, priority: RequestPriority) => {
+  const file = read(name, priority);
+  file.catch(() => undefined);
+  early.set(name, file);
+};
+
+export const fetchEarly = (soft: Promise<void>, signal: AbortSignal) => {
+  first.forEach((name) => preload(name, 'high'));
+  heavy.forEach((name) => preload(name, 'low'));
+  void soft.then(() => {
+    if (!signal.aborted) preload('soft.bin', 'low');
   });
+};
 
 const dot =
   'AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAFwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAH21kYXQSAAoFGAAGBCAyDBmAEEEEBAAAsBKgIA==';

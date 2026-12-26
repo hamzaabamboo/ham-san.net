@@ -1,15 +1,17 @@
 import { navigate } from 'astro:transitions/client';
 import { scrolledInto } from '~/utils/page-scroll';
 import { cornerPage, openWindow, wantsCorners } from './room-corner';
+import { roomFeed, type RoomFeed } from './room-feed';
 import { flowOf, flowPage } from './room-flows';
 import { homePage, normalPage, pageOf } from './room-pages';
 import type { RoomRuntime } from './room-runtime';
 import { motionSwitch, slowLink } from './room-settings';
 import { fetchEarly, readsRoomPictures } from './studio/files';
-import type { RoomFeed, SpinWords } from './studio/spin-types';
+import type { SpinWords } from './studio/spin-types';
 import type { Target } from './studio/turn';
 
 const wordsLeave = 380;
+const minExitTime = 260;
 const calmFrame = 32;
 const calmBy = 500;
 
@@ -49,6 +51,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   let visitLife = new AbortController();
   const moving = motionSwitch(root, life.signal);
   let runtime: RoomRuntime | undefined;
+  let feed: RoomFeed | undefined;
   let starting = false;
   let broken = false;
   let idle = 0;
@@ -58,7 +61,6 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   let enterFrom: HTMLElement | null = null;
   let home: ReturnType<typeof homePage> | undefined;
   let target: () => Target = () => ({ page: '', box: { x: 0, y: 0, side: 1 }, model: 'about' });
-  let arrivedOn = '';
   let onPage = '';
   let held = false;
   let leaves = false;
@@ -74,7 +76,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   };
   const seen = (): Target => {
     const next = target();
-    if (!next.model || next.fixed || !flying() || arrivedOn !== next.page) return next;
+    if (!next.model || next.fixed || !flying() || held) return next;
     return { ...next, box: { ...next.box, y: next.box.y - window.scrollY } };
   };
   const openPlace = (stop: number) => {
@@ -90,7 +92,14 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const dock = document.querySelector<HTMLElement>('[data-room-dock]');
     window.scrollTo({ top: (dock?.offsetHeight ?? 0) * 0.92, behavior: 'smooth' });
   };
-  root.addEventListener('room-entering', () => takeOff(), { signal: life.signal });
+  root.addEventListener(
+    'room-entering',
+    () => {
+      feed?.visit();
+      takeOff();
+    },
+    { signal: life.signal }
+  );
   const enterButtons = () =>
     Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-room-enter]'));
   const showButtons = () =>
@@ -123,18 +132,6 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       .querySelectorAll<HTMLTemplateElement>('template[data-still]')
       .forEach((still) => still.replaceWith(still.content.cloneNode(true)));
   };
-  const load = (name: Exclude<keyof RoomFeed, 'latest'>, tries = 3): Promise<any> =>
-    fetch(`/${root.dataset.locale}/room-things/${name}.json`, { signal: life.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`${name} answered ${response.status}`);
-        return response.json();
-      })
-      .catch(async () => {
-        if (life.signal.aborted || tries <= 1) return undefined;
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-        if (life.signal.aborted) return undefined;
-        return load(name, tries - 1);
-      });
 
   const start = async () => {
     if (runtime || starting || broken) return;
@@ -148,16 +145,10 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (!context) return failed();
     const code = Promise.all([import('./room-runtime'), import('./studio/indoors')]);
     code.catch(() => undefined);
-    fetchEarly();
     const able = readsRoomPictures();
-    const feed: RoomFeed = {
-      projects: load('projects', 4),
-      shelf: load('shelf'),
-      photos: load('photos'),
-      events: load('events'),
-      now: load('now'),
-      latest: () => load('now', 1)
-    };
+    feed = roomFeed(root.dataset.locale!, life.signal);
+    feed.visit(waiting ? undefined : seen());
+    fetchEarly(feed.soft, life.signal);
     try {
       const [{ initRoom }] = await code;
       if (!(await able)) throw new Error('This browser cannot read AVIF pictures');
@@ -165,7 +156,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       runtime = initRoom(root, context, {
         target: seen,
         land() {
-          if (arrivedOn === target().page) delete root.dataset.roomFlying;
+          if (!held) delete root.dataset.roomFlying;
         },
         visit: (stop) => (home ? home.visit(stop, true) : openPlace(stop)),
         go(href, away) {
@@ -204,6 +195,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
 
   const enter = (from: HTMLElement | null) => {
     enterFrom = from;
+    feed?.visit();
     if (!root.hasAttribute('data-room-tour-ready')) wait(true);
     takeOff();
     if (runtime) runtime.enter(from);
@@ -237,6 +229,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const stay = () => {
     wordsGoneAt = 0;
     delete pageState.pageLeaving;
+    pageStyle.removeProperty('--exit-time');
     document.querySelector('.room-tour-content')?.removeAttribute('data-leaving');
   };
   const arrive = (samePage = false) => {
@@ -269,7 +262,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const fly = () => {
       held = false;
       target = here;
-      arrivedOn = here().page;
+      if (!still && (home || dock)) feed?.visit(here());
     };
     if (held && moving() && !toRoom) onceCalm(visitLife.signal, fly);
     else fly();
@@ -297,7 +290,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
 
   return {
     arrive,
-    head(to: URL, back: boolean, signal: AbortSignal) {
+    head(to: URL, back: boolean, signal: AbortSignal, started: number) {
       const mine = ++trip;
       traversing = back;
       const page = pageOf(to.pathname);
@@ -314,7 +307,11 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
           pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
           pageState.pageLeaving = back ? 'back' : 'forward';
         }
-        if (words) wordsGoneAt = now + wordsLeave;
+        if (words) {
+          const duration = Math.max(minExitTime, started + wordsLeave - now);
+          pageStyle.setProperty('--exit-time', `${duration}ms`);
+          wordsGoneAt = now + duration;
+        }
       }
       const left = new Promise<void>((done) => setTimeout(done, wordsGoneAt - now));
       return { left, plain };
@@ -328,7 +325,6 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       takeOff();
       const from = seen();
       held = true;
-      arrivedOn = '';
       target = () => from;
     },
     dispose() {

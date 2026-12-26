@@ -1,6 +1,4 @@
 import type * as THREE from 'three';
-import type { RoomNow } from '~/utils/live-stats';
-import type { RoomEvents, RoomPhoto, RoomProject, RoomShelf } from '~/utils/room-things';
 import type { World } from './world';
 
 export type SpinWords = {
@@ -19,14 +17,6 @@ export type SpinWords = {
   openNote: string;
   openJob: string;
   openTicket: string;
-};
-export type RoomFeed = {
-  projects: Promise<RoomProject[] | undefined>;
-  photos: Promise<RoomPhoto[] | undefined>;
-  events: Promise<RoomEvents | undefined>;
-  shelf: Promise<RoomShelf | undefined>;
-  now: Promise<RoomNow | undefined>;
-  latest: () => Promise<RoomNow | undefined>;
 };
 export type SpinSite = {
   root: HTMLElement;

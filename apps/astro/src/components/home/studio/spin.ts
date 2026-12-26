@@ -18,7 +18,8 @@ import { party } from './things/party';
 import { ticketBox, type TicketBox } from './things/ticket-box';
 import { windowSky } from './things/window-sky';
 import { windowView } from './things/window-view';
-import type { RoomFeed, SpinSite } from './spin-types';
+import type { SpinSite } from './spin-types';
+import type { RoomFeed, RoomPart } from '../room-feed';
 
 type Hit = { cursor: boolean; over?: number; thumb?: number; press?: () => void };
 
@@ -57,7 +58,7 @@ export const spin = (site: SpinSite) => {
   let chosen = false;
   let slugs: string[] = [];
   let watching = false;
-  let built = false;
+  let sources: RoomFeed | undefined;
   let waited = 0;
   let resting = false;
   let cornered = false;
@@ -72,8 +73,10 @@ export const spin = (site: SpinSite) => {
   };
   const page = (path: string) => () => go(`/${locale}/${path}`, false);
 
-  const missing = (path: string): Hit | undefined =>
-    built ? { cursor: true, press: page(path) } : undefined;
+  const missing = (path: 'projects' | 'notes' | 'photos' | 'events'): Hit | undefined =>
+    sources?.[path === 'notes' ? 'shelf' : path].settled
+      ? { cursor: true, press: page(path) }
+      : undefined;
   const leaf = (by: number) => {
     chosen = true;
     screen?.turn(by);
@@ -229,10 +232,11 @@ export const spin = (site: SpinSite) => {
   document.addEventListener('room-project', ask, { signal });
 
   const build = async (feed: RoomFeed, ready: Compile) => {
+    sources = feed;
     await readyFaces();
     let queue: Promise<unknown> = Promise.resolve();
-    const inTurn = <T>(part: Promise<T | undefined>, make: (value: T) => Promise<unknown>) =>
-      part.then((value) => {
+    const inTurn = <T>(part: RoomPart<T>, make: (value: T) => Promise<unknown>) =>
+      part.attach((value) => {
         if (!value || signal.aborted) return;
         queue = queue
           .then(() => (signal.aborted ? undefined : make(value)))
@@ -324,7 +328,6 @@ export const spin = (site: SpinSite) => {
         site.shade();
       })
     ]);
-    built = true;
     redraw();
     if (cornered) await title.prepare((group) => ready(group, scene));
   };
@@ -378,7 +381,8 @@ export const spin = (site: SpinSite) => {
         ? Math.abs(goal - place) > 0.12
         : !playing || here !== heldIn || Math.abs(act - heldAt) > 0.05;
       if (hand.open && (moved || !outside)) hand.drop();
-      if (heading > 0.3 || scene === 'projects') void screen?.load();
+      if (!outside || heading > 0.3 || scene === 'projects')
+        void screen?.load(outside && (home || (playing && scene === 'projects')));
       const soon = playing && scene === 'events' && act > 0.35;
       if ((home && Math.abs(album - 1) < 2.6) || scene === 'photos' || soon) photos?.ask();
       if (soon || (playing && scene === 'photos')) screen?.ahead();

@@ -46,10 +46,13 @@ document.addEventListener('astro:before-preparation', (event) => {
   const { root, tour } = lifecycle;
   const { to, navigationType, loader } = event;
   if (!tour || to.pathname.split('/')[1] !== root?.dataset.locale) return;
-  const leaving = tour.head(to, navigationType === 'traverse', event.signal);
-  if (!leaving) return;
   event.loader = async () => {
-    await Promise.all([loader(), leaving.left]);
+    const started = performance.now();
+    await loader();
+    if (event.signal.aborted || event.defaultPrevented) return;
+    const leaving = tour.head(event.to, navigationType === 'traverse', event.signal, started);
+    if (!leaving) return;
+    await leaving.left;
     if (!leaving.plain || event.signal.aborted) return;
     swapPlainly();
     event.signal.addEventListener('abort', swapUsually);

@@ -70,13 +70,20 @@ export const projectScreen = (
   const gridLeft = (W - columns * step) / 2 + 2;
   const thumbAt = (i: number) =>
     [gridLeft + (i % columns) * step, gridTop + Math.floor(i / columns) * line] as const;
-  const strip = sheet(W, H, (pen) => {
-    pen.fillStyle = ink;
-    pen.fillRect(0, 0, W, H);
-    if (small) return;
-    pen.fillStyle = '#3a3226';
-    projects.forEach((_, i) => pen.fillRect(...thumbAt(i), thumbWide, thumbTall));
-  }).image as HTMLCanvasElement;
+  let browsing = false;
+  let strip: HTMLCanvasElement | undefined;
+  const makeStrip = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const tiles = canvas.getContext('2d')!;
+    tiles.imageSmoothingQuality = 'high';
+    tiles.fillStyle = ink;
+    tiles.fillRect(0, 0, W, H);
+    tiles.fillStyle = '#3a3226';
+    projects.forEach((_, i) => tiles.fillRect(...thumbAt(i), thumbWide, thumbTall));
+    return canvas;
+  };
 
   let current = 0;
   const map = sheet(W, H, () => {});
@@ -104,6 +111,7 @@ export const projectScreen = (
     for (const row of wrap(pen, text, width, 6)) pen.fillText(row, x, (y += 52));
     pen.fillStyle = orange;
     pen.fillText(year, x, y + 74);
+    if (!browsing) return;
     const [left, top] = thumbAt(current);
     pen.strokeStyle = orange;
     pen.lineWidth = 6;
@@ -126,14 +134,23 @@ export const projectScreen = (
     pen.fillStyle = orange;
     face(pen, 72);
     pen.fillText(counter(), W / 2, H - 34, width);
-    pointAt(pen, arrow / 2, -1);
-    pointAt(pen, W - arrow / 2, 1);
+    if (browsing) {
+      pointAt(pen, arrow / 2, -1);
+      pointAt(pen, W - arrow / 2, 1);
+    }
     pen.textAlign = 'left';
   };
   const paint = (picture?: ImageBitmap) => {
-    pen.drawImage(strip, 0, 0);
+    if (browsing && strip) pen.drawImage(strip, 0, 0);
+    else {
+      pen.fillStyle = ink;
+      pen.fillRect(0, 0, W, H);
+    }
+    pen.save();
+    if (!small && !browsing) pen.translate(0, (H - gridTop) / 2);
     if (picture) contain(pen, picture, small ? compact : wide);
     (small ? paintCompact : paintWide)(projects[current]);
+    pen.restore();
     map.needsUpdate = true;
     changed();
   };
@@ -150,6 +167,10 @@ export const projectScreen = (
     const next = read(projects[i].src).then((image) => {
       coming.delete(i);
       if (!image) return;
+      if (signal.aborted) {
+        image.close();
+        return;
+      }
       kept.set(i, image);
       for (const [old, bitmap] of kept) {
         if (kept.size <= mostKept) break;
@@ -190,16 +211,17 @@ export const projectScreen = (
   mesh.name = 'Project screen';
   mesh.userData.roomTarget = 'projects';
   mesh.position.set(-1.6622, 1.1555, -0.84);
-  let asked = false;
+  let coverReady: Promise<void> | undefined;
+  let stripReady: Promise<void> | undefined;
   let early = false;
-  const loadThumbs = async () => {
+  const loadThumbs = async (strip: HTMLCanvasElement) => {
     const waiting = projects.map((_, i) => i);
     const thumbs = strip.getContext('2d')!;
     const next = async (): Promise<void> => {
       const i = waiting.shift();
       if (i === undefined || signal.aborted) return;
       const picture = await read(projects[i].thumb);
-      if (picture) cover(thumbs, picture, ...thumbAt(i), thumbWide, thumbTall);
+      if (picture && !signal.aborted) cover(thumbs, picture, ...thumbAt(i), thumbWide, thumbTall);
       picture?.close();
       return next();
     };
@@ -209,13 +231,26 @@ export const projectScreen = (
     mesh,
     show,
     turn,
-    async load() {
-      if (asked) return;
-      asked = true;
-      const first = await request(current);
-      if (!signal.aborted) paint(first);
-      if (!small) await loadThumbs();
-      if (!signal.aborted) paint(kept.get(current));
+    load(interactive = true) {
+      if (interactive !== browsing) {
+        browsing = interactive;
+        if (browsing && !small) strip ??= makeStrip();
+        paint(kept.get(current));
+      }
+      if (!coverReady) {
+        const first = current;
+        coverReady = request(first).then((picture) => {
+          if (!signal.aborted && first === current) paint(picture);
+        });
+      }
+      if (browsing && strip) {
+        const target = strip;
+        stripReady ??= coverReady.then(async () => {
+          await loadThumbs(target);
+          if (!signal.aborted) paint(kept.get(current));
+        });
+      }
+      return stripReady ?? coverReady;
     },
     prepare: () => void request((current + 1) % total),
     ahead() {

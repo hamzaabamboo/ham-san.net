@@ -25,7 +25,8 @@ export const explore = (
   renderer: THREE.WebGLRenderer,
   switches: Switches,
   tour: ((stop: number) => void) | undefined,
-  redraw: () => void
+  redraw: () => void,
+  furnished: () => Promise<void>
 ) => {
   const {
     root,
@@ -255,16 +256,18 @@ export const explore = (
     });
   };
 
-  const wakeDog = () =>
-    openKennel(world.room).then((kennel) => {
-      targets.replace('dog', kennel.coat.mesh);
-      kennel.onMove(([x, y, z]) => {
-        world.navigation.targets.dog.position = [x, y + 0.2, z];
-      });
-      renderer.shadowMap.needsUpdate = true;
-      redraw();
-      return kennel;
+  const wakeDog = async () => {
+    await furnished();
+    signal.throwIfAborted();
+    const kennel = await openKennel(world.room);
+    targets.replace('dog', kennel.coat.mesh);
+    kennel.onMove(([x, y, z]) => {
+      world.navigation.targets.dog.position = [x, y + 0.2, z];
     });
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+    return kennel;
+  };
   let visit = 0;
   const fetchDog = async () => {
     if (kennelOf(world.room)) return start('dog');
