@@ -32,7 +32,7 @@ let project: (ProjectFragment & { id: string }) | null | undefined;
 let projectUnavailable = false;
 let stale = false;
 try {
-  const result = await readProject(slug, locale, graphQLSdk.getProjectBySlug);
+  const result = await readProject(slug, locale, graphQLSdk.getProjectBySlug, listRequest);
   project = result.project;
   stale = result.stale;
 } catch {

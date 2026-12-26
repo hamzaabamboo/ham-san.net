@@ -10,7 +10,7 @@ fragment project on Project {
   category {
     name
   }
-  media {
+  media(pagination: { limit: 100 }) {
     ...media
   }
   date

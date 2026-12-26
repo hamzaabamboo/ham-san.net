@@ -26,12 +26,13 @@ A project with no picture shows its letter plate in the gallery's place.
 
 ## Data and caching
 
-- `graphQLSdk.getProjectBySlug({ slug })` wrapped in `withLastGood('project:{slug}')`.
-- An unknown slug redirects to `/{locale}/404`. Upstream unavailable gives 503 with no-store. Otherwise 86400 s.
+- Load the published catalog for the adjacent links alongside the article. If the article query fails, use the matching published translation from that same catalog. Only use English when the translation is absent. A confirmed removal takes priority over a catalog request that started earlier.
+- The article and its catalog fallback use up to 100 published pictures in CMS order. Previews keep the first ten. Show the cover once even if it also appears in the gallery.
+- An unknown slug redirects to `/{locale}/404`. An unavailable article gives 503 with `no-store`. A complete fresh response can be cached for five minutes. Recent fallback articles and incomplete navigation use `no-store`.
 
 ## States
 
-- **Unavailable:** `project.status-unavailable`, `project.detail-empty-title` and `-description`, then a `project.reload` link to the same URL and an About me link.
+- **Unavailable:** `project.detail-empty-title` and `project.detail-empty-description`, then a `project.reload` link to the same URL and an About me link.
 
 ## Interactions
 

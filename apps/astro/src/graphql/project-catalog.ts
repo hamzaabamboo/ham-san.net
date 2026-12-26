@@ -54,6 +54,10 @@ const select = <T extends object, K extends keyof T>(row: T, keys: readonly K[])
 const types = new Set<string>(Object.values(Enum_Tag_Type));
 const order = Object.keys(languages);
 const relationLimit = 10;
+const galleryLimit = 100;
+const pictures = (files: Published['media'], limit: number) =>
+  files.slice(0, limit).map((file) => file && select(file, picture));
+
 const preview = (row: Published) => {
   if (!row.documentId || !row.publishedAt || !row.locale || !Object.hasOwn(languages, row.locale))
     throw new Error('Invalid project record');
@@ -69,7 +73,7 @@ const preview = (row: Published) => {
     ...select(row, fields),
     category: category && select(category, relations.category),
     banner: banner && select(banner, picture),
-    media: media.slice(0, relationLimit).map((file) => file && select(file, picture)),
+    media: pictures(media, relationLimit),
     links: links?.map((link) => link && select(link, relations.links)) ?? null,
     tags: tags.slice(0, relationLimit).map((tag) => {
       if (!tag) return null;
@@ -115,7 +119,7 @@ export const projectSnapshot = (source: Catalog, limit: number, locale?: string 
     const versions = [primary, ...localizations];
     for (const version of versions) {
       if (!version.slug) continue;
-      const { content } =
+      const { content, media } =
         version === primary
           ? row
           : row.localizations.find((item) => item.publishedAt && item.locale === version.locale)!;
@@ -125,6 +129,7 @@ export const projectSnapshot = (source: Catalog, limit: number, locale?: string 
       details.set(key, {
         ...version,
         content,
+        media: media.length > relationLimit ? pictures(media, galleryLimit) : version.media,
         localizations: versions
           .filter((item) => item !== version)
           .map(({ locale, slug }) => ({ locale, slug }))

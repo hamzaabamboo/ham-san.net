@@ -19,6 +19,9 @@ const catalogKey = (limit: number, locale?: string | null) =>
 
 type Detail = Awaited<ReturnType<FetchProject>>['projects'][number] | undefined;
 
+type CatalogRequest = Promise<{ stale: boolean } | null>;
+
+const freshFor = 60_000;
 const maxAge = 300_000;
 const foreground = 2500;
 const currentCatalog = () => recentEntry<ProjectSnapshot>(catalogKey(PROJECT_LIMIT), maxAge);
@@ -68,10 +71,11 @@ const readVersion = async (
   slug: string,
   locale: string,
   fetchProject: FetchProject,
-  deadline: AbortSignal
+  deadline: AbortSignal,
+  listRequest?: CatalogRequest
 ) => {
   const saved = availableVersion(slug, locale);
-  if (saved?.value && saved.age < 60_000) return { project: saved.value, stale: false };
+  if (saved?.value && saved.age < freshFor) return { project: saved.value, stale: false };
 
   const key = `${locale}:${slug}`;
   const load = async () => {
@@ -99,18 +103,24 @@ const readVersion = async (
     if (!result.fromCache) return { project: result.value, stale: false };
     throw new Error('Project unavailable');
   } catch (error) {
-    const project = availableVersion(slug, locale)?.value;
-    if (!project) throw error;
-    return { project, stale: true };
+    if (listRequest) await listRequest;
+    const latest = availableVersion(slug, locale);
+    if (!latest?.value) throw error;
+    return { project: latest.value, stale: latest.age >= freshFor };
   }
 };
 
-export const readProject = async (slug: string, locale: string, fetchProject: FetchProject) => {
+export const readProject = async (
+  slug: string,
+  locale: string,
+  fetchProject: FetchProject,
+  listRequest?: CatalogRequest
+) => {
   const deadline = AbortSignal.timeout(foreground);
-  const preferred = await readVersion(slug, locale, fetchProject, deadline);
+  const preferred = await readVersion(slug, locale, fetchProject, deadline, listRequest);
   return preferred.project || locale === 'en'
     ? preferred
-    : readVersion(slug, 'en', fetchProject, deadline);
+    : readVersion(slug, 'en', fetchProject, deadline, listRequest);
 };
 
 export const publishedProjectsReader = (fetchSnapshot: () => Promise<ProjectSnapshot>) => {

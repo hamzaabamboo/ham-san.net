@@ -129,7 +129,7 @@ describe('project catalog', () => {
     expect(first).not.toHaveProperty('content');
   });
 
-  it('matches the GraphQL relation window for originals and translations', () => {
+  it('keeps short previews and full galleries for originals and translations', () => {
     const source = catalog();
     const files = Array.from({ length: 11 }, (_, index) => ({
       name: String(index),
@@ -144,9 +144,11 @@ describe('project catalog', () => {
     for (const entry of [row, ...row.localizations]) {
       Object.assign(entry, { media: files, tags: Array(11).fill(entry.tags[0]) });
     }
-    const [first] = projectCatalog(source, 100).projects;
+    const { list, details } = projectSnapshot(source, 100);
+    const [first] = list.projects;
     for (const entry of [first, ...first.localizations]) {
       expect(entry.media).toEqual(files.slice(0, 10));
+      expect(details.get(`${entry.locale}:${entry.slug}`)?.media).toEqual(files);
       expect(entry.tags).toHaveLength(10);
     }
   });
@@ -345,6 +347,56 @@ describe('published project details', () => {
       response.resolve({ projects: [japanese] });
       expect((await visit).project?.locale).toBe('en');
       expect((await readProject('second', 'ja', unavailable)).project?.locale).toBe('en');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('uses the catalog already loading for adjacent links after an early article failure', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(4_300_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      const response = Promise.withResolvers<typeof snapshot>();
+      const list = publishedProjectsReader(() => response.promise)();
+      let lookups = 0;
+      const lookup = async () => {
+        lookups++;
+        return unavailable();
+      };
+      const articles = Promise.allSettled([
+        readProject('second', 'ja', lookup, list),
+        readProject('second', 'th', lookup, list),
+        readProject('first', 'ja', lookup, list)
+      ]);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      clock.mockReturnValue(4_300_200);
+      response.resolve(snapshot);
+      expect(await articles).toMatchObject([
+        { status: 'fulfilled', value: { project: { content: 'Published in ja' }, stale: false } },
+        { status: 'fulfilled', value: { project: { content: 'Published in th' }, stale: false } },
+        { status: 'fulfilled', value: { project: { content: 'Published in en' }, stale: false } }
+      ]);
+      expect(lookups).toBe(3);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('never recovers a confirmed removal from an older catalog or a preview without a body', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(4_800_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      const response = Promise.withResolvers<typeof snapshot>();
+      const list = publishedProjectsReader(() => response.promise)();
+      clock.mockReturnValue(4_800_001);
+      const removed = await readProject('second', 'en', async () => ({ projects: [] }), list);
+      expect(removed.project).toBeUndefined();
+      const revisit = readProject('second', 'en', unavailable, list);
+      response.resolve(snapshot);
+      await expect(revisit).rejects.toThrow();
+      clock.mockReturnValue(5_200_000);
+      const previews = publishedProjectsReader(async () => ({ list: snapshot.list }))();
+      await expect(readProject('second', 'ja', unavailable, previews)).rejects.toThrow();
     } finally {
       clock.mockRestore();
     }
