@@ -95,7 +95,8 @@ const choose = (
 const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index, keep = false) => {
   const { input, results, note } = ui;
   const previous = keep
-    ? results.querySelector<HTMLAnchorElement>('[aria-selected=true][data-chosen]')
+    ? (results.querySelector<HTMLAnchorElement>('[data-pending]') ??
+      results.querySelector<HTMLAnchorElement>('[aria-selected=true][data-chosen]'))
     : null;
   const visible = keep && (results.scrollTop || previous) ? reading(results) : [];
   const chosen = visible.find(({ href }) => href === previous?.getAttribute('href'))?.href;
@@ -161,6 +162,7 @@ const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index,
   else if (state === 'partial' && terms.length) note.textContent = note.dataset.failed!;
   else if (!found.length) note.textContent = note.dataset.none!.replace('{q}', query.trim());
   const selected = chosen ? options.get(chosen) : undefined;
+  if (selected && previous?.hasAttribute('data-pending')) selected.dataset.pending = '';
   const anchor = visible.find(({ href }) => options.has(href));
   if (anchor) {
     const row = options.get(anchor.href)!.getBoundingClientRect();
@@ -246,6 +248,10 @@ const open = async () => {
   }
 };
 
+document.addEventListener('astro:before-preparation', ({ sourceElement }) => {
+  if (sourceElement instanceof HTMLAnchorElement && sourceElement.closest('[data-finder-results]'))
+    sourceElement.dataset.pending = '';
+});
 document.addEventListener('click', (event) => {
   if (event.target instanceof Element && event.target.closest('[data-open-finder]')) void open();
 });
