@@ -1,5 +1,10 @@
 import { languages } from '../i18n/ui';
-import { Enum_Tag_Type, type ProjectPreviewFragment } from './generated/client';
+import {
+  Enum_Tag_Type,
+  type FetchProjectsQuery,
+  type ProjectFragment,
+  type ProjectPreviewFragment
+} from './generated/client';
 
 const fields = [
   'title',
@@ -23,6 +28,7 @@ const relations = {
 
 type Published = Omit<ProjectPreviewFragment, 'tags'> & {
   documentId: string;
+  content?: string | null;
   publishedAt: string | null;
   tags: Array<{ title: string | null; slug: string | null; type: string | null } | null>;
 };
@@ -30,6 +36,10 @@ type Entry = Published & { localizations: Published[] };
 type Catalog = {
   data: Entry[];
   meta: { pagination: { page: number; total: number } };
+};
+export type ProjectSnapshot = {
+  list: FetchProjectsQuery;
+  details?: Map<string, ProjectFragment & { id: string }>;
 };
 
 const select = <T extends object, K extends keyof T>(row: T, keys: readonly K[]) => {
@@ -97,6 +107,33 @@ export const projectCatalog = ({ data, meta }: Catalog, limit: number, locale?: 
   return { projects };
 };
 
+export const projectSnapshot = (source: Catalog, limit: number, locale?: string | null) => {
+  const list = projectCatalog(source, limit, locale);
+  const details: NonNullable<ProjectSnapshot['details']> = new Map();
+  for (const [index, { localizations, ...primary }] of list.projects.entries()) {
+    const row = source.data[index];
+    const versions = [primary, ...localizations];
+    for (const version of versions) {
+      if (!version.slug) continue;
+      const { content } =
+        version === primary
+          ? row
+          : row.localizations.find((item) => item.publishedAt && item.locale === version.locale)!;
+      if (content !== null && typeof content !== 'string') continue;
+      const key = `${version.locale}:${version.slug}`;
+      if (details.has(key)) throw new Error('Duplicate project slug');
+      details.set(key, {
+        ...version,
+        content,
+        localizations: versions
+          .filter((item) => item !== version)
+          .map(({ locale, slug }) => ({ locale, slug }))
+      });
+    }
+  }
+  return { list, details };
+};
+
 export const readCatalog = async (base: string, limit: number, locale?: string | null) => {
   const url = new URL(base.replace(/\/+$/, '') + '/api/projects');
   const query = url.searchParams;
@@ -107,7 +144,11 @@ export const readCatalog = async (base: string, limit: number, locale?: string |
   if (locale) query.set('locale', locale);
   list('sort', ['isFeatured:desc', 'date:desc']);
   for (const nested of [false, true]) {
-    list(nested ? 'populate[localizations][fields]' : 'fields', [...fields, 'publishedAt']);
+    list(nested ? 'populate[localizations][fields]' : 'fields', [
+      ...fields,
+      'publishedAt',
+      'content'
+    ]);
     const prefix = nested ? 'populate[localizations][populate]' : 'populate';
     for (const [key, names] of Object.entries(relations)) list(`${prefix}[${key}][fields]`, names);
   }
@@ -116,5 +157,5 @@ export const readCatalog = async (base: string, limit: number, locale?: string |
     await response.body?.cancel();
     throw new Error(`Project list failed with HTTP ${response.status}`);
   }
-  return projectCatalog(await response.json(), limit, locale);
+  return projectSnapshot(await response.json(), limit, locale);
 };

@@ -81,22 +81,33 @@ export const withQuickLastGood = async <T>(
   return lastGood.get(key) as T;
 };
 
+export const recentEntry = <T>(key: string, maxAge = 60_000) => {
+  const cached = fresh.get(key);
+  if (!cached) return;
+  const age = Date.now() - cached.storedAt;
+  if (age >= 0 && age < maxAge) return { value: cached.value as T, age, storedAt: cached.storedAt };
+};
+
 export const withFreshLastGoodState = async <T>(
   key: string,
   fetcher: () => Promise<T>,
-  maxAge = 60_000
+  maxAge = 60_000,
+  shouldStore?: (value: T) => boolean
 ): Promise<{ value: T; fromCache: boolean }> => {
+  const recent = recentEntry<T>(key, maxAge);
+  if (recent) return { value: recent.value, fromCache: false };
   const cached = fresh.get(key);
-  const age = cached ? Date.now() - cached.storedAt : Infinity;
-  if (cached && age >= 0 && age < maxAge) {
-    return { value: cached.value as T, fromCache: false };
-  }
+  const started = Date.now();
 
-  return withLastGoodState(key, fetcher)
+  return withLastGoodState(key, fetcher, shouldStore)
     .then((result) => {
-      if (!result.fromCache) {
+      if (!result.fromCache && fresh.get(key) === cached) {
         fresh.delete(key);
-        fresh.set(key, { value: result.value, storedAt: Date.now() });
+        if (shouldStore && !shouldStore(result.value)) {
+          forget(key);
+          return result;
+        }
+        fresh.set(key, { value: result.value, storedAt: started });
         if (fresh.size > MAX_ENTRIES) {
           const oldest = fresh.keys().next().value;
           if (oldest !== undefined) fresh.delete(oldest);

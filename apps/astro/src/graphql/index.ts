@@ -8,7 +8,11 @@ const publicApiUrl = process.env.PUBLIC_API_URL ?? import.meta.env.PUBLIC_API_UR
 
 const base = privateBackendApiUrl || publicApiUrl;
 export const graphQLClient = new GraphQLClient(base + '/graphql', {
-  fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(7000) })
+  fetch: (input, init) => {
+    const timeout = AbortSignal.timeout(7000);
+    const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+    return fetch(input, { ...init, signal });
+  }
 });
 
 export const graphQLSdk = {

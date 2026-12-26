@@ -1,12 +1,16 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
 import { Enum_Tag_Type } from '../src/graphql/generated/client';
-import { projectCatalog } from '../src/graphql/project-catalog';
+import { projectCatalog, projectSnapshot } from '../src/graphql/project-catalog';
+import { readProject } from '../src/graphql/project-reader';
+import { recentEntry, withFreshLastGoodState, withLastGood } from '../src/utils/cms-cache';
+import { PROJECT_LIMIT } from '../src/utils/project-groups';
 
 const record = (documentId: string, locale = 'en') => ({
   documentId,
   locale,
   publishedAt: '2026-01-01T00:00:00.000Z',
   title: locale,
+  content: `Published in ${locale}`,
   description: null,
   slug: documentId,
   isActive: true,
@@ -80,5 +84,203 @@ describe('project catalog', () => {
     expect(() => projectCatalog(source, 100)).toThrow('Invalid project list');
     source.data[0].localizations[0].documentId = 'other';
     expect(() => projectCatalog(source, 100)).toThrow('Invalid project translation');
+  });
+});
+
+describe('published project details', () => {
+  const key = `project-list:default:${PROJECT_LIMIT}`;
+  const unavailable = async (): Promise<never> => {
+    throw new Error('offline');
+  };
+
+  it('keeps the full text out of previews and excludes drafts from every translation', () => {
+    const source = catalog();
+    source.data[0].localizations[0].publishedAt = '';
+    const { list, details } = projectSnapshot(source, PROJECT_LIMIT);
+    expect(JSON.stringify(list)).not.toContain('Published in');
+    expect(details.get('ja:second')?.content).toBe('Published in ja');
+    expect(details.get('ja:second')?.localizations).toEqual([{ locale: 'en', slug: 'second' }]);
+    expect(details.has('th:second')).toBeFalse();
+    expect(details.size).toBe(3);
+  });
+
+  it('shares a published catalog, limits outage fallback and respects removal', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      await withFreshLastGoodState(key, async () => snapshot, 0);
+      const read = (locale: string) => readProject('second', locale, unavailable);
+      expect((await read('ja')).project?.content).toBe('Published in ja');
+      expect((await read('th')).stale).toBeFalse();
+      clock.mockReturnValue(61_000);
+      expect((await read('ja')).stale).toBeTrue();
+      expect((await read('th')).project?.content).toBe('Published in th');
+      const missing = await readProject('second', 'en', async () => ({ projects: [] }));
+      expect(missing.project).toBeUndefined();
+      await expect(read('en')).rejects.toThrow();
+      clock.mockReturnValue(301_000);
+      await expect(read('ja')).rejects.toThrow('offline');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('does not revive a withdrawn translation if its English fallback fails', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(500_000);
+    try {
+      const version = projectSnapshot(catalog(), PROJECT_LIMIT).details.get('ja:second')!;
+      const row = { ...version, slug: 'withdrawn' };
+      await readProject('withdrawn', 'ja', async () => ({ projects: [row] }));
+      clock.mockReturnValue(561_000);
+      const read = () =>
+        readProject('withdrawn', 'ja', async (variables) =>
+          variables?.locale === 'ja' ? { projects: [] } : unavailable()
+        );
+      await expect(read()).rejects.toThrow('offline');
+      await expect(readProject('withdrawn', 'ja', unavailable)).rejects.toThrow();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('respects removals from a newer catalog even when it has no article bodies', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(900_000);
+    try {
+      const source = catalog();
+      const row = projectSnapshot(source, PROJECT_LIMIT).details.get('ja:second')!;
+      await readProject('second', 'ja', async () => ({ projects: [row] }));
+      clock.mockReturnValue(901_000);
+      source.data[0].localizations.pop();
+      const list = projectCatalog(source, PROJECT_LIMIT);
+      await withFreshLastGoodState(key, async () => ({ list }), 0);
+      await expect(readProject('second', 'ja', unavailable)).rejects.toThrow();
+      clock.mockReturnValue(961_000);
+      await expect(readProject('second', 'ja', unavailable)).rejects.toThrow();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('keeps the English fallback for untranslated projects when the CMS is unavailable', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1_400_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      await withFreshLastGoodState(key, async () => snapshot, 0);
+      const read = () => readProject('first', 'ja', unavailable);
+      expect((await read()).project?.locale).toBe('en');
+      clock.mockReturnValue(1_461_000);
+      expect(await read()).toMatchObject({ stale: true, project: { locale: 'en' } });
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('bounds a slow refresh when a recent project can be served', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1_900_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      await withFreshLastGoodState(key, async () => snapshot, 0);
+      clock.mockReturnValue(1_961_000);
+      const started = performance.now();
+      let cancelled = false;
+      const result = await readProject('second', 'th', async (_, __, signal) => {
+        if (!signal) return unavailable();
+        await new Promise<void>((resolve) => {
+          signal.addEventListener('abort', () => {
+            cancelled = true;
+            resolve();
+          });
+        });
+        return unavailable();
+      });
+      expect(cancelled).toBeTrue();
+      expect(performance.now() - started).toBeLessThan(3000);
+      expect(result).toMatchObject({ stale: true, project: { locale: 'th' } });
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('uses an English article after a confirmed withdrawal even if the previous list includes Japanese', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(2_300_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      const english = snapshot.details.get('en:second')!;
+      await withFreshLastGoodState(key, async () => snapshot, 0);
+      clock.mockReturnValue(2_361_000);
+      const result = await readProject('second', 'ja', async (variables) => ({
+        projects: variables?.locale === 'en' ? [english] : []
+      }));
+      expect(result.project?.locale).toBe('en');
+      clock.mockReturnValue(2_362_000);
+      expect((await readProject('second', 'ja', unavailable)).project?.locale).toBe('en');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('does not let an earlier list arriving late restore a withdrawn article', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(2_800_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      const response = Promise.withResolvers<typeof snapshot>();
+      const list = withFreshLastGoodState(key, () => response.promise, 0);
+      clock.mockReturnValue(2_801_000);
+      const gone = await readProject('second', 'en', async () => ({ projects: [] }));
+      expect(gone.project).toBeUndefined();
+      clock.mockReturnValue(2_802_000);
+      response.resolve(snapshot);
+      await list;
+      await expect(readProject('second', 'en', unavailable)).rejects.toThrow();
+      clock.mockReturnValue(2_803_000);
+      await withFreshLastGoodState(key, async () => projectSnapshot(catalog(), PROJECT_LIMIT), 0);
+      expect((await readProject('second', 'en', unavailable)).project?.title).toBe('en');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('does not let missing project lookups evict published content', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(3_300_000);
+    try {
+      const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+      await withFreshLastGoodState(key, async () => snapshot, 0);
+      for (let index = 0; index < 260; index++)
+        await readProject(`missing-${index}`, 'en', async () => ({ projects: [] }));
+      expect(recentEntry(key)?.value).toBe(snapshot);
+      expect(await withLastGood(key, unavailable)).toBe(snapshot);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('checks the current publication list before returning a slow article', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(3_800_000);
+    try {
+      const source = catalog();
+      const japanese = projectSnapshot(source, PROJECT_LIMIT).details.get('ja:second')!;
+      const response = Promise.withResolvers<{ projects: (typeof japanese)[] }>();
+      const visit = readProject('second', 'ja', () => response.promise);
+      clock.mockReturnValue(3_801_000);
+      source.data[0].localizations.pop();
+      await withFreshLastGoodState(key, async () => projectSnapshot(source, PROJECT_LIMIT), 0);
+      clock.mockReturnValue(3_802_000);
+      response.resolve({ projects: [japanese] });
+      expect((await visit).project?.locale).toBe('en');
+      expect((await readProject('second', 'ja', unavailable)).project?.locale).toBe('en');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('applies a single foreground deadline across cold locale and English queries', async () => {
+    const signals: Array<AbortSignal | null | undefined> = [];
+    await readProject('new-slug', 'th', async (_, __, signal) => {
+      signals.push(signal);
+      return { projects: [] };
+    });
+    expect(signals).toHaveLength(2);
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+    expect(signals[1]).toBe(signals[0]);
   });
 });
