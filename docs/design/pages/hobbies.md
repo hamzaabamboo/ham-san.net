@@ -29,8 +29,9 @@ Each tile starts with its picture (the note's own banner, or the close-up from t
 
 ## Data and caching
 
-- Outline `documents.list` over the `hobbies-collection` from `getOutlineSettings()`, paginated and wrapped in `withLastGood('hobbies:list:{locale}')`.
-- When unavailable: HTTP 503 with `CDN-Cache-Control: no-store`. Otherwise 86400 s.
+- Read the Outline collection selected by `getOutlineSettings()`. Hobbies, Photography and search share one paginated `documents.list` read across all three languages. Apply the local title for an unnamed document after reading the list.
+- Refresh the last complete collection after one minute. Reject invalid or repeating pages. On a first failure, wait three seconds before asking again.
+- Without a collection return HTTP 503 and `no-store`. A loaded page uses a five-minute CDN lifetime.
 
 ## Status and empty rows
 

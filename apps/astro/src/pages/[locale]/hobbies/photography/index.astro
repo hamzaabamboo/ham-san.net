@@ -36,7 +36,7 @@ const pageTitle = `${t('photos.title')} | ${t('common.name')}`;
 
 const [catalog, camera] = await Promise.all([
   getPhotoCatalog().catch(() => null),
-  fetchHobbyList(locale, String(t('hobbies.untitled'))).then(findCamera, () => undefined)
+  fetchHobbyList(String(t('hobbies.untitled'))).then(findCamera, () => undefined)
 ]);
 const entries = catalog?.entries ?? [];
 

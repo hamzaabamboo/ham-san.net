@@ -1,12 +1,11 @@
 import type { APIRoute } from 'astro';
 import { readProjects } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import { withQuickLastGood } from '~/utils/cms-cache';
+import { within } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { finderPages, type FinderHit as Hit } from '~/utils/finder-pages';
 import { fetchHobbyList } from '~/utils/hobby-list';
-import { outlineClient } from '~/utils/outline-api';
-import { requireOutlineOk } from '~/utils/outline-response';
+import { recentShares } from '~/utils/note-list';
 
 export const prerender = false;
 
@@ -33,17 +32,8 @@ export const GET: APIRoute = async ({ params }) => {
       }));
   });
 
-  const notes = withQuickLastGood('home:notes', async () => {
-    const response = requireOutlineOk(
-      await outlineClient.POST('/shares.list', {
-        body: { sort: 'createdAt', direction: 'DESC', limit: 100, offset: 0 },
-        headers: { Authorization: undefined as unknown as 'Bearer hoge' }
-      }),
-      'shares.list'
-    );
-    return response.data?.data ?? [];
-  }).then((value): Hit[] =>
-    value.map((share: any) => ({
+  const notes = recentShares().then((value): Hit[] =>
+    value.map((share) => ({
       group: t('common.note'),
       title: share.documentTitle ?? t('note.untitled'),
       detail: share.collectionName ?? undefined,
@@ -51,10 +41,10 @@ export const GET: APIRoute = async ({ params }) => {
     }))
   );
 
-  const hobbies = fetchHobbyList(locale, String(t('hobbies.untitled'))).then((list): Hit[] =>
+  const hobbies = fetchHobbyList(String(t('hobbies.untitled'))).then((list): Hit[] =>
     list.flatMap((hobby) => [
       { group: t('common.hobbies'), title: hobby.title, href: `${root}/hobbies/${hobby.id}` },
-      ...hobby.childPages.map((child: { id: string; title: string }) => ({
+      ...hobby.childPages.map((child) => ({
         group: t('common.hobbies'),
         title: child.title,
         detail: hobby.title,
@@ -63,10 +53,12 @@ export const GET: APIRoute = async ({ params }) => {
     ])
   );
 
-  const settled = await Promise.allSettled([projects, notes, hobbies]);
+  const settled = await Promise.allSettled([projects, within(notes, 2500), within(hobbies, 2500)]);
   const partial = settled.some(({ status }) => status === 'rejected');
   const cacheable = !stale && !partial;
-  const pending = settled[0].status === 'rejected' && settled[0].reason?.name === 'TimeoutError';
+  const pending = settled.some(
+    (item) => item.status === 'rejected' && item.reason?.name === 'TimeoutError'
+  );
   const hits = settled.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
 
   return new Response(JSON.stringify([...pages, ...hits]), {

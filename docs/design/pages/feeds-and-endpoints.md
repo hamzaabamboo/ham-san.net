@@ -17,6 +17,11 @@ These routes have no visual design, but they are part of the site's public surfa
 - **Caching:** 3600 s. When the CMS fails it returns 503 with static routes only, so crawlers don't treat a truncated list as authoritative.
 - `/room` is not listed: it answers with a redirect to the home page.
 
+## Search index at `/{locale}/finder.json`
+
+- Load the site links, projects, recent notes and hobbies. Each source gets up to 2.5 seconds. If one times out, return the other results with `X-Finder-Partial`, `Retry-After` of three seconds and `no-store`. The open search tries again once.
+- Keep complete, fresh results for one minute. Do not cache stale projects or incomplete results.
+
 ## Room feeds: `/{locale}/room-things/{part}.json`
 
 - **Source:** `apps/astro/src/pages/[locale]/room-things/[part].json.ts`, `src/utils/room-things.ts`

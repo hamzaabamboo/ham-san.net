@@ -39,7 +39,7 @@ let hobbiesUnavailable = false;
 
 const catalogRequest = getPhotoCatalog().catch(() => null);
 try {
-  hobbiesList = await fetchHobbyList(locale, String(t('hobbies.untitled')));
+  hobbiesList = await fetchHobbyList(String(t('hobbies.untitled')));
 } catch {
   hobbiesUnavailable = true;
 }

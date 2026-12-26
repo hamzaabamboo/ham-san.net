@@ -3,37 +3,12 @@ import { readCareer } from '~/graphql/about-reader';
 import { directoryExpiry } from './directory-cache';
 import type { ProjectPreviewFragment } from '~/graphql/generated/client';
 import type { Languages } from '~/i18n/ui';
-import {
-  withFailureDelay,
-  withFreshLastGoodState,
-  withRecentLastGoodState,
-  within,
-  withinLastGood
-} from './cms-cache';
+import { withFailureDelay, withRecentLastGoodState, within } from './cms-cache';
 import { getEventernoteSummary } from './eventernote-report';
 import { pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
-import { outlineClient } from './outline-api';
-import { requireOutlineOk } from './outline-response';
+import { recentShares } from './note-list';
 import { getPhotoCatalog } from './photo-catalog';
-
-const fresh = <T>(key: string, fetcher: () => Promise<T>, ms: number) =>
-  withinLastGood(
-    key,
-    withFreshLastGoodState(key, fetcher).then(({ value }) => value),
-    ms
-  );
-
-const fetchNotes = async () => {
-  const response = requireOutlineOk(
-    await outlineClient.POST('/shares.list', {
-      body: { sort: 'createdAt', direction: 'DESC', limit: 100, offset: 0 },
-      headers: { Authorization: undefined as unknown as 'Bearer hoge' }
-    }),
-    'shares.list'
-  );
-  return response.data?.data ?? [];
-};
 
 const readFeatured = async () => {
   const { projects } = await graphQLSdk.fetchHomePage({ locale: 'en' });
@@ -52,7 +27,7 @@ export const loadHome = async (locale: Languages) => {
     within(getPhotoCatalog(), 700).catch(() => null),
     within(getEventernoteSummary(), 700).catch(() => null),
     within(readCareer(locale), 700).catch(() => null),
-    fresh('home:notes', fetchNotes, 700).catch(() => null),
+    within(recentShares(), 700).catch(() => null),
     within(featured(), 900).catch(() => null),
     readNow(locale).catch(() => null)
   ]);
