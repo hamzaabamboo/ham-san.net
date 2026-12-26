@@ -31,8 +31,8 @@ Focus · Location · Availability · Contact (credentials grid)
 
 ## Data and caching
 
-- `graphQLSdk.fetchAboutMe({ locale })` wrapped in `withLastGood('about:{cmsLocale}')`.
-- `CDN-Cache-Control` is 3600 s, or 60 s when the CMS is unavailable.
+- The homepage, About, tags and the room shelf share career records. Read Japanese with English fallback and use the English directory for Thai and for tag membership. Keep the last complete result for up to five minutes and refresh after one minute. While a usable copy remains, retry failed refreshes after 30 seconds or at expiry. When there is no usable copy, allow a retry after three seconds.
+- Cache complete pages for up to four minutes. Set an explicit expiry so the page cannot extend a saved directory beyond five minutes. Revalidate browser HTML on each visit. Leave missing data and failed refreshes out of both caches. During a slow refresh pages and the shelf can reuse complete records for up to a minute within their original five-minute limit. After five idle minutes the next visitor waits for new records.
 
 ## States
 

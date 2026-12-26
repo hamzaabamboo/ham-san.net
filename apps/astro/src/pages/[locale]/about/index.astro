@@ -1,8 +1,8 @@
 ---
 import { formatMonthSpan, formatMonthYear, parseDate } from 'utils/date';
 import { toKebabCase } from 'utils/kebab-case';
-import { graphQLSdk } from '~/graphql';
-import { withQuickLastGood } from '~/utils/cms-cache';
+import { readAbout } from '~/graphql/about-reader';
+import { directoryCache } from '~/utils/directory-cache';
 import type { TagFragment } from '~/graphql/generated/client';
 import { Enum_Tag_Type } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
@@ -57,23 +57,11 @@ let educations: any[] | null = null;
 let experiences: any[] | null = null;
 let tags: any[] | null = null;
 let aboutUnavailable = false;
+let cacheUntil = 0;
 
 try {
-  const result = await withQuickLastGood(`about:${cmsLocale}`, async () => {
-    const data = await graphQLSdk.fetchAboutMe({
-      locale: cmsLocale,
-      includeFallback: cmsLocale === 'ja'
-    });
-    if (
-      cmsLocale === 'ja' &&
-      (!data.experiences ||
-        !data.educations ||
-        !data.fallbackExperiences ||
-        !data.fallbackEducations)
-    )
-      throw new Error('Missing About fallback records');
-    return data;
-  });
+  const { value: result, cacheUntil: expires } = await readAbout(locale);
+  cacheUntil = expires;
   educations =
     cmsLocale === 'ja'
       ? mergeLocaleRecords(result.educations, result.fallbackEducations)
@@ -180,10 +168,10 @@ const facts = [
   [t('about-me.credentials-availability'), t('about-me.credentials-availability-value')]
 ];
 
-Astro.response.headers.set(
-  'CDN-Cache-Control',
-  aboutUnavailable ? 'no-store' : 'public, max-age=300, must-revalidate'
-);
+const cache = directoryCache(aboutUnavailable ? 0 : cacheUntil);
+Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
+Astro.response.headers.set('Cache-Control', cache.page);
+if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 ---
 
 <MainLayout title={pageTitle} description={t('about-me.hero-summary')}>

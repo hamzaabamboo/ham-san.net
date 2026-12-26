@@ -1,6 +1,7 @@
 ---
 import Eyebrow from '~/components/common/Eyebrow.astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
+import { directoryCache } from '~/utils/directory-cache';
 import MainLayout from '~/layouts/MainLayout.astro';
 import HomeFront from '~/components/home/HomeFront.astro';
 import HomeBody from '~/components/home/HomeBody.astro';
@@ -28,10 +29,10 @@ const [data, status] = await Promise.all([
 ]);
 const complete =
   !!status && !data.now?.pending && Object.values(data).every((part) => part !== null);
-Astro.response.headers.set(
-  'CDN-Cache-Control',
-  complete ? 'public, max-age=60, must-revalidate' : 'no-store'
-);
+const cache = directoryCache(complete ? data.cacheUntil : 0, 60);
+Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
+Astro.response.headers.set('Cache-Control', cache.page);
+if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 ---
 
 <MainLayout title={pageTitle} description={t('home.hero-subtitle')}>

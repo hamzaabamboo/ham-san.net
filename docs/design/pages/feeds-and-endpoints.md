@@ -21,7 +21,7 @@ These routes have no visual design, but they are part of the site's public surfa
 
 - **Source:** `apps/astro/src/pages/[locale]/room-things/[part].json.ts`, `src/utils/room-things.ts`
 - **Content:** what the running room prints on its objects. `projects`, `photos`, `events` (attended events, venues, upcoming, most seen artist), `shelf` (notes and jobs), and `now` (live numbers and music, `src/utils/live-stats.ts`).
-- **Caching:** 300 s at the CDN, and a stale copy may be served for a day while it refreshes. `now` is kept for 20 s. When the source fails it returns 503 with `no-store`, and the room asks again.
+- **Caching:** The CDN keeps projects, photos and events for 300 s and can serve them for a day during refresh. The shelf lasts up to 240 s with revalidation, at most 60 s during a slow refresh, and never past the five-minute limit on jobs. Keep notes when jobs fail and never cache partial shelves or failed refreshes. Keep complete `now` answers for 20 s unless music is playing. Missing feeds return 503 with `no-store` so the room can retry.
 
 ## Outline asset proxy: `/api/outline-asset?id=…` (also `/{locale}/api/outline-asset`)
 

@@ -21,8 +21,8 @@ BACKEND
 
 ## Data and caching
 
-- `graphQLSdk.fetchAboutMe({ locale: 'en' })`, which is always English because tag data is locale-independent, wrapped in `withLastGood('about:en')`.
-- When unavailable: 503 with no-store. Otherwise 86400 s.
+- Use the English directory shared with About for both counts and tag membership. Choose localized versions when showing linked records.
+- Unavailable pages return 503. Keep missing answers, failed reads and stale project data out of cache. Complete lists and details last up to four minutes, or at most one minute during a directory refresh. A job can never stay beyond the directory’s five-minute deadline.
 
 ## States
 

@@ -1,9 +1,17 @@
 import { graphQLSdk } from '~/graphql';
+import { readCareer } from '~/graphql/about-reader';
+import { directoryExpiry } from './directory-cache';
 import type { ProjectPreviewFragment } from '~/graphql/generated/client';
 import type { Languages } from '~/i18n/ui';
-import { withFreshLastGoodState, within, withinLastGood } from './cms-cache';
+import {
+  withFailureDelay,
+  withFreshLastGoodState,
+  withRecentLastGoodState,
+  within,
+  withinLastGood
+} from './cms-cache';
 import { getEventernoteSummary } from './eventernote-report';
-import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
+import { pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { outlineClient } from './outline-api';
 import { requireOutlineOk } from './outline-response';
@@ -27,33 +35,39 @@ const fetchNotes = async () => {
   return response.data?.data ?? [];
 };
 
+const readFeatured = async () => {
+  const { projects } = await graphQLSdk.fetchHomePage({ locale: 'en' });
+  if (!Array.isArray(projects)) throw new Error('Missing featured projects');
+  return projects;
+};
+
+const featured = () =>
+  withRecentLastGoodState('home:featured', () => withFailureDelay('home:featured', readFeatured), {
+    refreshWait: 150
+  });
+
 export const loadHome = async (locale: Languages) => {
-  const cmsLocale = locale === 'ja' ? 'ja' : 'en';
+  const started = Date.now();
   const [catalog, report, career, notes, projects, now] = await Promise.all([
     within(getPhotoCatalog(), 700).catch(() => null),
     within(getEventernoteSummary(), 700).catch(() => null),
-    fresh(
-      `home:about:${cmsLocale}`,
-      () => graphQLSdk.fetchAboutMe({ locale: cmsLocale, includeFallback: cmsLocale === 'ja' }),
-      700
-    )
-      .then((value) =>
-        cmsLocale === 'ja'
-          ? mergeLocaleRecords(value.experiences, value.fallbackExperiences)
-          : (value.experiences ?? [])
-      )
-      .catch(() => null),
+    within(readCareer(locale), 700).catch(() => null),
     fresh('home:notes', fetchNotes, 700).catch(() => null),
-    fresh(`home:${cmsLocale}`, () => graphQLSdk.fetchHomePage({ locale: cmsLocale }), 900)
-      .then((data) =>
-        (data?.projects ?? [])
-          .map((project) => pickLocale(project, locale))
-          .filter((project): project is ProjectPreviewFragment => !!project)
-      )
-      .catch(() => null),
+    within(featured(), 900).catch(() => null),
     readNow(locale).catch(() => null)
   ]);
-  return { catalog, report, career, notes, projects, now };
+  return {
+    catalog,
+    report,
+    career: career?.experiences ?? null,
+    notes,
+    projects:
+      projects?.value
+        .map((project) => pickLocale(project, locale))
+        .filter((project): project is ProjectPreviewFragment => !!project) ?? null,
+    now,
+    cacheUntil: Math.min(career?.cacheUntil ?? 0, directoryExpiry(started, projects))
+  };
 };
 
 export type HomeData = Awaited<ReturnType<typeof loadHome>>;

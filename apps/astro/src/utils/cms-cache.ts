@@ -5,6 +5,27 @@ const MAX_ENTRIES = 256;
 const fresh = new Map<string, { value: unknown; storedAt: number }>();
 const inFlight = new Map<string, Promise<{ value: unknown; fromCache: boolean }>>();
 
+const failures = new Map<string, number>();
+
+export const withFailureDelay = async <T>(key: string, fetcher: () => Promise<T>) => {
+  const failedAt = failures.get(key);
+  if (failedAt !== undefined) {
+    const age = Date.now() - failedAt;
+    if (age >= 0 && age < 3000) throw new Error('Source temporarily unavailable');
+    failures.delete(key);
+  }
+  try {
+    return await fetcher();
+  } catch (error) {
+    failures.set(key, Date.now());
+    if (failures.size > MAX_ENTRIES) {
+      const oldest = failures.keys().next().value;
+      if (oldest !== undefined) failures.delete(oldest);
+    }
+    throw error;
+  }
+};
+
 const forget = (key: string) => {
   lastGood.delete(key);
   savedAt.delete(key);
@@ -86,9 +107,14 @@ export const withRecentLastGoodState = async <T>(
   fetcher: () => Promise<T>,
   {
     usable,
-    shouldStore
-  }: { usable?: (value: T) => boolean; shouldStore?: (value: T) => boolean } = {}
-) => {
+    shouldStore,
+    refreshWait = 1000
+  }: {
+    usable?: (value: T) => boolean;
+    shouldStore?: (value: T) => boolean;
+    refreshWait?: number;
+  } = {}
+): Promise<{ value: T; stale: boolean; refreshingUntil?: number }> => {
   const now = Date.now();
   const stamp = savedAt.get(key);
   const age = stamp === undefined ? Infinity : now - stamp;
@@ -104,15 +130,22 @@ export const withRecentLastGoodState = async <T>(
       if (shouldStore && !shouldStore(result.value)) forget(key);
       return { value: result.value, stale: false };
     }
-    if (lastGood.has(key)) retryAfter.set(key, Date.now() + 30_000);
+    const stored = savedAt.get(key);
+    if (stored !== undefined) {
+      const failed = Date.now();
+      retryAfter.set(key, Math.max(failed + 3000, Math.min(failed + 30_000, stored + 300_000)));
+    }
     throw new Error('Saved data expired');
   });
   if (!saved) return refresh;
   try {
-    return await within(refresh, 1000);
+    return await within(refresh, refreshWait);
   } catch (error) {
-    if (stamp !== undefined && Date.now() - stamp < 300_000 && savedAt.get(key) === stamp)
+    if (stamp !== undefined && Date.now() - stamp < 300_000 && savedAt.get(key) === stamp) {
+      if (error instanceof DOMException && error.name === 'TimeoutError')
+        return { value, stale: true, refreshingUntil: stamp + 300_000 };
       return { value, stale: true };
+    }
     throw error;
   }
 };

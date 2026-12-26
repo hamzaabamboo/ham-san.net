@@ -1,5 +1,5 @@
 import type { Languages } from '~/i18n/ui';
-import { withQuickLastGood } from './cms-cache';
+import { withFailureDelay, withQuickLastGood } from './cms-cache';
 
 export const getHomepageStatus = async (locale: Languages): Promise<string | null | undefined> => {
   const base =
@@ -11,7 +11,8 @@ export const getHomepageStatus = async (locale: Languages): Promise<string | nul
 
   const url = new URL(`${base.replace(/\/+$/, '')}/api/homepage`);
   url.searchParams.set('locale', locale);
-  return withQuickLastGood(`homepage-status:${url.href}`, async () => {
+  const key = `homepage-status:${url.href}`;
+  const read = async () => {
     const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
     if (response.status === 404) {
       if (locale === 'en') return null;
@@ -31,5 +32,6 @@ export const getHomepageStatus = async (locale: Languages): Promise<string | nul
       throw new Error('Homepage status returned invalid fields.');
     }
     return data.currentFocus?.trim() || null;
-  });
+  };
+  return withQuickLastGood(key, () => withFailureDelay(key, read));
 };

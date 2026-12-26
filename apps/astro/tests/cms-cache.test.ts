@@ -1,5 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 import {
+  withFailureDelay,
   withFreshLastGoodState,
   within,
   withLastGood,
@@ -7,6 +8,103 @@ import {
   withQuickLastGood,
   withRecentLastGoodState
 } from '../src/utils/cms-cache';
+import { directoryCache, directoryExpiry } from '../src/utils/directory-cache';
+
+describe('directoryCache', () => {
+  it('limits page and shelf reuse to the original deadline during a pending refresh', () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(2000);
+    try {
+      const pending = { stale: true, refreshingUntil: 301_000 };
+      const early = directoryExpiry(1000, pending);
+      expect(early).toBe(61_000);
+      const late = directoryExpiry(284_000, pending);
+      expect(late).toBe(301_000);
+      clock.mockReturnValue(285_250);
+      expect(directoryCache(late)).toEqual({
+        page: 'public, max-age=0, must-revalidate',
+        cdn: 'public, max-age=15, must-revalidate',
+        feed: 'public, max-age=15, must-revalidate',
+        expires: new Date(301_000).toUTCString()
+      });
+      const empty = { page: 'no-store', cdn: 'no-store', feed: 'no-store' };
+      expect(directoryCache(directoryExpiry(284_000, { stale: true }))).toEqual(empty);
+      expect(directoryCache(directoryExpiry(284_000, null))).toEqual(empty);
+      clock.mockReturnValue(301_000);
+      expect(directoryCache(late)).toEqual(empty);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
+
+describe('withFailureDelay', () => {
+  it('shares a failed read, rests only that source and resumes on the next room retry', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    let calls = 0;
+    const ask = (key: string) =>
+      withRecentLastGoodState(key, () =>
+        withFailureDelay(key, async () => {
+          if (++calls === 1) throw new Error('offline');
+          return key;
+        })
+      );
+    try {
+      const rejected = await Promise.allSettled([ask('career:ja'), ask('career:ja')]);
+      expect(rejected.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
+      expect(calls).toBe(1);
+      expect(await ask('career:en')).toEqual({ value: 'career:en', stale: false });
+      clock.mockReturnValue(3999);
+      await expect(ask('career:ja')).rejects.toThrow('temporarily unavailable');
+      expect(calls).toBe(2);
+      clock.mockReturnValue(4000);
+      expect(await ask('career:ja')).toEqual({ value: 'career:ja', stale: false });
+      expect(calls).toBe(3);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('retries after three seconds when the only saved copy has expired', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    let calls = 0;
+    const key = 'career:expired';
+    const ask = () =>
+      withRecentLastGoodState(key, () =>
+        withFailureDelay(key, async () => {
+          if (++calls === 2) throw new Error('offline');
+          return calls;
+        })
+      );
+    try {
+      expect(await ask()).toEqual({ value: 1, stale: false });
+      clock.mockReturnValue(301_000);
+      await expect(ask()).rejects.toThrow('expired');
+      clock.mockReturnValue(303_999);
+      await expect(ask()).rejects.toThrow('expired');
+      expect(calls).toBe(2);
+      clock.mockReturnValue(304_000);
+      expect(await ask()).toEqual({ value: 3, stale: false });
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('keeps a slow refresh alive after returning a temporary copy', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    const read = Promise.withResolvers<number>();
+    const ask = () =>
+      withRecentLastGoodState('career:slow', () => read.promise, { refreshWait: 1 });
+    try {
+      await withRecentLastGoodState('career:slow', async () => 1);
+      clock.mockReturnValue(61_000);
+      expect(await ask()).toEqual({ value: 1, stale: true, refreshingUntil: 301_000 });
+      read.resolve(2);
+      expect(await ask()).toEqual({ value: 2, stale: false });
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
 
 describe('withLastGood', () => {
   it('returns and caches successful results', async () => {
@@ -254,7 +352,7 @@ describe('withRecentLastGoodState', () => {
       clock.mockReturnValue(301_000);
       await expect(ask()).rejects.toThrow('expired');
       expect(calls).toBe(3);
-      clock.mockReturnValue(332_000);
+      clock.mockReturnValue(303_999);
       await expect(ask()).rejects.toThrow('expired');
       expect(calls).toBe(4);
       online = true;

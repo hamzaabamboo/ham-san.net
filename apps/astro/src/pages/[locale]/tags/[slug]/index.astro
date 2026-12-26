@@ -6,6 +6,7 @@ import PageMasthead from '~/components/common/PageMasthead.astro';
 import ProjectTile from '~/components/projects/ProjectTile.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { readTagDetail, type TagDetail } from '~/graphql/tag-detail';
+import { directoryCache } from '~/utils/directory-cache';
 import type { TagFragment } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
@@ -25,13 +26,13 @@ if (!validateLocale(locale)) {
 
 let tagData: TagDetail | undefined;
 let tagUnavailable = false;
-let stale = false;
+let cacheUntil = 0;
 let pending = false;
 try {
   const result = await readTagDetail(slug ?? '', locale);
   if (result?.redirect) return Astro.redirect(`/${locale}/tags/${result.redirect}`, 301);
   tagData = result?.tag;
-  stale = result?.stale ?? false;
+  cacheUntil = result?.cacheUntil ?? 0;
 } catch (error) {
   tagUnavailable = true;
   pending = error instanceof DOMException && error.name === 'TimeoutError';
@@ -72,11 +73,10 @@ const isCurrentTag = (tag: TagFragment) =>
 const { active, inactive } = groupProjectsByActivity(projectItems);
 const pageTitle = `${title ?? t('common.tags')} | ${t('common.name')}`;
 
-if (tagUnavailable || stale) {
-  Astro.response.headers.set('CDN-Cache-Control', 'no-store');
-} else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
-}
+const cache = directoryCache(tagUnavailable ? 0 : cacheUntil);
+Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
+Astro.response.headers.set('Cache-Control', cache.page);
+if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 ---
 
 <MainLayout title={pageTitle}>

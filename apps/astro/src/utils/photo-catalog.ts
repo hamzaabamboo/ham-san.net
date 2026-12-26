@@ -1,4 +1,4 @@
-import { withLastGoodState } from './cms-cache';
+import { withFailureDelay, withLastGoodState } from './cms-cache';
 import { parseKamekoPosts, unifyEvents } from '~/utils/kameko';
 import type { KamekoEntry, KamekoMedia, KamekoPost } from '~/utils/kameko';
 
@@ -97,12 +97,12 @@ const apiBaseUrl = () => {
   return base;
 };
 
-const fetchJson = async (base: URL, endpoint: string) => {
+const fetchJson = async (base: URL, endpoint: string, signal: AbortSignal) => {
   let response: Response;
   try {
     response = await fetch(new URL(endpoint.replace(/^\/+/, ''), base), {
       headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
-      signal: AbortSignal.timeout(7000)
+      signal: AbortSignal.any([signal, AbortSignal.timeout(7000)])
     });
   } catch {
     throw new Error(`Photo catalog CMS ${endpoint.split('?')[0]} could not be reached.`);
@@ -246,7 +246,7 @@ const parsePagination = (value: unknown, expectedPage: number): Pagination => {
   return pagination as Pagination;
 };
 
-const readPosts = async (base: URL): Promise<KamekoPost[]> => {
+const readPosts = async (base: URL, signal: AbortSignal): Promise<KamekoPost[]> => {
   const posts: KamekoPost[] = [];
   const seen = new Set<string>();
   let page = 1;
@@ -259,7 +259,8 @@ const readPosts = async (base: URL): Promise<KamekoPost[]> => {
       'pagination[pageSize]': String(pageSize),
       'sort[0]': 'sourceId:asc'
     });
-    const response = await fetchJson(base, `/api/kameko-posts?${query}`);
+    signal.throwIfAborted();
+    const response = await fetchJson(base, `/api/kameko-posts?${query}`, signal);
     const pagination = parsePagination(response, page);
     if (
       (pageCount !== undefined && pagination.pageCount !== pageCount) ||
@@ -299,11 +300,14 @@ const readPosts = async (base: URL): Promise<KamekoPost[]> => {
 };
 
 const fetchCatalog = async (base: URL): Promise<CatalogResult> => {
-  const [metadataResponse, posts] = await Promise.all([
-    fetchJson(base, '/api/photo-catalog'),
-    readPosts(base)
-  ]);
-  const metadata = catalogFromResponse(metadataResponse);
+  const request = new AbortController();
+  const [metadata, posts] = await Promise.all([
+    fetchJson(base, '/api/photo-catalog', request.signal).then(catalogFromResponse),
+    readPosts(base, request.signal)
+  ]).catch((error) => {
+    request.abort();
+    throw error;
+  });
   const entries = unifyEvents(parseKamekoPosts(posts).filter((entry) => entry.subjects.length > 0));
 
   return {
@@ -341,7 +345,10 @@ export const getPhotoCatalog = async (): Promise<CatalogResult> => {
     if (cached) cached.retry = Date.now() + 30_000;
   };
   const request = (async () => {
-    const result = await withLastGoodState(`photo-catalog:${key}`, () => fetchCatalog(base));
+    const name = `photo-catalog:${key}`;
+    const result = await withLastGoodState(name, () =>
+      withFailureDelay(name, () => fetchCatalog(base))
+    );
     if (result.fromCache) fallback();
     else retainRecent(key, result.value);
     return result.value;

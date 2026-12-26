@@ -4,14 +4,20 @@ import { sortTags, tagSlug } from '../src/utils/tags';
 test('tag counts and detail membership share the English taxonomy', async () => {
   const index = await Bun.file('apps/astro/src/pages/[locale]/tags/index.astro').text();
   const reader = await Bun.file('apps/astro/src/graphql/tag-detail.ts').text();
+  const shared = await Bun.file('apps/astro/src/graphql/about-reader.ts').text();
   const detail = await Bun.file('apps/astro/src/pages/[locale]/tags/[slug]/index.astro').text();
   expect(index).toContain('await readTagIndex()');
   expect(detail).toContain('await readTagDetail(');
   expect(reader).toContain('readTagIndex = () => within(directory(), 2500)');
   expect(reader).toContain('await directory(slug)');
   expect(reader).toContain('within(readTag(slug, locale), 2500)');
-  expect(reader).toMatch(/withRecentLastGoodState\(\s*'about:en',\s*fetchDirectory,/);
-  expect(reader).toContain("fetchAboutMe({ locale: 'en' })");
+  expect(reader).toMatch(/readAbout\(\s*'en',\s*\{\s*usable:/);
+  expect(shared).toContain("const locale = language === 'ja' ? 'ja' : 'en'");
+  expect(shared).toContain('const key = `about:${locale}`');
+  expect(shared).toContain("fetchAboutMe({ locale, includeFallback: locale === 'ja' })");
+  expect(shared).toMatch(
+    /withRecentLastGoodState\(\s*key,\s*\(\) => withFailureDelay\(key, \(\) => fetchDirectory\(locale\)\)/
+  );
   for (const source of [index, reader, detail]) expect(source).not.toMatch(/cmsLocale/);
 });
 

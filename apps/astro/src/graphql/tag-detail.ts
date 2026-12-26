@@ -1,5 +1,11 @@
 import { graphQLSdk, readProjects } from './index';
-import type { ExperienceFragment, ProjectPreviewFragment, TagFragment } from './generated/client';
+import { readAbout } from './about-reader';
+import type {
+  ExperienceFragment,
+  FetchAboutMeQuery as Directory,
+  ProjectPreviewFragment,
+  TagFragment
+} from './generated/client';
 import { withRecentLastGoodState, within } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { tagSlug } from '~/utils/tags';
@@ -12,8 +18,6 @@ export type TagDetail = TagFragment & {
 const ids = (items: Array<{ id: string } | null>) =>
   new Set(items.flatMap((item) => (item ? [item.id] : [])));
 
-const fetchDirectory = () => graphQLSdk.fetchAboutMe({ locale: 'en' });
-type Directory = Awaited<ReturnType<typeof fetchDirectory>>;
 const confirmedMissing = new WeakMap<Directory, string>();
 
 const findTag = (about: Directory, slug: string) =>
@@ -21,7 +25,7 @@ const findTag = (about: Directory, slug: string) =>
   about.tags.find((item) => item?.slug && tagSlug(item) === slug);
 
 const directory = (slug?: string) =>
-  withRecentLastGoodState('about:en', fetchDirectory, {
+  readAbout('en', {
     usable: (about) =>
       !slug ||
       about.tags.length >= 100 ||
@@ -32,7 +36,7 @@ const directory = (slug?: string) =>
 export const readTagIndex = () => within(directory(), 2500);
 
 const readTag = async (slug: string, locale: string) => {
-  const { value: about, stale: saved } = await directory(slug);
+  const { value: about, stale: saved, cacheUntil } = await directory(slug);
   const tag = findTag(about, slug);
   if (!tag && about.tags.length < 100) {
     if (saved) throw new Error('Cannot confirm a missing tag from a saved directory');
@@ -59,9 +63,9 @@ const readTag = async (slug: string, locale: string) => {
   }
   const projects = Array.from(versions).flatMap(([id, item]) => (related.has(id) ? [item] : []));
   const experiences = Array.from(roles).flatMap(([id, item]) => (jobs.has(id) ? [item] : []));
-  const stale = saved || !!catalog?.stale;
+  const expires = catalog?.stale ? 0 : cacheUntil;
   if (tag && projects.length === related.size && experiences.length === jobs.size) {
-    return { tag: { ...tag, projects, experiences }, stale };
+    return { tag: { ...tag, projects, experiences }, cacheUntil: expires };
   }
 
   const stored = tag?.slug ?? slug;
@@ -77,7 +81,7 @@ const readTag = async (slug: string, locale: string) => {
       projects: full.projects.flatMap((item) => (item ? [versions.get(item.id) ?? item] : [])),
       experiences: full.experiences.flatMap((item) => (item ? [roles.get(item.id) ?? item] : []))
     },
-    stale: stale || fallback
+    cacheUntil: fallback ? 0 : expires
   };
 };
 

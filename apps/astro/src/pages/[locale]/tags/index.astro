@@ -4,6 +4,7 @@ import PageMasthead from '~/components/common/PageMasthead.astro';
 import { tagLinkCount } from '~/components/tags/TagBadge';
 import { Glyph } from '~/components/ui/glyph';
 import { readTagIndex } from '~/graphql/tag-detail';
+import { directoryCache } from '~/utils/directory-cache';
 import { Enum_Tag_Type } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
@@ -22,12 +23,12 @@ const t = useTranslations(locale);
 
 let tags: any[] = [];
 let tagsUnavailable = false;
-let stale = false;
+let cacheUntil = 0;
 let pending = false;
 
 try {
-  const { value: data, stale: saved } = await readTagIndex();
-  stale = saved;
+  const { value: data, cacheUntil: expires } = await readTagIndex();
+  cacheUntil = expires;
   tags = sortTags(
     (data.tags ?? []).filter(
       (tag: any): tag is NonNullable<(typeof data.tags)[number]> =>
@@ -43,11 +44,10 @@ if (tagsUnavailable) {
   Astro.response.status = 503;
   Astro.response.headers.set('Retry-After', '3');
 }
-if (tagsUnavailable || stale) {
-  Astro.response.headers.set('CDN-Cache-Control', 'no-store');
-} else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
-}
+const cache = directoryCache(tagsUnavailable ? 0 : cacheUntil);
+Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
+Astro.response.headers.set('Cache-Control', cache.page);
+if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 
 const groups = new Map<string, { tag: (typeof tags)[number]; count: number }[]>();
 for (const tag of tags) {

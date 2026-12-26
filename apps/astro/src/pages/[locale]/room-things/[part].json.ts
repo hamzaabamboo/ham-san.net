@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { roomParts } from '~/utils/room-things';
+import { directoryCache } from '~/utils/directory-cache';
 
 const unavailable = () =>
   new Response(null, {
@@ -23,13 +24,16 @@ export const GET: APIRoute = async ({ params }) => {
   const untitled = String(useTranslations(locale)('note.untitled'));
   const result = await read(locale, untitled).catch(() => undefined);
   if (!result) return unavailable();
-  const projects = 'projects' in result;
-  const value = projects ? result.projects : result;
+  const value = 'projects' in result ? result.projects : 'shelf' in result ? result.shelf : result;
   const temporary =
-    (projects && result.stale) || ('tiles' in result && (result.pending || result.music?.playing));
-  const [browser, edge] = temporary
-    ? ['no-store', 'no-store']
-    : kept[part === 'now' ? 'now' : 'usual'];
+    ('stale' in result && result.stale) ||
+    ('tiles' in result && (result.pending || result.music?.playing));
+  const shelf = 'shelf' in result && directoryCache(result.cacheUntil);
+  const [browser, edge] = shelf
+    ? [shelf.feed, shelf.cdn]
+    : temporary
+      ? ['no-store', 'no-store']
+      : kept[part === 'now' ? part : 'usual'];
   return new Response(JSON.stringify(value), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',

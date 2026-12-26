@@ -1,10 +1,10 @@
 import { resolveMedia } from 'utils/media';
-import { graphQLSdk, readProjects as readCatalog } from '~/graphql';
+import { readCareer } from '~/graphql/about-reader';
+import { readProjects as readCatalog } from '~/graphql';
 import type { Languages } from '~/i18n/ui';
-import { withQuickLastGood } from './cms-cache';
 import { getEventernoteSummary } from './eventernote-report';
 import { makeExcerpt } from './excerpt';
-import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
+import { pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { fetchNoteList, noteDateOf } from './note-list';
 import { getPhotoCatalog } from './photo-catalog';
@@ -109,32 +109,33 @@ const readNotes = async (untitled: string) => {
 };
 
 const readJobs = async (locale: Languages) => {
-  const cmsLocale = locale === 'ja' ? 'ja' : 'en';
-  const about = await withQuickLastGood(`home:about:${cmsLocale}`, () =>
-    graphQLSdk.fetchAboutMe({ locale: cmsLocale, includeFallback: cmsLocale === 'ja' })
-  );
-  const records: any[] =
-    cmsLocale === 'ja'
-      ? mergeLocaleRecords(about.experiences, about.fallbackExperiences)
-      : (about.experiences ?? []);
-  return records
-    .map((record) => pickLocale(record, locale) ?? record)
-    .filter((record) => record?.title && record.start)
-    .sort((a, b) => String(b.start).localeCompare(String(a.start)))
+  const { experiences, cacheUntil } = await readCareer(locale);
+  const records = experiences.flatMap((item) => {
+    const record = pickLocale(item, locale);
+    if (!record?.title || !record.start) return [];
+    return [
+      { place: record.title, role: record.position ?? '', start: record.start, end: record.end }
+    ];
+  });
+  const jobs = records
+    .sort((a, b) => b.start.localeCompare(a.start))
     .map(
-      (record): RoomJob => ({
-        role: record.position ?? '',
-        place: record.title,
-        from: dated(record.start).slice(0, 4),
-        to: record.end ? dated(record.end).slice(0, 4) : undefined
+      ({ role, place, start, end }): RoomJob => ({
+        role,
+        place,
+        from: dated(start).slice(0, 4),
+        to: end ? dated(end).slice(0, 4) : undefined
       })
     );
+  return { jobs, cacheUntil };
 };
 
-const readShelf = async (locale: Languages, untitled: string): Promise<RoomShelf> => {
-  const [notes, jobs] = await Promise.allSettled([readNotes(untitled), readJobs(locale)]);
+const readShelf = async (locale: Languages, untitled: string) => {
+  const [notes, career] = await Promise.allSettled([readNotes(untitled), readJobs(locale)]);
   if (notes.status === 'rejected') throw notes.reason;
-  return { notes: notes.value, jobs: jobs.status === 'fulfilled' ? jobs.value : [] };
+  const jobs = career.status === 'fulfilled' ? career.value : undefined;
+  const shelf: RoomShelf = { notes: notes.value, jobs: jobs?.jobs ?? [] };
+  return { shelf, cacheUntil: jobs?.cacheUntil ?? 0 };
 };
 
 export const roomParts = {
