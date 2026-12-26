@@ -241,6 +241,53 @@ test('the shelf refreshes when a newer preview is too long for one page', async 
   }
 });
 
+test('an offline directory keeps the newest complete feed, even after it expires', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const old = [{ id: 'one' }];
+  const newer = [{ id: 'two' }, ...old];
+  let calls = 0;
+  const reader = createNoteReader('test:notes:fresher-feed', async () => {
+    if (++calls === 1) return { data: old };
+    if (calls === 2) return { data: newer };
+    throw new Error('offline');
+  });
+  try {
+    expect(await reader.fetchNoteList()).toEqual({ notes: old, stale: false });
+    clock.mockReturnValue(62_000);
+    expect(await reader.recentShares({ freshOnly: true })).toEqual({ rows: newer, stale: false });
+    clock.mockReturnValue(123_000);
+    expect(await reader.fetchNoteList()).toEqual({ notes: newer, stale: true });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(await reader.fetchNoteList()).toEqual({ notes: newer, stale: true });
+    expect(calls).toBe(3);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test('a complete Home preview survives an incomplete update before the first directory visit', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const saved = [{ id: 'only' }];
+  const preview = [{ id: 'latest' }];
+  const offsets: number[] = [];
+  const reader = createNoteReader('test:notes:preview-only', async (offset) => {
+    offsets.push(offset);
+    if (offsets.length === 1) return { data: saved };
+    if (offset) throw new Error('second page unavailable');
+    return { data: preview, pagination: { offset, limit: 1 } };
+  });
+  try {
+    await reader.recentShares();
+    clock.mockReturnValue(62_000);
+    expect(await reader.recentShares()).toEqual({ rows: preview, stale: false });
+    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: true });
+    expect(await reader.recentShares()).toEqual({ rows: preview, stale: false });
+    expect(offsets).toEqual([0, 0, 0, 1]);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
 test('a feed waits for the shared refresh and never publishes fallback notes', async () => {
   const clock = spyOn(Date, 'now').mockReturnValue(1000);
   const refresh = Promise.withResolvers<{ data: { id: string }[] }>();

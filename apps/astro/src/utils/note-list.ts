@@ -48,12 +48,16 @@ const keepWhileRefreshing = async <T>(
 export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
   const latest = key + ':recent';
   const saved = () => recentEntry<FirstPage>(latest, Infinity)?.value;
-  const first = (signal?: AbortSignal, refresh = false) =>
-    withFreshLastGoodState(
+  let lastComplete: Share[] | undefined;
+  const first = async (signal?: AbortSignal, refresh = false) => {
+    const page = await withFreshLastGoodState(
       latest,
       () => withFailureDelay(latest, () => readFirstPage(read, signal)),
       refresh ? 0 : undefined
     );
+    if (!page.fromCache && !page.value.more) lastComplete = page.value.rows;
+    return page;
+  };
 
   let completeHead: FirstPage | undefined;
   const complete = async () => {
@@ -65,6 +69,7 @@ export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
       return head;
     });
     completeHead = head;
+    lastComplete = rows;
     return rows;
   };
 
@@ -78,7 +83,6 @@ export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
       return { rows: value.rows.slice(), stale: fromCache };
     },
     fetchNoteList: async () => {
-      const head = saved();
       const reusable = completeHead && recentEntry<FirstPage>(latest)?.value === completeHead;
       const all = withQuickLastGoodState(
         key,
@@ -86,13 +90,10 @@ export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
         undefined,
         reusable ? undefined : 0
       );
-      const { value, fromCache } = await keepWhileRefreshing(
-        all,
-        head?.more ? undefined : head?.rows
-      );
+      const { value, fromCache } = await keepWhileRefreshing(all, lastComplete);
       const current = recentEntry<FirstPage>(latest)?.value;
       const updated = current && !current.more ? current.rows : undefined;
-      const notes = newestNotes(updated ?? value);
+      const notes = newestNotes(updated ?? (fromCache ? (lastComplete ?? value) : value));
       return { notes, stale: !updated && fromCache };
     }
   };
