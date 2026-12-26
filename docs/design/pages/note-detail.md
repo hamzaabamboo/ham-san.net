@@ -23,10 +23,10 @@ This page is for reading one note in full, with its contents, details and neighb
 
 ## Data and caching
 
-- Outline `documents.info` (`withLastGood('note:{share}:{doc}')`) and sibling `documents.list`.
+- Load `documents.info` first. Check the document ID before requesting sibling pages. Follow each `documents.list` page in order. Read metadata, the parent, the collection tree and links between notes in parallel with the siblings. Give those optional reads up to 2.5 seconds. Leave unavailable metadata out and keep the article readable.
 - **Missing note:** status 404.
-- **Upstream unavailable:** status 503.
-- **Either case:** `CDN-Cache-Control: no-store`. Otherwise 86400 s.
+- **Upstream unavailable:** status 503, including a response with no document ID. If the sibling list fails, keep the article and show the inline notice.
+- Send `no-store` when unavailable, missing, incomplete or serving an older copy during refresh. Cache a complete page for five minutes.
 
 ## Reading aids
 

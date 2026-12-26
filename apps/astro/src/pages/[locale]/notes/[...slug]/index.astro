@@ -7,14 +7,14 @@ import ScriptText from '~/components/notes/ScriptText.astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
-import { withQuickLastGood } from '~/utils/cms-cache';
+import { createDetailReader } from '~/utils/outline-detail';
 import { detectContentLang } from '~/utils/content-lang';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
 import { fetchNoteList, noteDateOf } from '~/utils/note-list';
 import { describeText, measureText, readHeadings, splitLede } from '~/utils/note-text';
 import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outline-assets';
 import { outlineClient, outlineServerUrl } from '~/utils/outline-api';
-import { requireOutlineOk } from '~/utils/outline-response';
+import { readOutlineList, requireDocument, requireOutlineOk } from '~/utils/outline-response';
 import '~/styles/reader.css';
 import '~/styles/reader-contents.css';
 
@@ -38,39 +38,34 @@ if (!shareId) {
   return Astro.redirect(`/${locale}/notes`);
 }
 
-let note: any = null;
+const reads = createDetailReader();
+const fetchShareDocument = (id?: string) =>
+  reads.load(
+    `note:${shareId}:${id ?? ''}`,
+    async () => {
+      const request = await outlineClient.POST('/documents.info', {
+        body: id ? { shareId, id } : { shareId }
+      });
+      if ([400, 403, 404].includes(request.response.status)) return null;
+      return requireDocument(requireOutlineOk(request, 'documents.info').data?.data);
+    },
+    (document) => document !== null
+  );
+
+let note: Awaited<ReturnType<typeof fetchShareDocument>> = null;
 let noteMissing = !(
   slugParts.length === 1 ||
   (slugParts.length === 3 && maybeDocSegment === 'doc' && !!maybeDocId)
 );
 let noteUnavailable = false;
 
-try {
-  const noteRequest = noteMissing
-    ? null
-    : await withQuickLastGood(
-        `note:${shareId}:${maybeDocId ?? ''}`,
-        async () => {
-          const request = await outlineClient.POST('/documents.info', {
-            body:
-              maybeDocSegment === 'doc' && maybeDocId ? { shareId, id: maybeDocId } : { shareId }
-          });
-          if (!request.response.ok && ![400, 403, 404].includes(request.response.status)) {
-            throw new Error(`documents.info ${request.response.status}`);
-          }
-          return request;
-        },
-        (request) => request.response.ok
-      );
-
-  if (noteRequest?.response.ok && noteRequest.data?.data) {
-    note = noteRequest.data.data;
-  } else if (noteRequest && [400, 403, 404].includes(noteRequest.response.status)) {
-    noteMissing = true;
+if (!noteMissing) {
+  try {
+    note = await fetchShareDocument(maybeDocId);
+    noteMissing = !note;
+  } catch {
+    noteUnavailable = true;
   }
-} catch {
-  note = null;
-  noteUnavailable = true;
 }
 
 if (noteMissing) {
@@ -97,22 +92,23 @@ const content = bannerRaw
   : rawContent;
 
 const isChildDocument = maybeDocSegment === 'doc' && !!maybeDocId;
-const fetchShareDocument = (id?: string) =>
-  withQuickLastGood(
-    `note:${shareId}:${id ?? ''}`,
-    async () =>
-      requireOutlineOk(
-        await outlineClient.POST('/documents.info', { body: id ? { shareId, id } : { shareId } }),
-        'documents.info'
-      ),
-    (request) => request.response.ok
-  )
-    .then((request) => request.data?.data ?? null)
-    .catch(() => null);
-const parentNote =
-  isChildDocument && note?.parentDocumentId
-    ? await Promise.all([fetchShareDocument(), fetchShareDocument(note.parentDocumentId)]).then(
-        ([root, parent]) =>
+const parentId = isChildDocument ? note?.parentDocumentId : undefined;
+const siblingsParentId = isChildDocument ? parentId : note?.id;
+const collectionId = note?.collectionId;
+const CONTENTS_MIN_ENTRIES = 3;
+const headings = readHeadings(content);
+const showContents = headings.length >= CONTENTS_MIN_ENTRIES;
+const { lede, body: rawBodyContent } = splitLede(content);
+const metaDescription = note ? (describeText(content) ?? t('note.description')) : stateDescription;
+
+const shareLinkPattern = /\[([^\]]*)\]\((?:[^)\s]*?)\/s\/([^/?#)\s]+)[^)\s]*\)/g;
+const linksToShares = /\/s\/[^/?#)\s]+/.test(rawBodyContent);
+type TreeNode = { id: string; title?: string; children?: TreeNode[] };
+let siblingsUnavailable = false;
+const [parentNote, related, collectionName, collectionTree, directory] = await Promise.all([
+  parentId
+    ? reads.optional(
+        Promise.all([fetchShareDocument(), fetchShareDocument(parentId)]).then(([root, parent]) =>
           parent?.id
             ? {
                 title: parent.title?.trim() || t('note.untitled'),
@@ -122,46 +118,52 @@ const parentNote =
                     : `/${locale}/notes/${shareId}/doc/${parent.id}`
               }
             : null
+        )
       )
-    : null;
-const siblingsParentId = isChildDocument ? note?.parentDocumentId : note?.id;
-let siblingsUnavailable = false;
-const siblingsRequest = note
-  ? await withQuickLastGood(`note-siblings:${siblingsParentId}`, async () => {
-      const request = await outlineClient.POST('/documents.list', {
-        body: { parentDocumentId: siblingsParentId }
-      });
-      return requireOutlineOk(request, 'documents.list');
-    }).catch(() => {
-      siblingsUnavailable = true;
-      return null;
-    })
-  : null;
-
-const collectionRequest = note?.collectionId
-  ? await withQuickLastGood(`note-collection:${note.collectionId}`, async () => {
-      const request = await outlineClient.POST('/collections.info', {
-        body: { id: note.collectionId }
-      });
-      return requireOutlineOk(request, 'collections.info');
-    }).catch(() => null)
-  : null;
-const collectionName = collectionRequest?.data?.data?.name ?? null;
-
-type TreeNode = { id: string; title?: string; children?: TreeNode[] };
-const collectionTree: TreeNode[] | null = note?.collectionId
-  ? await withQuickLastGood(
-      `collection-tree:${note.collectionId}`,
-      async () =>
-        requireOutlineOk(
-          await outlineClient.POST('/collections.documents', { body: { id: note.collectionId } }),
-          'collections.documents'
-        ),
-      (request) => request.response.ok
-    )
-      .then((request) => (request.data?.data as TreeNode[] | undefined) ?? null)
-      .catch(() => null)
-  : null;
+    : null,
+  siblingsParentId
+    ? reads
+        .load(`note-siblings:${siblingsParentId}`, () =>
+          readOutlineList(async (offset, limit, signal) => {
+            const request = await outlineClient.POST('/documents.list', {
+              body: { parentDocumentId: siblingsParentId, offset, limit },
+              signal
+            });
+            return requireOutlineOk(request, 'documents.list').data;
+          })
+        )
+        .catch(() => {
+          siblingsUnavailable = true;
+          return [];
+        })
+    : [],
+  collectionId
+    ? reads.optional(
+        reads.load(`note-collection:${collectionId}`, async () => {
+          const request = await outlineClient.POST('/collections.info', {
+            body: { id: collectionId }
+          });
+          const name = requireOutlineOk(request, 'collections.info').data?.data?.name;
+          if (!name) throw new Error('Missing Outline collection');
+          return name;
+        })
+      )
+    : null,
+  collectionId
+    ? reads.optional(
+        reads.load(`collection-tree:${collectionId}`, async () => {
+          const request = await outlineClient.POST('/collections.documents', {
+            body: { id: collectionId }
+          });
+          const nodes = requireOutlineOk(request, 'collections.documents').data?.data;
+          if (!Array.isArray(nodes)) throw new Error('Invalid Outline collection');
+          return nodes as TreeNode[];
+        })
+      )
+    : null,
+  note && (linksToShares || !isChildDocument) ? reads.optional(fetchNoteList()) : null
+]);
+const allNotes = directory?.notes;
 const findTreeNode = (nodes: TreeNode[] | null | undefined, id?: string): TreeNode | undefined => {
   for (const node of nodes ?? []) {
     if (node.id === id) return node;
@@ -177,13 +179,11 @@ const orderIndex = (id?: string) => {
   const index = id ? authoredOrder.indexOf(id) : -1;
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
-const siblings = [...(siblingsRequest?.data?.data ?? [])].sort(
-  (a, b) => orderIndex(a.id) - orderIndex(b.id)
-);
+const siblings = [...related].sort((a, b) => orderIndex(a.id) - orderIndex(b.id));
 if (siblingsUnavailable) {
   Astro.response.status = 503;
 }
-if (noteMissing || noteUnavailable || siblingsUnavailable) {
+if (noteMissing || noteUnavailable || siblingsUnavailable || reads.partial || directory?.stale) {
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
   Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
@@ -202,10 +202,10 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
   timeZone: 'Asia/Tokyo',
   calendar: 'gregory'
 });
-const createdAt = note && noteDateOf(note);
+const createdAt = note ? noteDateOf(note) : undefined;
 const formattedDate = createdAt ? dateFormatter.format(new Date(createdAt)) : null;
 
-const currentIndex = note ? siblings.findIndex((s) => s.id === note.id) : -1;
+const currentIndex = note ? siblings.findIndex((s) => s.id === note?.id) : -1;
 const prevSibling = currentIndex > 0 ? siblings[currentIndex - 1] : null;
 const nextSibling =
   currentIndex >= 0 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
@@ -213,20 +213,6 @@ const childPages: { id?: string; title?: string }[] = isChildDocument
   ? (findTreeNode(collectionTree, note?.id)?.children ?? [])
   : siblings.filter((s) => s.id !== note?.id);
 
-const CONTENTS_MIN_ENTRIES = 3;
-const headings = readHeadings(content);
-const showContents = headings.length >= CONTENTS_MIN_ENTRIES;
-const { lede, body: rawBodyContent } = splitLede(content);
-const metaDescription = note ? (describeText(content) ?? t('note.description')) : stateDescription;
-
-const shareLinkPattern = /\[([^\]]*)\]\((?:[^)\s]*?)\/s\/([^/?#)\s]+)[^)\s]*\)/g;
-const linksToShares = /\/s\/[^/?#)\s]+/.test(rawBodyContent);
-const allNotes =
-  note && (linksToShares || !isChildDocument)
-    ? await fetchNoteList()
-        .then(({ notes }) => notes)
-        .catch(() => null)
-    : null;
 const knownShareKeys =
   linksToShares && allNotes
     ? new Set(allNotes.flatMap((share) => [share.id, share.urlId].filter(Boolean)))
@@ -239,8 +225,8 @@ const bodyContent =
     : rawBodyContent;
 
 const docIdByUrlId: Record<string, string> = {};
-for (const doc of [note, ...siblings].filter(Boolean)) {
-  if (doc.urlId && doc.id) docIdByUrlId[doc.urlId] = doc.id;
+for (const doc of [note, ...siblings]) {
+  if (doc?.urlId && doc.id) docIdByUrlId[doc.urlId] = doc.id;
 }
 for (const node of [findTreeNode(collectionTree, note?.id), ...childPages]) {
   const urlId = (node as { url?: string } | undefined)?.url?.split('-').pop();

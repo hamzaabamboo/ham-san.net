@@ -20,11 +20,11 @@ import {
   getHobbyOverviewSummary
 } from '~/utils/hobby-labels';
 import { hobbyObject } from '~/utils/hobby-object';
-import { withQuickLastGood } from '~/utils/cms-cache';
+import { createDetailReader } from '~/utils/outline-detail';
 import { outlineClient, outlineServerUrl } from '~/utils/outline-api';
 import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outline-assets';
 import { getOutlineSettings } from '~/utils/outline-settings';
-import { requireOutlineOk } from '~/utils/outline-response';
+import { readOutlineList, requireDocument, requireOutlineOk } from '~/utils/outline-response';
 import { photosPath } from '~/utils/site-links';
 import { Glyph } from '~/components/ui/glyph';
 import '~/styles/hobbies.css';
@@ -52,7 +52,7 @@ if (
 const t = useTranslations(locale);
 
 let cmsUnavailable = false;
-let settings: Awaited<ReturnType<typeof getOutlineSettings>>;
+let settings: Awaited<ReturnType<typeof getOutlineSettings>> | undefined;
 try {
   settings = await getOutlineSettings();
 } catch {
@@ -60,15 +60,17 @@ try {
 }
 
 const documentId = childId ?? rootId;
+const reads = createDetailReader();
 const fetchHobbyDocument = (collectionId: string, id: string) =>
   outlineClient.POST('/documents.info', { body: { collectionId, id } });
 const loadHobbyDocument = (id: string) =>
-  withQuickLastGood(
-    `hobby:${id}`,
+  reads.load(
+    `hobby:${settings!['hobbies-collection']}:${id}`,
     async () => {
       const request = await fetchHobbyDocument(settings!['hobbies-collection'], id);
       if (request.response.status === 404 || request.response.status === 400) return request;
-      return requireOutlineOk(request, 'documents.info');
+      requireDocument(requireOutlineOk(request, 'documents.info').data?.data);
+      return request;
     },
     (request) => request.response.ok
   );
@@ -76,9 +78,6 @@ let data: NonNullable<Awaited<ReturnType<typeof fetchHobbyDocument>>['data']>['d
 let documentStatus: number | undefined;
 
 if (!cmsUnavailable) {
-  if (!settings?.['hobbies-collection']) {
-    cmsUnavailable = true;
-  }
   try {
     if (!settings?.['hobbies-collection']) throw new Error('hobbies collection not configured');
     const documentRequest = await loadHobbyDocument(documentId);
@@ -108,34 +107,35 @@ if (data && !childId && data.parentDocumentId) {
   return Astro.redirect(`/${locale}/hobbies/${data.parentDocumentId}/doc/${rootId}`, 301);
 }
 
-let rootTitle: string | undefined;
-if (data && childId) {
-  try {
-    rootTitle = (await loadHobbyDocument(rootId)).data?.data?.title;
-  } catch {}
-}
-
 const childDocumentsParentId = childId && data?.parentDocumentId ? data.parentDocumentId : data?.id;
-let childDocumentsUnavailable = false;
-const childDocumentsRequest = data
-  ? await withQuickLastGood(`hobby-children:${childDocumentsParentId}`, async () => {
-      const request = await outlineClient.POST('/documents.list', {
-        body: { parentDocumentId: childDocumentsParentId }
-      });
-      return requireOutlineOk(request, 'documents.list');
-    }).catch(() => {
-      childDocumentsUnavailable = true;
-      return null;
-    })
-  : null;
-const childDocuments = (childDocumentsRequest?.data?.data ?? []).filter(Boolean);
+const [parent, related] = await Promise.all([
+  data && childId
+    ? reads.optional(loadHobbyDocument(rootId).then((request) => request.data?.data))
+    : null,
+  childDocumentsParentId
+    ? reads
+        .load(`hobby-children:${childDocumentsParentId}`, () =>
+          readOutlineList(async (offset, limit, signal) => {
+            const request = await outlineClient.POST('/documents.list', {
+              body: { parentDocumentId: childDocumentsParentId, offset, limit },
+              signal
+            });
+            return requireOutlineOk(request, 'documents.list').data;
+          })
+        )
+        .catch(() => null)
+    : []
+]);
+const rootTitle = parent?.title?.trim() || undefined;
+const childDocumentsUnavailable = related === null;
+const childDocuments = related ?? [];
 const content = parseHobbyContent({
   title: data?.title ?? '',
   text: data?.text ?? '',
   fallbackUpdatedAt: data?.updatedAt ?? data?.createdAt
 });
 const nestedPages = childDocuments.map((child) => ({
-  title: child.title ?? t('hobbies.untitled'),
+  title: child.title?.trim() || t('hobbies.untitled'),
   href: `/${locale}/hobbies/${rootId}/doc/${child.id}`
 }));
 const hasExplicitStatus = hasExplicitHobbyStatus(content.meta);
@@ -155,7 +155,8 @@ const nestedDescription = [
 ]
   .filter(Boolean)
   .join(' ');
-const pageTitle = `${[data?.title ?? t('common.hobbies'), childId ? rootTitle : undefined]
+const title = data ? data.title?.trim() || t('hobbies.untitled') : t('common.hobbies');
+const pageTitle = `${[title, childId ? rootTitle : undefined]
   .filter(Boolean)
   .join(' · ')} | ${t('common.name')}`;
 const outlineAssetPrefix = outlineServerUrl.replace('/api', '');
@@ -241,7 +242,10 @@ const responseState = getHobbyDetailResponse({
   childDocumentsUnavailable
 });
 Astro.response.status = responseState.status;
-Astro.response.headers.set('CDN-Cache-Control', responseState.cacheControl);
+Astro.response.headers.set(
+  'CDN-Cache-Control',
+  reads.partial ? 'no-store' : responseState.cacheControl
+);
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>
@@ -286,7 +290,7 @@ Astro.response.headers.set('CDN-Cache-Control', responseState.cacheControl);
               </a>
             )}
           </nav>
-          <h1 class="reader-title">{data?.title}</h1>
+          <h1 class="reader-title">{title}</h1>
           {heroDescription && <p class="hobby-lede">{heroDescription}</p>}
           <p class="hobby-facts">
             {statusLabel && <span>{statusLabel}</span>}

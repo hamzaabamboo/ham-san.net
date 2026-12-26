@@ -1,32 +1,18 @@
 import { cleanArticleContent } from 'outline/article';
 import { parseMarkdown } from 'utils/markdown';
-import { withQuickLastGood } from './cms-cache';
+import { withFailureDelay, withQuickLastGood } from './cms-cache';
 import { outlineClient, outlineSettingsDocumentId } from './outline-api';
 
 import type { Link, Table, Text } from 'mdast';
 
-export const getOutlineSettings = async () => {
-  const events = await withQuickLastGood(
-    'outline:settings',
-    async () => {
-      const request = await outlineClient.POST('/documents.info', {
-        body: { id: outlineSettingsDocumentId }
-      });
-      if (!request.response.ok) {
-        throw new Error(`documents.info ${request.response.status}`);
-      }
-      return request;
-    },
-    (request) => request.response.ok
-  );
-
-  const settingsContent = cleanArticleContent(events.data?.data?.text);
-
-  if (!settingsContent) {
-    return;
-  }
-
-  const tree = await parseMarkdown(settingsContent ?? '');
+const readSettings = async () => {
+  const request = await outlineClient.POST('/documents.info', {
+    body: { id: outlineSettingsDocumentId }
+  });
+  if (!request.response.ok) throw new Error(`documents.info ${request.response.status}`);
+  const content = cleanArticleContent(request.data?.data?.text);
+  if (!content) throw new Error('Missing Outline settings');
+  const tree = await parseMarkdown(content);
 
   const settings = Object.fromEntries(
     tree.children
@@ -38,5 +24,9 @@ export const getOutlineSettings = async () => {
       ]) as [string, string][]
   );
 
+  if (!settings['hobbies-collection']) throw new Error('hobbies collection not configured');
   return settings;
 };
+
+export const getOutlineSettings = () =>
+  withQuickLastGood('outline:settings', () => withFailureDelay('outline:settings', readSettings));

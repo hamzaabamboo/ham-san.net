@@ -22,8 +22,8 @@ LAST UPDATED / JUN 2, 2026
 
 ## Data and caching
 
-- Outline `documents.info` (`withLastGood('hobby:{id}')`) and `documents.list` for child pages (`withLastGood('hobby-children:{parent}')`).
-- Status codes and cache headers come from `getHobbyDetailResponse()` in `src/utils/hobby-detail-response.ts`: 503 or no-store when unavailable, and a redirect to `/{locale}/404` for a missing id or a malformed `doc` segment.
+- Read `documents.info` within the configured collection. Once the document is known, read its parent title and child pages together. Follow every page of `documents.list`. A missing parent title uses the translated back link. A blank title uses the local word for Untitled.
+- Status codes and cache headers come from `getHobbyDetailResponse()` in `src/utils/hobby-detail-response.ts`: 503 or no-store when unavailable, and a redirect to `/{locale}/404` for a missing id or a malformed `doc` segment. Keep a saved document readable during refresh with `no-store`. Only a complete result may be cached.
 
 ## States
 

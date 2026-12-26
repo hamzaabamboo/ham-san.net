@@ -12,7 +12,12 @@ type Page<T> = {
 };
 
 const identified = <T extends { id?: string }>(row: T): row is T & { id: string } =>
-  typeof row?.id === 'string' && row.id.length > 0;
+  typeof row?.id === 'string' && row.id.trim().length > 0;
+
+export const requireDocument = <T extends { id?: string }>(document: T | undefined) => {
+  if (!document || !identified(document)) throw new Error('Missing Outline document');
+  return document;
+};
 
 export type OutlineReader<T> = (
   offset: number,
