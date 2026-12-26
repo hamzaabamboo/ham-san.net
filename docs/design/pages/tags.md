@@ -33,3 +33,4 @@ BACKEND
 
 - Typing narrows the list in place; Enter opens the first match.
 - Tags stay grouped by domain, and each name's size follows its real count.
+- Keep each project's date and outside links with its title. When less than 17.25rem is available, give the picture its own line, as in the project list.

@@ -233,3 +233,114 @@
     transition: none;
   }
 }
+
+.page:is(.projects, .tag-detail) {
+  container: projects / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container projects (width < 48rem) {
+  .page.projects .projects-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1024px) {
+    .page.projects .project-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+@container projects (width < 32rem) {
+  .page.projects .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page.projects .project-row {
+    grid-template-columns: 6.75rem minmax(0, 1fr) auto;
+  }
+}
+
+@container projects (width < 17.25rem) {
+  .projects-search .field {
+    padding-inline: 0.5rem;
+  }
+
+  .projects-search .field svg {
+    display: none;
+  }
+
+  .projects-tools .chip {
+    max-width: 98vw;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .projects-result {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .page :is(.project-group-heading, .tag-job, .project-rows) {
+    min-width: 0;
+  }
+
+  .page:is(.projects, .tag-detail) .section-title {
+    flex-wrap: wrap;
+    gap: 0.15em 0.35em;
+    font-size: clamp(1rem, 12.75cqi, 1.625rem);
+    overflow-wrap: anywhere;
+  }
+
+  .page:is(.projects, .tag-detail) .project-grid .project-tile:not([hidden]) {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .page:is(.projects, .tag-detail) .project-grid .project-tile-head {
+    flex-wrap: wrap;
+    gap: 0.12rem 0.75rem;
+    margin-top: 0;
+  }
+
+  .page:is(.projects, .tag-detail) .project-grid .project-tile h3 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+
+  .page:is(.projects, .tag-detail) .project-grid .project-tile-text {
+    margin-top: 0;
+  }
+
+  .page :is(.project-tile, .project-row) h3 small {
+    font-size: 0.875rem;
+  }
+
+  .page .project-grid .project-tile-picture,
+  .page .project-rows .project-row-picture {
+    grid-row: 1;
+    width: 100%;
+    max-height: none;
+    min-width: 0;
+  }
+
+  .page:is(.projects, .tag-detail) .project-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 0.35rem;
+    align-items: start;
+  }
+
+  .page .project-row .project-row-year {
+    grid-area: 3 / 1;
+    text-align: start;
+    min-width: 0;
+  }
+
+  .page .project-row .project-row-text {
+    grid-area: 4 / 1;
+  }
+
+  .page .linked-project-row .linked-project-out {
+    margin: -0.5rem 0 0.4rem -0.5rem;
+  }
+}

@@ -13,26 +13,28 @@ interface Props {
 
 const { file, title, layout, first = false, eager = false } = Astro.props;
 const row = layout === 'row';
-const picture = row
-  ? resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL)
-  : resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL);
+const compact = resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL);
+const full = resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL);
+const picture = row ? compact : full;
 const candidates = new Map<number, string>();
-if (!row && picture?.width) {
+if (picture?.width) {
+  const largest = row ? Math.max(1000, picture.width) : picture.width;
   for (const choice of [
     resolveMedia(file, 160, import.meta.env.PUBLIC_API_URL),
-    resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL),
+    compact,
     resolveMedia(file, 480, import.meta.env.PUBLIC_API_URL),
-    picture
+    full
   ]) {
-    if (choice?.width && choice.width <= picture.width) candidates.set(choice.width, choice.src);
+    if (choice?.width && choice.width <= largest) candidates.set(choice.width, choice.src);
   }
 }
 const srcset =
   candidates.size > 1
     ? Array.from(candidates, ([width, src]) => `${src} ${width}w`).join(', ')
     : undefined;
-const sizes =
-  layout === 'linked'
+const sizes = row
+  ? `${eager ? '' : 'auto, '}(max-width: 760px) 7rem, 12rem`
+  : layout === 'linked'
     ? 'auto, (max-width: 720px) 7rem, (max-width: 1023px) 45vw, min(31vw, 23rem)'
     : coverSizes(first, eager);
 ---

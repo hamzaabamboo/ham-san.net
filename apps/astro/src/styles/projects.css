@@ -430,7 +430,7 @@
 @media (width < 600px) and (min-height: 780px) {
   .projects .project-tile-picture {
     width: 100%;
-    max-height: calc(78svh - 24.75rem);
+    max-height: max(6rem, 78svh - 24.75rem);
   }
 }
 

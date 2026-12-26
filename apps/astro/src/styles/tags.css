@@ -256,11 +256,6 @@
   .tag-ways .tag-back {
     flex-basis: 100%;
   }
-  .linked-project-row .project-row-year {
-    grid-column: 2 / -1;
-    min-width: 0;
-    text-align: start;
-  }
   .tags-tools,
   .tag-group {
     grid-template-columns: minmax(0, 1fr);
@@ -271,14 +266,46 @@
   .tag-chips .chip {
     min-height: 44px;
   }
+}
+
+.tag-ways .chip,
+.tag-chips .chip {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tag-chips li {
+  min-width: 0;
+}
+
+@container projects (width < 44rem) {
+  .tag-job {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .linked-project-row {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
+  .linked-project-row .project-row {
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .linked-project-row .project-row-picture {
+    grid-row: 1 / span 3;
+  }
+  .linked-project-row .project-row-text {
+    grid-area: 3 / 2;
+  }
+  .linked-project-row .project-row-year {
+    grid-area: 2 / 2;
+    min-width: 0;
+    text-align: start;
+  }
   .linked-project-row .linked-project-out {
     justify-content: flex-start;
     width: auto;
-    margin: -0.6rem 0 0.4rem 5.7rem;
+    margin: -0.6rem 0 0.4rem 7.1rem;
   }
 }
