@@ -58,7 +58,30 @@ export const connect = (root: HTMLElement) => {
         name === skip || !chosen.has(name) || entry.facets.get(name)!.includes(chosen.get(name)!)
     );
 
+  const revealCurrent = (row: HTMLElement) => {
+    const focused = row.querySelector<HTMLElement>('[data-facet]:focus-visible');
+    const active = row.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (focused) reveal(row, focused);
+    else if (active?.dataset.value) reveal(row, active);
+    else return false;
+    return true;
+  };
+
   for (const row of rows) {
+    const first = row.querySelector<HTMLElement>('[data-facet]');
+    if (!first) continue;
+    let width = 0;
+    let typeSize = '';
+    const observer = new ResizeObserver(() => {
+      const font = getComputedStyle(first).fontSize;
+      if (width === row.clientWidth && typeSize === font) return;
+      width = row.clientWidth;
+      typeSize = font;
+      revealCurrent(row);
+    });
+    observer.observe(row);
+    observer.observe(first);
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
     row.addEventListener('focusin', ({ target }) => {
       if (target instanceof HTMLElement && target.matches('[data-facet]:focus-visible'))
         reveal(row, target);
@@ -72,11 +95,7 @@ export const connect = (root: HTMLElement) => {
       return;
     }
     for (const row of rows) {
-      const focused = row.querySelector<HTMLElement>('[data-facet]:focus-visible');
-      const active = row.querySelector<HTMLElement>('[aria-pressed=true]');
-      if (focused) reveal(row, focused);
-      else if (active?.dataset.value) reveal(row, active);
-      else row.scrollLeft = 0;
+      if (!revealCurrent(row)) row.scrollLeft = 0;
     }
   };
 

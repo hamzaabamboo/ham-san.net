@@ -54,10 +54,11 @@ html:has(dialog:modal) {
 }
 
 .site-menu-views > div {
-  --overhang: min(14vw, 18cqh);
+  --picture-height: max(100cqh, var(--menu-min, 0px));
+  --overhang: min(14vw, 0.18 * var(--picture-height));
   position: absolute;
   inset: auto calc(-1 * var(--overhang)) 0 auto;
-  width: min(78vw, 60rem, 125cqh, 100% + var(--overhang));
+  width: min(78vw, 60rem, 1.25 * var(--picture-height), 100% + var(--overhang));
   translate: 110% 0;
   transition: translate var(--slow) var(--ease);
 }
@@ -150,7 +151,8 @@ html:has(dialog:modal) {
 
   .site-menu-views {
     grid-area: 3 / 1 / 4 / -1;
-    min-height: clamp(6rem, 17svh, 8rem);
+    --menu-min: clamp(6rem, 17svh, 8rem);
+    min-height: var(--menu-min);
   }
 }
 

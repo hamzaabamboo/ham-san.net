@@ -182,14 +182,54 @@ const open = async () => {
   ui.dialog.showModal();
   ui.input.select();
   let index: Index = { hits: JSON.parse(ui.dialog.dataset.pages!), state: 'loading' };
-  const render = () => show(ui, index);
+  let press: AbortController | undefined;
+  let deferred = false;
+  const render = () => {
+    deferred = false;
+    show(ui, index);
+  };
   ui.input.oninput = render;
   render();
   const active = () => ui.dialog.isConnected && ui.dialog.open && ui.input.oninput === render;
+  const refresh = () => {
+    if (!active() || !ui.input.value.trim()) return;
+    deferred = !!press;
+    if (!deferred) show(ui, index, true);
+  };
+  ui.results.onpointerdown = (event) => {
+    if (!event.isPrimary || !(event.target instanceof Element) || !event.target.closest('a'))
+      return;
+    press?.abort();
+    const current = new AbortController();
+    press = current;
+    const options = { signal: current.signal, capture: true };
+    let fallback: number | undefined;
+    const release = () => {
+      clearTimeout(fallback);
+      current.abort();
+      setTimeout(() => {
+        if (press !== current) return;
+        press = undefined;
+        if (deferred) refresh();
+      }, 0);
+    };
+    const end = (up: PointerEvent) => {
+      if (up.pointerId !== event.pointerId) return;
+      if (up.type === 'pointercancel') return release();
+      window.addEventListener('click', release, options);
+      window.addEventListener('auxclick', release, options);
+      fallback = window.setTimeout(release, 500);
+    };
+    window.addEventListener('pointerup', end, options);
+    window.addEventListener('pointercancel', end, options);
+    window.addEventListener('blur', release, { signal: current.signal });
+    ui.dialog.addEventListener('close', release, options);
+    document.addEventListener('astro:before-swap', release, options);
+  };
   const update = (next: Index) => {
     if (!active()) return;
     index = next.hits.length ? next : { ...next, hits: index.hits };
-    if (ui.input.value.trim()) show(ui, index, true);
+    refresh();
   };
   const url = ui.dialog.dataset.source!;
   try {
