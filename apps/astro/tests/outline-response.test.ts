@@ -188,6 +188,59 @@ test('only a complete list can replace a saved single page on the shelf', async 
   }
 });
 
+test('a directory opened late uses the original first page expiry', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const saved = [{ id: 'a' }];
+  const latest = [{ id: 'b' }, ...saved];
+  const refresh = Promise.withResolvers<{ data: typeof latest }>();
+  let calls = 0;
+  const reader = createNoteReader('test:notes:late-directory', async () =>
+    ++calls === 1 ? { data: saved } : refresh.promise
+  );
+  try {
+    expect(await reader.recentShares()).toEqual({ rows: saved, stale: false });
+    clock.mockReturnValue(60_000);
+    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: false });
+    expect(calls).toBe(1);
+    clock.mockReturnValue(62_000);
+    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: true });
+    expect(calls).toBe(2);
+    refresh.resolve({ data: latest });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(await reader.fetchNoteList()).toEqual({ notes: latest, stale: false });
+    expect(calls).toBe(2);
+  } finally {
+    refresh.resolve({ data: latest });
+    clock.mockRestore();
+  }
+});
+
+test('the shelf refreshes when a newer preview is too long for one page', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const saved = [{ id: 'a' }];
+  const latest = [{ id: 'b' }, ...saved];
+  const offsets: number[] = [];
+  const reader = createNoteReader('test:notes:growing-preview', async (offset) => {
+    offsets.push(offset);
+    return offsets.length === 1
+      ? { data: saved }
+      : { data: latest.slice(offset, offset + 1), pagination: { offset, limit: 1 } };
+  });
+  try {
+    await reader.recentShares();
+    clock.mockReturnValue(60_000);
+    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: false });
+    clock.mockReturnValue(62_000);
+    expect((await reader.recentShares()).rows).toEqual(latest.slice(0, 1));
+    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: true });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(await reader.fetchNoteList()).toEqual({ notes: latest, stale: false });
+    expect(offsets).toEqual([0, 0, 0, 1, 2]);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
 test('a feed waits for the shared refresh and never publishes fallback notes', async () => {
   const clock = spyOn(Date, 'now').mockReturnValue(1000);
   const refresh = Promise.withResolvers<{ data: { id: string }[] }>();

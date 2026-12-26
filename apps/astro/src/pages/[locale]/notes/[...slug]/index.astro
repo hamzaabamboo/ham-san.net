@@ -10,7 +10,7 @@ import MainLayout from '~/layouts/MainLayout.astro';
 import { withQuickLastGood } from '~/utils/cms-cache';
 import { detectContentLang } from '~/utils/content-lang';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
-import { fetchNoteList } from '~/utils/note-list';
+import { fetchNoteList, noteDateOf } from '~/utils/note-list';
 import { describeText, measureText, readHeadings, splitLede } from '~/utils/note-text';
 import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outline-assets';
 import { outlineClient, outlineServerUrl } from '~/utils/outline-api';
@@ -83,7 +83,8 @@ const stateTitle = noteMissing ? t('note.not-found-title') : t('note.detail-unav
 const stateDescription = noteMissing
   ? t('note.not-found-description')
   : t('note.detail-unavailable-description');
-const pageTitle = `${note ? (note.title ?? t('common.note')) : stateTitle} | ${t('common.name')}`;
+const noteTitle = note?.title?.trim() || t('note.untitled');
+const pageTitle = `${note ? noteTitle : stateTitle} | ${t('common.name')}`;
 const rawContent = note ? (cleanArticleContent(note.text) ?? '') : '';
 const bannerRaw = getArticleBanner(rawContent);
 const banner = resolveOutlineAssetUrl(bannerRaw ?? undefined, {
@@ -112,9 +113,9 @@ const parentNote =
   isChildDocument && note?.parentDocumentId
     ? await Promise.all([fetchShareDocument(), fetchShareDocument(note.parentDocumentId)]).then(
         ([root, parent]) =>
-          parent?.title
+          parent?.id
             ? {
-                title: parent.title as string,
+                title: parent.title?.trim() || t('note.untitled'),
                 href:
                   root?.id === parent.id
                     ? `/${locale}/notes/${shareId}`
@@ -201,7 +202,8 @@ const dateFormatter = new Intl.DateTimeFormat(locale, {
   timeZone: 'Asia/Tokyo',
   calendar: 'gregory'
 });
-const formattedDate = note?.createdAt ? dateFormatter.format(new Date(note.createdAt)) : null;
+const createdAt = note && noteDateOf(note);
+const formattedDate = createdAt ? dateFormatter.format(new Date(createdAt)) : null;
 
 const currentIndex = note ? siblings.findIndex((s) => s.id === note.id) : -1;
 const prevSibling = currentIndex > 0 ? siblings[currentIndex - 1] : null;
@@ -256,13 +258,13 @@ const listIndex = isChildDocument
 const pageLink = (page: any, label: string) =>
   page && {
     label,
-    title: page.title || t('note.untitled'),
+    title: page.title?.trim() || t('note.untitled'),
     href: `/${locale}/notes/${shareId}/doc/${page.id}`
   };
 const noteLink = (share: any, label: string) =>
   share && {
     label,
-    title: share.documentTitle || t('note.untitled'),
+    title: share.documentTitle?.trim() || t('note.untitled'),
     href: `/${locale}/notes/${share.id}`
   };
 const [before, after] = isChildDocument
@@ -320,8 +322,8 @@ const tags: string[] = (note as any)?.tags ?? [];
               </a>
             )}
           </nav>
-          <h1 class="reader-title" data-long={(note.title?.length ?? 0) > 48 || undefined}>
-            <ScriptText text={note.title || t('note.untitled')} />
+          <h1 class="reader-title" data-long={noteTitle.length > 48 || undefined}>
+            <ScriptText text={noteTitle} />
           </h1>
           {lede && (
             <p class="reader-lede" lang={contentLang}>
@@ -333,7 +335,7 @@ const tags: string[] = (note as any)?.tags ?? [];
               <div>
                 <dt class="shell-footer-sr">{t('note.published')}</dt>
                 <dd>
-                  <time datetime={note.createdAt}>{formattedDate}</time>
+                  <time datetime={createdAt}>{formattedDate}</time>
                 </dd>
               </div>
             )}
@@ -431,7 +433,7 @@ const tags: string[] = (note as any)?.tags ?? [];
                 {childPages.map((child) => (
                   <li>
                     <a href={`/${locale}/notes/${shareId}/doc/${child.id}`}>
-                      <ScriptText text={child.title || t('note.untitled')} />
+                      <ScriptText text={child.title?.trim() || t('note.untitled')} />
                     </a>
                   </li>
                 ))}

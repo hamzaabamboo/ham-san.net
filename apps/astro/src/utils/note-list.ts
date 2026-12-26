@@ -55,12 +55,18 @@ export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
       refresh ? 0 : undefined
     );
 
-  const complete = () =>
-    readOutlineList(read, async (signal) => {
+  let completeHead: FirstPage | undefined;
+  const complete = async () => {
+    let head: FirstPage | undefined;
+    const rows = await readOutlineList(read, async (signal) => {
       const page = await first(signal, saved()?.more);
       if (page.fromCache) throw new Error('Notes could not be refreshed');
-      return page.value;
+      head = page.value;
+      return head;
     });
+    completeHead = head;
+    return rows;
+  };
 
   return {
     recentShares: async ({ freshOnly = false } = {}) => {
@@ -73,7 +79,13 @@ export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
     },
     fetchNoteList: async () => {
       const head = saved();
-      const all = withQuickLastGoodState(key, () => withFailureDelay(key, complete));
+      const reusable = completeHead && recentEntry<FirstPage>(latest)?.value === completeHead;
+      const all = withQuickLastGoodState(
+        key,
+        () => withFailureDelay(key, complete),
+        undefined,
+        reusable ? undefined : 0
+      );
       const { value, fromCache } = await keepWhileRefreshing(
         all,
         head?.more ? undefined : head?.rows
