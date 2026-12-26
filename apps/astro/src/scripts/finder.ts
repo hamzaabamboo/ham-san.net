@@ -249,8 +249,13 @@ const open = async () => {
 };
 
 document.addEventListener('astro:before-preparation', ({ sourceElement }) => {
-  if (sourceElement instanceof HTMLAnchorElement && sourceElement.closest('[data-finder-results]'))
-    sourceElement.dataset.pending = '';
+  if (!(sourceElement instanceof HTMLAnchorElement)) return;
+  const ui = parts();
+  if (!ui?.results.contains(sourceElement)) return;
+  ui.results.querySelector('[data-pending]')?.removeAttribute('data-pending');
+  sourceElement.dataset.pending = '';
+  if (sourceElement.getAttribute('aria-selected') !== 'true')
+    choose(ui.results, ui.input, sourceElement, 'pointer');
 });
 document.addEventListener('click', (event) => {
   if (event.target instanceof Element && event.target.closest('[data-open-finder]')) void open();

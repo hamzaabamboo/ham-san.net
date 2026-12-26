@@ -126,6 +126,13 @@
   }
 }
 
+:root:has(.room-tour[data-room-live][data-home-flow='hero']) .home-front {
+  position: fixed;
+  z-index: 2;
+  clip-path: inset(var(--bar) 0 -100vh);
+  pointer-events: none;
+}
+
 :root:has(.room-tour[data-home-flow='hero']) :is(.front-words, .front-actions) {
   transition: translate 420ms var(--ease);
 }
