@@ -48,7 +48,7 @@ const keepWhileRefreshing = async <T>(
 export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
   const latest = key + ':recent';
   const saved = () => recentEntry<FirstPage>(latest, Infinity)?.value;
-  let lastComplete: Share[] | undefined;
+  let lastComplete: FirstPage['rows'] | undefined;
   const first = async (signal?: AbortSignal, refresh = false) => {
     const page = await withFreshLastGoodState(
       latest,
