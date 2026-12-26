@@ -174,23 +174,29 @@ export const letters = (
       const drop = width ? 0.2 * scale + tag.height * 0.75 : 0;
       if (spot.floor) tag.plate.position.set(indent + tag.long / 2, tag.height / 2, 0.36);
       else tag.plate.position.set(indent + tag.long / 2, -drop, spot.sign ?? 0.02);
-      if (model === 'heroProjects') {
+      const portraitLayout =
+        model === 'heroProjects'
+          ? phoneDesk
+          : model === 'heroPhotos'
+            ? { at: spot.at, scale: 1, signScale: 2.8, gap: 0.025 }
+            : undefined;
+      if (portraitLayout) {
         const origin = tag.plate.position.clone();
-        const margin = (phoneDesk.signScale - 1) / 2;
+        const margin = (portraitLayout.signScale - 1) / 2;
         const offset = new THREE.Vector3(
-          tag.long * margin,
-          -tag.height * margin - phoneDesk.gap,
+          model === 'heroPhotos' ? (spot.wide - tag.long) / 2 - indent : tag.long * margin,
+          -tag.height * margin - portraitLayout.gap,
           0
         );
         let portrait = false;
         setPortrait = (phone) => {
           if (portrait === phone) return;
           portrait = phone;
-          word.position.fromArray(phone ? phoneDesk.at : spot.at);
-          word.scale.setScalar(phone ? phoneDesk.scale : 1);
+          word.position.fromArray(phone ? portraitLayout.at : spot.at);
+          word.scale.setScalar(phone ? portraitLayout.scale : 1);
           tag.plate.position.copy(origin);
           if (phone) tag.plate.position.add(offset);
-          tag.plate.scale.setScalar(phone ? phoneDesk.signScale : 1);
+          tag.plate.scale.setScalar(phone ? portraitLayout.signScale : 1);
         };
       }
       word.add(tag.plate);

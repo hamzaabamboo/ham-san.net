@@ -1,9 +1,8 @@
-import type { RoomPhoto } from '~/utils/room-things';
+import type { Post, RoomPhoto } from '~/utils/room-photos';
 import { cream, face, white, wrap, type Pen } from './paper';
 
 export type Area = { x: number; y: number; w: number; h: number };
 export type Print = Area & { tilt: number };
-export type Post = { photos: RoomPhoto[] };
 export type Page = { photos: RoomPhoto[]; prints: Print[]; words: 'all' | 'name' | 'date' };
 
 export const pageArea = {
@@ -56,37 +55,6 @@ const best = (ratios: number[], area: Area) =>
     .flatMap((groups) => [place(ratios, area, groups, false), place(ratios, area, groups, true)])
     .reduce((a, b) => (b.covered > a.covered ? b : a));
 export const arrange = (ratios: number[], area: Area): Print[] => best(ratios, area).prints;
-
-const newest = 48;
-const groupPosts = (photos: RoomPhoto[]) => {
-  const posts: Post[] = [];
-  for (const photo of photos) {
-    const latest = posts.at(-1);
-    if (latest?.photos[0].url === photo.url && latest.photos.length < 4) latest.photos.push(photo);
-    else posts.push({ photos: [photo] });
-  }
-  return posts;
-};
-
-export const pick = (photos: RoomPhoto[], count: number) => {
-  const posts = groupPosts(photos);
-  const alone = posts.filter((post) => post.photos.length === 1).slice(0, 2);
-  const others = posts.slice(0, newest).filter((post) => !alone.includes(post));
-  return [...alone, ...mixed(others, count)];
-};
-
-const mixed = (posts: Post[], count: number) => {
-  const seen = new Map<string, number>();
-  const left = [...posts];
-  const times = (key: string) => seen.get(key) ?? 0;
-  return Array.from({ length: Math.min(count, posts.length) }, () => {
-    const marks = left.map(({ photos: [{ name, event }] }) => times(name) + times(event));
-    const [post] = left.splice(marks.indexOf(Math.min(...marks)), 1);
-    const { name, event } = post.photos[0];
-    seen.set(name, times(name) + 1).set(event, times(event) + 1);
-    return post;
-  });
-};
 
 const ratiosOf = (photos: RoomPhoto[]) => photos.map(({ ratio }) => ratio);
 const whole = ({ photos }: Post, area: Area): Page => ({

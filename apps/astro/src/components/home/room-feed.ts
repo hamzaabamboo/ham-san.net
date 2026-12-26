@@ -1,6 +1,7 @@
 import { receivedNow } from '~/utils/listen-time';
 import type { RoomNow } from '~/utils/live-stats';
-import type { RoomEvents, RoomPhoto, RoomProject, RoomShelf } from '~/utils/room-things';
+import { selectAlbum, type RoomAlbum, type RoomPhoto } from '~/utils/room-photos';
+import type { RoomEvents, RoomProject, RoomShelf } from '~/utils/room-things';
 import type { Target } from './studio/turn';
 
 type Parts = {
@@ -97,10 +98,28 @@ export const roomFeed = (locale: string, signal: AbortSignal) => {
       if (i < tries - 1) await new Promise((resolve) => setTimeout(resolve, 3000));
     }
   };
+  const homeAlbum = (): RoomAlbum | undefined => {
+    const saved = document.querySelector<HTMLScriptElement>(
+      '.home-gallery script[data-room-album]'
+    );
+    if (saved?.dataset.roomAlbum !== locale || !saved.textContent) return;
+    try {
+      const item = JSON.parse(saved.textContent);
+      if (Array.isArray(item?.posts) && Number.isInteger(item.count)) return item;
+    } catch {
+      return;
+    }
+  };
+  const album = async () => {
+    const saved = homeAlbum();
+    if (saved) return saved;
+    const photos = await load('photos');
+    return photos ? selectAlbum(photos) : (homeAlbum() ?? selectAlbum([]));
+  };
   const soft = onDemand();
   const parts = {
     projects: roomPart(() => load('projects', 4)),
-    photos: roomPart(() => load('photos')),
+    photos: roomPart(album),
     events: roomPart(() => load('events')),
     shelf: roomPart(() => load('shelf')),
     now: roomPart(() => load('now', 3, receivedNow))

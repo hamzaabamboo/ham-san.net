@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { RoomPhoto } from '~/utils/room-things';
+import { leaves, type RoomAlbum } from '~/utils/room-photos';
 import {
   sky,
   clamp,
@@ -14,8 +14,8 @@ import {
   type Card,
   type Pen
 } from './paper';
-import { deal, paintGloss, paintPage, pick, type Page } from './album-page';
-import { binding, book, cloth, cover, leaves, page as size, weave } from './album-book';
+import { deal, paintGloss, paintPage, type Page } from './album-page';
+import { binding, book, cloth, cover, page as size, weave } from './album-book';
 import { paintCover, paintLining } from './album-cover';
 
 const turnTime = 0.9;
@@ -29,14 +29,18 @@ export const leafing = () => {
   let waited = 0;
   let more = 0;
   return (delta: number, reached: number) => {
+    if (!reached) {
+      waited = more = 0;
+      return 0;
+    }
     waited += delta;
-    if (reached && waited > leafEvery) {
+    if (waited > leafEvery) {
       waited = 0;
       more++;
     }
     const loop = (albumTurns - 1) * 2;
     const at = (reached + more) % loop;
-    return reached ? Math.max(1, Math.min(at, loop - at)) : 0;
+    return Math.max(1, Math.min(at, loop - at));
   };
 };
 export const albumSpot = (landscape: boolean) =>
@@ -70,23 +74,17 @@ const blackCard = () => {
 };
 
 export const photoAlbum = (
-  photos: RoomPhoto[],
+  { posts: chosen, count, span }: RoomAlbum,
   words: AlbumWords,
   small: boolean,
   signal: AbortSignal,
   changed: () => void
 ) => {
   const fine = small ? 2300 : 3900;
-  const chosen = pick(photos, leaves * 2 + 1);
   const candidates = chosen.filter(({ photos: { length } }) => length > 1).concat(chosen);
   const front =
     candidates.flatMap((post) => post.photos).find(({ ratio }) => ratio >= 0.64 && ratio <= 1) ??
-    candidates[0].photos[0];
-  const years = photos.map(({ date }) => date.slice(0, 4)).filter(Boolean);
-  const [from, to] = [
-    years.reduce((a, b) => (a < b ? a : b)),
-    years.reduce((a, b) => (a > b ? a : b))
-  ];
+    candidates[0]?.photos[0];
   const group = new THREE.Group();
   group.name = 'Photo album';
   group.userData.roomTarget = 'photos';
@@ -143,13 +141,16 @@ export const photoAlbum = (
     const shown = { fine: fine * 0.7, turned, threads, caption: words.photos };
     paintCover(penOf(lid), {
       ...shown,
-      count: String(photos.length),
-      ratio: front.ratio,
+      count: count ? String(count) : '',
+      ratio: front?.ratio,
       picture: frontPicture
     });
     const lined = { fine: fine * 0.5, turned };
-    const span = from === to ? from : `${from}–${to}`;
-    paintLining(penOf(opening), { ...lined, words: [words.tag, span], sign: false });
+    paintLining(penOf(opening), {
+      ...lined,
+      words: [words.tag, span].filter(Boolean),
+      sign: false
+    });
     paintLining(penOf(closing), { ...lined, words: [words.all], sign: true });
     lid.needsUpdate = opening.needsUpdate = closing.needsUpdate = true;
     changed();
@@ -215,12 +216,15 @@ export const photoAlbum = (
     return [sheets[right - 1], sheets[right]].filter((page) => !!page);
   };
 
-  void fetchPicture(source(front.src, 'small'), signal)
-    .then((picture) => {
-      frontPicture = picture;
-      paintBoards();
-    })
-    .catch(() => undefined);
+  if (front) {
+    void fetchPicture(source(front.src, 'small'), signal)
+      .then((picture) => {
+        if (signal.aborted) return picture.close();
+        frontPicture = picture;
+        paintBoards();
+      })
+      .catch(() => undefined);
+  }
 
   signal.addEventListener('abort', () => {
     sheets.forEach(({ pictures }) => {
@@ -267,7 +271,7 @@ export const photoAlbum = (
         moved = true;
       }
       for (let i = 0; i < albumTurns; i++) {
-        const on = i < goal;
+        const on = !!front && i < goal;
         if (turns[i] === Number(on)) continue;
         const before = on ? (turns[i - 1] ?? (laid - 0.72) * 2) : 1 - (turns[i + 1] ?? 0);
         if (!instant && before < 0.22) continue;

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { arrange, deal, pageArea, pick } from '../src/components/home/studio/things/album-page';
+import { pick, selectAlbum } from '../src/utils/room-photos';
+import { arrange, deal, pageArea } from '../src/components/home/studio/things/album-page';
 
 const photo = (post: number, name: string, event: string, ratio = 0.667) => ({
   src: `https://pictures.example/${post}`,
@@ -52,6 +53,17 @@ describe('the album', () => {
     )
   ).flat();
   const chosen = pick(photos, 17);
+
+  test('keeps the count and the first and last years of the entire collection', () => {
+    const entries = Array.from({ length: 50 }, (_, i) => photo(i, String(i), 'Live'));
+    const early = { ...photo(50, 'Other', 'First show'), date: '2024-08-01' };
+    const { count, span, posts } = selectAlbum([...entries, early]);
+    expect(count).toBe(entries.length + 1);
+    expect(span).toBe('2024–2026');
+    expect(posts).toEqual(pick(entries, 17));
+    expect(selectAlbum(photos).span).toBe('2026');
+    expect(selectAlbum([])).toEqual({ count: 0, span: '', posts: [] });
+  });
 
   test('gives a post its own spread, with a photo on each side', () => {
     const pages = deal(chosen, 16, false);

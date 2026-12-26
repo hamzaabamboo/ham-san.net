@@ -15,7 +15,12 @@ export type View = {
   aim: Triple;
   shift: [number, number];
 };
-export type Box = { x: number; y: number; side: number };
+export type Box = {
+  x: number;
+  y: number;
+  side: number;
+  controls?: { top: number; right: number; bottom: number };
+};
 export const last = homeStops['home-outro'];
 export const stopOf = {
   projects: homeStops['home-builds'],
@@ -260,6 +265,32 @@ const along = (
   width: number,
   height: number
 ): View => {
+  if (model === 'heroPhotos') {
+    const landscape = width / height > 1.05;
+    const { top, right, bottom } = box.controls ?? { top: 64, right: 50, bottom: 0 };
+    const scale = box.side / Math.max(1, width - right - 22);
+    const across = box.side / Math.max(1, height - top - bottom - 18);
+    const cover = landscape
+      ? hero(187, [1.32, 0.36, 1.36], Math.max(2.85, across), 24)
+      : hero(210, [1.24, 0.42, 1.38], scale * 1.92, 20);
+    const spot = albumSpot(landscape);
+    const span = landscape
+      ? Math.max(0.6, scale * 0.6, across * 0.32)
+      : Math.max(0.74, scale * 0.41);
+    const spread = hero(181, [spot.x, landscape ? 0.03 : 0.04, spot.z], span, landscape ? 52 : 65);
+    const first = modelView(model, box, width, height, cover);
+    const last = modelView('closePhotos', box, width, height, spread);
+    if (landscape) {
+      if (bottom) first.shift[1] = (bottom - top) / (2 * height);
+      last.shift[1] = ((bottom - top) / 2 + (box.side * 0.028) / span) / height;
+    }
+    const share = smootherstep(near, 0.16, 0.7) * push;
+    const view = blend(first, last, share, true, true);
+    const focus = (first.reach - view.reach) / (first.reach - last.reach);
+    view.aim = first.aim.map((val, i) => lerp(val, last.aim[i], focus)) as Triple;
+    view.shift[0] += right / (2 * width);
+    return view;
+  }
   let desk: Angle | undefined;
   if (model === 'heroProjects' && width / height < 1.05) {
     const span = Math.max(4.1, (box.side * 2.29) / width);

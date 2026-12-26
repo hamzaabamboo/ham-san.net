@@ -112,7 +112,11 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   position: fixed;
   inset: auto auto max(1.25rem, env(safe-area-inset-bottom)) 50%;
   z-index: 5;
-  max-width: min(36rem, 90vw);
+  width: max-content;
+  max-width: min(36rem, 100vw - min(7rem, 140px));
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  pointer-events: none;
   padding: 0.9rem 1.2rem;
   translate: -50% 0;
   color: var(--atelier-on-signal);
@@ -261,6 +265,11 @@ html:has(.room-tour[data-room-entered]) {
 
 @media (max-height: 520px) and (min-aspect-ratio: 21/20),
   screen and (pointer: coarse) and (max-width: 60rem) and (min-aspect-ratio: 21/20) and (max-height: 750px) {
+  .room-tour-focus {
+    bottom: calc(max(0.2rem, env(safe-area-inset-bottom)) + 2.75rem + 0.75rem);
+    max-width: min(36rem, 90vw);
+  }
+
   .room-tour-position {
     inset: auto auto max(0.2rem, env(safe-area-inset-bottom)) 50%;
     translate: -50% calc(-1 * var(--lifted, 0px));

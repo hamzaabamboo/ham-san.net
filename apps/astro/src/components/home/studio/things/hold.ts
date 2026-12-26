@@ -17,6 +17,7 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
   const facing = new THREE.Quaternion();
   const tilt = new THREE.Quaternion();
   const angle = new THREE.Euler();
+  const pose = new THREE.Matrix4();
   const release = (item: Held) => {
     item.card.hide(false);
     item.mesh.removeFromParent();
@@ -47,6 +48,7 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
     touches: (ray: THREE.Raycaster) =>
       held.some(({ mesh, open }) => open && ray.intersectObject(mesh, false).length > 0),
     update(delta: number, lean: THREE.Vector2, reduced: boolean) {
+      let moved = false;
       for (const item of [...held]) {
         const { card, mesh, open } = item;
         item.t = reduced
@@ -54,6 +56,7 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
           : clamp(item.t + (open ? delta / 0.55 : -delta / 0.4), 0, 1);
         if (!open && item.t === 0) {
           release(item);
+          moved = true;
           continue;
         }
         const t = smootherstep(item.t, 0, 1);
@@ -77,8 +80,13 @@ export const hands = (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
           lerp(from.size.y, h, t),
           Math.max(0.001, card.thick * (t * 0.6 + 0.4) * h * 2.4)
         );
+        if (
+          !reduced ||
+          !mesh.matrix.equals(pose.compose(mesh.position, mesh.quaternion, mesh.scale))
+        )
+          moved = true;
       }
-      return held.length > 0;
+      return moved;
     },
     dispose() {
       [...held].forEach(release);

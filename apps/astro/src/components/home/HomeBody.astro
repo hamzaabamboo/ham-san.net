@@ -11,6 +11,7 @@ import { pickLocale } from '~/utils/fallbackLocale';
 import type { HomeData } from '~/utils/home-data';
 import { projectMonogram } from '~/utils/monogram';
 import { newestNotes, noteDateOf } from '~/utils/note-list';
+import { roomPhotos, selectAlbum } from '~/utils/room-photos';
 import { photosPath } from '~/utils/site-links';
 
 interface Props {
@@ -202,6 +203,17 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
           {photoTag && <span lang="ja">{photoTag}</span>}
         </h2>
         {catalog === null && <HomeWaiting locale={locale} />}
+        {catalog && (
+          <script
+            type="application/json"
+            is:inline
+            data-room-album={locale}
+            set:html={JSON.stringify(selectAlbum(roomPhotos(kamekoEntries, locale))).replace(
+              /</g,
+              '\\u003c'
+            )}
+          />
+        )}
         <ul class="home-photos">
           {recentPhotos.map((entry) => (
             <li>

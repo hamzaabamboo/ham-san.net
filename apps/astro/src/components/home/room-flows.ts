@@ -244,6 +244,7 @@ export const flowPage = (
   let footerShift: number | undefined;
   let front: Box = { x: 0, y: 0, side: 1 };
   const place = flow === 'hero' ? wholeScreen : beside;
+  const controls = track?.parentElement;
   let aside = place();
   let current = chapters[0];
   let look: [number, number] = [0, 0];
@@ -332,11 +333,21 @@ export const flowPage = (
       footerShift = beside ? 0 : intro.offsetHeight / 2;
     }
     aside = place();
+    if (controls && flow === 'hero') {
+      const row = controls.offsetWidth > controls.offsetHeight;
+      const style = getComputedStyle(controls);
+      aside.controls = {
+        top: document.getElementById('main-nav')?.offsetHeight ?? 64,
+        right: row ? 0 : controls.offsetWidth + (parseFloat(style.right) || 0),
+        bottom: row ? controls.offsetHeight + (parseFloat(style.bottom) || 0) : 0
+      };
+    }
     read();
   };
   window.addEventListener('scroll', read, { passive: true, signal });
   const sizes = new ResizeObserver(measure);
   sizes.observe(picture);
+  if (controls) sizes.observe(controls);
   if (flow === 'hero') {
     if (intro) sizes.observe(intro);
     const actions = content.querySelector('.front-actions');
@@ -370,7 +381,7 @@ export const flowPage = (
         const id = found.find(({ section }) => section.contains(target))?.id ?? '';
         const at = chapters.findIndex((chapter) => chapter.id === (sharing[id] ?? id));
         if (at < 0) return;
-        if (chip && at && target.matches(':focus-visible')) {
+        if (chip && at && target.tabIndex >= 0 && target.matches(':focus-visible')) {
           chip.textContent = target.innerText.trim().replace(/\s*\n\s*/g, ', ');
           chip.hidden = false;
         }

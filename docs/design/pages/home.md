@@ -18,7 +18,7 @@ The stops, their length and their camera views are `heroes` in `room-flows.ts`; 
 | Hobbies | floor, cards and cube, pen and yo-yo, kendama and comb (`things/acts.ts`) | each toy performs in the corner being looked at, two at a time |
 | Notes | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
 | Events | the penlights and an LED board (`things/show-lights.ts`) | the lights go down and the years pass, one penlight per month |
-| Photography | the album on the floor (`things/photo-album.ts`) | recent photo posts, one post per spread; the pages turn by themselves |
+| Photography | the album on the floor (`things/photo-album.ts`) | recent photo posts, one post per spread. The pages turn while motion is on and no picture is held |
 | Projects | the monitor (`things/project-screen.ts`) and the laptop | every project, live numbers and music when available |
 | End | the whole room again, fitted between header and footer | "Enter the room", contact |
 
@@ -44,6 +44,7 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 
 - The camera travels level from corner to corner in one order and never swings over the room.
 - A jump of more than about two stops moves straight to the new view instead of racing past everything between.
+- At Photography, frame the cover and the open album clear of the header and tour controls. Keep the link on the door readable on a phone. The keyboard label identifies a focused link and clears the controls. Following a link straight to a chapter leaves the room unobstructed.
 - On the portrait homepage the Projects stop looks along the keyboard toward the desk. Keep the monitor and laptop in view and the link below the wall letters clear of the picture frames. The page headers keep their own camera.
 - There are no fades and no cuts.
 - After the last stop the page scrolls on like any other: the room, the words and the buttons move up together and the footer follows below them. The footer never covers them (`--lifted`).
@@ -65,6 +66,7 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 - Before the first part shows, the builder works in long slices (`pause` in `studio/parts.ts`). After that it works in long slices only while nothing moves, and takes at most 12 ms of a frame otherwise. Each corner loads the feeds it shows (`/{locale}/room-things/{projects,photos,events,shelf,now}.json`). Entering the room requests any remaining parts. Contact and project details defer soft toys until another view needs them. Only the interactive desktop project browser needs the thumbnail strip. Inside the room, the monitor opens the Projects panel.
 - The slow part of a first visit is the graphics driver compiling shaders, and a browser that has seen the room before hides it. Measure with `tools/room-harness/browser/run.sh first-load`. To keep it short, all solid materials share one shader program (`studio/unify.ts`): use `MeshStandardMaterial`, pass new meshes through `unify` or `lens.compile`, and do not add a material type or a map kind for one object.
 - Heavy work after the first picture waits for a quiet moment (`studio/calm.ts`), so it never falls into a scroll or a flight.
+- The home page includes the album selection from the published catalog. Other entry points can read the photo feed. Keep the true catalog count and year range, even though only recent posts appear inside. The cover keeps its title while the print loads. If the catalog is unavailable the album stays closed and links to Photography.
 - Album pages get their photos and textures shortly before they are seen and give them back afterwards. Only the few readable tickets are drawn; the rest are blank stubs in the colour of their year.
 - The acrylic stands start with a small texture. The large one follows a moment after someone has entered the room.
 - Pages scroll natively. No script may ease, slow or capture scrolling. Project pictures load when the monitor is near.
@@ -75,7 +77,7 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 ## When something fails
 
 - No WebGL, no AVIF, a failed download or a lost graphics context: the page goes back to the plain sections, and the enter buttons are hidden. The message about it shows only to someone who asked to enter. If the browser gives the graphics back, the room returns.
-- A feed that fails three times: its stop has nothing printed, and a click there opens the matching page.
+- When a feed fails three times, its stop still opens the matching page. The album keeps a labeled cover.
 - A photo that cannot be loaded leaves an empty frame on its page.
 
 ## Without the 3D room

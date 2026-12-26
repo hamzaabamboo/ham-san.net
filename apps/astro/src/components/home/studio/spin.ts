@@ -73,7 +73,7 @@ export const spin = (site: SpinSite) => {
 
   const missing = (path: 'projects' | 'notes' | 'photos' | 'events'): Hit | undefined =>
     sources?.[path === 'notes' ? 'shelf' : path].settled
-      ? { cursor: true, press: page(path) }
+      ? { cursor: true, press: page(path === 'photos' ? 'hobbies/photography' : path) }
       : undefined;
   const leaf = (by: number) => {
     chosen = true;
@@ -289,7 +289,6 @@ export const spin = (site: SpinSite) => {
         site.shade();
       }),
       inTurn(feed.photos, async (pictures) => {
-        if (!pictures.length) return;
         const { photos: caption, photoTag: tag, allPhotos: all, onX } = words;
         const made = photoAlbum(
           pictures,
@@ -368,7 +367,10 @@ export const spin = (site: SpinSite) => {
           : Math.min(albumTurns, 1 + Math.floor((album - 0.3) / (1.65 / (albumTurns - 1))))
         : scene === 'photos'
           ? playing
-            ? browse(delta, Math.ceil(clamp((act - 0.18) / 0.76, 0, 1) * (albumTurns - 1)))
+            ? browse(
+                reduced || hand.open ? 0 : delta,
+                Math.ceil(clamp((act - 0.18) / 0.76, 0, 1) * (albumTurns - 1))
+              )
             : 3
           : 0;
       const filed = home

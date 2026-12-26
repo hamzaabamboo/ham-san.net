@@ -7,7 +7,7 @@ type Front = Art & {
   threads: HTMLCanvasElement;
   count: string;
   caption: string;
-  ratio: number;
+  ratio?: number;
   picture?: ImageBitmap;
 };
 const tile = 0.1;
@@ -66,6 +66,23 @@ export const paintCover = (pen: Pen, art: Front) => {
   const { fine, turned, threads, count, caption, picture, ratio } = art;
   threaded(pen, threads, fine, sky);
   upright(pen, turned, () => {
+    if (!picture || !ratio) {
+      const [w, h] = turned ? [cover.along, cover.across] : [cover.across, cover.along];
+      stamped(pen, fine, () => {
+        pen.textAlign = 'center';
+        pen.textBaseline = 'middle';
+        const width = (w - 0.075) * fine;
+        const x = ((w + (turned ? 0 : cover.linen)) * fine) / 2;
+        const y = (h * fine) / 2;
+        if (count) {
+          face(pen, fine * 0.072, 800, 0.05);
+          pen.fillText(count, x, y - 0.02 * fine, width);
+        }
+        face(pen, fine * 0.027, 800, 0.02);
+        pen.fillText(caption, x, y + (count ? 0.036 * fine : 0), width);
+      });
+      return;
+    }
     const lip = 0.015;
     if (turned) {
       const tall = 0.182;

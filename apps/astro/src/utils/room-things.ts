@@ -8,6 +8,7 @@ import { pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { fetchNoteList, noteDateOf } from './note-list';
 import { getPhotoCatalog } from './photo-catalog';
+import { roomPhotos } from './room-photos';
 
 export type RoomProject = {
   slug: string;
@@ -16,14 +17,6 @@ export type RoomProject = {
   year: string;
   src?: string;
   thumb?: string;
-};
-export type RoomPhoto = {
-  src: string;
-  ratio: number;
-  name: string;
-  event: string;
-  date: string;
-  url: string;
 };
 export type RoomTicket = { date: string; title: string; venue: string; url: string };
 export type RoomNote = { id: string; title: string; date: string; text: string };
@@ -61,19 +54,7 @@ const readProjects = async (locale: Languages) => {
 
 const readPhotos = async (locale: Languages) => {
   const { entries } = await getPhotoCatalog();
-  const separator = locale === 'ja' ? '、' : ', ';
-  return entries.flatMap(({ media, subjects, event, shotOn, url }) =>
-    media.map(
-      ({ url: src, width, height }): RoomPhoto => ({
-        src,
-        ratio: width && height ? Math.round((width / height) * 1000) / 1000 : 0.75,
-        name: subjects.map(({ name }) => name).join(separator),
-        event,
-        date: dated(shotOn),
-        url
-      })
-    )
-  );
+  return roomPhotos(entries, locale);
 };
 
 const readEvents = async (): Promise<RoomEvents> => {

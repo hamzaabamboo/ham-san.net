@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { leaves } from '~/utils/room-photos';
 import { clamp, dice, lerp, smootherstep } from './paper';
 
-export const leaves = 8;
 export const page = { across: 0.26, along: 0.36 };
 const board = { thick: 0.0034, lap: 0.005, joint: 0.009 };
 const card = { thick: 0.0014, pitch: 0.0019 };
