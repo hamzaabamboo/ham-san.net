@@ -1,6 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import { sortTags, tagSlug } from '../src/utils/tags';
 
+test('tag counts and detail membership share the English taxonomy', async () => {
+  const index = await Bun.file('apps/astro/src/pages/[locale]/tags/index.astro').text();
+  const reader = await Bun.file('apps/astro/src/graphql/tag-detail.ts').text();
+  const detail = await Bun.file('apps/astro/src/pages/[locale]/tags/[slug]/index.astro').text();
+  expect(index).toContain('await readTagIndex()');
+  expect(detail).toContain('await readTagDetail(');
+  expect(reader).toContain('readTagIndex = () => within(directory(), 2500)');
+  expect(reader).toContain('await directory(slug)');
+  expect(reader).toContain('within(readTag(slug, locale), 2500)');
+  expect(reader).toMatch(/withRecentLastGoodState\(\s*'about:en',\s*fetchDirectory,/);
+  expect(reader).toContain("fetchAboutMe({ locale: 'en' })");
+  for (const source of [index, reader, detail]) expect(source).not.toMatch(/cmsLocale/);
+});
+
 describe('tagSlug', () => {
   test('kebab-cases the title when present', () => {
     expect(tagSlug({ title: 'D3.js', slug: 'd4' })).toBe('d3-js');

@@ -3,11 +3,10 @@ import { toKebabCase } from 'utils/kebab-case';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import { tagLinkCount } from '~/components/tags/TagBadge';
 import { Glyph } from '~/components/ui/glyph';
-import { graphQLSdk } from '~/graphql';
+import { readTagIndex } from '~/graphql/tag-detail';
 import { Enum_Tag_Type } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
-import { withQuickLastGood } from '~/utils/cms-cache';
 import { sortTags, tagSlug } from '~/utils/tags';
 import '~/styles/tags.css';
 
@@ -23,26 +22,28 @@ const t = useTranslations(locale);
 
 let tags: any[] = [];
 let tagsUnavailable = false;
+let stale = false;
+let pending = false;
 
 try {
-  // Tags are taxonomy, not translated prose: the ja entities carry no `projects` or
-  // `experiences` relations, so localising this query gave /ja four chips all reading (0)
-  // against 33 with real counts on en and th — while /ja/tags/<slug> and /ja/projects
-  // showed the real data, contradicting it. The inventory and its counts come from one
-  // locale; only the group headings are translated.
-  const data = await withQuickLastGood('about:en', () => graphQLSdk.fetchAboutMe({ locale: 'en' }));
+  const { value: data, stale: saved } = await readTagIndex();
+  stale = saved;
   tags = sortTags(
     (data.tags ?? []).filter(
       (tag: any): tag is NonNullable<(typeof data.tags)[number]> =>
         !!tag?.slug && !!tag?.title && tag.type !== Enum_Tag_Type.NonDev
     )
   );
-} catch {
+} catch (error) {
   tagsUnavailable = true;
+  pending = error instanceof DOMException && error.name === 'TimeoutError';
 }
 
 if (tagsUnavailable) {
   Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '3');
+}
+if (tagsUnavailable || stale) {
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
   Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
@@ -70,8 +71,8 @@ const pageTitle = `${t('common.tags')} | ${t('common.name')}`;
 
   {
     tags.length === 0 ? (
-      <div class="page notice">
-        <h2>
+      <div class="page notice" data-waiting-page={pending ? 'list' : undefined}>
+        <h2 aria-live="polite" data-loading={t('common.find-loading')}>
           {tagsUnavailable ? t('common.tags-empty-title') : t('common.tags-empty-none-title')}
         </h2>
         <p>
@@ -154,14 +155,5 @@ const pageTitle = `${t('common.tags')} | ${t('common.name')}`;
 
 <script>
   import '~/scripts/instant-list';
-
-  const connect = () => {
-    const root = document.querySelector<HTMLElement>('[data-tags]');
-    root?.querySelector('form')?.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!root.querySelector<HTMLInputElement>('[data-instant-search]')?.value.trim()) return;
-      root.querySelector<HTMLAnchorElement>('[data-item]:not([hidden]) a')?.click();
-    });
-  };
-  document.addEventListener('astro:page-load', connect);
+  import '~/scripts/waiting-page';
 </script>

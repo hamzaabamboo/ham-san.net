@@ -5,14 +5,8 @@ import { Markdown } from '~/components/lib/Markdown';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import ProjectTile from '~/components/projects/ProjectTile.astro';
 import { Glyph } from '~/components/ui/glyph';
-import { graphQLSdk } from '~/graphql';
-import { withQuickLastGood } from '~/utils/cms-cache';
-import type {
-  ExperienceFragment,
-  GetTagBySlugQuery,
-  ProjectPreviewFragment,
-  TagFragment
-} from '~/graphql/generated/client';
+import { readTagDetail, type TagDetail } from '~/graphql/tag-detail';
+import type { TagFragment } from '~/graphql/generated/client';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
 import MainLayout from '~/layouts/MainLayout.astro';
@@ -24,38 +18,23 @@ import '~/styles/tags.css';
 export const prerender = false;
 
 const { locale, slug } = Astro.params;
-type TagData = NonNullable<GetTagBySlugQuery['tags'][number]>;
 
 if (!validateLocale(locale)) {
   return Astro.redirect('/404');
 }
 
-let tagData: TagData | undefined;
+let tagData: TagDetail | undefined;
 let tagUnavailable = false;
+let stale = false;
+let pending = false;
 try {
-  tagData = await withQuickLastGood(
-    `tag:${slug}`,
-    async () => {
-      const data = await graphQLSdk.getTagBySlug({ slug });
-      let tag = data?.tags?.[0] ?? undefined;
-      if (!tag) {
-        const aboutData = await withQuickLastGood('about:en', () =>
-          graphQLSdk.fetchAboutMe({ locale: 'en' })
-        );
-        const match = (aboutData.tags ?? []).find(
-          (candidate) => !!candidate?.title && !!candidate.slug && tagSlug(candidate) === slug
-        );
-        if (match?.slug && match.slug !== slug) {
-          const bySlug = await graphQLSdk.getTagBySlug({ slug: match.slug });
-          tag = bySlug?.tags?.[0] ?? undefined;
-        }
-      }
-      return tag;
-    },
-    (tag) => !!tag
-  );
-} catch {
+  const result = await readTagDetail(slug ?? '', locale);
+  if (result?.redirect) return Astro.redirect(`/${locale}/tags/${result.redirect}`, 301);
+  tagData = result?.tag;
+  stale = result?.stale ?? false;
+} catch (error) {
   tagUnavailable = true;
+  pending = error instanceof DOMException && error.name === 'TimeoutError';
 }
 
 if (!tagUnavailable && !tagData) {
@@ -68,16 +47,13 @@ if (tagData && tagSlug(tagData) !== slug) {
 
 if (tagUnavailable) {
   Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '3');
 }
 
 const title = tagData?.title;
 const type = tagData?.type;
-const experienceItems = (tagData?.experiences ?? []).filter(
-  (e): e is ExperienceFragment & { id: string } => !!e
-);
-const projectItems = (tagData?.projects ?? []).filter(
-  (p): p is ProjectPreviewFragment & { id: string } => !!p
-);
+const experienceItems = tagData?.experiences ?? [];
+const projectItems = tagData?.projects ?? [];
 const t = useTranslations(locale);
 const typeKey = type ? toKebabCase(type) : undefined;
 const typeLabel =
@@ -93,12 +69,10 @@ const contentLangOf = (recordLocale?: string | null) =>
 const nonNullTags = (tags: Array<TagFragment | null>) => tags.filter((t): t is TagFragment => !!t);
 const isCurrentTag = (tag: TagFragment) =>
   tagSlug(tag) === slug || (!!tag.slug && tag.slug === tagData?.slug);
-const { active, inactive } = groupProjectsByActivity(
-  projectItems as Array<Omit<ProjectPreviewFragment, 'isActive'> & { isActive?: boolean }>
-) as { active: ProjectPreviewFragment[]; inactive: ProjectPreviewFragment[] };
+const { active, inactive } = groupProjectsByActivity(projectItems);
 const pageTitle = `${title ?? t('common.tags')} | ${t('common.name')}`;
 
-if (tagUnavailable) {
+if (tagUnavailable || stale) {
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
   Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
@@ -108,7 +82,9 @@ if (tagUnavailable) {
 <MainLayout title={pageTitle}>
   <PageMasthead
     corner="tags"
-    heading={tagUnavailable ? t('project.tag-detail-empty-title') : (title ?? t('common.tags'))}
+    heading={tagUnavailable && !pending
+      ? t('project.tag-detail-empty-title')
+      : (title ?? t('common.tags'))}
     lede={tagUnavailable ? undefined : typeLabel}
   >
     <div class="tag-ways">
@@ -133,8 +109,10 @@ if (tagUnavailable) {
 
   {
     tagUnavailable && (
-      <div class="page notice">
-        <p>{t('project.tag-detail-empty-description')}</p>
+      <div class="page notice" data-waiting-page={pending ? 'tag' : undefined}>
+        <p aria-live="polite" data-loading={t('common.find-loading')}>
+          {t('project.tag-detail-empty-description')}
+        </p>
         <div class="notice-actions">
           <a class="action" href={Astro.url.pathname}>
             {t('project.reload')}
@@ -262,4 +240,5 @@ if (tagUnavailable) {
 
 <script>
   import '~/scripts/back-to-list';
+  import '~/scripts/waiting-page';
 </script>

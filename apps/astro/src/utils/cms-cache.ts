@@ -81,6 +81,42 @@ export const withQuickLastGood = async <T>(
   return lastGood.get(key) as T;
 };
 
+export const withRecentLastGoodState = async <T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  {
+    usable,
+    shouldStore
+  }: { usable?: (value: T) => boolean; shouldStore?: (value: T) => boolean } = {}
+) => {
+  const now = Date.now();
+  const stamp = savedAt.get(key);
+  const age = stamp === undefined ? Infinity : now - stamp;
+  const value = lastGood.get(key) as T;
+  const saved = age >= 0 && age < 300_000 && (!usable || usable(value));
+  if (saved && age < 60_000) return { value, stale: false };
+  if (now < (retryAfter.get(key) ?? 0)) {
+    if (saved) return { value, stale: true };
+    throw new Error('Saved data expired');
+  }
+  const refresh = withLastGoodState(key, fetcher, shouldStore).then((result) => {
+    if (!result.fromCache) {
+      if (shouldStore && !shouldStore(result.value)) forget(key);
+      return { value: result.value, stale: false };
+    }
+    if (lastGood.has(key)) retryAfter.set(key, Date.now() + 30_000);
+    throw new Error('Saved data expired');
+  });
+  if (!saved) return refresh;
+  try {
+    return await within(refresh, 1000);
+  } catch (error) {
+    if (stamp !== undefined && Date.now() - stamp < 300_000 && savedAt.get(key) === stamp)
+      return { value, stale: true };
+    throw error;
+  }
+};
+
 export const recentEntry = <T>(key: string, maxAge = 60_000) => {
   const cached = fresh.get(key);
   if (!cached) return;

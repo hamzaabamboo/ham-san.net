@@ -218,9 +218,14 @@ export const projectReader = (client: GraphQLClient, base?: string) => {
   };
   const snapshot = (variables: Parameters<FetchProjects>[0]) => {
     const deadline = AbortSignal.timeout(15_000);
-    const fallback = async () => ({ list: await load(variables, undefined, deadline) });
+    const fallback = async () => {
+      deadline.throwIfAborted();
+      return { list: await load(variables, undefined, deadline) };
+    };
     return base
-      ? readCatalog(base, variables?.limit ?? PROJECT_LIMIT, variables?.locale).catch(fallback)
+      ? readCatalog(base, variables?.limit ?? PROJECT_LIMIT, variables?.locale, deadline).catch(
+          fallback
+        )
       : fallback();
   };
   const readProjects = publishedProjectsReader(() => snapshot({ limit: PROJECT_LIMIT }));

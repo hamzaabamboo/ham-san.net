@@ -204,7 +204,11 @@ export const connect = (root: HTMLElement) => {
     render();
     remember();
   });
-  search?.form?.addEventListener('submit', (event) => event.preventDefault());
+  search?.form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (root.hasAttribute('data-tags') && search.value.trim())
+      root.querySelector<HTMLAnchorElement>('[data-item]:not([hidden]) a')?.click();
+  });
   search?.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !search.value) return;
     event.preventDefault();

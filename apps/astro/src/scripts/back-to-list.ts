@@ -23,7 +23,7 @@ const listStep = (list: string) => {
   }
 };
 
-const connect = (link: HTMLAnchorElement) => {
+export const connectBack = (link: HTMLAnchorElement) => {
   if (link.dataset.backReady !== undefined) return;
   link.dataset.backReady = '';
   const list = plain(link.pathname);
@@ -44,5 +44,5 @@ const connect = (link: HTMLAnchorElement) => {
 };
 
 const start = () =>
-  document.querySelectorAll<HTMLAnchorElement>('a[data-back-to-list]').forEach(connect);
+  document.querySelectorAll<HTMLAnchorElement>('a[data-back-to-list]').forEach(connectBack);
 document.addEventListener('astro:page-load', start);

@@ -1,9 +1,11 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 import {
   withFreshLastGoodState,
+  within,
   withLastGood,
   withLastGoodState,
-  withQuickLastGood
+  withQuickLastGood,
+  withRecentLastGoodState
 } from '../src/utils/cms-cache';
 
 describe('withLastGood', () => {
@@ -157,6 +159,107 @@ describe('withFreshLastGoodState', () => {
         value: 'version 3',
         fromCache: false
       });
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
+
+describe('withRecentLastGoodState', () => {
+  it('keeps a late tag for the next request and forgets an explicit withdrawal', async () => {
+    const result = Promise.withResolvers<string | undefined>();
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    let calls = 0;
+    const read = async () => {
+      calls++;
+      if (calls === 1) return result.promise;
+      if (calls === 2) return undefined;
+      throw new Error('offline');
+    };
+    const ask = () => withRecentLastGoodState('direct:tag', read, { shouldStore: Boolean });
+    try {
+      const request = ask();
+      await expect(within(request, 1)).rejects.toThrow('timeout');
+      result.resolve('published');
+      await request;
+      expect(await ask()).toEqual({ value: 'published', stale: false });
+      expect(calls).toBe(1);
+      clock.mockReturnValue(61_000);
+      expect(await ask()).toEqual({ value: undefined, stale: false });
+      await expect(ask()).rejects.toThrow('offline');
+      expect(calls).toBe(3);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('shares a healthy refresh before marking a directory stale', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    let calls = 0;
+    const ask = () => withRecentLastGoodState('directory:refresh', async () => ++calls);
+    try {
+      expect(await ask()).toEqual({ value: 1, stale: false });
+      clock.mockReturnValue(61_000);
+      const next = await Promise.all([ask(), ask()]);
+      expect(next).toEqual([
+        { value: 2, stale: false },
+        { value: 2, stale: false }
+      ]);
+      expect(calls).toBe(2);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('confirms a missing tag before using a recent directory', async () => {
+    const key = 'directory:published';
+    let calls = 0;
+    const read = async () => {
+      calls++;
+      if (calls > 2) throw new Error('down');
+      return calls === 1 ? ['react'] : ['react', 'firebase'];
+    };
+    const ask = (slug: string) =>
+      withRecentLastGoodState(key, read, { usable: (tags) => tags.includes(slug) });
+    expect((await ask('react')).value).toEqual(['react']);
+    expect((await ask('react')).value).toEqual(['react']);
+    expect(await ask('firebase')).toEqual({ value: ['react', 'firebase'], stale: false });
+    await expect(ask('unknown')).rejects.toThrow('expired');
+    await expect(ask('unknown')).rejects.toThrow('expired');
+    expect((await ask('react')).value).toEqual(['react', 'firebase']);
+    expect(calls).toBe(3);
+  });
+
+  it('keeps a saved directory temporary and refuses expired data until recovery', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    let online = true;
+    let calls = 0;
+    const read = async () => {
+      calls++;
+      if (!online) throw new Error('down');
+      return calls;
+    };
+    const ask = () => withRecentLastGoodState('directory', read);
+    try {
+      expect(await ask()).toEqual({ value: 1, stale: false });
+      clock.mockReturnValue(60_999);
+      expect(await ask()).toEqual({ value: 1, stale: false });
+      online = false;
+      clock.mockReturnValue(61_000);
+      expect(await ask()).toEqual({ value: 1, stale: true });
+      await Bun.sleep(1);
+      clock.mockReturnValue(300_999);
+      expect(await ask()).toEqual({ value: 1, stale: true });
+      await Bun.sleep(1);
+      clock.mockReturnValue(301_000);
+      await expect(ask()).rejects.toThrow('expired');
+      expect(calls).toBe(3);
+      clock.mockReturnValue(332_000);
+      await expect(ask()).rejects.toThrow('expired');
+      expect(calls).toBe(4);
+      online = true;
+      clock.mockReturnValue(362_001);
+      expect(await ask()).toEqual({ value: 5, stale: false });
     } finally {
       clock.mockRestore();
     }

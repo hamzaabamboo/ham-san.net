@@ -134,7 +134,12 @@ export const projectSnapshot = (source: Catalog, limit: number, locale?: string 
   return { list, details };
 };
 
-export const readCatalog = async (base: string, limit: number, locale?: string | null) => {
+export const readCatalog = async (
+  base: string,
+  limit: number,
+  locale: string | null | undefined,
+  deadline: AbortSignal
+) => {
   const url = new URL(base.replace(/\/+$/, '') + '/api/projects');
   const query = url.searchParams;
   const list = (key: string, names: readonly string[]) =>
@@ -152,10 +157,16 @@ export const readCatalog = async (base: string, limit: number, locale?: string |
     const prefix = nested ? 'populate[localizations][populate]' : 'populate';
     for (const [key, names] of Object.entries(relations)) list(`${prefix}[${key}][fields]`, names);
   }
-  const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
+  const headers = new AbortController();
+  const timeout = setTimeout(() => headers.abort(), 7000);
+  const response = await fetch(url, {
+    signal: AbortSignal.any([deadline, headers.signal])
+  }).finally(() => clearTimeout(timeout));
   if (!response.ok) {
     await response.body?.cancel();
     throw new Error(`Project list failed with HTTP ${response.status}`);
   }
-  return projectSnapshot(await response.json(), limit, locale);
+  const body = await response.json();
+  deadline.throwIfAborted();
+  return projectSnapshot(body, limit, locale);
 };

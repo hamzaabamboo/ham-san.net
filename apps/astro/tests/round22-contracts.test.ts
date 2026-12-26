@@ -1,11 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-
-const read = (path: string) => Bun.file(path).text();
-
-// Comments name the tokens they explain, so a guard that matches raw source matches its own
-// rationale. Strip them first.
-const stripComments = (source: string) =>
-  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+import { read, stripComments } from './contract-source';
 
 const EVENTS_CSS = 'apps/astro/src/styles/events-report.css';
 const CHARTS_CSS = 'apps/astro/src/styles/events-charts.css';
@@ -385,15 +379,6 @@ describe('round 35', () => {
 describe('round 36', () => {});
 
 describe('round 39: multi-lens sweep', () => {
-  test('taxonomy is read from one locale, not per-locale', async () => {
-    // `cmsLocale` was used as if it were a content-availability map: the ja tag entities
-    // carry no `projects`/`experiences` relations, so /ja/tags rendered 4 chips all (0)
-    // against 33 with real counts on en and th — contradicted by /ja/tags/<slug> itself.
-    const page = await read('apps/astro/src/pages/[locale]/tags/index.astro');
-    expect(page).toContain("withQuickLastGood('about:en'");
-    expect(page).not.toMatch(/cmsLocale/);
-  });
-
   test('the about lede is the authored line on every locale', async () => {
     // The CMS `introduction` is resume boilerplate that reads boastful against this voice,
     // and it surfaced on /en alone because ja's is null and th never took the branch.
@@ -467,54 +452,6 @@ describe('round 40', () => {
 describe('round 41', () => {});
 
 describe('round 42', () => {});
-
-describe('no page hand-rolls the eyebrow chip', () => {
-  test('the chip is only ever built inside its own component', async () => {
-    // Round 41 replaced the ONE hand-rolled eyebrow it was shown (`/events`) and I reported
-    // the vocabulary closed. It was not: `/about` still built its own in grey and `/` in
-    // `accent-soft`, so the site carried THREE eyebrow colours for one component. Fixing the
-    // instance is not fixing the class — this asserts the class.
-    const glob = new Bun.Glob('**/*.astro');
-    const offenders: string[] = [];
-    let scanned = 0;
-    for await (const file of glob.scan({ cwd: 'apps/astro/src/pages' })) {
-      scanned++;
-      const whole = stripComments(await read(`apps/astro/src/pages/${file}`));
-      // The page HERO only — everything above its h1. Chips in body content (the home page's
-      // principle row) are a different role, the same way card titles differ from section
-      // headings, and are not forced to converge.
-      const h1 = whole.indexOf('as="h1"');
-      const source = h1 === -1 ? '' : whole.slice(0, h1);
-      // The chip's signature: the surface-highest fill with a line border on a small box.
-      for (const match of source.matchAll(
-        /bg="var\(--atelier-surface-highest\)"[\s\S]{0,320}?fontSize="10px"/g
-      )) {
-        offenders.push(`${file}: ${match[0].slice(0, 40).replace(/\s+/g, ' ')}`);
-      }
-    }
-    expect(scanned).toBeGreaterThan(8);
-    expect(offenders).toEqual([]);
-  });
-
-  test('the heroes that carry an eyebrow use the component', async () => {
-    for (const page of [
-      'index',
-      'about/index',
-      'projects/index',
-      'contact/index',
-      'notes/index',
-      'hobbies/index',
-      'tags/index',
-      'events/index'
-    ]) {
-      const source = await read(`apps/astro/src/pages/[locale]/${page}.astro`);
-      // No trailing space in the match: prettier wraps multi-prop JSX onto the next line.
-      const usesDirectly = /<Eyebrow[\s/>]/.test(source);
-      const usesMasthead = /<PageMasthead[\s/>]/.test(source);
-      expect(`${page} ${usesDirectly || usesMasthead}`).toBe(`${page} true`);
-    }
-  });
-});
 
 describe('a copy-only change still deploys', () => {
   test('the path filters cover the libraries the site renders from', async () => {

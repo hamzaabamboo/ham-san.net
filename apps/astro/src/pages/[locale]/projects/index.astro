@@ -91,7 +91,7 @@ if (projectsUnavailable) {
 
   {
     projects.length === 0 ? (
-      <div data-waiting-projects={pending || undefined} class="page notice">
+      <div data-waiting-page={pending ? 'list' : undefined} class="page notice">
         <h2 aria-live="polite" data-loading={t('common.find-loading')}>
           {t('project.empty-title')}
         </h2>
@@ -275,5 +275,5 @@ if (projectsUnavailable) {
 
 <script>
   import '~/scripts/instant-list';
-  import '~/scripts/waiting-projects';
+  import '~/scripts/waiting-page';
 </script>
