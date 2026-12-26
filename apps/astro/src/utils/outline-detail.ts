@@ -1,6 +1,8 @@
-import { withFailureDelay, withQuickLastGoodState, within } from './cms-cache';
+import { withFailureDelay, withRecentLastGoodState, within } from './cms-cache';
+import { directoryCache, directoryExpiry } from './directory-cache';
 
 export const createDetailReader = () => {
+  const started = Date.now();
   let partial = false;
 
   const load = async <T>(
@@ -8,12 +10,11 @@ export const createDetailReader = () => {
     read: () => Promise<T>,
     shouldStore?: (value: T) => boolean
   ) => {
-    const { value, fromCache } = await withQuickLastGoodState(
-      key,
-      () => withFailureDelay(key, read),
-      shouldStore
-    );
-    if (fromCache) partial = true;
+    const { value, stale } = await withRecentLastGoodState(key, () => withFailureDelay(key, read), {
+      shouldStore,
+      refreshWait: 50
+    });
+    if (stale) partial = true;
     return value;
   };
 
@@ -28,8 +29,16 @@ export const createDetailReader = () => {
     }
   };
 
+  const setCache = (headers: Headers, complete: boolean) => {
+    const cache = directoryCache(complete ? directoryExpiry(started, { stale: partial }) : 0);
+    headers.set('CDN-Cache-Control', cache.cdn);
+    headers.set('Cache-Control', cache.page);
+    if (cache.expires) headers.set('Expires', cache.expires);
+  };
+
   return {
     load,
+    setCache,
     optional,
     get partial() {
       return partial;

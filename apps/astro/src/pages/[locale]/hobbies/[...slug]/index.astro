@@ -12,7 +12,7 @@ import {
   parseHobbyContent,
   splitHobbyBodyParts
 } from '~/utils/hobby-content';
-import { getHobbyDetailResponse } from '~/utils/hobby-detail-response';
+import { getHobbyDetailResponse, isMissingHobby } from '~/utils/hobby-detail-response';
 import {
   formatHobbyUpdated,
   getHobbyContentLabel,
@@ -68,7 +68,7 @@ const loadHobbyDocument = (id: string) =>
     `hobby:${settings!['hobbies-collection']}:${id}`,
     async () => {
       const request = await fetchHobbyDocument(settings!['hobbies-collection'], id);
-      if (request.response.status === 404 || request.response.status === 400) return request;
+      if (isMissingHobby(request.response.status)) return request;
       requireDocument(requireOutlineOk(request, 'documents.info').data?.data);
       return request;
     },
@@ -121,7 +121,7 @@ const [parent, related] = await Promise.all([
               signal
             });
             return requireOutlineOk(request, 'documents.list').data;
-          })
+          }).then((rows) => rows.map(({ id, title }) => ({ id, title })))
         )
         .catch(() => null)
     : []
@@ -242,10 +242,7 @@ const responseState = getHobbyDetailResponse({
   childDocumentsUnavailable
 });
 Astro.response.status = responseState.status;
-Astro.response.headers.set(
-  'CDN-Cache-Control',
-  reads.partial ? 'no-store' : responseState.cacheControl
-);
+reads.setCache(Astro.response.headers, responseState.cacheable);
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>

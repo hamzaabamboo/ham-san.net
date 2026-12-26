@@ -19,6 +19,37 @@ export const requireDocument = <T extends { id?: string }>(document: T | undefin
   return document;
 };
 
+type TreeNode = {
+  id?: string;
+  title?: string;
+  url?: string;
+  children?: TreeNode[];
+};
+
+type PageLink = { id: string; title?: string; url?: string };
+
+export const indexCollection = (nodes: TreeNode[] | undefined) => {
+  const index = new Map<string, PageLink & { children: PageLink[] }>();
+  const visit = (rows?: TreeNode[]): PageLink[] => {
+    if (!Array.isArray(rows)) throw new Error('Invalid Outline collection');
+    return rows.map((node) => {
+      const { id, title, url, children = [] } = requireDocument(node);
+      const links = visit(children);
+      if (
+        index.has(id) ||
+        (title != null && typeof title !== 'string') ||
+        (url != null && typeof url !== 'string')
+      )
+        throw new Error('Invalid Outline node');
+      const page = { id, title, url };
+      index.set(id, { ...page, children: links });
+      return page;
+    });
+  };
+  visit(nodes);
+  return index;
+};
+
 export type OutlineReader<T> = (
   offset: number,
   limit: number,

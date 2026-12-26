@@ -5,15 +5,15 @@ describe('getHobbyDetailResponse', () => {
   test('treats failed or missing settings as unavailable', () => {
     expect(getHobbyDetailResponse({ settingsAvailable: false })).toEqual({
       status: 503,
-      cacheControl: 'no-store',
+      cacheable: false,
       redirectTo404: false
     });
   });
 
-  test('redirects only genuine document 404 responses', () => {
-    expect(getHobbyDetailResponse({ settingsAvailable: true, documentStatus: 404 })).toEqual({
+  test.each([400, 403, 404])('redirects absent or withdrawn documents (%i)', (documentStatus) => {
+    expect(getHobbyDetailResponse({ settingsAvailable: true, documentStatus })).toEqual({
       status: 404,
-      cacheControl: 'no-store',
+      cacheable: false,
       redirectTo404: true
     });
   });
@@ -21,11 +21,11 @@ describe('getHobbyDetailResponse', () => {
   test('treats non-ok document responses and empty success payloads as unavailable', () => {
     expect(getHobbyDetailResponse({ settingsAvailable: true, documentStatus: 500 })).toMatchObject({
       status: 503,
-      cacheControl: 'no-store'
+      cacheable: false
     });
     expect(
       getHobbyDetailResponse({ settingsAvailable: true, documentStatus: 200, hasDocument: false })
-    ).toMatchObject({ status: 503, cacheControl: 'no-store' });
+    ).toMatchObject({ status: 503, cacheable: false });
   });
 
   test('preserves content while marking child-list failures unavailable', () => {
@@ -36,7 +36,7 @@ describe('getHobbyDetailResponse', () => {
         hasDocument: true,
         childDocumentsUnavailable: true
       })
-    ).toEqual({ status: 503, cacheControl: 'no-store', redirectTo404: false });
+    ).toEqual({ status: 503, cacheable: false, redirectTo404: false });
   });
 
   test('allows normal caching only for complete successful content', () => {
@@ -48,7 +48,7 @@ describe('getHobbyDetailResponse', () => {
       })
     ).toEqual({
       status: 200,
-      cacheControl: 'public, max-age=86400, must-revalidate',
+      cacheable: true,
       redirectTo404: false
     });
   });

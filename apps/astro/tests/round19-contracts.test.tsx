@@ -9,6 +9,7 @@ import {
   subscribeToReducedMotion
 } from '../src/components/ui/carousel-motion';
 import { useTranslations } from '../src/i18n/utils';
+import { isMissingHobby } from '../src/utils/hobby-detail-response';
 import { createHobbyReader } from '../src/utils/hobby-list';
 
 const findClosingDiv = (html: string, marker: string) => {
@@ -74,7 +75,10 @@ test('Outline child requests reject non-ok responses before caching', async () =
   ).text();
   expect(notes).toMatch(/note-siblings:[\s\S]*?requireOutlineOk\(request, 'documents\.list'\)/);
   expect(notes).toContain('siblingsUnavailable = true');
-  expect(hobbies).toMatch(/request\.response\.status === 404/);
+  expect(hobbies).toContain('if (isMissingHobby(request.response.status)) return request');
+  expect(isMissingHobby(404)).toBe(true);
+  expect(isMissingHobby(403)).toBe(true);
+  expect(isMissingHobby(503)).toBe(false);
   expect(hobbies).toMatch(/requireOutlineOk\(request, 'documents\.info'\)/);
   expect(hobbies).toContain("throw new Error('hobbies collection not configured')");
 });

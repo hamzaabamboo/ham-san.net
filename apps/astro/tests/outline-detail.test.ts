@@ -1,6 +1,6 @@
 import { expect, spyOn, test } from 'bun:test';
 import { createDetailReader } from '../src/utils/outline-detail';
-import { requireDocument } from '../src/utils/outline-response';
+import { indexCollection, requireDocument } from '../src/utils/outline-response';
 
 test('missing document bodies cannot displace a complete article', async () => {
   for (const value of [undefined, {}, { id: '' }, { id: '   ' }])
@@ -71,4 +71,66 @@ test('withdrawn documents are not retained and a missing parent is not a complet
   const empty = createDetailReader();
   expect(await empty.optional(Promise.resolve([]))).toEqual([]);
   expect(empty.partial).toBe(false);
+});
+
+test('navigation keeps authored order and nested links without article bodies', () => {
+  const first = { id: 'c', title: 'One', url: '/doc/one-c', text: 'body' };
+  const tree = indexCollection([
+    { id: 'a', children: [first, { id: 'b', children: [{ id: 'd' }] }] }
+  ]);
+  expect(tree.get('a')?.children).toEqual([
+    { id: 'c', title: 'One', url: '/doc/one-c' },
+    { id: 'b' }
+  ]);
+  expect(tree.get('b')?.children.map((link) => link.id)).toEqual(['d']);
+  expect(tree.get('c')).not.toHaveProperty('text');
+  expect(() => indexCollection([{ id: 'a', children: [{}] }])).toThrow();
+  expect(() => indexCollection([{ id: 'a', children: [{ id: 'a' }] }])).toThrow();
+});
+
+test('a withdrawal clears the saved article and failures cannot keep it past five minutes', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const request = (key: string, read: () => Promise<string | null>) =>
+    createDetailReader().load(key, read, (value) => value !== null);
+  const withdrawn = 'test:article:withdrawn';
+  const expired = 'test:article:expired';
+  const offline = async () => {
+    throw new Error('offline');
+  };
+  try {
+    for (const key of [withdrawn, expired]) await request(key, async () => 'published');
+    clock.mockReturnValue(61000);
+    expect(await request(withdrawn, async () => null)).toBeNull();
+    await expect(request(withdrawn, offline)).rejects.toThrow('offline');
+    expect(await request(expired, offline)).toBe('published');
+    clock.mockReturnValue(301000);
+    await expect(request(expired, offline)).rejects.toThrow('Saved data expired');
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test('a saved page has an absolute deadline even if no one visits it to trigger a refresh', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(5000);
+  try {
+    const reader = createDetailReader();
+    clock.mockReturnValue(8000);
+    const working = new Headers();
+    reader.setCache(working, true);
+    expect(working.get('CDN-Cache-Control')).toBe('public, max-age=237, must-revalidate');
+    expect(working.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+    expect(Date.parse(working.get('Expires')!)).toBe(245000);
+    const assertUncached = (complete: boolean) => {
+      const headers = new Headers();
+      reader.setCache(headers, complete);
+      expect(headers.get('CDN-Cache-Control')).toBe('no-store');
+      expect(headers.get('Cache-Control')).toBe('no-store');
+      expect(headers.has('Expires')).toBe(false);
+    };
+    assertUncached(false);
+    await reader.optional(Promise.resolve(null));
+    assertUncached(true);
+  } finally {
+    clock.mockRestore();
+  }
 });

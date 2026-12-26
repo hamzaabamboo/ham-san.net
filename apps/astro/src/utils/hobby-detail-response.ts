@@ -5,9 +5,12 @@ type HobbyDetailResponseInput = {
   childDocumentsUnavailable?: boolean;
 };
 
+export const isMissingHobby = (status?: number) =>
+  status === 400 || status === 403 || status === 404;
+
 const unavailable = {
   status: 503,
-  cacheControl: 'no-store',
+  cacheable: false,
   redirectTo404: false
 } as const;
 
@@ -18,8 +21,8 @@ export const getHobbyDetailResponse = ({
   childDocumentsUnavailable = false
 }: HobbyDetailResponseInput) => {
   if (!settingsAvailable) return unavailable;
-  if (documentStatus === 404 || documentStatus === 400) {
-    return { status: 404, cacheControl: 'no-store', redirectTo404: true } as const;
+  if (isMissingHobby(documentStatus)) {
+    return { status: 404, cacheable: false, redirectTo404: true } as const;
   }
   if (!documentStatus || documentStatus < 200 || documentStatus >= 300 || !hasDocument) {
     return unavailable;
@@ -27,7 +30,7 @@ export const getHobbyDetailResponse = ({
   if (childDocumentsUnavailable) return unavailable;
   return {
     status: 200,
-    cacheControl: 'public, max-age=86400, must-revalidate',
+    cacheable: true,
     redirectTo404: false
   } as const;
 };

@@ -22,8 +22,8 @@ LAST UPDATED / JUN 2, 2026
 
 ## Data and caching
 
-- Read `documents.info` within the configured collection. Once the document is known, read its parent title and child pages together. Follow every page of `documents.list`. A missing parent title uses the translated back link. A blank title uses the local word for Untitled.
-- Status codes and cache headers come from `getHobbyDetailResponse()` in `src/utils/hobby-detail-response.ts`: 503 or no-store when unavailable, and a redirect to `/{locale}/404` for a missing id or a malformed `doc` segment. Keep a saved document readable during refresh with `no-store`. Only a complete result may be cached.
+- Read `documents.info` within the configured collection. Once the document is known, read its parent title and child pages together. Follow every page of `documents.list` and save only the IDs and titles of related pages. A missing parent title uses the translated back link. A blank title uses the local word for Untitled.
+- Status codes and cache headers come from `getHobbyDetailResponse()` in `src/utils/hobby-detail-response.ts`: 503 or no-store when unavailable, and a redirect to `/{locale}/404` for a missing or withdrawn document or a malformed `doc` segment. Keep a saved document readable during refresh for up to five minutes with `no-store` and discard it on withdrawal. Cache a complete page for up to four minutes from the start of the request, since its source may already be one minute old. Expire the page at that deadline.
 
 ## States
 

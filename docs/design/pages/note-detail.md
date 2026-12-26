@@ -23,10 +23,10 @@ This page is for reading one note in full, with its contents, details and neighb
 
 ## Data and caching
 
-- Load `documents.info` first. Check the document ID before requesting sibling pages. Follow each `documents.list` page in order. Read metadata, the parent, the collection tree and links between notes in parallel with the siblings. Give those optional reads up to 2.5 seconds. Leave unavailable metadata out and keep the article readable.
+- Load `documents.info` first. Check the document ID before requesting sibling pages. Follow each `documents.list` page in order. Read metadata, the parent, the collection tree and links between notes in parallel with the siblings. Wait for the collection tree to preserve the author’s order. If the tree fails, read the child pages directly and leave the result uncached. Give optional metadata and links up to 2.5 seconds.
 - **Missing note:** status 404.
 - **Upstream unavailable:** status 503, including a response with no document ID. If the sibling list fails, keep the article and show the inline notice.
-- Send `no-store` when unavailable, missing, incomplete or serving an older copy during refresh. Cache a complete page for five minutes.
+- Send `no-store` when unavailable, missing, incomplete or serving an older copy during refresh. Cache a complete page for up to four minutes from the start of the request. Its source may already be one minute old. Retain navigation titles and links only. Discard withdrawn articles on refresh and expire saved articles after five minutes of upstream failure.
 
 ## Reading aids
 
