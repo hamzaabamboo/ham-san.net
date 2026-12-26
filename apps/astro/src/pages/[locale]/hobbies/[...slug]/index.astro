@@ -242,7 +242,10 @@ const responseState = getHobbyDetailResponse({
   childDocumentsUnavailable
 });
 Astro.response.status = responseState.status;
-reads.setCache(Astro.response.headers, responseState.cacheable);
+const cache = reads.cache(responseState.cacheable);
+Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
+Astro.response.headers.set('Cache-Control', cache.page);
+if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>

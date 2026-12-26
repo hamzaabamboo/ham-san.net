@@ -29,16 +29,12 @@ export const createDetailReader = () => {
     }
   };
 
-  const setCache = (headers: Headers, complete: boolean) => {
-    const cache = directoryCache(complete ? directoryExpiry(started, { stale: partial }) : 0);
-    headers.set('CDN-Cache-Control', cache.cdn);
-    headers.set('Cache-Control', cache.page);
-    if (cache.expires) headers.set('Expires', cache.expires);
-  };
+  const cache = (complete: boolean) =>
+    directoryCache(complete ? directoryExpiry(started, { stale: partial }) : 0);
 
   return {
     load,
-    setCache,
+    cache,
     optional,
     get partial() {
       return partial;

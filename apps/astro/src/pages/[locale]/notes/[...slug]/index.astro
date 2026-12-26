@@ -181,10 +181,12 @@ const childPages =
 if (siblingsUnavailable) {
   Astro.response.status = 503;
 }
-reads.setCache(
-  Astro.response.headers,
+const cache = reads.cache(
   !noteMissing && !noteUnavailable && !siblingsUnavailable && !incompleteTree && !directory?.stale
 );
+Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
+Astro.response.headers.set('Cache-Control', cache.page);
+if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 const outlineUrl = `${outlineAssetPrefix}/s/${shareId}${maybeDocSegment === 'doc' && maybeDocId ? `/doc/${maybeDocId}` : ''}`;
 
 const { length, byCharacter, minutes } = measureText(content, locale);

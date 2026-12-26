@@ -115,17 +115,15 @@ test('a saved page has an absolute deadline even if no one visits it to trigger 
   try {
     const reader = createDetailReader();
     clock.mockReturnValue(8000);
-    const working = new Headers();
-    reader.setCache(working, true);
-    expect(working.get('CDN-Cache-Control')).toBe('public, max-age=237, must-revalidate');
-    expect(working.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
-    expect(Date.parse(working.get('Expires')!)).toBe(245000);
+    const working = reader.cache(true);
+    expect(working.cdn).toBe('public, max-age=237, must-revalidate');
+    expect(working.page).toBe('public, max-age=0, must-revalidate');
+    expect(Date.parse(working.expires!)).toBe(245000);
     const assertUncached = (complete: boolean) => {
-      const headers = new Headers();
-      reader.setCache(headers, complete);
-      expect(headers.get('CDN-Cache-Control')).toBe('no-store');
-      expect(headers.get('Cache-Control')).toBe('no-store');
-      expect(headers.has('Expires')).toBe(false);
+      const cache = reader.cache(complete);
+      expect(cache.cdn).toBe('no-store');
+      expect(cache.page).toBe('no-store');
+      expect(cache.expires).toBeUndefined();
     };
     assertUncached(false);
     await reader.optional(Promise.resolve(null));
