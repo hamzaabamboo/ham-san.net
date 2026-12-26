@@ -1,16 +1,10 @@
 ---
-import { formatMonthSpan, formatMonthYear, parseDate } from 'utils/date';
-import { toKebabCase } from 'utils/kebab-case';
-import { readAbout } from '~/graphql/about-reader';
-import { directoryCache } from '~/utils/directory-cache';
-import type { TagFragment } from '~/graphql/generated/client';
-import { Enum_Tag_Type } from '~/graphql/generated/client';
+import AboutRecords from '~/components/about/AboutRecords.astro';
+import PageMasthead from '~/components/common/PageMasthead.astro';
+import { readAboutPage } from '~/graphql/about-reader';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import MainLayout from '~/layouts/MainLayout.astro';
-import PageMasthead from '~/components/common/PageMasthead.astro';
-import Chapter from '~/components/about/Chapter.astro';
-import { mergeLocaleRecords, pickCurrentLocaleRecord, pickLocale } from '~/utils/fallbackLocale';
-import { sortTags, tagSlug } from '~/utils/tags';
+import { directoryCache } from '~/utils/directory-cache';
 import '~/styles/about.css';
 
 export const prerender = false;
@@ -22,144 +16,12 @@ if (!validateLocale(locale)) {
 }
 
 const EMAIL = 'hello@ham-san.net';
-const TOOLS = ['VS Code', 'Figma', 'Git', 'Docker', 'Node.js', 'Blender'];
-const GROUP_LIMIT = 12;
-
 const t = useTranslations(locale);
 const pageTitle = `${t('common.about-me')} | ${t('common.name')}`;
 
-const formatDateRange = (start?: string, end?: string) => {
-  const startText = start ? formatMonthYear(parseDate(start), locale) : '';
-  const endText = end ? formatMonthYear(parseDate(end), locale) : t('common.present');
-  if (!startText) return endText === t('common.present') ? '' : endText;
-  return `${startText} – ${endText}`;
-};
-
-const formatDuration = (start?: string, end?: string) => {
-  if (!start) return '';
-  const startDate = parseDate(start);
-  const endDate = end ? parseDate(end) : new Date();
-  return formatMonthSpan(startDate, endDate, locale);
-};
-
-const namedTags = (tags: Array<TagFragment | null>) =>
-  sortTags(tags.filter((tag): tag is TagFragment => !!tag && !!(tag.title || tag.slug)));
-
-const tagLink = (tag: { title?: string | null; slug?: string | null }) => ({
-  label: tag.title ?? tag.slug ?? '',
-  href: tagSlug(tag) ? `/${locale}/tags/${tagSlug(tag)}` : undefined
-});
-
-const cmsLocale = locale === 'ja' ? 'ja' : 'en';
-const cmsFallback = cmsLocale !== locale;
-
-let educations: any[] | null = null;
-let experiences: any[] | null = null;
-let tags: any[] | null = null;
-let aboutUnavailable = false;
-let cacheUntil = 0;
-
-try {
-  const { value: result, cacheUntil: expires } = await readAbout(locale);
-  cacheUntil = expires;
-  educations =
-    cmsLocale === 'ja'
-      ? mergeLocaleRecords(result.educations, result.fallbackEducations)
-      : result.educations;
-  experiences =
-    cmsLocale === 'ja'
-      ? mergeLocaleRecords(result.experiences, result.fallbackExperiences)
-      : result.experiences;
-  tags = result.tags;
-} catch {
-  aboutUnavailable = true;
-}
-
-const hasEnglishFallback = (items: any[] | null) =>
-  cmsLocale === 'ja' && (items ?? []).some((item) => pickLocale(item, locale)?.locale === 'en');
-
-const sourceNotice = (items: any[] | null) => {
-  if (cmsFallback && items?.length) return t('about-me.source-english');
-  return hasEnglishFallback(items) ? t('about-me.source-partial-english') : undefined;
-};
-
-const langOf = (record: { locale?: string | null }) =>
-  record.locale && record.locale !== locale ? record.locale : undefined;
-
-const jobs = (experiences ?? []).flatMap((item) => {
-  const record: any = pickLocale(item, locale);
-  if (!record) return [];
-  const recordTags = record.tags?.length ? record.tags : (pickLocale(item, 'en') as any)?.tags;
-  return [
-    {
-      heading: record.position ?? record.title,
-      place: record.position ? record.title : undefined,
-      range: formatDateRange(record.start, record.end),
-      duration: formatDuration(record.start, record.end),
-      content: record.content,
-      tags: namedTags(recordTags ?? []).map(tagLink),
-      lang: langOf(record)
-    }
-  ];
-});
-
-const schools = (educations ?? []).flatMap((item) => {
-  const record: any = pickLocale(item, locale);
-  if (!record) return [];
-  const written = (text?: string | null) =>
-    text && !/^\s*[（(]なし[)）]\s*$/.test(text) ? text : undefined;
-  return [
-    {
-      heading: record.title,
-      range: formatDateRange(record.start, record.end),
-      note: written(record.description),
-      content: written(record.content),
-      lang: langOf(record)
-    }
-  ];
-});
-
-const currentRoleTags = (() => {
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(new Date());
-  const current: any = pickCurrentLocaleRecord(experiences, locale, today);
-  const record: any = current ? pickLocale(current, locale) : null;
-  const list = record?.tags?.length
-    ? record.tags
-    : current
-      ? (pickLocale(current, 'en') as any)?.tags
-      : null;
-  return list ? namedTags(list) : [];
-})();
-const currentRoleSlugs = new Set(currentRoleTags.map((tag) => tag.slug));
-
-const skillTags = (tags ?? []).filter(
-  (tag) =>
-    tag?.title &&
-    tag.slug &&
-    tag.type &&
-    tag.type !== Enum_Tag_Type.NonDev &&
-    !currentRoleSlugs.has(tag.slug)
-);
-const skillGroups = Array.from(
-  new Set<Enum_Tag_Type>(sortTags(skillTags.map(({ type }) => ({ type }))).map(({ type }) => type))
-).map((type) => ({
-  label: t(`common.${toKebabCase(type) as 'frontend'}`),
-  tags: skillTags
-    .filter((tag) => tag.type === type)
-    .sort((a, b) => (b.projects?.length ?? 0) - (a.projects?.length ?? 0))
-    .slice(0, GROUP_LIMIT)
-    .map(tagLink)
-}));
-const skillRows = [
-  { label: t('about-me.current-stack'), tags: currentRoleTags.map(tagLink) },
-  ...skillGroups
-].filter((row) => row.tags.length > 0);
-
+const { records, pending, cacheUntil } = await readAboutPage(locale, 850);
+const reload =
+  Astro.url.pathname + (Astro.url.searchParams.get('roomEmbed') === '1' ? '?roomEmbed=1' : '');
 const sentences = (...lines: string[]) => lines.join(locale === 'ja' ? '' : ' ');
 
 const facts = [
@@ -168,7 +30,7 @@ const facts = [
   [t('about-me.credentials-availability'), t('about-me.credentials-availability-value')]
 ];
 
-const cache = directoryCache(aboutUnavailable ? 0 : cacheUntil);
+const cache = directoryCache(cacheUntil);
 Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
 Astro.response.headers.set('Cache-Control', cache.page);
 if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
@@ -183,93 +45,37 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 
   <div class="page about">
     {
-      aboutUnavailable ? (
-        <div class="notice" role="status">
-          <h2>{t('about-me.timeline-empty-title')}</h2>
-          <p>{t('about-me.timeline-empty-description')}</p>
-          <div class="notice-actions">
-            <a class="action" href={Astro.url.pathname}>
+      !records && (
+        <div
+          class="notice"
+          role="status"
+          data-about-pending={pending ? `/${locale}/about/records` : undefined}
+        >
+          <h2 data-failure={t('about-me.timeline-empty-title')}>
+            {pending ? t('about-me.loading') : t('about-me.timeline-empty-title')}
+          </h2>
+          <p hidden={pending}>{t('about-me.timeline-empty-description')}</p>
+          <div class="notice-actions" hidden={pending}>
+            <a class="action" href={reload}>
               {t('about-me.reload')}
             </a>
             <a class="action action-quiet" href={`/${locale}/contact`}>
               {t('common.contact')}
             </a>
           </div>
+          {pending && (
+            <noscript>
+              <p>{t('about-me.reload-description')}</p>
+              <a class="action" href={reload}>
+                {t('about-me.reload')}
+              </a>
+            </noscript>
+          )}
         </div>
-      ) : (
-        <>
-          <section class="about-part" aria-labelledby="about-experience">
-            <div class="about-part-head">
-              <h2 class="section-title" id="about-experience">
-                {t('common.experiences')}
-              </h2>
-              {sourceNotice(experiences) && <p>{sourceNotice(experiences)}</p>}
-            </div>
-            <div class="about-part-body">
-              {jobs.length > 0 ? (
-                jobs.map((job) => <Chapter locale={locale} {...job} />)
-              ) : (
-                <p class="about-pending">{t('common.records-pending')}</p>
-              )}
-            </div>
-          </section>
-
-          <section class="about-part" aria-labelledby="about-education">
-            <div class="about-part-head">
-              <h2 class="section-title" id="about-education">
-                {t('common.education')}
-              </h2>
-              {hasEnglishFallback(educations) && <p>{t('about-me.source-partial-english')}</p>}
-            </div>
-            <div class="about-part-body">
-              {schools.length > 0 ? (
-                schools.map((school) => <Chapter locale={locale} {...school} />)
-              ) : (
-                <p class="about-pending">{t('common.records-pending')}</p>
-              )}
-            </div>
-          </section>
-        </>
       )
     }
 
-    <section class="about-part" aria-labelledby="about-skills">
-      <div class="about-part-head">
-        <h2 class="section-title" id="about-skills">{t('about-me.skills')}</h2>
-      </div>
-      <div class="about-part-body">
-        {
-          skillRows.length === 0 && !aboutUnavailable && (
-            <p class="about-pending">{t('common.records-pending')}</p>
-          )
-        }
-        <dl class="about-skills">
-          {
-            skillRows.map(({ label, tags }) => (
-              <div>
-                <dt>{label}</dt>
-                <dd>
-                  {tags.map(({ label, href }) =>
-                    href ? (
-                      <a class="chip" href={href}>
-                        {label}
-                      </a>
-                    ) : (
-                      <span>{label}</span>
-                    )
-                  )}
-                </dd>
-              </div>
-            ))
-          }
-          <div>
-            <dt>{t('about-me.tools')}</dt>
-            <dd class="about-tools">{TOOLS.join(', ')}</dd>
-          </div>
-        </dl>
-        <a class="text-link about-all-tags" href={`/${locale}/tags`}>{t('about-me.all-tags')}</a>
-      </div>
-    </section>
+    <AboutRecords locale={locale} records={records} />
 
     <section class="about-part" aria-labelledby="about-method">
       <div class="about-part-head">
@@ -303,4 +109,13 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
       </div>
     </section>
   </div>
+  {
+    pending && (
+      <span class="shell-footer-sr" role="status" data-about-ready={t('about-me.loaded')} />
+    )
+  }
 </MainLayout>
+
+<script>
+  import '~/scripts/about-records';
+</script>

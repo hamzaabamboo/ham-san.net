@@ -6,28 +6,14 @@
 
 ## Purpose
 
-This is the professional profile: what Ham does, where Ham has worked, education, skills, and how to get in touch.
+The profile covers Ham’s work, education, skills and contact information.
 
 ## Anatomy
 
-```
-Frontend engineer in Tokyo                  (h1, amber eyebrow chip above)
-lede
-┌ sidebar ─────────────┐  Experience ─────────────────────
-│ Current stack chips  │  ● Frontend Engineer   card
-│ Education            │  ○ Software Engineer   card
-│ How I work           │  ○ …                   (timeline)
-│ Skills / Tools       │
-└──────────────────────┘
-Closing statement (two paragraphs)
-Focus · Location · Availability · Contact (credentials grid)
-```
-
-1. The hero: `about-me.hero-title` and `about-me.hero-summary`.
-2. The experience timeline (`common.experiences`): company, role, date range, tag chips and a description.
-3. The sidebar: current stack (`about-me.current-stack`), education (`common.education`), methodology (`about-me.methodology`), skills and tools.
-4. The closing statement (`about-me.bio-integrity`, `about-me.bio-subtractive`).
-5. The credentials grid, including a `mailto:hello@ham-san.net` link.
+1. Pair the localized introduction with the room view. On phones without 3D, the Japanese title keeps the location, frontend and engineer on three separate lines beside the room. With enlarged text and less than 17.25 rem of space, the title takes the full width and the picture sits by the room link.
+2. Experience and education. Each job includes the role, company, dates, skills and description.
+3. Current stack, skills by category, tools and the link to all tags.
+4. How I work, then focus, location, availability and contact links.
 
 ## Data and caching
 
@@ -36,11 +22,10 @@ Focus · Location · Availability · Contact (credentials grid)
 
 ## States
 
-- **No experiences:** the timeline shows `about-me.timeline-empty-title` and `-description`.
-- **Missing education or skills:** the section shows `common.records-pending`.
+- Give each shared read up to 850 ms to deliver the complete page. Repeat visits during that read share the same deadline. On a slow read show the introduction, tools, approach and contact information while waiting. Reuse the same career read and renderer at `/{locale}/about/records`. Keep the fragment out of caches and search results. Pending responses use 202, unavailable records use 503.
+- Keep the active link or reading position when records arrive. Remember offsets only for full pages. Restore Back and Forward within the last 16 visits unless the reader moved. Reload restores one position from tab storage when available. One recovery attempt follows a failed request. With scripting disabled a reload link leads back to About, including the embedded view.
+- If history cannot load, show a retry and a link to Contact. Empty sections use `common.records-pending`.
 
 ## Rules
 
-- The "Profile" eyebrow chip sits above the h1.
-- The left column keeps the "Ham / WEB / UI" wireframe name plate (dossier framing, spec 04).
-- Availability and focus copy must be Ham's own statement; re-confirm it with Ham before changing it.
+- Follow the shared page masthead and section styles. Preserve Ham’s wording for availability and focus unless Ham approves a change.

@@ -90,7 +90,7 @@ describe('cache headers', () => {
 
     // Pin the exact corpus size: a mutation that drops a file out of the scan set must
     // fail on the count, not slip under a `greaterThan` floor with one file of margin.
-    expect(scanned).toBe(18);
+    expect(scanned).toBe(19);
     expect(missing).toEqual([]);
     expect(beforeCatch).toEqual([]);
     expect(badValue).toEqual([]);

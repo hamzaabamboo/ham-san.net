@@ -4,6 +4,11 @@
   padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem);
 }
 
+.about .notice:has(noscript > a) > h2,
+.about .notice [hidden] {
+  display: none;
+}
+
 .about-part {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -319,6 +324,42 @@
 }
 
 @media (max-width: 720px) {
+  :root:not(:has(.room-tour[data-room-corners]))
+    .masthead[data-masthead='about']:not(.masthead-plain):lang(ja) {
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr) 39%;
+    align-items: center;
+
+    .masthead-title {
+      max-width: 8em;
+      font-size: clamp(1.375rem, 6.9vw, 2.5rem);
+      line-height: 1.18;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .room-dock {
+      align-self: center;
+    }
+
+    @container (max-width: 17.25rem) {
+      .masthead-title {
+        grid-column: 1 / -1;
+        font-size: clamp(1rem, 14cqi, 1.375rem);
+      }
+
+      .masthead-inner > .masthead-room {
+        grid-column: 1;
+        gap: 0.2rem;
+        text-wrap: balance;
+      }
+
+      .room-dock {
+        grid-area: 3 / 2;
+      }
+    }
+  }
+
   .chapter {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 1.75rem;
@@ -338,6 +379,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .about-skills > div,
   .chapter-more::details-content {
     transition: none;
   }

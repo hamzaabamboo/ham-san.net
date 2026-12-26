@@ -12,7 +12,11 @@ test('tag counts and detail membership share the English taxonomy', async () => 
   expect(reader).toContain('await directory(slug)');
   expect(reader).toContain('within(readTag(slug, locale), 2500)');
   expect(reader).toMatch(/readAbout\(\s*'en',\s*\{\s*usable:/);
-  expect(shared).toContain("const locale = language === 'ja' ? 'ja' : 'en'");
+  expect(shared).toContain(
+    "const directoryLocale = (language: Languages) => (language === 'ja' ? 'ja' : 'en')"
+  );
+  expect(shared).toContain('const locale = directoryLocale(language)');
+  expect(shared).toContain('const key = directoryLocale(locale)');
   expect(shared).toContain('const key = `about:${locale}`');
   expect(shared).toContain("fetchAboutMe({ locale, includeFallback: locale === 'ja' })");
   expect(shared).toMatch(

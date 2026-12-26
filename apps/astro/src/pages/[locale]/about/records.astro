@@ -1,0 +1,23 @@
+---
+import AboutRecords from '~/components/about/AboutRecords.astro';
+import { readAboutPage } from '~/graphql/about-reader';
+import { validateLocale } from '~/i18n/utils';
+
+export const prerender = false;
+export const partial = true;
+
+const { locale } = Astro.params;
+if (!validateLocale(locale)) return Astro.redirect('/404');
+
+const { headers } = Astro.response;
+headers.set('X-Robots-Tag', 'noindex');
+headers.set('Cache-Control', 'no-store');
+headers.set('CDN-Cache-Control', 'no-store');
+const { records, pending } = await readAboutPage(locale, 180);
+if (!records) {
+  Astro.response.status = pending ? 202 : 503;
+  headers.set('Retry-After', pending ? '1' : '3');
+}
+---
+
+{records && <AboutRecords locale={locale} records={records} />}

@@ -18,8 +18,11 @@
   "more": "More detail",
   "all-tags": "All tags",
   "current-stack": "Current stack",
+  "loading": "Loading experience and education…",
+  "loaded": "Experience, education and skills loaded.",
   "timeline-empty-title": "Timeline unavailable",
   "timeline-empty-description": "Couldn't load work experience. Try again in a minute.",
+  "reload-description": "Reload to see experience, education and skills.",
   "reload": "Reload",
   "source-partial-english": "Some entries are shown in English.",
   "source-english": "Experience and education entries are shown in English."

@@ -18,8 +18,11 @@
   "more": "詳しく見る",
   "all-tags": "すべてのタグ",
   "current-stack": "今のスタック",
+  "loading": "職歴と学歴を読み込んでいます…",
+  "loaded": "職歴、学歴、スキルを読み込みました。",
   "timeline-empty-title": "タイムラインは現在利用できません",
   "timeline-empty-description": "経歴を読み込めませんでした。少し時間をおいてから再読み込みしてください。",
+  "reload-description": "職歴、学歴、スキルを表示するには、再読み込みしてください。",
   "reload": "再読み込み",
   "source-partial-english": "一部の項目は英語の原文で表示しています。",
   "source-english": "経歴と学歴は英語の原文で表示しています。"
