@@ -4,7 +4,8 @@ import { Readable } from 'node:stream';
 const port = Number(process.env.PORT);
 const inner = port + 10000;
 process.env.PORT = String(inner);
-await import(new URL('./server.mjs', import.meta.url));
+const { serve } = await import(new URL('./server.mjs', import.meta.url));
+await serve({ warmup: false });
 
 createServer(async (asked, answer) => {
   const media = '/dev-media/';
