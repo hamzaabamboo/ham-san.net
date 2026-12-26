@@ -1,0 +1,571 @@
+@font-face {
+  font-family: Manrope;
+  src: url('../fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url('../fonts/manrope-latin-ext.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --bg: #131313;
+  --shade: 14 14 14;
+  --paper: #fff6e9;
+  --ink: #17130a;
+  --signal: #ffa047;
+  --danger: #ffb4ab;
+  --line: rgb(255 246 233 / 0.45);
+  --edge: clamp(1.25rem, 4vw, 4.5rem);
+  --column: 25rem;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--paper);
+  font: 500 1rem/1.5 Manrope, 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+.login-pf-page {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5.5rem var(--edge) 3rem;
+  isolation: isolate;
+}
+
+.login-pf-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(var(--shade) / 0.95) 30%, transparent 62%),
+    radial-gradient(ellipse 46% 70% at 74% 50%, rgb(var(--shade) / 0.35), rgb(var(--shade) / 0.9)),
+    url('../img/room-1680.jpg') 60% 50% / cover no-repeat;
+}
+
+#kc-header {
+  position: absolute;
+  top: 0;
+  left: var(--edge);
+}
+
+#kc-header a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.25rem;
+  color: inherit;
+  font-size: 1.4375rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+#kc-header a::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  background: url('../img/mark.svg');
+}
+
+.card-pf {
+  width: min(var(--column), 100%);
+  min-width: 0;
+}
+
+#kc-page-title {
+  margin: 0 0 1.75rem;
+  font-size: clamp(2.75rem, 5.2vw, 4.75rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.card-pf:not(:has(#kc-form-login)) #kc-page-title {
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  line-height: 1.05;
+}
+
+#kc-page-title p {
+  margin: 0;
+}
+
+p,
+ul,
+ol,
+h3,
+h4 {
+  margin: 0 0 1rem;
+}
+
+h3,
+h4 {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.card-pf a:not(.kc-social-item, .btn) {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 160 71 / 0.55);
+  text-decoration-thickness: 0.46em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.2em;
+}
+
+.card-pf a:not(.kc-social-item, .btn):hover {
+  text-decoration-color: var(--signal);
+}
+
+p:not(.instruction) > a:only-child,
+#reset-login,
+#kc-form-options span > a,
+#kc-form-options + div a,
+#try-another-way,
+#kc-registration a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.form-group {
+  margin-bottom: 1.1rem;
+}
+
+.form-group .form-group {
+  margin-bottom: 0;
+}
+
+label {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.required {
+  color: var(--signal);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='hidden']),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--paper);
+  border-radius: 0;
+  font: 500 1.0625rem Manrope, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 4rem var(--paper);
+}
+
+input[readonly] {
+  opacity: 0.7;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']):focus {
+  border-color: var(--signal);
+  outline: 2px solid var(--signal);
+  outline-offset: 0;
+}
+
+input[aria-invalid='true']:not(:focus) {
+  border-color: var(--danger);
+  outline: 1px solid var(--danger);
+}
+
+.pf-m-error {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.ham-password {
+  position: relative;
+  display: block;
+}
+
+.ham-password input:not([type='checkbox']) {
+  padding-right: 3.5rem;
+}
+
+.ham-password input::-ms-reveal {
+  display: none;
+}
+
+.ham-eye {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 52px;
+  padding: 0;
+  color: var(--ink);
+  background: url('../img/eye.svg') center / 22px no-repeat;
+  border: 0;
+  cursor: pointer;
+}
+
+.ham-eye[aria-pressed='true'] {
+  background-image: url('../img/eye-off.svg');
+}
+
+.ham-eye:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -6px;
+}
+
+.login-pf-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: -0.35rem 0 0.75rem;
+}
+
+.login-pf-settings > #kc-form-buttons {
+  flex: 1 0 100%;
+}
+
+.checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--paper) center / 16px no-repeat;
+  border: 0;
+  cursor: pointer;
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  background-color: var(--signal);
+  background-image: url('../img/tick.svg');
+}
+
+.pf-c-button,
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.4rem;
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  color: var(--paper);
+  background: rgb(var(--shade) / 0.6);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font: 700 1rem/1.25 Manrope, 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.pf-c-button.pf-m-primary,
+.card-pf .btn-primary {
+  color: var(--ink);
+  background: var(--signal);
+  border-color: var(--signal);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.pf-c-button + .pf-c-button {
+  margin-top: 0.75rem;
+}
+
+@media (hover: hover) {
+  .pf-c-button:hover {
+    border-color: var(--signal);
+  }
+
+  .pf-c-button.pf-m-primary:hover {
+    background: var(--paper);
+    border-color: var(--paper);
+  }
+}
+
+.pf-c-button:active {
+  translate: 0 1px;
+}
+
+.pf-c-button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+#kc-social-providers hr {
+  display: none;
+}
+
+#kc-social-providers h4 {
+  margin: 1.1rem 0 0.5rem;
+}
+
+.kc-social-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-social-item {
+  gap: 0.7rem;
+}
+
+.fa-google {
+  width: 20px;
+  height: 20px;
+  background: url('../img/google.svg') center / contain no-repeat;
+}
+
+[class*='alert-'] {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: rgb(var(--shade) / 0.7);
+  border-left: 4px solid var(--signal);
+  font-weight: 700;
+}
+
+.alert-error {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.pf-c-alert__icon {
+  display: none;
+}
+
+#kc-username {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+#kc-attempted-username {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+#instruction1:has(#loginRestartLink) {
+  line-height: 2.75;
+}
+
+#kc-webauthn-settings-form {
+  margin-top: 0.75rem;
+}
+
+#kc-info {
+  margin-top: 1.25rem;
+}
+
+#kc-totp-settings {
+  padding-left: 1.25rem;
+}
+
+#kc-totp-settings li::marker {
+  font-weight: 800;
+}
+
+#kc-totp-settings ul {
+  padding-left: 1.1rem;
+}
+
+#kc-totp-secret-qr-code {
+  display: block;
+  width: 13rem;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+#kc-totp-secret-key {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.select-auth-box-parent,
+.pf-c-tile {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: rgb(var(--shade) / 0.6);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.select-auth-box-parent:hover {
+  border-color: var(--signal);
+}
+
+#kc-form-webauthn .select-auth-box-parent {
+  pointer-events: none;
+}
+
+.select-auth-box-headline {
+  font-weight: 700;
+}
+
+.pf-c-tile__input {
+  position: absolute;
+  opacity: 0;
+}
+
+.pf-c-tile__input:checked + .pf-c-tile {
+  color: var(--ink);
+  background: var(--signal);
+  border-color: var(--signal);
+}
+
+.pf-c-tile__input:focus-visible + .pf-c-tile {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .login-pf-page {
+    align-items: start;
+    padding: clamp(4.75rem, 100svh - 40rem, 19rem) 1.25rem 1.75rem;
+  }
+
+  .login-pf-page:has(#kc-totp-settings, #kc-register-form [name='password-confirm']) {
+    padding-top: 5.5rem;
+  }
+
+  .login-pf-page::before {
+    position: absolute;
+    bottom: auto;
+    height: min(60svh, 34rem);
+    background:
+      linear-gradient(rgb(var(--shade) / 0.45), var(--bg) min(44svh, 26rem)),
+      url('../img/room-960.jpg') 60% 50% / cover no-repeat;
+  }
+
+  .card-pf {
+    width: min(30rem, 100%);
+    margin-inline: auto;
+  }
+
+  #kc-header {
+    left: 1.25rem;
+  }
+
+  #kc-header a {
+    min-height: 3.75rem;
+    width: 44px;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  #kc-header a::before {
+    flex: none;
+  }
+
+  #kc-page-title {
+    margin-bottom: 1rem;
+    font-size: 2.75rem;
+  }
+
+  .card-pf:not(:has(#kc-form-login)) #kc-page-title {
+    font-size: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-c-button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pf-c-button {
+    border: 1px solid ButtonText;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: auto;
+  }
+
+  .pf-c-tile__input {
+    position: static;
+    opacity: 1;
+  }
+
+  .ham-eye {
+    background-color: var(--paper);
+    forced-color-adjust: none;
+  }
+}
