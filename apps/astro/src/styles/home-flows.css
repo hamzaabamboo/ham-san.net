@@ -126,7 +126,7 @@
   }
 }
 
-:root:has(.room-tour[data-room-live][data-home-flow='hero']) .home-front {
+:root:has(.room-tour[data-room-live][data-room-revealed][data-home-flow='hero']) .home-front {
   position: fixed;
   z-index: 2;
   clip-path: inset(var(--bar) 0 -100vh);
