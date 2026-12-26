@@ -1,3 +1,4 @@
+import { withFreshLastGoodState, withinLastGood } from './cms-cache';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
@@ -52,6 +53,7 @@ export async function getEventernoteReport() {
   const now = Date.now();
   const expired =
     !cachedReport ||
+    toJstDateKey(now) !== toJstDateKey(cachedReport.fetchedAt) ||
     now - cachedReport.fetchedAt >=
       (cachedReport.report.attendanceIncomplete ? 60_000 : EVENTERNOTE_CACHE_TTL_MS);
 
@@ -67,14 +69,48 @@ export async function getEventernoteReport() {
   return pendingReport!;
 }
 
-async function loadEventernoteReport(now: number) {
-  const [profileHtml, eventsHtml] = await Promise.all([
-    fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL),
-    fetchEventernoteHtml(`${EVENTERNOTE_PROFILE_URL}/events?limit=10000`)
-  ]);
+const calendarKey = 'events:calendar';
+let nextCalendarAttempt = 0;
+const readCalendar = async () => {
+  const fetchedAt = Date.now();
+  if (fetchedAt < nextCalendarAttempt) throw new Error('Eventernote calendar unavailable');
+  try {
+    const html = await fetchEventernoteHtml(`${EVENTERNOTE_PROFILE_URL}/events?limit=10000`);
+    return { events: parseEventernoteEvents(html), fetchedAt };
+  } catch (error) {
+    nextCalendarAttempt = Date.now() + 5 * 60_000;
+    throw error;
+  }
+};
 
-  const profile = parseEventernoteProfile(profileHtml);
-  const events = parseEventernoteEvents(eventsHtml);
+const calendar = () => {
+  const now = Date.now();
+  const today = Date.parse(`${toJstDateKey(now)}T00:00:00+09:00`);
+  return withFreshLastGoodState(calendarKey, readCalendar, now - today + 1);
+};
+
+let previous:
+  | { events: EventernoteEvent[]; today: string; summary: ReturnType<typeof summarize> }
+  | undefined;
+
+export async function getEventernoteSummary() {
+  const { events } = await withinLastGood(
+    calendarKey,
+    calendar().then(({ value }) => value),
+    13000
+  );
+  const today = toJstDateKey(Date.now());
+  if (previous?.events !== events || previous.today !== today) {
+    previous = { events, today, summary: summarize(events, today) };
+  }
+  return previous.summary;
+}
+
+async function loadEventernoteReport(now: number) {
+  const history = await calendar();
+  if (history.fromCache) throw new Error('Eventernote calendar unavailable');
+  const profile = parseEventernoteProfile(await fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL));
+  const { events, fetchedAt } = history.value;
   const favoriteArtistEvents = await fetchFavoriteArtistEvents(profile.favoriteArtists);
   const hydratedProfile = {
     ...profile,
@@ -85,12 +121,41 @@ async function loadEventernoteReport(now: number) {
   };
   const report = buildEventernoteReport(hydratedProfile, events, now);
 
+  report.fetchedAt = new Date(fetchedAt).toISOString();
   cachedReport = {
     report,
-    fetchedAt: now
+    fetchedAt: report.attendanceIncomplete ? now : fetchedAt
   };
 
   return report;
+}
+
+function summarize(events: EventernoteEvent[], today: string) {
+  const sorted = [...events].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+  const attendedEvents = sorted.filter((event) => event.dateKey <= today);
+  const nextEvents = [...events]
+    .filter((event) => event.dateKey >= today)
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  const rankedArtists = rankItems(attendedEvents.flatMap((event) => event.artists));
+  const rankedVenues = rankItems(attendedEvents.map((event) => event.venue).filter(Boolean));
+  const topArtists = rankedArtists.slice(0, 50);
+  const multiEventDayStats = calculateMultiEventDayStats(attendedEvents);
+  return {
+    events: sorted,
+    attendedEvents,
+    nextEvents,
+    topArtists,
+    rankedArtists,
+    rankedVenues,
+    uniqueVenues: rankedVenues.length,
+    dateWindows: rankDateWindows(attendedEvents, today),
+    totalEvents: attendedEvents.length,
+    multiEventDayStats,
+    maxEventsInDay: multiEventDayStats.maxEventsInDayDate
+      ? { name: multiEventDayStats.maxEventsInDayDate, count: multiEventDayStats.maxEventsInDay }
+      : undefined,
+    streaks: calculateStreaks(attendedEvents, today)
+  };
 }
 
 export function buildEventernoteReport(
@@ -101,15 +166,9 @@ export function buildEventernoteReport(
   attendanceWindowStart?: string
 ): EventernoteReport {
   const today = toJstDateKey(now);
-  const sorted = [...events].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
-  const attendedEvents = sorted.filter((event) => event.dateKey <= today);
-  const nextEvents = [...events]
-    .filter((event) => event.dateKey >= today)
-    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  const { rankedArtists, rankedVenues, ...summary } = summarize(events, today);
+  const { attendedEvents, multiEventDayStats } = summary;
   const recentEvents = attendedEvents.slice(0, 8);
-  const rankedArtists = rankItems(attendedEvents.flatMap((event) => event.artists));
-  const rankedVenues = rankItems(attendedEvents.map((event) => event.venue).filter(Boolean));
-  const topArtists = rankedArtists.slice(0, 50);
   const topVenues = rankedVenues.slice(0, 50);
   const monthlyBreakdown = rankMonths(attendedEvents);
   const yearlyBreakdown = rankYears(attendedEvents);
@@ -134,26 +193,18 @@ export function buildEventernoteReport(
       ).length
     : 0;
   const weekendStats = calculateWeekendStats(attendedEvents);
-  const multiEventDayStats = calculateMultiEventDayStats(attendedEvents);
-  const streaks = calculateStreaks(attendedEvents, today);
 
   return {
     profile,
-    events: sorted,
-    attendedEvents,
-    nextEvents,
+    ...summary,
     recentEvents,
-    topArtists,
     topVenues,
     monthlyBreakdown,
     yearlyBreakdown,
     weekdayBreakdown,
     monthOfYearBreakdown,
-    dateWindows: rankDateWindows(attendedEvents, today),
     dailyActivity,
     cumulativeFavoriteArtists,
-    totalEvents: attendedEvents.length,
-    uniqueVenues: rankedVenues.length,
     uniqueArtists: rankedArtists.length,
     totalArtistAppearances: attendedEvents.reduce((sum, event) => sum + event.artists.length, 0),
     activeDays: dateCounts.length,
@@ -167,15 +218,10 @@ export function buildEventernoteReport(
       ? (eventsWithoutFavorites / attendedEvents.length) * 100
       : 0,
     multiEventDays: dateCounts.filter((item) => item.count > 1).length,
-    maxEventsInDay: multiEventDayStats.maxEventsInDayDate
-      ? { name: multiEventDayStats.maxEventsInDayDate, count: multiEventDayStats.maxEventsInDay }
-      : undefined,
     maxVenuesInDay: multiEventDayStats.maxVenuesInDayDate
       ? { name: multiEventDayStats.maxVenuesInDayDate, count: multiEventDayStats.maxVenuesInDay }
       : undefined,
     weekendStats,
-    multiEventDayStats,
-    streaks,
     favoriteArtistAttendance: calculateFavoriteArtistAttendance(
       profile,
       attendedEvents,

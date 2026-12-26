@@ -1,8 +1,8 @@
 import { graphQLSdk } from '~/graphql';
 import type { ProjectPreviewFragment } from '~/graphql/generated/client';
 import type { Languages } from '~/i18n/ui';
-import { withFreshLastGoodState, withLastGoodState, within, withinLastGood } from './cms-cache';
-import { getEventernoteReport } from './eventernote-report';
+import { withFreshLastGoodState, within, withinLastGood } from './cms-cache';
+import { getEventernoteSummary } from './eventernote-report';
 import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { outlineClient } from './outline-api';
@@ -31,11 +31,7 @@ export const loadHome = async (locale: Languages) => {
   const cmsLocale = locale === 'ja' ? 'ja' : 'en';
   const [catalog, report, career, notes, projects, now] = await Promise.all([
     within(getPhotoCatalog(), 700).catch(() => null),
-    withinLastGood(
-      'home:events',
-      withLastGoodState('home:events', () => getEventernoteReport()).then(({ value }) => value),
-      700
-    ).catch(() => null),
+    within(getEventernoteSummary(), 700).catch(() => null),
     fresh(
       `home:about:${cmsLocale}`,
       () => graphQLSdk.fetchAboutMe({ locale: cmsLocale, includeFallback: cmsLocale === 'ja' }),
@@ -55,7 +51,7 @@ export const loadHome = async (locale: Languages) => {
           .filter((project): project is ProjectPreviewFragment => !!project)
       )
       .catch(() => null),
-    within(readNow(locale), 900).catch(() => null)
+    readNow(locale).catch(() => null)
   ]);
   return { catalog, report, career, notes, projects, now };
 };

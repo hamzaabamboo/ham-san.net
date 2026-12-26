@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { currentNow } from '~/utils/listen-time';
 import type { NowTile, RoomNow } from '~/utils/live-stats';
 import {
   sky,
@@ -107,7 +108,8 @@ export const laptopScreen = (
   locale: string,
   small: boolean,
   signal: AbortSignal,
-  changed: () => void
+  changed: () => void,
+  latest?: () => Promise<RoomNow | undefined>
 ) => {
   const number = new Intl.NumberFormat(locale);
   const map = sheet(W, H, () => {});
@@ -133,9 +135,10 @@ export const laptopScreen = (
     return bar;
   });
 
-  let now = first;
+  let now = currentNow(first);
   let cover: ImageBitmap | undefined;
   let coverOf = '';
+  let artwork = 0;
   let spots: Spot[] = [];
   let counted = 0;
   let waited = 0;
@@ -197,28 +200,54 @@ export const laptopScreen = (
     const src = now.music?.cover ?? '';
     if (src === coverOf) return;
     coverOf = src;
-    const picture = src ? await fetchPicture(src, signal).catch(() => undefined) : undefined;
-    if (coverOf !== src || signal.aborted) return picture?.close();
+    const version = ++artwork;
     cover?.close();
+    cover = undefined;
+    if (!src) return;
+    const picture = await fetchPicture(src, signal).catch(() => undefined);
+    if (!picture) return;
+    if (version !== artwork || signal.aborted) return picture.close();
     cover = picture;
     paint();
   };
-  paint();
+  let nextRead = 0;
+  const display = (next: RoomNow) => {
+    if (JSON.stringify(next) === JSON.stringify(now)) return;
+    now = next;
+    mesh.visible = !!now.tiles.length || !!now.music;
+    void readCover();
+    paint();
+  };
+  const schedule = () => {
+    const at = performance.now();
+    nextRead = at + (now.pending ? 3000 : 30000);
+  };
+  const refresh = async (read: () => Promise<RoomNow | undefined>) => {
+    nextRead = Infinity;
+    const value = await read().catch(() => undefined);
+    if (signal.aborted) return;
+    if (value) display(currentNow(value));
+    schedule();
+  };
+  mesh.visible = !!now.tiles.length || !!now.music;
+  schedule();
   void readCover();
+  paint();
   signal.addEventListener('abort', () => cover?.close());
 
   return {
     mesh,
     get empty() {
-      return !now.tiles.length && !now.music;
-    },
-    refresh(next: RoomNow) {
-      if (JSON.stringify(next) === JSON.stringify(now)) return;
-      now = next;
-      paint();
-      void readCover();
+      return !first.tiles.length && !first.music;
     },
     update(near: boolean, seen: boolean, delta: number, reduced: boolean) {
+      const at = performance.now();
+      const current = currentNow(now);
+      if (current !== now) {
+        display(current);
+        if (nextRead !== Infinity) nextRead = at;
+      }
+      if (near && latest && at >= nextRead) void refresh(latest);
       let moved = false;
       if (counted < 1 && (seen || reduced)) {
         counted = reduced ? 1 : Math.min(1, counted + delta / countTime);

@@ -4,17 +4,14 @@ import { useTranslations } from '~/i18n/utils';
 
 interface Props {
   locale: Languages;
+  message?: string;
 }
 
 const t = useTranslations(Astro.props.locale);
+const unavailable = Astro.props.message ?? t('home.section-unavailable');
 ---
 
-<p
-  class="home-chapter-note home-waiting"
-  role="status"
-  data-home-waiting
-  data-failed={t('home.section-unavailable')}
->
+<p class="home-chapter-note home-waiting" role="status" data-home-waiting data-failed={unavailable}>
   {t('common.find-loading')}
 </p>
 <noscript>
@@ -23,5 +20,5 @@ const t = useTranslations(Astro.props.locale);
       display: none;
     }
   </style>
-  <p class="home-chapter-note">{t('home.section-unavailable')}</p>
+  <p class="home-chapter-note">{unavailable}</p>
 </noscript>

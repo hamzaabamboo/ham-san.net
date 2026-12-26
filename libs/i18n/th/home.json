@@ -42,6 +42,7 @@
   "open-ticket": "เปิดใน Eventernote",
   "tour-stops": "จุดต่าง ๆ ในห้อง",
   "now-heading": "ตอนนี้",
+  "now-unavailable": "ตอนนี้โหลดสถิติกิจกรรมไม่ได้",
   "now-typing": "พิมพ์เร็วที่สุด",
   "now-typing-more": "ชนะแข่งพิมพ์ {count} ครั้ง",
   "now-coding": "เวลาเขียนโค้ดที่บันทึกไว้",

@@ -19,7 +19,7 @@ The stops, their length and their camera views are `heroes` in `room-flows.ts`; 
 | Notes | a row of the bookshelf (`things/note-shelf.ts`) | every note and job as a book with its title on the spine |
 | Events | the penlights and an LED board (`things/show-lights.ts`) | the lights go down and the years pass, one penlight per month |
 | Photography | the album on the floor (`things/photo-album.ts`) | recent photo posts, one post per spread; the pages turn by themselves |
-| Projects | the monitor (`things/project-screen.ts`) and the laptop | every project, live numbers and the song playing now |
+| Projects | the monitor (`things/project-screen.ts`) and the laptop | every project, live numbers and music when available |
 | End | the whole room again, fitted between header and footer | "Enter the room", contact |
 
 ## Life in the room
@@ -82,7 +82,8 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 
 ## Data and caching
 
-- The laptop's numbers come from `src/utils/live-stats.ts`: Monkeytype and TypeRacer, Ham's Wakapi server, the public GitHub contributions page, Eventernote, and Last.fm. Each source is kept in memory for its own time and fails on its own: a missing one leaves no square. The room asks again every 30 s while the visitor is at the laptop.
+- The laptop draws the numbers that arrive within 700 ms from Monkeytype, TypeRacer, Ham's Wakapi server, GitHub and Eventernote. Missing sources leave no square. A partial response or a live playing claim is never cached by the room feed. The laptop checks again after 3 s while a source is pending and every 30 s once complete, only while nearby. The laptop uses the remaining time from the server, including time spent loading the room. After 45 s the song is labeled as last played until confirmed.
+- The laptop, tickets and HTML use one calendar per day. Only the Events report needs the profile and individual artist histories. The homepage uses the saved events while it refreshes the calendar at midnight, recounting with today's date in Tokyo.
 - Music comes from ListenBrainz when `LISTENBRAINZ_USER` names an account on the server (free, no key; it reads Spotify once the account is connected to it). Otherwise it comes from Last.fm with `LASTFM_API_KEY`, which since 2026-12-01 answers only for accounts with Last.fm Pro. With neither, the laptop shows only the numbers. Locally both live in `apps/astro/.env`.
 - Projects, experience and profile come from Strapi, notes from Outline, events from Eventernote, photos from the photo catalog. Every source is answered from memory and refreshed behind the page.
 - A section without data keeps its place and links to its page. It never shows a placeholder as content.

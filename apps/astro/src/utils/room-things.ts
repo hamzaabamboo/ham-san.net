@@ -1,8 +1,8 @@
 import { resolveMedia } from 'utils/media';
 import { graphQLSdk, readProjects as readCatalog } from '~/graphql';
 import type { Languages } from '~/i18n/ui';
-import { withLastGoodState, withQuickLastGood } from './cms-cache';
-import { getEventernoteReport } from './eventernote-report';
+import { withQuickLastGood } from './cms-cache';
+import { getEventernoteSummary } from './eventernote-report';
 import { makeExcerpt } from './excerpt';
 import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
@@ -77,7 +77,7 @@ const readPhotos = async (locale: Languages) => {
 };
 
 const readEvents = async (): Promise<RoomEvents> => {
-  const { value } = await withLastGoodState('home:events', () => getEventernoteReport());
+  const value = await getEventernoteSummary();
   const ticket = ({
     dateKey,
     title,

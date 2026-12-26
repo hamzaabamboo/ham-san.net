@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
+import { currentNow, playingFor, playingWindow, receivedNow } from '../src/utils/listen-time';
 import { brainzListen, lastfmListen } from '../src/utils/listens';
 import { contributionsIn, hoursIn, readFigure } from '../src/utils/live-stats';
 
@@ -84,6 +85,68 @@ describe('live stats read other sites defensively', () => {
 });
 
 describe('readFigure', () => {
+  test('counts loading and assembly time against the same playing window', () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(1000);
+    try {
+      const until = Date.now() + playingWindow;
+      clock.mockReturnValue(30000);
+      expect(playingFor(until)).toBe(16000);
+      clock.mockReturnValue(46000);
+      expect(playingFor(until)).toBe(0);
+      expect(playingFor()).toBe(0);
+      expect(playingFor(Date.now() + 60000)).toBe(playingWindow);
+      expect(playingFor(NaN)).toBe(0);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  test('uses server time across clock differences and keeps the last song on expiry', () => {
+    const clock = spyOn(Date, 'now');
+    try {
+      const music = {
+        playing: true,
+        playingUntil: 46000,
+        sentAt: 31000,
+        played: 'Last played',
+        state: 'Playing',
+        track: 'Song',
+        artist: 'Artist',
+        href: 'https://example.com'
+      };
+      for (const requestedAt of [1000, 90000]) {
+        const received = receivedNow({ tiles: [], music }, requestedAt);
+        clock.mockReturnValue(requestedAt + 2000);
+        expect(playingFor(received.music?.playingUntil)).toBe(13000);
+        expect(currentNow(received)).toBe(received);
+        clock.mockReturnValue(requestedAt + 15000);
+        const expired = currentNow(received);
+        expect(expired.pending).toBe(true);
+        expect(expired.music).toMatchObject({
+          playing: false,
+          state: music.played,
+          track: music.track
+        });
+        expect(currentNow(expired)).toBe(expired);
+      }
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  test('does not replay expired listening status after a failed refresh', async () => {
+    const track = { playing: true };
+    const down = () => Promise.reject(new Error('down'));
+    expect(await readFigure('music', async () => track, 0)).toEqual(track);
+    expect(await readFigure('music', down, 0)).toBeUndefined();
+    expect(await readFigure('music', down, 0)).toBeUndefined();
+  });
+
+  test('can still display a saved total while refreshing it', async () => {
+    expect(await readFigure('past-total', async () => 17, 0)).toBe(17);
+    expect(await readFigure('past-total', () => Promise.reject(new Error('down')), 0)).toBe(17);
+  });
+
   test('leaves a source alone for a while after it failed', async () => {
     let asked = 0;
     const read = () => {

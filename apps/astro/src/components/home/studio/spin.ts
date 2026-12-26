@@ -24,7 +24,6 @@ import type { RoomFeed, RoomPart } from '../room-feed';
 type Hit = { cursor: boolean; over?: number; thumb?: number; press?: () => void };
 
 const linger = 2.6;
-const latestEvery = 30;
 const shadeEvery = 0.03;
 const middle = new THREE.Vector3(0.75, 0.9, 0);
 export const spin = (site: SpinSite) => {
@@ -50,8 +49,6 @@ export const spin = (site: SpinSite) => {
   let shelf: NoteShelf | undefined;
   let laptop: LaptopScreen | undefined;
   let labels: HobbyLabels | undefined;
-  let latest: RoomFeed['latest'] | undefined;
-  let sinceLatest = 0;
   let mouse = false;
   let riffled = false;
   let over = -1;
@@ -269,12 +266,11 @@ export const spin = (site: SpinSite) => {
         await pause();
       }),
       inTurn(feed.now, async (now) => {
-        const made = laptopScreen(now, locale, mobile, signal, redraw);
+        const made = laptopScreen(now, locale, mobile, signal, redraw, feed.latest);
         const lid = room.getObjectByName('Laptop lid');
         if (!lid || made.empty) return;
         await place(made.mesh, lid);
         laptop = made;
-        latest = feed.latest;
       }),
       inTurn(feed.shelf, async ({ notes, jobs }) => {
         if (!notes.length) return;
@@ -460,13 +456,6 @@ export const spin = (site: SpinSite) => {
         (home ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45) : scene === 'projects');
       if (laptop?.update(atLaptop, atLaptop || (anywhere && !playing), delta, reduced))
         moving = true;
-      if (atLaptop && latest) {
-        sinceLatest += delta;
-        if (sinceLatest > latestEvery) {
-          sinceLatest = 0;
-          void latest().then((now) => now && laptop?.refresh(now));
-        }
-      }
       const rippling = outside && cornered && scene === 'notes' && !reduced;
       const reading = rippling ? clamp((clock % 8) / 2.8, 0, 1) : 0;
       const open = home ? clamp((place - stopOf.notes + 0.6) / 0.9, 0, 1) : reading;

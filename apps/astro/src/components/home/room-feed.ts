@@ -1,3 +1,4 @@
+import { receivedNow } from '~/utils/listen-time';
 import type { RoomNow } from '~/utils/live-stats';
 import type { RoomEvents, RoomPhoto, RoomProject, RoomShelf } from '~/utils/room-things';
 import type { Target } from './studio/turn';
@@ -73,11 +74,23 @@ export const roomPart = <T>(read: () => Promise<T | undefined>) => {
 export type RoomPart<T> = ReturnType<typeof roomPart<T>>;
 
 export const roomFeed = (locale: string, signal: AbortSignal) => {
-  const load = async <K extends keyof Parts>(name: K, tries = 3): Promise<Parts[K] | undefined> => {
+  const load = async <K extends keyof Parts>(
+    name: K,
+    tries = 3,
+    prepare?: (value: Parts[K], requestedAt: number) => Parts[K]
+  ): Promise<Parts[K] | undefined> => {
     for (let i = 0; i < tries && !signal.aborted; i++) {
       try {
-        const response = await fetch(`/${locale}/room-things/${name}.json`, { signal });
-        if (response.ok) return await response.json();
+        const deadline =
+          name === 'now' && 'any' in AbortSignal
+            ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
+            : signal;
+        const requestedAt = Date.now();
+        const response = await fetch(`/${locale}/room-things/${name}.json`, { signal: deadline });
+        if (response.ok) {
+          const value: Parts[K] = await response.json();
+          return prepare ? prepare(value, requestedAt) : value;
+        }
       } catch {
         if (signal.aborted) return;
       }
@@ -90,12 +103,12 @@ export const roomFeed = (locale: string, signal: AbortSignal) => {
     photos: roomPart(() => load('photos')),
     events: roomPart(() => load('events')),
     shelf: roomPart(() => load('shelf')),
-    now: roomPart(() => load('now'))
+    now: roomPart(() => load('now', 3, receivedNow))
   };
   return {
     ...parts,
     soft: soft.asked,
-    latest: () => load('now', 1),
+    latest: () => load('now', 1, receivedNow),
     visit(view?: Target) {
       if (!view?.live || (view.model !== 'heroScreen' && view.model !== 'heroContact')) soft.ask();
       for (const name of visibleParts(view)) parts[name].ask();

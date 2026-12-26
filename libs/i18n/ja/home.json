@@ -42,6 +42,7 @@
   "open-ticket": "Eventernoteで見る",
   "tour-stops": "部屋の見どころ",
   "now-heading": "いま",
+  "now-unavailable": "活動記録を読み込めませんでした。",
   "now-typing": "タイピングの自己ベスト",
   "now-typing-more": "タイピング対戦で{count}勝",
   "now-coding": "記録したコーディング",

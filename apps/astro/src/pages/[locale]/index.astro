@@ -26,7 +26,8 @@ const [data, status] = await Promise.all([
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 500))
   ]).catch(() => null)
 ]);
-const complete = !!status && Object.values(data).every((part) => part !== null);
+const complete =
+  !!status && !data.now?.pending && Object.values(data).every((part) => part !== null);
 Astro.response.headers.set(
   'CDN-Cache-Control',
   complete ? 'public, max-age=60, must-revalidate' : 'no-store'
@@ -55,7 +56,21 @@ Astro.response.headers.set(
 </MainLayout>
 
 <script>
-  const mountHomePhotos = () => {
+  import { playingFor } from '~/utils/listen-time';
+
+  const mountHomeMedia = () => {
+    const song = document.querySelector<HTMLElement>('.home-now-state[data-playing]');
+    if (song) {
+      const remaining = playingFor(Number(song.dataset.playingUntil));
+      if (remaining) {
+        const last = song.textContent;
+        song.textContent = song.dataset.playing!;
+        delete song.dataset.playing;
+        setTimeout(() => {
+          song.textContent = last;
+        }, remaining);
+      }
+    }
     document.querySelectorAll<HTMLImageElement>('[data-kameko-image]').forEach((image) => {
       if (image.dataset.homePhotoBound) return;
       image.dataset.homePhotoBound = 'true';
@@ -75,11 +90,17 @@ Astro.response.headers.set(
       const key = section.getAttribute('aria-labelledby');
       const fresh = next.querySelector(`[aria-labelledby="${key}"]`);
       const panel = fresh?.querySelector('.home-panel');
-      if (!fresh || fresh.hasAttribute('data-home-degraded') || !panel) return;
+      if (!fresh || !panel) return;
+      const pending = fresh.hasAttribute('data-home-degraded');
+      if (
+        pending &&
+        (!section.querySelector('[data-home-waiting]') || !panel.querySelector('.home-now-tiles'))
+      )
+        return;
       section.querySelector('.home-panel')?.replaceWith(document.importNode(panel, true));
-      section.removeAttribute('data-home-degraded');
+      section.toggleAttribute('data-home-degraded', pending);
     });
-    mountHomePhotos();
+    mountHomeMedia();
   };
 
   const refreshDegraded = async (signal: AbortSignal, path: string) => {
@@ -103,8 +124,8 @@ Astro.response.headers.set(
     });
   };
 
-  mountHomePhotos();
-  document.addEventListener('astro:page-load', mountHomePhotos);
+  mountHomeMedia();
+  document.addEventListener('astro:page-load', mountHomeMedia);
   document.addEventListener('astro:page-load', () => {
     refresh?.abort();
     refresh = new AbortController();

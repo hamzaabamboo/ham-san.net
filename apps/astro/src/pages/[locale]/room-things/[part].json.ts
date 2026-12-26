@@ -10,7 +10,7 @@ const unavailable = () =>
 
 const kept = {
   usual: ['public, max-age=60', 'public, max-age=300, stale-while-revalidate=86400'],
-  now: ['public, max-age=20', 'public, max-age=20, stale-while-revalidate=120']
+  now: ['public, max-age=20', 'public, max-age=20, must-revalidate']
 };
 
 export const prerender = false;
@@ -25,8 +25,11 @@ export const GET: APIRoute = async ({ params }) => {
   if (!result) return unavailable();
   const projects = 'projects' in result;
   const value = projects ? result.projects : result;
-  const [browser, edge] =
-    projects && result.stale ? ['no-store', 'no-store'] : kept[part === 'now' ? 'now' : 'usual'];
+  const temporary =
+    (projects && result.stale) || ('tiles' in result && (result.pending || result.music?.playing));
+  const [browser, edge] = temporary
+    ? ['no-store', 'no-store']
+    : kept[part === 'now' ? 'now' : 'usual'];
   return new Response(JSON.stringify(value), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',

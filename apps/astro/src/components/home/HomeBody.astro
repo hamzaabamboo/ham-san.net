@@ -140,7 +140,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
 <section
   class="home-chapter home-now"
   data-tour-place={homeStops['home-now']}
-  data-home-degraded={data.now ? undefined : ''}
+  data-home-degraded={data.now && !data.now.pending ? undefined : ''}
   aria-labelledby="home-now"
 >
   <div class="home-panel home-panel-wide">
@@ -154,7 +154,13 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
                 {data.now.music.cover && (
                   <img src={data.now.music.cover} alt="" width="300" height="300" loading="lazy" />
                 )}
-                <span class="home-now-state">{data.now.music.state}</span>
+                <span
+                  class="home-now-state"
+                  data-playing={data.now.music.playing ? data.now.music.state : undefined}
+                  data-playing-until={data.now.music.playingUntil}
+                >
+                  {t('home.now-played')}
+                </span>
                 <strong>{data.now.music.track}</strong>
                 <span>{data.now.music.artist}</span>
                 {data.now.music.total && <span>{data.now.music.total}</span>}
@@ -179,7 +185,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
           ))}
         </ul>
       ) : (
-        <HomeWaiting locale={locale} />
+        <HomeWaiting locale={locale} message={t('home.now-unavailable')} />
       )
     }
   </div>

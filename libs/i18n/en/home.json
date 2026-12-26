@@ -42,6 +42,7 @@
   "open-ticket": "Open on Eventernote",
   "tour-stops": "Around the room",
   "now-heading": "Right now",
+  "now-unavailable": "Activity stats are temporarily unavailable.",
   "now-typing": "fastest I've typed",
   "now-typing-more": "{count} typing races won",
   "now-coding": "of coding tracked",

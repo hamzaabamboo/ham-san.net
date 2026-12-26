@@ -3,6 +3,7 @@ import {
   buildEventernoteReport,
   fetchFavoriteArtistEvents,
   getEventernoteReport,
+  getEventernoteSummary,
   parseEventDates,
   parseEventernoteEvents,
   parseEventernoteProfile
@@ -67,16 +68,45 @@ const eventsHtml = `
 `;
 
 describe('eventernote report', () => {
-  test('shares an in-flight report refresh across concurrent requests', async () => {
+  test('shares the calendar and recounts at midnight in Tokyo even during an outage', async () => {
+    const midnight = Date.parse('2027-01-01T00:00:00+09:00');
+    const clock = spyOn(Date, 'now').mockReturnValue(midnight - 1);
     const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
       const body = url.endsWith('/users/HamP_punipuni') ? profileHtml : eventsHtml;
       return new Response(body, { status: 200 });
     });
     try {
-      await Promise.all([getEventernoteReport(), getEventernoteReport()]);
+      const [first, second] = await Promise.all([getEventernoteSummary(), getEventernoteSummary()]);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(String(fetchSpy.mock.calls[0][0])).toEndWith('/events?limit=10000');
+      expect(first).toBe(second);
+      const [report] = await Promise.all([getEventernoteReport(), getEventernoteReport()]);
       expect(fetchSpy).toHaveBeenCalledTimes(4);
+      expect(first.attendedEvents).toEqual(report.attendedEvents);
+      expect(first.nextEvents).toEqual(report.nextEvents);
+      expect(first.dateWindows).toEqual(report.dateWindows);
+      expect(first.topArtists).toEqual(report.topArtists);
+      expect(first.maxEventsInDay).toEqual(report.maxEventsInDay);
+      expect(first.streaks).toEqual(report.streaks);
+      const thisYear = (summary: typeof first) =>
+        summary.dateWindows.find(({ label }) => label === 'this-year')?.count;
+      expect(thisYear(first)).toBe(2);
+      clock.mockReturnValue(midnight);
+      const stalled = Promise.withResolvers<Response>();
+      fetchSpy.mockReturnValueOnce(stalled.promise);
+      const counted = await getEventernoteSummary();
+      expect(thisYear(counted)).toBe(0);
+      stalled.reject(new Error('down'));
+      expect((await getEventernoteSummary()).attendedEvents).toEqual(first.attendedEvents);
+      await getEventernoteReport();
+      await Bun.sleep(0);
+      expect(fetchSpy).toHaveBeenCalledTimes(5);
+      clock.mockReturnValue(midnight + 300000);
+      expect(thisYear(await getEventernoteSummary())).toBe(0);
+      expect(fetchSpy).toHaveBeenCalledTimes(6);
     } finally {
+      clock.mockRestore();
       fetchSpy.mockRestore();
     }
   });
