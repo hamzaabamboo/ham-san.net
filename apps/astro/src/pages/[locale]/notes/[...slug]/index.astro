@@ -93,7 +93,7 @@ const content = bannerRaw
 
 const isChildDocument = maybeDocSegment === 'doc' && !!maybeDocId;
 const parentId = isChildDocument ? note?.parentDocumentId : undefined;
-const siblingsParentId = isChildDocument ? parentId : note?.id;
+const siblingsParentId = (isChildDocument ? parentId : note?.id) ?? undefined;
 const collectionId = note?.collectionId;
 const CONTENTS_MIN_ENTRIES = 3;
 const headings = readHeadings(content);
