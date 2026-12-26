@@ -1,4 +1,4 @@
-import { withFreshLastGoodState, withinLastGood } from './cms-cache';
+import { recentEntry, withFreshLastGoodState, within, withinLastGood } from './cms-cache';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
@@ -44,6 +44,7 @@ const tomorrow = (time: number) => startOfDay(time) + 86_400_000;
 const retryDelay = 60_000;
 
 let cachedReport: EventernoteReport | undefined;
+let initialReport: EventernoteReport | undefined;
 let pendingReport: Promise<EventernoteReport> | undefined;
 let nextReportAttempt = 0;
 
@@ -61,6 +62,7 @@ export async function getEventernoteReport() {
       })
       .finally(() => {
         pendingReport = undefined;
+        initialReport = undefined;
       });
   }
   if (cachedReport) {
@@ -108,11 +110,34 @@ export async function getEventernoteSummary() {
     calendar().then(({ value }) => value),
     13000
   );
+  return calendarSummary(events);
+}
+
+function calendarSummary(events: EventernoteEvent[]) {
   const today = toJstDateKey(Date.now());
   if (previous?.events !== events || previous.today !== today) {
     previous = { events, today, summary: summarize(events, today) };
   }
   return previous.summary;
+}
+
+export async function getEventernotePage() {
+  if (cachedReport) return { history: await getEventernoteReport(), pending: false };
+  if (!pendingReport) {
+    const request = getEventernoteReport().catch(() => undefined);
+    const history = await within(request, 550).catch(() => undefined);
+    if (history) return { history, pending: false };
+  }
+  if (initialReport) return { history: initialReport, pending: true };
+  const now = Date.now();
+  const saved = recentEntry<Awaited<ReturnType<typeof readCalendar>>>(
+    calendarKey,
+    now - startOfDay(now) + 1
+  );
+  return {
+    summary: saved && calendarSummary(saved.value.events),
+    pending: Boolean(pendingReport)
+  };
 }
 
 async function readProfile(saved?: EventernoteProfile) {
@@ -137,6 +162,10 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
     saved && Date.parse(saved.fetchedAt) === fetchedAt ? saved.profile : undefined
   );
   const missing = profile.favoriteArtists.filter((artist) => !artist.eventDates);
+  if (!saved && missing.length) {
+    initialReport = buildEventernoteReport(profile, events);
+    initialReport.fetchedAt = new Date(fetchedAt).toISOString();
+  }
   const favoriteArtistEvents = await fetchFavoriteArtistEvents(missing);
   const hydratedProfile = {
     ...profile,
@@ -174,6 +203,7 @@ function summarize(events: EventernoteEvent[], today: string) {
     uniqueVenues: rankedVenues.length,
     dateWindows: rankDateWindows(attendedEvents, today),
     totalEvents: attendedEvents.length,
+    dateRange: buildDateRange(attendedEvents),
     multiEventDayStats,
     maxEventsInDay: multiEventDayStats.maxEventsInDayDate
       ? { name: multiEventDayStats.maxEventsInDayDate, count: multiEventDayStats.maxEventsInDay }
@@ -202,7 +232,6 @@ export function buildEventernoteReport(
     rankItems(attendedEvents.map((event) => monthName(event.dateKey)))
   );
   const dateCounts = rankItems(attendedEvents.map((event) => event.dateKey));
-  const dateRange = buildDateRange(attendedEvents);
   const totalDaysInRange = countDaysInRange(attendedEvents);
   const dailyActivity = rankDailyActivity(attendedEvents);
   const favoriteArtists = profile.favoriteArtists.length
@@ -258,7 +287,6 @@ export function buildEventernoteReport(
     weekdayEvents: attendedEvents.length - weekendEvents,
     busiestMonth: [...monthlyBreakdown].sort((a, b) => b.count - a.count)[0],
     favoriteDay: [...weekdayBreakdown].sort((a, b) => b.count - a.count)[0],
-    dateRange,
     countedAt: now,
     fetchedAt: new Date(now).toISOString(),
     cached: false

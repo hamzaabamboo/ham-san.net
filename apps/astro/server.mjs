@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 const port = process.env.PORT ?? 4321;
 process.env.HOST ??= '0.0.0.0';
 await import('./dist/server/entry.mjs');
@@ -36,6 +38,32 @@ const load = async (path) => {
   }
 };
 
+const reportStatus = async (path, deadline) => {
+  try {
+    const response = await fetch(origin + path + '/report', {
+      headers: { 'User-Agent': 'HamSanNet/warmup', 'X-Event-Report': 'attendance' },
+      signal: AbortSignal.any([deadline, AbortSignal.timeout(3000)]),
+      redirect: 'manual'
+    });
+    await response.body?.cancel();
+    return response.status;
+  } catch {
+    return 503;
+  }
+};
+
+const waitForAttendance = async (path) => {
+  const deadline = AbortSignal.timeout(55_000);
+  let failures = 0;
+  for (const ms of [1000, 2000, 4000, 8000, 12000, 12000, 12000]) {
+    const status = await reportStatus(path, deadline);
+    if (status === 202) failures = 0;
+    else if (status < 500 || ++failures >= 2) return;
+    await delay(ms, undefined, { signal: deadline }).catch(() => {});
+    if (deadline.aborted) return;
+  }
+};
+
 const warm = async () => {
   const started = Date.now();
   const pages = sections.flatMap((section) => locales.map((locale) => `/${locale}${section}`));
@@ -62,13 +90,18 @@ const warm = async () => {
     if (html === null) cold.push(path);
     else if (!html) missed++;
   }
+  const events = cold.filter((path) => path.endsWith('/events'));
   for (const path of cold) {
-    if (!(await visit(path))) missed++;
+    if (!events.includes(path) && !(await visit(path))) missed++;
   }
   const details = new Set([...first, ...rest]);
   let ready = 0;
   for (const path of details) {
     if (await load(path)) ready++;
+  }
+  if (events.length) await waitForAttendance(events[0]);
+  for (const path of events) {
+    if (!(await load(path))) missed++;
   }
   console.log(
     `Warmed ${ready}/${details.size} detail pages in ${Math.round((Date.now() - started) / 1000)} s. ${missed} sections still unavailable.`

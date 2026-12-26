@@ -393,7 +393,12 @@ describe('round 39: multi-lens sweep', () => {
 
   test('events anchors clear the fixed bars', async () => {
     const css = stripComments(await read(EVENTS_CSS));
-    expect(css).toContain('scroll-margin-top: calc(var(--bar) + var(--report-bar)');
+    const shell = stripComments(await read('apps/astro/src/styles/shell.css'));
+    const phone = stripComments(await read('apps/astro/src/styles/phone.css'));
+    expect(shell).toContain('--bar-top: var(--bar)');
+    expect(phone).toMatch(/html\[data-bar-away\][^{]*\{[^}]*--bar-top: 0rem/);
+    expect(css).toMatch(/\.report-bar \{[^}]*top: var\(--bar-top\)/);
+    expect(css).toContain('scroll-margin-top: calc(var(--bar-top) + var(--report-bar) + 1.5rem)');
   });
 
   test('the badge size variants are actually emitted', async () => {

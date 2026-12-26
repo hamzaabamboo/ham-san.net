@@ -1,0 +1,40 @@
+---
+import ReportPage from '~/components/events/ReportPage.astro';
+import EventLead from '~/components/events/EventLead.astro';
+import { useTranslations, validateLocale } from '~/i18n/utils';
+import { createEventFormat } from '~/utils/eventernote-format';
+import { getEventernotePage } from '~/utils/eventernote-report';
+
+export const prerender = false;
+export const partial = true;
+
+const { locale } = Astro.params;
+if (!validateLocale(locale)) return Astro.redirect('/404');
+
+const { headers } = Astro.response;
+headers.set('X-Robots-Tag', 'noindex');
+headers.set('Cache-Control', 'no-store');
+headers.set('CDN-Cache-Control', 'no-store');
+
+const page = await getEventernotePage();
+const updates = Astro.request.headers.get('X-Event-Report') === 'attendance';
+const waiting = page.pending && (!page.history || updates);
+if (waiting) {
+  Astro.response.status = 202;
+  headers.set('Retry-After', '1');
+}
+---
+
+{
+  waiting ? (
+    !updates &&
+    page.summary && (
+      <EventLead
+        report={page.summary}
+        format={createEventFormat(locale, useTranslations(locale))}
+      />
+    )
+  ) : (
+    <ReportPage {...page} updates={updates} />
+  )
+}

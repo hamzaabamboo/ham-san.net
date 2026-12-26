@@ -30,7 +30,10 @@ The sections use the `common.events-report-*` keys: overview, highlights, charts
 
 - The room and Events share the calendar. Parse list rows as the HTML is read. A failed profile waits a minute before another attempt. If only artist histories are missing, retry those from the same calendar without discarding the others.
 - At midnight in Tokyo, recount from the saved calendar and refresh the source in the background. Preserve the time the calendar was fetched. Use the same counting date for the year filter.
+- On a cold visit, spend up to 550 ms waiting for the first report. Show the normal navigation immediately after that. As soon as the calendar is available, show the total, next event and most seen artist. With a profile, show the charts and year filter while up to three artist histories load at once. Keep the attendance table and highest rate out until the histories are complete.
+- The browser asks for `/{locale}/events/report` while the page is open. A 202 can include the calendar summary. On completion, only the records, attendance table and source time need updating. Use the current year, calendar timestamp and Tokyo date. Drop replies for other years or pages. Keep pending pages and all fragments out of both caches.
 - Complete pages can stay at the CDN for up to an hour. Saved reports from a previous day and incomplete attendance get at most a minute. Neither the page cache nor the CDN may extend these copies beyond midnight. Errors are not stored.
+- At startup, warm other pages while attendance loads. Check one shared report for up to 55 seconds before retrying the pending languages. A failed provider does not hold up other pages.
 
 ## Layout notes
 
@@ -42,11 +45,13 @@ The sections use the `common.events-report-*` keys: overview, highlights, charts
 
 ## States
 
+- **Waiting:** Keep the source link available. Without JavaScript, show a reload link and instructions.
 - **Fetch failed:** `common.events-empty-title` and `common.events-report-fetch-error`.
 - **Year with no events:** shows the year label, `common.events-report-empty-year`, and a link back to all years.
 
 ## Interactions
 
+- A year change preserves the current section, language and embed mode. The year links and form work without JavaScript. Skip speculative reads on touch and slow connections and while results are pending. Give up after two consecutive transport failures and offer a reload if the report is missing.
 - The heatmap scrolls to its newest edge on load.
 - Month labels recalculate on scroll.
 - Event items open Eventernote in a new tab.

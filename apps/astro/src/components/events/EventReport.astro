@@ -8,7 +8,6 @@ import {
   figureGroups,
   headlineFigures,
   monthBars,
-  reportRecords,
   rhythmBars
 } from '~/utils/eventernote-view';
 import ActivityCalendar from './ActivityCalendar.astro';
@@ -16,15 +15,17 @@ import ArtistLines from './ArtistLines.astro';
 import AttendanceTable from './AttendanceTable.astro';
 import BarChart from './BarChart.astro';
 import EventList from './EventList.astro';
+import ReportRecords from './ReportRecords.astro';
 import RankList from './RankList.astro';
 
 interface Props {
   report: EventernoteReport;
   year?: string;
+  pending: boolean;
   format: EventFormat;
 }
 
-const { report, year, format: f } = Astro.props;
+const { report, year, pending, format: f } = Astro.props;
 const { t } = f;
 const period = year ? f.year(year) : t('common.events-report-all-years');
 const months = monthBars(report, f);
@@ -85,19 +86,7 @@ const upcoming = report.nextEvents.length;
     {t('common.events-report-highlights')}
     <small>{period}</small>
   </h2>
-  <dl class="report-records">
-    {
-      reportRecords(report, f).map(({ label, value, detail, name }) => (
-        <div>
-          <dt>{label}</dt>
-          <dd>
-            <strong lang={name ? f.nameLang : undefined}>{value}</strong>
-            <small>{detail}</small>
-          </dd>
-        </div>
-      ))
-    }
-  </dl>
+  <ReportRecords report={report} format={f} />
 </section>
 
 <section aria-labelledby="charts" data-report-section>
@@ -169,7 +158,7 @@ const upcoming = report.nextEvents.length;
       format={f}
     />
   </div>
-  <AttendanceTable report={report} format={f} />
+  <AttendanceTable report={report} format={f} pending={pending} />
 </section>
 
 <section aria-labelledby="events" data-report-section>

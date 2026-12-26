@@ -1,4 +1,8 @@
 {
+  "loading": "Loading event stats",
+  "loading-attendance": "Loading artist attendance",
+  "attendance-loaded": "Artist attendance is ready.",
+  "manual-reload": "Reload in a moment to see the full report.",
   "busiest-months": "Busiest months",
   "attendance-unavailable": "Artist attendance data is unavailable. Try again shortly.",
   "attendance-retry": "Incomplete data is retried on later visits",

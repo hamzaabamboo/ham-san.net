@@ -1,0 +1,33 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { EventernoteReport } from '~/utils/eventernote-types';
+import { toJstDateKey } from '~/utils/eventernote-stats';
+
+interface Props {
+  history: EventernoteReport;
+  pending: boolean;
+  format: EventFormat;
+}
+const { history, pending, format: f } = Astro.props;
+const { t } = f;
+---
+
+<p
+  class="report-freshness"
+  data-report-date={toJstDateKey(history.countedAt)}
+  data-report-source-time={history.fetchedAt}
+>
+  <span>{t('events.updated-at').replace('{time}', f.time(history.fetchedAt))}</span>
+  <span>
+    {history.cached ? t('common.events-report-cache') : t('common.events-report-fresh')}
+  </span>
+  <span data-attendance-note data-retry={t('events.attendance-retry')}>
+    {
+      pending
+        ? t('events.loading-attendance')
+        : history.attendanceIncomplete
+          ? t('events.attendance-retry')
+          : t('common.events-report-cache-window')
+    }
+  </span>
+</p>

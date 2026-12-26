@@ -1,4 +1,8 @@
 {
+  "loading": "イベント統計を読み込み中",
+  "loading-attendance": "アーティスト別の参加率を読み込み中",
+  "attendance-loaded": "アーティスト別の参加率を表示しました。",
+  "manual-reload": "少し待ってから再読み込みすると、詳しい統計を確認できます。",
   "busiest-months": "参加が多い月",
   "attendance-unavailable": "アーティストの参加データを取得できませんでした。しばらくしてからお試しください。",
   "attendance-retry": "未取得データは次回以降の表示時に再取得します",

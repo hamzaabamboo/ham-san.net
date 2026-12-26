@@ -1,3 +1,5 @@
+import { slowLink } from '~/components/home/room-settings';
+import { fillReport, finishAttendance, loadReport, showSection } from '~/scripts/event-loader';
 import { connectCharts } from '~/scripts/event-charts';
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,8 +49,7 @@ const connectSections = (root: HTMLElement, signal: AbortSignal) => {
     if (!heading) return;
     event.preventDefault();
     history.replaceState(history.state, '', link.hash);
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    showSection(heading);
   });
   locate();
   return locate;
@@ -76,12 +77,9 @@ const connectYears = (root: HTMLElement, locate: () => void, signal: AbortSignal
   const load = (year: string) => {
     const known = pages.get(year);
     if (known) return known;
-    const page = fetch(addressOf(year)).then(async (response) => {
-      const next = new DOMParser()
-        .parseFromString(await response.text(), 'text/html')
-        .querySelector<HTMLElement>('[data-report-view]');
-      if (!response.ok || !next) throw new Error('No report');
-      return next;
+    const page = loadReport(addressOf(year), signal).then((report) => {
+      if (report.querySelector('[data-attendance-pending]')) pages.delete(year);
+      return report;
     });
     pages.set(year, page);
     page.catch(() => pages.delete(year));
@@ -121,22 +119,30 @@ const connectYears = (root: HTMLElement, locate: () => void, signal: AbortSignal
     }
     control.dataset.pending = '';
     view().setAttribute('aria-busy', 'true');
-    let next: HTMLElement;
+    let report: HTMLElement;
     try {
-      next = document.importNode(await load(year), true);
+      report = await load(year);
     } catch {
-      if (turn !== latest) return;
+      if (turn !== latest || signal.aborted || !root.isConnected) return;
       delete control.dataset.pending;
       view().removeAttribute('aria-busy');
       select.value = shown;
       error.textContent = error.dataset.copy ?? '';
       return;
     }
-    if (turn !== latest) return;
+    if (turn !== latest || signal.aborted || !root.isConnected) return;
+    const next = document.importNode(
+      report.querySelector<HTMLElement>('[data-report-view]')!,
+      true
+    );
     const before = place();
     const inside = view().contains(document.activeElement);
     history.replaceState(history.state, '', addressOf(year));
     view().replaceWith(next);
+    root
+      .querySelector('.report-freshness')!
+      .replaceWith(document.importNode(report.querySelector('.report-freshness')!, true));
+    void finishAttendance(root, signal);
     shown = year;
     mark(year);
     delete control.dataset.pending;
@@ -170,32 +176,44 @@ const connectYears = (root: HTMLElement, locate: () => void, signal: AbortSignal
     void go(link.dataset.year!, link);
   });
   let hint = 0;
+  const cancel = () => window.clearTimeout(hint);
   const prepare = (event: Event) => {
-    window.clearTimeout(hint);
+    cancel();
+    if (slowLink() || (event instanceof PointerEvent && event.pointerType === 'touch')) return;
     const year = yearLink(event)?.dataset.year;
-    if (!year || year === shown) return;
+    if (!year || year === shown || view().matches('[data-attendance-pending], [aria-busy]')) return;
     hint = window.setTimeout(() => void load(year).catch(() => {}), 80);
   };
   root.addEventListener('pointerover', prepare);
+  root.addEventListener('pointerout', cancel);
   root.addEventListener('focusin', prepare);
+  root.addEventListener('focusout', cancel);
   select.addEventListener('change', () => void go(select.value, form));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     void go(select.value, form);
   });
-  signal.addEventListener('abort', () => window.clearTimeout(hint));
+  signal.addEventListener('abort', cancel, { once: true });
 };
 
-const mount = () => {
-  const root = document.querySelector<HTMLElement>('[data-event-report]');
-  if (!root || root.dataset.ready !== undefined) return;
+const connect = (root: HTMLElement) => {
   root.dataset.ready = '';
-  leaving.abort();
-  leaving = new AbortController();
   const locate = connectSections(root, leaving.signal);
   connectYears(root, locate, leaving.signal);
   connectCharts(root);
   newestFirst(root);
+  void finishAttendance(root, leaving.signal);
+};
+
+const mount = () => {
+  const root = document.querySelector<HTMLElement>('[data-event-report], [data-report-wait]');
+  if (!root || root.dataset.ready !== undefined) return;
+  leaving.abort();
+  leaving = new AbortController();
+  if (root.hasAttribute('data-report-wait')) {
+    root.dataset.ready = '';
+    void fillReport(root, leaving.signal, connect);
+  } else connect(root);
 };
 
 document.addEventListener('astro:before-swap', () => leaving.abort());

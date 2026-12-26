@@ -1,0 +1,25 @@
+---
+import type { EventFormat } from '~/utils/eventernote-format';
+import type { EventernoteReport } from '~/utils/eventernote-types';
+import { reportRecords } from '~/utils/eventernote-view';
+
+interface Props {
+  report: EventernoteReport;
+  format: EventFormat;
+}
+const { report, format: f } = Astro.props;
+---
+
+<dl class="report-records">
+  {
+    reportRecords(report, f).map(({ label, value, detail, name }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>
+          <strong lang={name ? f.nameLang : undefined}>{value}</strong>
+          <small>{detail}</small>
+        </dd>
+      </div>
+    ))
+  }
+</dl>

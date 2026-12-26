@@ -214,7 +214,7 @@
 }
 
 .report-view .section-title {
-  scroll-margin-top: calc(var(--bar) + var(--report-bar) + 1.5rem);
+  scroll-margin-top: calc(var(--bar-top) + var(--report-bar) + 1.5rem);
   margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
   outline: 0;
 }

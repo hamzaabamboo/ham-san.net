@@ -3,7 +3,7 @@ import type { EventFormat } from '~/utils/eventernote-format';
 import type { EventernoteReport } from '~/utils/eventernote-types';
 
 interface Props {
-  report: EventernoteReport;
+  report: Pick<EventernoteReport, 'nextEvents' | 'topArtists' | 'dateRange' | 'totalEvents'>;
   format: EventFormat;
 }
 

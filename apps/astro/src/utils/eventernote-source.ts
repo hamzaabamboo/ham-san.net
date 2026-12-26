@@ -32,32 +32,18 @@ export async function fetchEventernoteHtml(url: string) {
 
 export async function fetchFavoriteArtistEvents(artists: RankedItem[]) {
   const result = new Map<string, { totalEvents: number; eventDates: string[] }>();
-  const artistsWithHref = artists.filter((artist) => artist.href);
-  const batchSize = 3;
-
-  for (let index = 0; index < artistsWithHref.length; index += batchSize) {
-    const batch = artistsWithHref.slice(index, index + batchSize);
-    const batchResults = await Promise.all(
-      batch.map(async (artist) => {
-        try {
-          const html = await fetchEventernoteHtml(`${BASE_URL}${artist.href}/events?limit=10000`);
-          const eventDates = parseEventDates(html);
-          return [artist.name, { totalEvents: eventDates.length, eventDates }] as const;
-        } catch {
-          return undefined;
-        }
-      })
-    );
-
-    for (const item of batchResults) {
-      if (item) result.set(item[0], item[1]);
+  const remaining = artists.filter((artist) => artist.href);
+  const worker = async () => {
+    for (let artist = remaining.shift(); artist; artist = remaining.shift()) {
+      try {
+        const html = await fetchEventernoteHtml(`${BASE_URL}${artist.href}/events?limit=10000`);
+        const eventDates = parseEventDates(html);
+        result.set(artist.name, { totalEvents: eventDates.length, eventDates });
+      } catch {}
+      if (remaining.length) await new Promise((resolve) => setTimeout(resolve, 300));
     }
-
-    if (index + batchSize < artistsWithHref.length) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-    }
-  }
-
+  };
+  await Promise.all(Array.from({ length: Math.min(3, remaining.length) }, worker));
   return result;
 }
 

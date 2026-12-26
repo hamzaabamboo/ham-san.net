@@ -1,0 +1,150 @@
+---
+import EventLead from '~/components/events/EventLead.astro';
+import AttendanceTable from './AttendanceTable.astro';
+import ReportFreshness from './ReportFreshness.astro';
+import ReportRecords from './ReportRecords.astro';
+import EventReport from '~/components/events/EventReport.astro';
+import ReportBar from '~/components/events/ReportBar.astro';
+import YearChart from '~/components/events/YearChart.astro';
+import { Glyph } from '~/components/ui/glyph';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import { createEventFormat } from '~/utils/eventernote-format';
+import {
+  EVENTERNOTE_PROFILE_URL,
+  EVENTERNOTE_USERNAME,
+  type getEventernotePage
+} from '~/utils/eventernote-report';
+import { reportForYear } from '~/utils/eventernote-view';
+
+type Props = Awaited<ReturnType<typeof getEventernotePage>> & { updates?: boolean };
+
+const { history, summary, pending, updates } = Astro.props;
+const locale = getLangFromUrl(Astro.url);
+const t = useTranslations(locale);
+const f = createEventFormat(locale, t);
+const params = Astro.url.searchParams;
+const requested = params.get('year');
+const year = requested && /^\d{4}$/.test(requested) ? requested : undefined;
+const selected = year ?? 'all';
+const report = history && (year ? reportForYear(history, year) : history);
+const years = (history?.yearlyBreakdown ?? [])
+  .filter(({ count }) => count > 0)
+  .map((item) => item.year)
+  .reverse();
+const pagePath = `/${locale}/events`;
+const kept = Array.from(params).filter(([key]) => key !== 'year');
+const addressFor = (value: string) => {
+  const next = new URLSearchParams(kept);
+  if (value !== 'all') next.set('year', value);
+  const search = next.toString();
+  return search ? `${pagePath}?${search}` : pagePath;
+};
+const periodName = year ? f.year(year) : t('common.events-report-all-years');
+const announcement = `${periodName}: ${f.events(report?.totalEvents ?? 0)}`;
+---
+
+{
+  updates && history ? (
+    <>
+      {report && <ReportRecords report={report} format={f} />}
+      {report && <AttendanceTable report={report} format={f} />}
+      <ReportFreshness history={history} pending={pending} format={f} />
+    </>
+  ) : !history ? (
+    <div
+      class="page report"
+      data-report-wait={pending || undefined}
+      data-report-failed={pending ? undefined : true}
+    >
+      {summary && <EventLead report={summary} format={f} />}
+      <div class="notice">
+        <div role="status">
+          <h2 data-failure={t('common.events-empty-title')}>
+            {pending ? t('events.loading') : t('common.events-empty-title')}
+          </h2>
+          <p hidden={pending}>{t('common.events-report-fetch-error')}</p>
+        </div>
+        {pending && (
+          <noscript>
+            <p>{t('events.manual-reload')}</p>
+          </noscript>
+        )}
+        <div class="notice-actions">
+          <a class="action" data-report-reload href={addressFor(selected)}>
+            {t('project.reload')}
+          </a>
+          <a
+            class="action action-quiet"
+            data-report-source
+            href={EVENTERNOTE_PROFILE_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Glyph name="open_in_new" />
+            {t('common.events-report-source-profile')}
+            <span class="shell-footer-sr">{t('events.opens-new-tab')}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="page report" data-event-report>
+      <EventLead report={history} format={f} />
+      <YearChart
+        years={history.yearlyBreakdown}
+        selected={selected}
+        hrefFor={addressFor}
+        format={f}
+      />
+      <ReportBar
+        action={pagePath}
+        kept={kept}
+        years={years}
+        selected={selected}
+        empty={!report}
+        format={f}
+      />
+      <p class="shell-footer-sr" role="status" data-report-status />
+      <div
+        class="report-view"
+        data-report-view
+        data-attendance-pending={pending || undefined}
+        data-announce={announcement}
+      >
+        {report ? (
+          <EventReport report={report} year={year} pending={pending} format={f} />
+        ) : (
+          <div class="notice" data-report-empty>
+            <h2>{periodName}</h2>
+            <p>{t('common.events-report-empty-year')}</p>
+            <div class="notice-actions">
+              <a class="action" href={addressFor('all')} data-year="all">
+                {t('common.events-report-all-years')}
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+      <footer class="report-source">
+        <div>
+          <p>
+            <strong>{EVENTERNOTE_USERNAME}</strong> <span>{history.profile.displayName}</span>
+          </p>
+          {history.profile.bio && <p lang="ja">{history.profile.bio}</p>}
+          <ReportFreshness history={history} pending={pending} format={f} />
+        </div>
+        <a
+          class="action action-quiet"
+          data-report-source
+          href={EVENTERNOTE_PROFILE_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Glyph name="open_in_new" />
+          {t('common.events-report-source-profile')}
+          <span class="shell-footer-sr">{t('events.opens-new-tab')}</span>
+        </a>
+      </footer>
+    </div>
+  )
+}

@@ -5,9 +5,10 @@ import type { EventernoteReport } from '~/utils/eventernote-types';
 interface Props {
   report: EventernoteReport;
   format: EventFormat;
+  pending?: boolean;
 }
 
-const { report, format: f } = Astro.props;
+const { report, pending, format: f } = Astro.props;
 const { t } = f;
 const artists = report.favoriteArtistAttendance;
 const sum = (key: 'attended' | 'missed' | 'total') =>
@@ -30,11 +31,24 @@ const rows = [
   <h3 id="attendance-title">{t('common.events-report-favorite-attendance')}</h3>
   {
     report.attendanceIncomplete ? (
-      <p class="report-none">{t('events.attendance-unavailable')}</p>
+      <>
+        <p class="report-none" role="status" data-unavailable={t('events.attendance-unavailable')}>
+          {pending ? t('events.loading-attendance') : t('events.attendance-unavailable')}
+        </p>
+        {pending && (
+          <noscript>
+            <p class="report-none">{t('events.manual-reload')}</p>
+          </noscript>
+        )}
+      </>
     ) : artists.length === 0 ? (
       <p class="report-none">{t('events.attendance-none')}</p>
     ) : (
-      <table role="table" aria-labelledby="attendance-title">
+      <table
+        role="table"
+        aria-labelledby="attendance-title"
+        data-loaded={t('events.attendance-loaded')}
+      >
         <thead role="rowgroup">
           <tr role="row">
             <th scope="col" role="columnheader">
