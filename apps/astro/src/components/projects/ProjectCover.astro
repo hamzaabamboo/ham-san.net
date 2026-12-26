@@ -1,12 +1,12 @@
 ---
 import { resolveMedia, type MediaSource } from 'utils/media';
 import { projectMonogram } from '~/utils/monogram';
-import { coverSizes } from '~/utils/project-cover';
+import { coverSizes, type CoverLayout } from '~/utils/project-cover';
 
 interface Props {
   file?: MediaSource | null;
   title: string | null;
-  layout: 'row' | 'tile' | 'linked';
+  layout: CoverLayout;
   first?: boolean;
   eager?: boolean;
 }
@@ -32,11 +32,7 @@ const srcset =
   candidates.size > 1
     ? Array.from(candidates, ([width, src]) => `${src} ${width}w`).join(', ')
     : undefined;
-const sizes = row
-  ? `${eager ? '' : 'auto, '}(max-width: 760px) 7rem, 12rem`
-  : layout === 'linked'
-    ? 'auto, (max-width: 720px) 7rem, (max-width: 1023px) 45vw, min(31vw, 23rem)'
-    : coverSizes(first, eager);
+const sizes = coverSizes(first, eager, layout);
 ---
 
 <span class={row ? 'project-row-picture' : 'project-tile-picture'}>

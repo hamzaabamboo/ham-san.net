@@ -124,10 +124,14 @@ const connect = (root: HTMLElement) => {
   });
   const large = connectTrack(viewerTrack, (index) => report(viewer, index));
   const active = () => (viewer.open ? large : stage);
+  let stripWidth = strip?.clientWidth;
   const sizes = new ResizeObserver(() => {
     stage.resize();
     large.resize();
-    centerThumb(stage.index(), true);
+    if (strip && strip.clientWidth !== stripWidth) {
+      stripWidth = strip.clientWidth;
+      centerThumb(stage.index(), true);
+    }
   });
   for (const element of [stageTrack, stage.slides[0], viewerTrack, strip]) {
     if (element) sizes.observe(element);

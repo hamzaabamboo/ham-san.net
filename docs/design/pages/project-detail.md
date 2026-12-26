@@ -26,9 +26,9 @@ A project with no picture shows its letter plate in the gallery's place.
 
 ## Data and caching
 
-- Load the published catalog for the adjacent links alongside the article. If the article query fails, use the matching published translation from that same catalog. Only use English when the translation is absent. A confirmed removal takes priority over a catalog request that started earlier.
+- Load the published catalog for the adjacent links alongside the article. If the article query fails, use the matching published article when the catalog includes it and arrives within the 2.5 second wait. The GraphQL list fallback has previews only. Only use English when the translation is absent. A confirmed removal takes priority over a catalog request that started earlier.
 - The article and its catalog fallback use up to 100 published pictures in CMS order. Previews keep the first ten. Show the cover once even if it also appears in the gallery.
-- An unknown slug redirects to `/{locale}/404`. An unavailable article gives 503 with `no-store`. A complete fresh response can be cached for five minutes. Recent fallback articles and incomplete navigation use `no-store`.
+- An unknown slug redirects to `/{locale}/404`. An unavailable article gives 503 with `no-store`. An article less than a minute old can be cached for five minutes with a fresh list. Older fallback articles, stale lists and incomplete navigation use `no-store`.
 
 ## States
 
