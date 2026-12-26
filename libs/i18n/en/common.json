@@ -134,7 +134,7 @@
   "find-pages": "Pages",
   "find-loading": "Loading",
   "find-none": "Nothing matches “{q}”.",
-  "find-failed": "Search didn't load. Close this and try again.",
+  "find-failed": "Some results couldn't load. Reopen search to try again.",
   "close": "Close",
   "light-on": "Turn on the light",
   "light-off": "Turn off the light",

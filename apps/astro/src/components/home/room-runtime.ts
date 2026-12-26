@@ -394,7 +394,8 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
       status.textContent = '';
       root.dataset.roomTourReady = '';
       tour.ready();
-      if (startWhenReady) room.enter(source);
+      if (startWhenReady && !document.querySelector('dialog[open]')) room.enter(source);
+      startWhenReady = false;
       redraw();
     })
     .catch((error) => {

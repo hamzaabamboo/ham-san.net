@@ -234,6 +234,34 @@ describe('pageMemory', () => {
     expect(await read(await answer(ask('/en/39'), async () => page('back')))).toBe('back');
   });
 
+  it('keeps cold pages and room feeds available while waiting for Outline images', async () => {
+    const answer = pageMemory();
+    const release = Promise.withResolvers<void>();
+    const opened: number[] = [];
+    const images = Array.from({ length: 5 }, (_, i) =>
+      answer(ask('/ja/api/outline-asset?id=' + i), async () => {
+        opened.push(i);
+        await release.promise;
+        return new Response('image', { headers: { 'content-type': 'image/webp' } });
+      })
+    );
+    let started = false;
+    const article = answer(ask('/en/notes'), async () => {
+      started = true;
+      return page('notes');
+    });
+    const projects = await answer(ask('/th/room-things/projects.json'), async () =>
+      Response.json(['hello'])
+    );
+    const initial = { opened: [...opened], started };
+    release.resolve();
+    const loaded = await Promise.all(images);
+    expect(initial).toEqual({ opened: [0, 1, 2], started: true });
+    expect(await projects.json()).toEqual(['hello']);
+    expect(await read(await article)).toBe('notes');
+    expect(loaded.every((response) => response.ok)).toBeTrue();
+  });
+
   it('pauses repeated failed refreshes and stops downstream caching of stale pages', async () => {
     let clock = 0;
     const answer = pageMemory(1e6, () => clock);

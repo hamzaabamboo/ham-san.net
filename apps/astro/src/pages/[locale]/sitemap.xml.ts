@@ -1,7 +1,6 @@
 import type { APIRoute } from 'astro';
 import { escapeXml } from 'utils/xml';
-import { graphQLSdk } from '~/graphql';
-import { PROJECT_LIMIT } from '~/utils/project-groups';
+import { readProjects } from '~/graphql';
 
 export const prerender = false;
 
@@ -32,7 +31,7 @@ export const GET: APIRoute = async () => {
   }
 
   try {
-    const data = await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT });
+    const data = await readProjects({ freshOnly: true });
     const projects = data?.projects ?? [];
     for (const project of projects) {
       const slug = (project as Record<string, unknown>).slug as string | undefined;
@@ -58,6 +57,7 @@ ${urls.join('\n')}
     status: cmsUnavailable ? 503 : 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
+      ...(cmsUnavailable && { 'Retry-After': '3' }),
       'Cache-Control': cmsUnavailable ? 'no-store' : 'public, max-age=3600',
       'CDN-Cache-Control': cmsUnavailable ? 'no-store' : 'public, max-age=3600, must-revalidate'
     }

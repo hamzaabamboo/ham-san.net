@@ -1,8 +1,8 @@
 import type { GraphQLClient } from 'graphql-request';
 import gql from 'graphql-tag';
 import { languages } from '../i18n/ui';
-import { recentEntry, withFreshLastGoodState } from '../utils/cms-cache';
-import { PROJECT_LIMIT } from '../utils/project-groups';
+import { recentEntry, withFreshLastGoodState, within } from '../utils/cms-cache';
+import { PROJECT_LIMIT, requireProjects } from '../utils/project-groups';
 import { readCatalog, type ProjectSnapshot } from './project-catalog';
 import {
   ProjectPreviewFragmentDoc,
@@ -20,6 +20,7 @@ const catalogKey = (limit: number, locale?: string | null) =>
 type Detail = Awaited<ReturnType<FetchProject>>['projects'][number] | undefined;
 
 const maxAge = 300_000;
+const foreground = 2500;
 const currentCatalog = () => recentEntry<ProjectSnapshot>(catalogKey(PROJECT_LIMIT), maxAge);
 const missing = new Map<string, number>();
 
@@ -105,11 +106,40 @@ const readVersion = async (
 };
 
 export const readProject = async (slug: string, locale: string, fetchProject: FetchProject) => {
-  const deadline = AbortSignal.timeout(2500);
+  const deadline = AbortSignal.timeout(foreground);
   const preferred = await readVersion(slug, locale, fetchProject, deadline);
   return preferred.project || locale === 'en'
     ? preferred
     : readVersion(slug, 'en', fetchProject, deadline);
+};
+
+export const publishedProjectsReader = (fetchSnapshot: () => Promise<ProjectSnapshot>) => {
+  let retryAfter = 0;
+  const refresh = async () => {
+    try {
+      const data = await fetchSnapshot();
+      requireProjects(data.list);
+      retryAfter = 0;
+      return data;
+    } catch (error) {
+      if (currentCatalog()) retryAfter = Date.now() + 15_000;
+      throw error;
+    }
+  };
+  return async ({ freshOnly = false } = {}) => {
+    const saved = currentCatalog();
+    if (!freshOnly && saved && Date.now() < retryAfter) return { ...saved.value.list, stale: true };
+    const request = withFreshLastGoodState(catalogKey(PROJECT_LIMIT), refresh);
+    try {
+      const result = freshOnly ? await request : await within(request, saved ? 1000 : foreground);
+      if (result.fromCache) throw new Error('Project list unavailable');
+      return { ...result.value.list, stale: false };
+    } catch (error) {
+      const recent = currentCatalog();
+      if (freshOnly || !recent) throw error;
+      return { ...recent.value.list, stale: true };
+    }
+  };
 };
 
 const projectIds = gql`
@@ -140,7 +170,7 @@ const projectList = gql`
   ${ProjectPreviewFragmentDoc}
 `;
 
-export const projectReader = (client: GraphQLClient, base?: string): FetchProjects => {
+export const projectReader = (client: GraphQLClient, base?: string) => {
   const load: FetchProjects = async (variables, requestHeaders, signal) => {
     const request = { requestHeaders, signal };
     const { projects } = await client.request<{ projects: Pick<ProjectRow, 'id' | 'locale'>[] }>({
@@ -186,14 +216,24 @@ export const projectReader = (client: GraphQLClient, base?: string): FetchProjec
       })
     };
   };
-  return async (variables, headers, signal) => {
+  const snapshot = (variables: Parameters<FetchProjects>[0]) => {
+    const deadline = AbortSignal.timeout(15_000);
+    const fallback = async () => ({ list: await load(variables, undefined, deadline) });
+    return base
+      ? readCatalog(base, variables?.limit ?? PROJECT_LIMIT, variables?.locale).catch(fallback)
+      : fallback();
+  };
+  const readProjects = publishedProjectsReader(() => snapshot({ limit: PROJECT_LIMIT }));
+  const fetchProjects: FetchProjects = async (variables, headers, signal) => {
     if (headers || signal) return load(variables, headers, signal);
-    const limit = variables?.limit ?? 100;
-    const locale = variables?.locale;
-    const fallback = async () => ({ list: await load(variables) });
-    const result = await withFreshLastGoodState<ProjectSnapshot>(catalogKey(limit, locale), () =>
-      base ? readCatalog(base, limit, locale).catch(fallback) : fallback()
-    );
+    const key = catalogKey(variables?.limit ?? PROJECT_LIMIT, variables?.locale);
+    if (key === catalogKey(PROJECT_LIMIT)) {
+      const { projects } = await readProjects({ freshOnly: true });
+      return { projects };
+    }
+    const result = await withFreshLastGoodState(key, () => snapshot(variables));
+    if (result.fromCache) throw new Error('Project list unavailable');
     return result.value.list;
   };
+  return { fetchProjects, readProjects };
 };

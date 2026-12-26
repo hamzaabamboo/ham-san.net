@@ -21,6 +21,7 @@ const sections = [
 const load = async (path) => {
   try {
     const response = await fetch(origin + path, {
+      headers: { 'User-Agent': 'HamSanNet/warmup' },
       signal: AbortSignal.timeout(8000),
       redirect: 'manual'
     });

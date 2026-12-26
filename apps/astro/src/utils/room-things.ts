@@ -1,5 +1,5 @@
 import { resolveMedia } from 'utils/media';
-import { graphQLSdk } from '~/graphql';
+import { graphQLSdk, readProjects as readCatalog } from '~/graphql';
 import type { Languages } from '~/i18n/ui';
 import { withLastGoodState, withQuickLastGood } from './cms-cache';
 import { getEventernoteReport } from './eventernote-report';
@@ -8,7 +8,6 @@ import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { fetchNoteList, noteDateOf } from './note-list';
 import { getPhotoCatalog } from './photo-catalog';
-import { PROJECT_LIMIT, requireProjects } from './project-groups';
 
 export type RoomProject = {
   slug: string;
@@ -40,10 +39,8 @@ export type RoomShelf = { notes: RoomNote[]; jobs: RoomJob[] };
 const dated = (value?: string | null) => value?.slice(0, 10) ?? '';
 
 const readProjects = async (locale: Languages) => {
-  const { projects } = await withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
-  );
-  return (projects ?? [])
+  const { projects, stale } = await readCatalog();
+  const items = (projects ?? [])
     .map((project) => pickLocale(project, locale))
     .filter((project) => project?.slug && project.title)
     .map((project): RoomProject => {
@@ -59,6 +56,7 @@ const readProjects = async (locale: Languages) => {
         thumb: picture(100)
       };
     });
+  return { projects: items, stale };
 };
 
 const readPhotos = async (locale: Languages) => {

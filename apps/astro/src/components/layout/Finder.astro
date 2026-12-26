@@ -1,22 +1,11 @@
 ---
 import { Glyph } from '~/components/ui/glyph';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
-import { photosPath, siteLinks } from '~/utils/site-links';
+import { finderPages } from '~/utils/finder-pages';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const pages = siteLinks.map(({ key, path }) => ({
-  group: t('common.find-pages'),
-  title: t(key),
-  href: `/${lang}${path}`,
-  words: path.slice(1)
-}));
-pages.push({
-  group: t('common.find-pages'),
-  title: t('photos.title'),
-  href: `/${lang}${photosPath}`,
-  words: 'photos photography'
-});
+const pages = finderPages(lang);
 ---
 
 <dialog
@@ -28,23 +17,25 @@ pages.push({
   aria-label={t('common.find')}
 >
   <div class="finder-panel">
-    <label class="finder-field">
-      <Glyph name="search" />
-      <span class="shell-footer-sr">{t('common.find')}</span>
-      <input
-        type="text"
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="finder-results"
-        aria-autocomplete="list"
-        autocomplete="off"
-        autocapitalize="off"
-        spellcheck="false"
-        placeholder={t('common.find-placeholder')}
-        data-finder-input
-      />
+    <div class="finder-field">
+      <label>
+        <Glyph name="search" />
+        <input
+          type="text"
+          role="combobox"
+          aria-label={t('common.find')}
+          aria-expanded="true"
+          aria-controls="finder-results"
+          aria-autocomplete="list"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder={t('common.find-placeholder')}
+          data-finder-input
+        />
+      </label>
       <button type="button" class="finder-close" data-close-dialog>{t('common.close')}</button>
-    </label>
+    </div>
     <div id="finder-results" class="finder-results" role="listbox" data-finder-results></div>
     <p
       class="finder-note"

@@ -1,17 +1,14 @@
 import type { APIRoute } from 'astro';
-import { graphQLSdk } from '~/graphql';
+import { readProjects } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
+import { finderPages, type FinderHit as Hit } from '~/utils/finder-pages';
 import { fetchHobbyList } from '~/utils/hobby-list';
 import { outlineClient } from '~/utils/outline-api';
 import { requireOutlineOk } from '~/utils/outline-response';
-import { PROJECT_LIMIT, requireProjects } from '~/utils/project-groups';
-import { photosPath, siteLinks } from '~/utils/site-links';
 
 export const prerender = false;
-
-type Hit = { group: string; title: string; detail?: string; href: string; words?: string };
 
 export const GET: APIRoute = async ({ params }) => {
   const { locale } = params;
@@ -19,22 +16,12 @@ export const GET: APIRoute = async ({ params }) => {
   const t = useTranslations(locale);
   const root = `/${locale}`;
 
-  const pages: Hit[] = siteLinks.map(({ key, path }) => ({
-    group: t('common.find-pages'),
-    title: t(key),
-    href: `${root}${path}`,
-    words: path.slice(1)
-  }));
-  const others = [
-    { title: t('photos.title'), href: `${root}${photosPath}`, words: 'photos photography' },
-    { title: t('common.tags'), href: `${root}/tags`, words: 'tags' }
-  ];
-  pages.push(...others.map((page) => ({ group: pages[0].group, ...page })));
+  const pages = finderPages(locale);
 
-  const projects = withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
-  ).then((data): Hit[] =>
-    (data.projects ?? [])
+  let stale = false;
+  const projects = readProjects().then((data): Hit[] => {
+    stale = data.stale;
+    return (data.projects ?? [])
       .map((project) => pickLocale(project, locale))
       .filter((project: any) => !!project)
       .map((project: any) => ({
@@ -43,8 +30,8 @@ export const GET: APIRoute = async ({ params }) => {
         detail: [project.category?.name, project.date?.slice(0, 4)].filter(Boolean).join(', '),
         href: `${root}/projects/${project.slug}`,
         words: (project.tags ?? []).map((tag: any) => tag?.title).join(' ')
-      }))
-  );
+      }));
+  });
 
   const notes = withQuickLastGood('home:notes', async () => {
     const response = requireOutlineOk(
@@ -77,14 +64,18 @@ export const GET: APIRoute = async ({ params }) => {
   );
 
   const settled = await Promise.allSettled([projects, notes, hobbies]);
-  const complete = settled.every(({ status }) => status === 'fulfilled');
+  const partial = settled.some(({ status }) => status === 'rejected');
+  const cacheable = !stale && !partial;
+  const pending = settled[0].status === 'rejected' && settled[0].reason?.name === 'TimeoutError';
   const hits = settled.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
 
   return new Response(JSON.stringify([...pages, ...hits]), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=60',
-      'CDN-Cache-Control': complete ? 'public, max-age=60, must-revalidate' : 'no-store'
+      ...(partial && { 'X-Finder-Partial': '1' }),
+      ...(pending && { 'Retry-After': '3' }),
+      'Cache-Control': cacheable ? 'public, max-age=60' : 'no-store',
+      'CDN-Cache-Control': cacheable ? 'public, max-age=60, must-revalidate' : 'no-store'
     }
   });
 };

@@ -1,19 +1,13 @@
 import { graphQLSdk } from '~/graphql';
 import type { ProjectPreviewFragment } from '~/graphql/generated/client';
 import type { Languages } from '~/i18n/ui';
-import { withFreshLastGoodState, withLastGoodState, withinLastGood } from './cms-cache';
+import { withFreshLastGoodState, withLastGoodState, within, withinLastGood } from './cms-cache';
 import { getEventernoteReport } from './eventernote-report';
 import { mergeLocaleRecords, pickLocale } from './fallbackLocale';
 import { readNow } from './live-stats';
 import { outlineClient } from './outline-api';
 import { requireOutlineOk } from './outline-response';
 import { getPhotoCatalog } from './photo-catalog';
-
-const within = <T>(promise: Promise<T>, ms: number) =>
-  Promise.race([
-    promise,
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
-  ]);
 
 const fresh = <T>(key: string, fetcher: () => Promise<T>, ms: number) =>
   withinLastGood(

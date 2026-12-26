@@ -3,7 +3,10 @@ import { useTranslations, validateLocale } from '~/i18n/utils';
 import { roomParts } from '~/utils/room-things';
 
 const unavailable = () =>
-  new Response(null, { status: 503, headers: { 'CDN-Cache-Control': 'no-store' } });
+  new Response(null, {
+    status: 503,
+    headers: { 'Retry-After': '3', 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store' }
+  });
 
 const kept = {
   usual: ['public, max-age=60', 'public, max-age=300, stale-while-revalidate=86400'],
@@ -18,9 +21,12 @@ export const GET: APIRoute = async ({ params }) => {
     return new Response(null, { status: 404 });
   const read = roomParts[part as keyof typeof roomParts];
   const untitled = String(useTranslations(locale)('note.untitled'));
-  const value = await read(locale, untitled).catch(() => undefined);
-  if (!value) return unavailable();
-  const [browser, edge] = kept[part === 'now' ? 'now' : 'usual'];
+  const result = await read(locale, untitled).catch(() => undefined);
+  if (!result) return unavailable();
+  const projects = 'projects' in result;
+  const value = projects ? result.projects : result;
+  const [browser, edge] =
+    projects && result.stale ? ['no-store', 'no-store'] : kept[part === 'now' ? 'now' : 'usual'];
   return new Response(JSON.stringify(value), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',

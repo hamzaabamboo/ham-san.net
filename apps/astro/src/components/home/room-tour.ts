@@ -131,7 +131,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       })
       .catch(async () => {
         if (life.signal.aborted || tries <= 1) return undefined;
-        await new Promise((resolve) => setTimeout(resolve, 2500));
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        if (life.signal.aborted) return undefined;
         return load(name, tries - 1);
       });
 
@@ -150,7 +151,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     fetchEarly();
     const able = readsRoomPictures();
     const feed: RoomFeed = {
-      projects: load('projects'),
+      projects: load('projects', 4),
       shelf: load('shelf'),
       photos: load('photos'),
       events: load('events'),

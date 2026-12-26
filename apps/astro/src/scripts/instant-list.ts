@@ -5,7 +5,7 @@ type Entry = { element: HTMLElement; words: string; facets: Map<string, string[]
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-const connect = (root: HTMLElement) => {
+export const connect = (root: HTMLElement) => {
   if (root.dataset.instantReady !== undefined) return;
   root.dataset.instantReady = '';
   const search = root.querySelector<HTMLInputElement>('[data-instant-search]');

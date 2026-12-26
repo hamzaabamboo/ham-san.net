@@ -15,7 +15,11 @@ export const graphQLClient = new GraphQLClient(base + '/graphql', {
   }
 });
 
+const projects = projectReader(graphQLClient, base);
+
 export const graphQLSdk = {
   ...getSdk(graphQLClient),
-  fetchProjects: projectReader(graphQLClient, base)
+  fetchProjects: projects.fetchProjects
 };
+
+export const readProjects = projects.readProjects;

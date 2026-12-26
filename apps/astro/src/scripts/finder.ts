@@ -1,20 +1,25 @@
+import { slowLink } from '~/components/home/room-settings';
+import type { FinderHit as Hit } from '~/utils/finder-pages';
 import { fold } from '~/utils/fold';
 
-type Hit = { group: string; title: string; detail?: string; href: string; words?: string };
+type Index = { hits: Hit[]; state: 'loading' | 'partial' | 'complete'; retry?: number };
 
-const sources = new Map<string, Promise<Hit[]>>();
-const ready = new Map<string, Hit[]>();
+const sources = new Map<string, Promise<Index>>();
 const load = (url: string) => {
   const known = sources.get(url);
   if (known) return known;
-  const request = fetch(url).then((response) => {
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json() as Promise<Hit[]>;
-  });
-  request.then(
-    (hits) => ready.set(url, hits),
-    () => sources.delete(url)
-  );
+  const request = fetch(url)
+    .then(async (response): Promise<Index> => {
+      const retry = Number(response.headers.get('Retry-After'));
+      if (response.status === 503 && retry > 0 && retry <= 5)
+        return { hits: [], state: 'partial', retry };
+      if (!response.ok) throw new Error(String(response.status));
+      const partial = response.headers.has('X-Finder-Partial');
+      const hits = await response.json();
+      if (!Array.isArray(hits)) throw new Error('Invalid search index');
+      return { hits, state: partial ? 'partial' : 'complete', retry };
+    })
+    .finally(() => sources.delete(url));
   sources.set(url, request);
   return request;
 };
@@ -43,43 +48,44 @@ const score = (hit: Hit, terms: string[]) => {
   return total;
 };
 
-const choose = (results: HTMLElement, input: HTMLInputElement, next: HTMLElement | null) => {
+const choose = (
+  results: HTMLElement,
+  input: HTMLInputElement,
+  next: HTMLElement | null,
+  manual = true
+) => {
   results.querySelectorAll('[role=option]').forEach((option) => {
     option.setAttribute('aria-selected', String(option === next));
   });
   if (next) {
+    next.toggleAttribute('data-chosen', manual);
     input.setAttribute('aria-activedescendant', next.id);
     next.scrollIntoView({ block: 'nearest' });
   } else input.removeAttribute('aria-activedescendant');
 };
 
-const show = () => {
-  const ui = parts();
-  if (!ui) return;
-  const { dialog, input, results, note } = ui;
-  const url = dialog.dataset.source!;
+const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index, keep = false) => {
+  const { input, results, note } = ui;
+  const chosen = keep
+    ? results.querySelector('[aria-selected=true][data-chosen]')?.getAttribute('href')
+    : null;
   const query = input.value;
-  const loaded = ready.get(url);
-  const hits: Hit[] = loaded ?? JSON.parse(dialog.dataset.pages!);
-  let failed = false;
-  if (!loaded)
-    load(url).then(show, () => {
-      failed = true;
-      note.textContent = note.dataset.failed!;
-    });
   const terms = fold(query).split(/\s+/).filter(Boolean);
   const first = hits[0]?.group;
-  const found = terms.length
+  const matches = terms.length
     ? hits
         .map((hit) => ({ hit, value: score(hit, terms) }))
         .filter(({ value }) => value > 0)
         .sort((a, b) => b.value - a.value)
-        .slice(0, 24)
         .map(({ hit }) => hit)
     : hits.filter(({ group }) => group === first);
+  const found = matches.slice(0, 24);
+  const at = chosen ? matches.findIndex((hit) => hit.href === chosen) : -1;
+  if (at >= found.length) found[found.length - 1] = matches[at];
   const groups = new Map<string, Hit[]>();
   found.forEach((hit) => groups.set(hit.group, [...(groups.get(hit.group) ?? []), hit]));
   let index = 0;
+  let selected: HTMLAnchorElement | undefined;
   results.replaceChildren(
     ...Array.from(groups, ([name, list]) => {
       const group = document.createElement('div');
@@ -93,6 +99,7 @@ const show = () => {
         ...list.map((hit) => {
           const option = document.createElement('a');
           option.href = hit.href;
+          if (hit.href === chosen) selected = option;
           option.id = `finder-${index++}`;
           option.setAttribute('role', 'option');
           option.tabIndex = -1;
@@ -110,36 +117,57 @@ const show = () => {
       return group;
     })
   );
-  if (!failed)
-    note.textContent = loaded
-      ? found.length
-        ? ''
-        : note.dataset.none!.replace('{q}', query.trim())
-      : terms.length
-        ? note.dataset.loading!
-        : '';
-  choose(results, input, results.querySelector<HTMLElement>('[role=option]'));
+  note.textContent = '';
+  if (state === 'loading' && terms.length) note.textContent = note.dataset.loading!;
+  else if (state === 'partial' && terms.length) note.textContent = note.dataset.failed!;
+  else if (!found.length) note.textContent = note.dataset.none!.replace('{q}', query.trim());
+  choose(
+    results,
+    input,
+    selected ?? results.querySelector<HTMLElement>('[role=option]'),
+    !!selected
+  );
 };
 
-const open = () => {
+const open = async () => {
   const ui = parts();
   if (!ui || ui.dialog.open) return;
   document.querySelector<HTMLDialogElement>('dialog[data-site-menu][open]')?.close();
   ui.dialog.showModal();
   ui.input.select();
-  show();
+  let index: Index = { hits: JSON.parse(ui.dialog.dataset.pages!), state: 'loading' };
+  const render = () => show(ui, index);
+  ui.input.oninput = render;
+  render();
+  const active = () => ui.dialog.isConnected && ui.dialog.open && ui.input.oninput === render;
+  const update = (next: Index) => {
+    if (!active()) return;
+    index = next.hits.length ? next : { ...next, hits: index.hits };
+    if (ui.input.value.trim()) show(ui, index, true);
+  };
+  const url = ui.dialog.dataset.source!;
+  try {
+    const first = await load(url);
+    if (!active()) return;
+    const { retry = 0 } = first;
+    if (first.state === 'partial' && retry > 0 && retry <= 5) {
+      update({ hits: first.hits, state: 'loading' });
+      await new Promise((resolve) => setTimeout(resolve, retry * 1000));
+      if (active()) update(await load(url));
+    } else update(first);
+  } catch {
+    update({ hits: index.hits, state: 'partial' });
+  }
 };
 
 document.addEventListener('click', (event) => {
-  if (event.target instanceof Element && event.target.closest('[data-open-finder]')) open();
+  if (event.target instanceof Element && event.target.closest('[data-open-finder]')) void open();
 });
 document.addEventListener('pointerover', (event) => {
   if (!(event.target instanceof Element) || !event.target.closest('[data-open-finder]')) return;
-  const source = parts()?.dialog.dataset.source;
-  if (source) load(source).catch(() => {});
-});
-document.addEventListener('input', (event) => {
-  if (event.target instanceof Element && event.target.matches('[data-finder-input]')) show();
+  if (event.relatedTarget instanceof Element && event.relatedTarget.closest('[data-open-finder]'))
+    return;
+  warm();
 });
 document.addEventListener('pointermove', (event) => {
   if (!(event.target instanceof Element)) return;
@@ -157,11 +185,11 @@ document.addEventListener('keydown', (event) => {
   ) {
     if (!parts() || document.querySelector('[data-room-entered]')) return;
     event.preventDefault();
-    open();
+    void open();
     return;
   }
   const ui = parts();
-  if (!ui?.dialog.open || event.isComposing) return;
+  if (!ui?.dialog.open || event.target !== ui.input || event.isComposing) return;
   const options = Array.from(ui.results.querySelectorAll<HTMLElement>('[role=option]'));
   const at = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -180,6 +208,7 @@ const nameKey = () =>
   });
 document.addEventListener('astro:page-load', nameKey);
 const warm = () => {
+  if (slowLink() || parts()?.dialog.open) return;
   const source = parts()?.dialog.dataset.source;
   if (source) load(source).catch(() => {});
 };

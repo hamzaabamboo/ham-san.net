@@ -4,18 +4,16 @@ import { resolveMedia } from 'utils/media';
 import ProjectGallery from '~/components/projects/ProjectGallery.astro';
 import { Markdown } from '~/components/lib/Markdown';
 import { Glyph } from '~/components/ui/glyph';
-import { graphQLSdk } from '~/graphql';
+import { graphQLSdk, readProjects } from '~/graphql';
 import type { ProjectFragment, TagFragment } from '~/graphql/generated/client';
 import { readProject } from '~/graphql/project-reader';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
-import { withinLastGood, withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
 import { projectMonogram } from '~/utils/monogram';
 import { effortCopy, effortOf, groupProjectsByEffort, workDaysLabel } from '~/utils/project-effort';
-import { PROJECT_LIMIT, requireProjects } from '~/utils/project-groups';
 import { projectLinks } from '~/utils/project-links';
 import { tagSlug } from '~/utils/tags';
 import '~/styles/project-detail.css';
@@ -28,13 +26,7 @@ if (!validateLocale(locale) || !slug) {
   return Astro.redirect('/404');
 }
 
-const listRequest = withinLastGood(
-  'projects',
-  withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
-  ),
-  2500
-).catch(() => null);
+const listRequest = readProjects().catch(() => null);
 
 let project: (ProjectFragment & { id: string }) | null | undefined;
 let projectUnavailable = false;
@@ -141,11 +133,12 @@ const pageTitle = `${name} | ${t('common.name')}`;
 
 if (projectUnavailable) {
   Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '3');
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
   Astro.response.headers.set(
     'CDN-Cache-Control',
-    list && !stale ? 'public, max-age=300, must-revalidate' : 'no-store'
+    list && !list.stale && !stale ? 'public, max-age=300, must-revalidate' : 'no-store'
   );
 }
 ---

@@ -1,7 +1,7 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 import { Enum_Tag_Type } from '../src/graphql/generated/client';
 import { projectCatalog, projectSnapshot } from '../src/graphql/project-catalog';
-import { readProject } from '../src/graphql/project-reader';
+import { publishedProjectsReader, readProject } from '../src/graphql/project-reader';
 import { recentEntry, withFreshLastGoodState, withLastGood } from '../src/utils/cms-cache';
 import { PROJECT_LIMIT } from '../src/utils/project-groups';
 
@@ -34,6 +34,53 @@ const catalog = () => ({
 });
 
 describe('project catalog', () => {
+  it('lets cold readers leave together while one slow fetch fills the catalog', async () => {
+    const snapshot = projectSnapshot(catalog(), PROJECT_LIMIT);
+    const response = Promise.withResolvers<typeof snapshot>();
+    let requests = 0;
+    const read = publishedProjectsReader(async () => {
+      requests++;
+      return response.promise;
+    });
+    const started = performance.now();
+    const first = await Promise.allSettled([read(), read(), read()]);
+    expect(first.map((result) => result.status)).toEqual(['rejected', 'rejected', 'rejected']);
+    for (const failure of first) {
+      if (failure.status === 'rejected') expect(failure.reason.name).toBe('TimeoutError');
+    }
+    expect(performance.now() - started).toBeLessThan(3500);
+    response.resolve(snapshot);
+    expect((await read()).projects).toBe(snapshot.list.projects);
+    expect((await read()).projects).toBe(snapshot.list.projects);
+    expect(requests).toBe(1);
+  });
+
+  it('bounds list fallback without renewing stale data or exposing it in a sitemap', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(10_000);
+    try {
+      const source = catalog();
+      const snapshot = projectSnapshot(source, PROJECT_LIMIT);
+      const failed = publishedProjectsReader(async () => {
+        throw new Error('unavailable');
+      });
+      const read = publishedProjectsReader(async () => projectSnapshot(source, PROJECT_LIMIT));
+      await publishedProjectsReader(async () => snapshot)();
+      clock.mockReturnValue(70_000);
+      expect((await failed()).stale).toBeTrue();
+      await expect(failed({ freshOnly: true })).rejects.toThrow();
+      source.data.shift();
+      source.meta.pagination.total--;
+      expect((await read()).projects.map((row) => row?.slug)).toEqual(['first']);
+      clock.mockReturnValue(369_999);
+      expect((await failed()).projects).toHaveLength(1);
+      clock.mockReturnValue(370_000);
+      await expect(failed()).rejects.toThrow();
+      expect((await read()).stale).toBeFalse();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it('preserves CMS order and normalizes translated tags to the typed query format', () => {
     const { projects } = projectCatalog(catalog(), 100);
     expect(projects.map((row) => row.id)).toEqual(['second', 'first']);
@@ -41,6 +88,36 @@ describe('project catalog', () => {
     expect(first.localizations.map((row) => row.locale)).toEqual(['ja', 'th']);
     expect(first.localizations[1].tags[0]?.type).toBe(Enum_Tag_Type.ProgrammingLanguage);
     expect(first).not.toHaveProperty('publishedAt');
+  });
+
+  it('keeps a recent catalog through an empty refresh and never lists it as fresh', async () => {
+    const clock = spyOn(Date, 'now').mockReturnValue(800_000);
+    try {
+      const good = projectSnapshot(catalog(), PROJECT_LIMIT);
+      const empty = projectSnapshot(
+        { data: [], meta: { pagination: { page: 1, total: 0 } } },
+        PROJECT_LIMIT
+      );
+      let calls = 0;
+      const read = publishedProjectsReader(async () => (++calls === 1 ? good : empty));
+      expect((await read()).stale).toBeFalse();
+      clock.mockReturnValue(870_000);
+      expect(await read()).toMatchObject({ projects: good.list.projects, stale: true });
+      await expect(read({ freshOnly: true })).rejects.toThrow();
+      expect((await read()).stale).toBeTrue();
+      expect(calls).toBe(3);
+      expect(
+        (
+          await readProject('second', 'ja', async () => {
+            throw new Error('offline');
+          })
+        ).project?.locale
+      ).toBe('ja');
+      clock.mockReturnValue(1_100_000);
+      await expect(read()).rejects.toThrow();
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('does not expose unpublished translations or unrelated fields', () => {

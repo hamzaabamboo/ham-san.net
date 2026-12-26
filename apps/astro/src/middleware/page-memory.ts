@@ -7,6 +7,7 @@ const unpack = promisify(gunzip);
 const longest = 300;
 const patience = 15_000;
 const grace = 600_000;
+const attachment = /^\/(?:(?:en|th|ja)\/)?api\/outline-asset\/?$/;
 const feed = /^\/(en|th|ja)\/(finder\.json|room-things\/[^/]+\.json|(rss|sitemap)\.xml)$/;
 
 type Kept = {
@@ -81,6 +82,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
   const rendering = new Map<string, { since: number; page: Promise<Shared> }>();
   const queue = renderQueue();
   const feeds = renderQueue(6);
+  const attachments = renderQueue();
   let waiting = 0;
   let size = 0;
 
@@ -151,6 +153,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
     const { pathname, search } = new URL(request.url);
     if (!['GET', 'HEAD'].includes(request.method)) return render();
     if (request.signal.aborted) return busy(request);
+    if (attachment.test(pathname)) return attachments(request, render);
     if (feed.test(pathname)) return feeds(request, render);
     if (search || request.headers.has('authorization') || request.headers.has('cookie'))
       return separate(request, render);

@@ -1,13 +1,11 @@
 ---
 import { resolveMedia } from 'utils/media';
 import { Glyph } from '~/components/ui/glyph';
-import { graphQLSdk } from '~/graphql';
+import { readProjects } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import { withQuickLastGood } from '~/utils/cms-cache';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { projectMonogram } from '~/utils/monogram';
 import { effortCopy, groupProjectsByEffort, workDaysLabel } from '~/utils/project-effort';
-import { PROJECT_LIMIT, requireProjects } from '~/utils/project-groups';
 import MainLayout from '~/layouts/MainLayout.astro';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import '~/styles/projects.css';
@@ -22,14 +20,16 @@ if (!validateLocale(locale)) {
 
 let projects: any[] = [];
 let projectsUnavailable = false;
+let pending = false;
+let stale = false;
 
 try {
-  const data = await withQuickLastGood('projects', async () =>
-    requireProjects(await graphQLSdk.fetchProjects({ limit: PROJECT_LIMIT }))
-  );
+  const data = await readProjects();
+  stale = data.stale;
   projects = (data?.projects ?? []).map((p) => pickLocale(p, locale)).filter((p: any) => !!p);
-} catch {
+} catch (error) {
   projectsUnavailable = true;
+  pending = error instanceof DOMException && error.name === 'TimeoutError';
 }
 
 const t = useTranslations(locale);
@@ -77,9 +77,13 @@ const wordsOf = (project: any) =>
     .join(' ');
 if (projectsUnavailable) {
   Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '3');
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 } else {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
+  Astro.response.headers.set(
+    'CDN-Cache-Control',
+    stale ? 'no-store' : 'public, max-age=300, must-revalidate'
+  );
 }
 ---
 
@@ -88,8 +92,10 @@ if (projectsUnavailable) {
 
   {
     projects.length === 0 ? (
-      <div class="page notice">
-        <h2>{t('project.empty-title')}</h2>
+      <div data-waiting-projects={pending || undefined} class="page notice">
+        <h2 aria-live="polite" data-loading={t('common.find-loading')}>
+          {t('project.empty-title')}
+        </h2>
         <p>{t('project.empty-description')}</p>
         <div class="notice-actions">
           <a class="action" href={Astro.url.pathname}>
@@ -278,4 +284,5 @@ if (projectsUnavailable) {
 
 <script>
   import '~/scripts/instant-list';
+  import '~/scripts/waiting-projects';
 </script>

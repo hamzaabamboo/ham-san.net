@@ -121,14 +121,14 @@ export const withFreshLastGoodState = async <T>(
     });
 };
 
-export const withinLastGood = async <T>(key: string, promise: Promise<T>, ms: number) => {
+export const within = async <T>(promise: Promise<T>, ms: number, key?: string) => {
   const { promise: fallback, resolve, reject } = Promise.withResolvers<T>();
   const timer = setTimeout(
     () => {
-      if (lastGood.has(key)) resolve(lastGood.get(key) as T);
-      else reject(new Error('timeout'));
+      if (key && lastGood.has(key)) resolve(lastGood.get(key) as T);
+      else reject(new DOMException('timeout', 'TimeoutError'));
     },
-    lastGood.has(key) ? Math.min(ms, 50) : ms
+    key && lastGood.has(key) ? Math.min(ms, 50) : ms
   );
   try {
     return await Promise.race([promise, fallback]);
@@ -136,3 +136,6 @@ export const withinLastGood = async <T>(key: string, promise: Promise<T>, ms: nu
     clearTimeout(timer);
   }
 };
+
+export const withinLastGood = <T>(key: string, promise: Promise<T>, ms: number) =>
+  within(promise, ms, key);
