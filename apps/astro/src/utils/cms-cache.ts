@@ -79,19 +79,16 @@ export const withLastGood = async <T>(
   return value;
 };
 
-export const withQuickLastGood = async <T>(
+export const withQuickLastGoodState = async <T>(
   key: string,
   fetcher: () => Promise<T>,
   shouldStore?: (value: T) => boolean,
   maxAge = 60_000
-): Promise<T> => {
-  if (!lastGood.has(key)) return withLastGood(key, fetcher, shouldStore);
+): Promise<{ value: T; fromCache: boolean }> => {
+  if (!lastGood.has(key)) return withLastGoodState(key, fetcher, shouldStore);
   const now = Date.now();
-  if (
-    now - (savedAt.get(key) ?? 0) >= maxAge &&
-    now >= (retryAfter.get(key) ?? 0) &&
-    !inFlight.has(key)
-  ) {
+  const stale = now - (savedAt.get(key) ?? 0) >= maxAge;
+  if (stale && now >= (retryAfter.get(key) ?? 0) && !inFlight.has(key)) {
     void withLastGoodState(key, fetcher, shouldStore)
       .then(({ value, fromCache }) => {
         if (fromCache && lastGood.has(key)) retryAfter.set(key, Date.now() + 30_000);
@@ -99,8 +96,15 @@ export const withQuickLastGood = async <T>(
       })
       .catch(() => undefined);
   }
-  return lastGood.get(key) as T;
+  return { value: lastGood.get(key) as T, fromCache: stale };
 };
+
+export const withQuickLastGood = async <T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  shouldStore?: (value: T) => boolean,
+  maxAge?: number
+) => (await withQuickLastGoodState(key, fetcher, shouldStore, maxAge)).value;
 
 export const withRecentLastGoodState = async <T>(
   key: string,

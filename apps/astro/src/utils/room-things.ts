@@ -97,8 +97,8 @@ const readEvents = async (): Promise<RoomEvents> => {
 };
 
 const readNotes = async (untitled: string) => {
-  const { notes } = await fetchNoteList();
-  return notes.map(
+  const { notes, stale } = await fetchNoteList();
+  const items = notes.map(
     (note): RoomNote => ({
       id: note.id,
       title: note.documentTitle || untitled,
@@ -106,6 +106,7 @@ const readNotes = async (untitled: string) => {
       text: makeExcerpt(note.documentSummary, 420) ?? ''
     })
   );
+  return { items, stale };
 };
 
 const readJobs = async (locale: Languages) => {
@@ -134,8 +135,8 @@ const readShelf = async (locale: Languages, untitled: string) => {
   const [notes, career] = await Promise.allSettled([readNotes(untitled), readJobs(locale)]);
   if (notes.status === 'rejected') throw notes.reason;
   const jobs = career.status === 'fulfilled' ? career.value : undefined;
-  const shelf: RoomShelf = { notes: notes.value, jobs: jobs?.jobs ?? [] };
-  return { shelf, cacheUntil: jobs?.cacheUntil ?? 0 };
+  const shelf: RoomShelf = { notes: notes.value.items, jobs: jobs?.jobs ?? [] };
+  return { shelf, cacheUntil: notes.value.stale ? 0 : (jobs?.cacheUntil ?? 0) };
 };
 
 export const roomParts = {

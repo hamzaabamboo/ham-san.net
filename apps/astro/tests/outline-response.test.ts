@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { createNoteReader } from '../src/utils/note-list';
 import { readOutlineList, requireOutlineOk } from '../src/utils/outline-response';
 
@@ -93,5 +93,74 @@ test('only full lists read beyond the first page and sorting never changes its o
   expect(shelf).toEqual(directory);
   expect((await recentShares()).rows).toEqual(shares.slice(0, 2));
   expect(preview.rows).toEqual(shares.slice(0, 2));
-  expect(offsets).toEqual([0, 2]);
+  expect(offsets).toEqual([0, 0, 2]);
+});
+
+test('every page of a new multi-page list comes from the current read', async () => {
+  for (const ids of [
+    ['d', 'c', 'b', 'a'],
+    ['b', 'a']
+  ]) {
+    let rows = ['c', 'b', 'a'];
+    const reader = createNoteReader('test:notes:changed:' + ids[0], async (offset) => ({
+      data: rows.slice(offset, offset + 2).map((id) => ({ id })),
+      pagination: { offset, limit: 2 }
+    }));
+    expect((await reader.recentShares()).rows.map((row) => row.id)).toEqual(['c', 'b']);
+    rows = ids;
+    expect((await reader.fetchNoteList()).notes.map((row) => row.id)).toEqual(ids);
+    expect((await reader.recentShares()).rows.map((row) => row.id)).toEqual(ids.slice(0, 2));
+  }
+});
+
+test('one saved page keeps home, search and the full list readable through a slow refresh', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const refresh = Promise.withResolvers<{ data: { id: string }[] }>();
+  const rows = [{ id: 'older' }];
+  let calls = 0;
+  const reader = createNoteReader('test:notes:refresh', async () =>
+    ++calls === 1 ? { data: rows } : refresh.promise
+  );
+  try {
+    expect(await reader.recentShares()).toEqual({ rows, stale: false });
+    clock.mockReturnValue(62_000);
+    expect(
+      await Promise.all([reader.recentShares(), reader.recentShares(), reader.fetchNoteList()])
+    ).toEqual([
+      { rows, stale: true },
+      { rows, stale: true },
+      { notes: rows, stale: true }
+    ]);
+    const newer = [{ id: 'newer' }];
+    refresh.resolve({ data: newer });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect(await reader.recentShares()).toEqual({ rows: newer, stale: false });
+    expect(await reader.fetchNoteList()).toEqual({ notes: newer, stale: false });
+    expect(calls).toBe(2);
+  } finally {
+    refresh.resolve({ data: rows });
+    clock.mockRestore();
+  }
+});
+
+test('a saved complete first page survives a failed read without becoming fresh again', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const rows = [{ id: 'saved' }];
+  let calls = 0;
+  const reader = createNoteReader('test:notes:home-first', async () => {
+    if (++calls > 1) throw new Error('unavailable');
+    return { data: rows };
+  });
+  try {
+    await reader.recentShares();
+    clock.mockReturnValue(62000);
+    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(await reader.recentShares()).toEqual({ rows, stale: true });
+    expect(calls).toBe(2);
+    clock.mockReturnValue(65100);
+    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(calls).toBe(3);
+  } finally {
+    clock.mockRestore();
+  }
 });

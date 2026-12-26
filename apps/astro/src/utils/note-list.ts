@@ -1,4 +1,10 @@
-import { withFailureDelay, withFreshLastGoodState, withQuickLastGood } from './cms-cache';
+import {
+  recentEntry,
+  withFailureDelay,
+  withFreshLastGoodState,
+  withQuickLastGoodState,
+  within
+} from './cms-cache';
 import { outlineClient } from './outline-api';
 import {
   type OutlineReader,
@@ -22,28 +28,50 @@ type Share = Dated & {
 export const noteDateOf = (note: Dated) => note.documentCreatedAt ?? note.createdAt;
 const noteTimeOf = (note: Dated) => Date.parse(noteDateOf(note) ?? '') || 0;
 
+type FirstPage = Awaited<ReturnType<typeof readFirstPage<Share>>>;
+
+const keepWhileRefreshing = async <T>(
+  request: Promise<{ value: T; fromCache: boolean }>,
+  saved?: T
+) => {
+  if (saved === undefined) return request;
+  return within(request, 50).catch(() => ({ value: saved, fromCache: true }));
+};
+
 export const createNoteReader = (key: string, read: OutlineReader<Share>) => {
   const latest = key + ':recent';
-  const first = (signal?: AbortSignal) =>
-    withFreshLastGoodState(latest, () =>
-      withFailureDelay(latest, () => readFirstPage(read, signal))
+  const saved = () => recentEntry<FirstPage>(latest, Infinity)?.value;
+  const first = (signal?: AbortSignal, refresh = false) =>
+    withFreshLastGoodState(
+      latest,
+      () => withFailureDelay(latest, () => readFirstPage(read, signal)),
+      refresh ? 0 : undefined
     );
 
   const complete = () =>
     readOutlineList(read, async (signal) => {
-      const page = await first(signal);
+      const page = await first(signal, saved()?.more);
       if (page.fromCache) throw new Error('Notes could not be refreshed');
       return page.value;
     });
 
   return {
     recentShares: async () => {
-      const { value, fromCache } = await first();
+      const { value, fromCache } = await keepWhileRefreshing(first(), saved());
       return { rows: value.rows.slice(), stale: fromCache };
     },
     fetchNoteList: async () => {
-      const all = await withQuickLastGood(key, () => withFailureDelay(key, complete));
-      return { notes: all.toSorted((a, b) => noteTimeOf(b) - noteTimeOf(a)) };
+      const head = saved();
+      const current = recentEntry<FirstPage>(latest)?.value;
+      const all =
+        current && !current.more
+          ? Promise.resolve({ value: current.rows, fromCache: false })
+          : withQuickLastGoodState(key, () => withFailureDelay(key, complete));
+      const { value, fromCache } = await keepWhileRefreshing(
+        all,
+        head?.more ? undefined : head?.rows
+      );
+      return { notes: value.toSorted((a, b) => noteTimeOf(b) - noteTimeOf(a)), stale: fromCache };
     }
   };
 };
