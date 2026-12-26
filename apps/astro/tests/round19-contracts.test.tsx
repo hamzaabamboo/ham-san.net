@@ -9,6 +9,7 @@ import {
   subscribeToReducedMotion
 } from '../src/components/ui/carousel-motion';
 import { useTranslations } from '../src/i18n/utils';
+import { createHobbyReader } from '../src/utils/hobby-list';
 
 const findClosingDiv = (html: string, marker: string) => {
   const markerIndex = html.indexOf(marker);
@@ -34,8 +35,36 @@ test('locale alternates preserve query state', async () => {
 });
 
 test('hobby list cache cannot leak localized fallbacks across locales', async () => {
-  const source = await Bun.file('apps/astro/src/utils/hobby-list.ts').text();
-  expect(source).toContain('`hobbies:list:${locale}`');
+  let reads = 0;
+  const list = createHobbyReader('test:hobbies:languages', async () => {
+    reads++;
+    return [
+      { id: 'unnamed' },
+      { id: 'child', parentDocumentId: 'unnamed' },
+      { id: 'named', parentDocumentId: 'unnamed', title: 'Darts' },
+      { id: 'other', title: 'Music' }
+    ];
+  });
+  const labels = (['en', 'ja', 'th'] as const).map((locale) =>
+    String(useTranslations(locale)('hobbies.untitled'))
+  );
+  expect(new Set(labels).size).toBe(3);
+  const results = await Promise.all(labels.map(list));
+  for (const [index, title] of labels.entries()) {
+    expect(results[index]).toEqual([
+      {
+        id: 'unnamed',
+        title,
+        childPages: [
+          { id: 'child', title },
+          { id: 'named', title: 'Darts' }
+        ]
+      },
+      { id: 'other', title: 'Music', childPages: [] }
+    ]);
+  }
+  expect(await list(labels[2])).toEqual(results[2]);
+  expect(reads).toBe(1);
 });
 
 test('Outline child requests reject non-ok responses before caching', async () => {
