@@ -461,7 +461,8 @@ describe('round-20 layout and print fixes stay fixed', () => {
     expect(start).toBeGreaterThan(-1);
     const block = css.slice(start, css.indexOf('\n}', start));
     expect(block).toMatch(/\*,\s*\n\s*\*::before,\s*\n\s*\*::after\s*\{/);
-    expect(block).toMatch(/transition-duration:\s*0\.01ms\s*!important/);
+    expect(block).toMatch(/transition:\s*none\s*!important/);
+    expect(block).not.toMatch(/transition-duration:/);
     expect(block).toMatch(/animation-duration:\s*0\.01ms\s*!important/);
   });
 

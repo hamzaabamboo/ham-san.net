@@ -31,7 +31,7 @@ html:has(dialog:modal) {
 .site-menu[open] {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: max-content max-content auto max-content;
   translate: 0;
 }
 
