@@ -1,6 +1,7 @@
 import react from '@astrojs/react';
 import node from '@astrojs/node';
 import { defineConfig, passthroughImageService } from 'astro/config';
+import { compressedAssets } from './scripts/compressed-assets.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
       redirectToDefaultLocale: false
     }
   },
-  integrations: [react()],
+  integrations: [react(), compressedAssets],
   output: 'server',
   compressHTML: true,
   image: { service: passthroughImageService() },
@@ -46,7 +47,7 @@ export default defineConfig({
       }
     ]
   },
-  build: { inlineStylesheets: 'always' },
+  build: { inlineStylesheets: 'never' },
   prefetch: true,
   trailingSlash: 'ignore'
 });

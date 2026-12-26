@@ -111,6 +111,7 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 - `compressHTML: true` is set on purpose. Astro 7's default removes the spaces between inline elements.
 - The tags page always reads English CMS data, because tag names are locale-independent.
 - `withLastGood` is per process. After a restart during an outage, pages show their unavailable state until the upstream recovers.
-- All styles are one inline stylesheet (`cssCodeSplit: false` in `astro.config.mjs`), so that a page change never has to load or drop one. A rule for one page therefore reaches every page: scope it with a class, and put page-wide at-rules such as `@page` in a `<style is:inline>`.
+- Keep a single hashed stylesheet with `cssCodeSplit: false` and `inlineStylesheets: 'never'`. The browser reuses it across page changes. Inlining copied about 250 KB into every rendered page, enough to evict the home and section pages from the 8 MiB cache during warm-up. Scope rules with a class. Keep page-specific at-rules such as `@page` in a `<style is:inline>`.
+- The Astro build writes smaller gzip copies of scripts, styles and room binaries under `dist/client/_astro/gzip/`. Run `node server.mjs` to test delivery. It selects a copy before Astro serves the request, keeping the same URL, MIME type and immutable cache policy. Ranges use the original file. Running the generated entry directly skips compression and warm-up.
 - A redirect cannot carry a `#` through the page router, because `Response.url` has none. Link to `/{locale}#room` inside the site; `/room` is only for typed addresses.
 - Namecard faces intentionally ignore the site design system; the pages around them follow it (ADR 0005). After changing a face, run `apps/astro/scripts/namecards/make.sh`.
