@@ -12,8 +12,23 @@
   min-width: 0;
 }
 
+:root:has(.room-tour[data-room-corners]) .shell-content .page.project:has(.room-scene) {
+  pointer-events: none;
+
+  :is(.back-link, .gallery, .project-plate, .project-story, .project-near),
+  .project-info > :not(.room-scene) {
+    pointer-events: auto;
+  }
+
+  .room-scene {
+    width: 100%;
+    height: clamp(10rem, 15vw, 16rem);
+    margin-bottom: 1.5rem;
+  }
+}
+
 .project-info h1 {
-  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  font-size: clamp(2rem, 3.2vw, 3.25rem);
   font-weight: var(--weight-display);
   line-height: 1.05;
   overflow-wrap: anywhere;
@@ -24,14 +39,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 1.25rem;
-  margin-top: 0.9rem;
+  margin-top: 0.625rem;
   font-size: 0.9375rem;
   color: var(--atelier-outline);
 }
 
 .project-lede {
   max-width: 52ch;
-  margin-top: 1rem;
+  margin-top: 0.875rem;
   font-size: 1.0625rem;
   line-height: 1.6;
   text-wrap: pretty;
@@ -42,7 +57,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .project-links .text-link {
@@ -57,7 +72,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
   padding: 0;
   list-style: none;
 }
@@ -83,7 +98,7 @@
   .project-sheet {
     grid-template:
       'picture info' auto
-      'story info' minmax(0, 1fr) / minmax(0, 1fr) clamp(18rem, 27vw, 25rem);
+      'story info' minmax(0, 1fr) / minmax(0, 1fr) clamp(20rem, 31vw, 32rem);
     column-gap: clamp(2rem, 3.5vw, 3.5rem);
   }
   .gallery,
@@ -107,11 +122,40 @@
   }
 }
 
-@media (min-width: 900px) and (min-height: 640px) {
-  .project-sheet:not(.project-sheet-bare) .project-info {
-    position: sticky;
-    top: calc(var(--bar) + 1.5rem);
-    align-self: start;
+@media (max-width: 899px) {
+  .project {
+    padding-block-start: 0.3rem;
+  }
+
+  .project-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-info {
+    display: contents;
+  }
+
+  :root:has(.room-tour[data-room-corners])
+    .shell-content
+    .page.project:has(.room-scene)
+    .room-scene {
+    order: -3;
+    height: clamp(8rem, 39vw, 13rem);
+    margin: 0;
+  }
+
+  .project-info h1 {
+    order: -2;
+  }
+
+  .project-sheet > :is(.gallery, .project-plate) {
+    order: -1;
+  }
+
+  .project-info > :is(.project-when, .project-links, .project-tags, .project-lede) {
+    margin-top: 0;
   }
 }
 

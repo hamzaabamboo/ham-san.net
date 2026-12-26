@@ -25,7 +25,7 @@ const sayingTheSame: Partial<Record<RoomModelName, string>> = {
 const inRoom = !embedded && sayingTheSame[corner] === heading;
 ---
 
-<header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead>
+<header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead={corner}>
   <div class="masthead-inner">
     <h1 class="masthead-title" data-in-room={inRoom || undefined}>{heading}</h1>
     {lede && <p class="masthead-lede">{lede}</p>}

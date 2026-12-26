@@ -1,20 +1,35 @@
 import { fold } from '~/utils/fold';
+import { coverSizes } from '~/utils/project-cover';
 
 type Entry = { element: HTMLElement; words: string; facets: Map<string, string[]> };
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
+const reveal = (row: HTMLElement, option: HTMLElement) => {
+  const { left, right } = row.getBoundingClientRect();
+  const chip = option.getBoundingClientRect();
+  if (chip.left < left || chip.right > right)
+    row.scrollLeft += (chip.left + chip.right - left - right) / 2;
+};
+
 export const connect = (root: HTMLElement) => {
   if (root.dataset.instantReady !== undefined) return;
   root.dataset.instantReady = '';
   const search = root.querySelector<HTMLInputElement>('[data-instant-search]');
   const options = Array.from(root.querySelectorAll<HTMLElement>('[data-facet]'));
+  const rows = root.querySelectorAll<HTMLElement>('[data-facet-row]');
   const counters = root.querySelectorAll<HTMLElement>('[data-instant-count]');
   const status = root.querySelector<HTMLElement>('[data-instant-status]');
   const empty = root.querySelector<HTMLElement>('[data-instant-empty]');
   const clears = root.querySelectorAll<HTMLElement>('[data-instant-clear]');
   const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-instant-group]'));
+  const covers = Array.from(root.querySelectorAll<HTMLElement>('[data-project-covers]')).map(
+    (grid) => ({
+      grid,
+      first: grid.querySelector<HTMLImageElement>('[data-item] img[sizes]')
+    })
+  );
   const names = Array.from(new Set(options.map((option) => option.dataset.facet!)));
   const entries: Entry[] = Array.from(root.querySelectorAll<HTMLElement>('[data-item]')).map(
     (element) => ({
@@ -42,6 +57,28 @@ export const connect = (root: HTMLElement) => {
       (name) =>
         name === skip || !chosen.has(name) || entry.facets.get(name)!.includes(chosen.get(name)!)
     );
+
+  for (const row of rows) {
+    row.addEventListener('focusin', ({ target }) => {
+      if (target instanceof HTMLElement && target.matches('[data-facet]:focus-visible'))
+        reveal(row, target);
+    });
+  }
+
+  const revealSelection = (option?: HTMLElement) => {
+    if (option) {
+      const row = option.closest<HTMLElement>('[data-facet-row]');
+      if (row) reveal(row, option);
+      return;
+    }
+    for (const row of rows) {
+      const focused = row.querySelector<HTMLElement>('[data-facet]:focus-visible');
+      const active = row.querySelector<HTMLElement>('[aria-pressed=true]');
+      if (focused) reveal(row, focused);
+      else if (active?.dataset.value) reveal(row, active);
+      else row.scrollLeft = 0;
+    }
+  };
 
   const render = () => {
     const terms = fold(search?.value ?? '')
@@ -73,6 +110,14 @@ export const connect = (root: HTMLElement) => {
         count.textContent = String(visible);
       });
     }
+    for (const cover of covers) {
+      const leading = cover.grid.querySelector('[data-item]:not([hidden])');
+      const first = leading?.querySelector<HTMLImageElement>('img[sizes]') ?? null;
+      if (cover.first === first) continue;
+      if (cover.first) cover.first.sizes = coverSizes(false, cover.first.loading === 'eager');
+      if (first) first.sizes = coverSizes(true, first.loading === 'eager');
+      cover.first = first;
+    }
     counters.forEach((counter) => {
       counter.textContent = String(shown);
     });
@@ -103,10 +148,11 @@ export const connect = (root: HTMLElement) => {
     history.replaceState(history.state, '', url);
   };
 
-  const move = () => {
+  const move = (option?: HTMLElement) => {
     remember();
     if (still.matches || !document.startViewTransition) {
       render();
+      revealSelection(option);
       return;
     }
     const near = entries.filter(({ element }) => {
@@ -122,6 +168,7 @@ export const connect = (root: HTMLElement) => {
     document.documentElement.dataset.filtering = '';
     const transition = document.startViewTransition(() => {
       render();
+      revealSelection(option);
       label(entries.filter(({ element }) => !element.hidden && !element.style.viewTransitionName));
     });
     transition.finished.finally(() => {
@@ -140,7 +187,7 @@ export const connect = (root: HTMLElement) => {
       const { facet, value = '' } = option.dataset;
       if (!value || chosen.get(facet!) === value) chosen.delete(facet!);
       else chosen.set(facet!, value);
-      move();
+      move(option);
     })
   );
   clears.forEach((clear) =>
@@ -150,7 +197,7 @@ export const connect = (root: HTMLElement) => {
       chosen.clear();
       if (search) search.value = '';
       move();
-      if (fine.matches) search?.focus({ preventScroll: true });
+      if (fine.matches || !event.detail) search?.focus({ preventScroll: true });
     })
   );
   search?.addEventListener('input', () => {
@@ -166,6 +213,7 @@ export const connect = (root: HTMLElement) => {
     remember();
   });
   render();
+  revealSelection();
 };
 
 const start = () => document.querySelectorAll<HTMLElement>('[data-instant-list]').forEach(connect);

@@ -1,0 +1,57 @@
+---
+import { resolveMedia, type MediaSource } from 'utils/media';
+import { projectMonogram } from '~/utils/monogram';
+import { coverSizes } from '~/utils/project-cover';
+
+interface Props {
+  file?: MediaSource | null;
+  title: string | null;
+  layout: 'row' | 'tile' | 'linked';
+  first?: boolean;
+  eager?: boolean;
+}
+
+const { file, title, layout, first = false, eager = false } = Astro.props;
+const row = layout === 'row';
+const picture = row
+  ? resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL)
+  : resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL);
+const candidates = new Map<number, string>();
+if (!row && picture?.width) {
+  for (const choice of [
+    resolveMedia(file, 160, import.meta.env.PUBLIC_API_URL),
+    resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL),
+    resolveMedia(file, 480, import.meta.env.PUBLIC_API_URL),
+    picture
+  ]) {
+    if (choice?.width && choice.width <= picture.width) candidates.set(choice.width, choice.src);
+  }
+}
+const srcset =
+  candidates.size > 1
+    ? Array.from(candidates, ([width, src]) => `${src} ${width}w`).join(', ')
+    : undefined;
+const sizes =
+  layout === 'linked'
+    ? 'auto, (max-width: 720px) 7rem, (max-width: 1023px) 45vw, min(31vw, 23rem)'
+    : coverSizes(first, eager);
+---
+
+<span class={row ? 'project-row-picture' : 'project-tile-picture'}>
+  <span aria-hidden="true">{projectMonogram(title)}</span>
+  {
+    picture && (
+      <img
+        src={picture.src}
+        srcset={srcset}
+        sizes={srcset ? sizes : undefined}
+        alt=""
+        width={picture.width ?? 960}
+        height={picture.height ?? 600}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        onerror="this.remove()"
+      />
+    )
+  }
+</span>

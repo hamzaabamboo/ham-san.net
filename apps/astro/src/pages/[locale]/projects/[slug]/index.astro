@@ -144,7 +144,6 @@ if (projectUnavailable) {
 ---
 
 <MainLayout title={pageTitle} description={description || title || t('project.page-heading')}>
-  {project && <RoomScene scene="screen" project={slug} />}
   <div class="page project">
     <a class="back-link" href={`/${locale}/projects`} data-back-to-list>
       <Glyph name="arrow_back" />
@@ -164,6 +163,7 @@ if (projectUnavailable) {
             )}
 
             <header class="project-info">
+              <RoomScene scene="screen" project={slug} />
               <h1 lang={contentLang}>{title}</h1>
               <p class="project-when">
                 {dateRange && <span>{dateRange}</span>}

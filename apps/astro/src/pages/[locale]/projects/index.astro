@@ -1,10 +1,9 @@
 ---
-import { resolveMedia } from 'utils/media';
+import ProjectCover from '~/components/projects/ProjectCover.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { readProjects } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { pickLocale } from '~/utils/fallbackLocale';
-import { projectMonogram } from '~/utils/monogram';
 import { effortCopy, groupProjectsByEffort, workDaysLabel } from '~/utils/project-effort';
 import MainLayout from '~/layouts/MainLayout.astro';
 import PageMasthead from '~/components/common/PageMasthead.astro';
@@ -123,7 +122,12 @@ if (projectsUnavailable) {
             </label>
           </form>
           {efforts.length > 0 && (
-            <div class="chip-row" role="group" aria-label={t('project.filter-effort')}>
+            <div
+              class="chip-row"
+              role="group"
+              aria-label={t('project.filter-effort')}
+              data-facet-row
+            >
               <button
                 type="button"
                 class="chip"
@@ -146,7 +150,12 @@ if (projectsUnavailable) {
               ))}
             </div>
           )}
-          <div class="chip-row" role="group" aria-label={t('project.filter-tech')}>
+          <div
+            class="chip-row projects-tech"
+            role="group"
+            aria-label={t('project.filter-tech')}
+            data-facet-row
+          >
             <button type="button" class="chip" data-facet="tech" data-value="" aria-pressed="true">
               {t('project.filter-all')} <span data-facet-count>{projects.length}</span>
             </button>
@@ -188,20 +197,20 @@ if (projectsUnavailable) {
           const id = `effort-${effort ?? 'unsorted'}`;
           return (
             <section aria-labelledby={id} data-instant-group>
-              <h2 class="section-title" id={id} tabindex="-1">
-                {effort ? copy[effort].label : t('project.effort-unsorted')}{' '}
-                <small data-group-count>{items.length}</small>
-              </h2>
-              {effort && <p class="project-group-note">{copy[effort].note}</p>}
-              <div class={wide ? 'project-grid' : 'project-rows'}>
-                {items.map((project) => {
+              <header class="project-group-heading">
+                <h2 class="section-title" id={id} tabindex="-1">
+                  {effort ? copy[effort].label : t('project.effort-unsorted')}{' '}
+                  <small data-group-count>{items.length}</small>
+                </h2>
+                {effort && <p class="project-group-note">{copy[effort].note}</p>}
+              </header>
+              <div
+                class={wide ? 'project-grid' : 'project-rows'}
+                data-project-covers={wide || undefined}
+              >
+                {items.map((project, position) => {
                   const index = shown++;
                   const file = project.banner ?? project.media?.[0];
-                  const picture = wide
-                    ? resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL)
-                    : resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL);
-                  const small =
-                    wide && file && resolveMedia(file, 160, import.meta.env.PUBLIC_API_URL);
                   const facts = [
                     workDaysLabel(t, project.workDays),
                     project.isActive ? undefined : t('project.inactive')
@@ -215,31 +224,13 @@ if (projectsUnavailable) {
                       data-tech={techOf(project).join('|')}
                       data-effort={effort}
                     >
-                      <span class={wide ? 'project-tile-picture' : 'project-row-picture'}>
-                        <span aria-hidden="true">{projectMonogram(project.title)}</span>
-                        {picture && (
-                          <img
-                            src={picture.src}
-                            srcset={
-                              small && small.width && picture.width && small.width < picture.width
-                                ? `${small.src} ${small.width}w, ${picture.src} ${picture.width}w`
-                                : undefined
-                            }
-                            sizes={
-                              !small
-                                ? undefined
-                                : index === 0
-                                  ? '(max-width: 720px) 92vw, 40rem'
-                                  : '(max-width: 720px) 7rem, 40rem'
-                            }
-                            alt=""
-                            width={picture.width ?? 960}
-                            height={picture.height ?? 540}
-                            loading={index < 2 ? 'eager' : 'lazy'}
-                            onerror="this.remove()"
-                          />
-                        )}
-                      </span>
+                      <ProjectCover
+                        file={file}
+                        title={project.title}
+                        layout={wide ? 'tile' : 'row'}
+                        first={position === 0}
+                        eager={index === 0}
+                      />
                       {wide ? (
                         <>
                           <span class="project-tile-head">

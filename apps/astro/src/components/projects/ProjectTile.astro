@@ -1,10 +1,9 @@
 ---
 import { FaGithub, FaGlobe } from 'react-icons/fa';
 import { formatMonthYear, parseDate } from 'utils/date';
-import { resolveMedia } from 'utils/media';
+import ProjectCover from './ProjectCover.astro';
 import type { ProjectPreviewFragment } from '~/graphql/generated/client';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
-import { projectMonogram } from '~/utils/monogram';
 import { projectLinks } from '~/utils/project-links';
 
 interface Props {
@@ -18,9 +17,6 @@ const t = useTranslations(locale);
 const { title, description, slug, date, category } = project;
 const row = layout === 'row';
 const file = project.banner ?? project.media?.[0];
-const picture = row
-  ? resolveMedia(file, 320, import.meta.env.PUBLIC_API_URL)
-  : resolveMedia(file, 640, import.meta.env.PUBLIC_API_URL);
 const lang = project.locale && project.locale !== locale ? project.locale : undefined;
 const when = date ? formatMonthYear(parseDate(date as string), locale) : undefined;
 const links = projectLinks(project.links);
@@ -32,21 +28,7 @@ const outside = [
 
 <div class:list={['linked-project', { 'linked-project-row': row }]}>
   <a class={row ? 'project-row' : 'project-tile'} href={`/${locale}/projects/${slug}`}>
-    <span class={row ? 'project-row-picture' : 'project-tile-picture'}>
-      <span aria-hidden="true">{projectMonogram(title)}</span>
-      {
-        picture && (
-          <img
-            src={picture.src}
-            alt=""
-            width={picture.width ?? 960}
-            height={picture.height ?? 600}
-            loading="lazy"
-            onerror="this.remove()"
-          />
-        )
-      }
-    </span>
+    <ProjectCover file={file} title={title} layout={row ? 'row' : 'linked'} />
     {
       row ? (
         <>

@@ -60,52 +60,64 @@
     min-height: 46px;
   }
 
-  .page .project-grid {
+  .page.tag-detail .project-grid {
+    container: compact-projects / inline-size;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     margin-top: 1rem;
   }
 
-  .project-grid > .project-tile:first-child {
-    padding-bottom: 1.5rem;
+  @media (width < 600px) {
+    .projects .project-grid {
+      container: compact-projects / inline-size;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .project-grid > .project-tile:nth-child(1 of :not([hidden])) {
+      padding-bottom: 1.5rem;
+    }
   }
 
-  .project-grid .project-tile:not(.project-grid > :first-child, [hidden]) {
-    display: grid;
-    grid-template-columns: 6.75rem minmax(0, 1fr);
-    gap: 0.2rem 1rem;
-    align-content: start;
-    padding-block: 0.9rem;
-    border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
-  }
+  @container compact-projects (width <= 720px) {
+    .project-grid > .project-tile:nth-child(n + 2 of :not([hidden])),
+    .project-grid > .linked-project > .project-tile {
+      display: grid;
+      grid-template-columns: 6.75rem minmax(0, 1fr);
+      gap: 0.2rem 1rem;
+      align-content: start;
+      padding-block: 0.9rem;
+      border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
 
-  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-picture {
-    grid-row: span 2;
-    align-self: start;
-    font-size: 1.75rem;
-  }
+      .project-tile-picture {
+        grid-row: span 2;
+        align-self: start;
+        font-size: 1.75rem;
+      }
 
-  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-head {
-    margin-top: 0;
-  }
+      .project-tile-head {
+        margin-top: 0;
+      }
 
-  .project-grid .project-tile:not(.project-grid > :first-child) h3 {
-    font-size: 1.1875rem;
-    line-height: 1.3;
-  }
+      h3 {
+        font-size: 1.1875rem;
+        line-height: 1.3;
+      }
 
-  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-text {
-    display: -webkit-box;
-    overflow: hidden;
-    margin-top: 0;
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
+      .project-tile-text {
+        display: -webkit-box;
+        overflow: hidden;
+        margin-top: 0;
+        font-size: 0.9375rem;
+        line-height: 1.5;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
 
-  .project-grid .project-tile:not(.project-grid > :first-child) .project-tile-tech {
-    display: none;
+      .project-tile-tech {
+        display: none;
+      }
+    }
   }
 
   .linked-project .project-tile-head {
