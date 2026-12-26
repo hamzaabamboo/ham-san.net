@@ -5,6 +5,7 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const connectTrack = (track: HTMLElement, onChange: (index: number) => void) => {
   const slides = Array.from(track.children) as HTMLElement[];
   let current = -1;
+  let destination = 0;
   let held = false;
   let release = 0;
 
@@ -20,6 +21,7 @@ const connectTrack = (track: HTMLElement, onChange: (index: number) => void) => 
       0
     );
   const show = (index: number) => {
+    destination = restingPlace(slides[index]);
     if (index === current) return;
     current = index;
     slides.forEach((slide, position) => {
@@ -42,15 +44,21 @@ const connectTrack = (track: HTMLElement, onChange: (index: number) => void) => 
     held = true;
     show(target);
     track.scrollTo({
-      left: restingPlace(slides[target]),
+      left: destination,
       behavior: instant || still.matches ? 'instant' : 'smooth'
     });
     release = window.setTimeout(free, 900);
   };
 
+  const resize = () => {
+    if (current >= 0 && track.clientWidth && restingPlace(slides[current]) !== destination)
+      go(current, true);
+  };
+
   track.addEventListener(
     'scroll',
     () => {
+      resize();
       if (!held && track.clientWidth) show(nearest());
     },
     { passive: true }
@@ -58,7 +66,7 @@ const connectTrack = (track: HTMLElement, onChange: (index: number) => void) => 
   track.addEventListener('scrollend', free);
   track.addEventListener('pointerdown', free, { passive: true });
   track.addEventListener('wheel', free, { passive: true });
-  return { go, show, slides, index: () => current };
+  return { go, show, slides, resize, index: () => current };
 };
 
 const pictureIn = (slide: HTMLElement) => slide.querySelector('img') ?? slide;
@@ -98,21 +106,33 @@ const connect = (root: HTMLElement) => {
     scope.querySelectorAll('[data-gallery-position]').forEach((position) => {
       position.textContent = String(index + 1);
     });
+  const centerThumb = (index: number, instant = false) => {
+    const thumb = thumbs[index];
+    if (strip?.clientWidth && thumb)
+      strip.scrollTo({
+        left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2,
+        behavior: instant || still.matches ? 'instant' : 'smooth'
+      });
+  };
   const stage = connectTrack(stageTrack, (index) => {
     if (!viewer.open) report(root, index);
     if (opener) opener.disabled = stageTrack.children[index].hasAttribute('data-failed');
     thumbs.forEach((thumb, position) =>
       thumb.setAttribute('aria-pressed', String(position === index))
     );
-    const thumb = thumbs[index];
-    if (strip && thumb)
-      strip.scrollTo({
-        left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2,
-        behavior: still.matches ? 'instant' : 'smooth'
-      });
+    centerThumb(index);
   });
   const large = connectTrack(viewerTrack, (index) => report(viewer, index));
   const active = () => (viewer.open ? large : stage);
+  const sizes = new ResizeObserver(() => {
+    stage.resize();
+    large.resize();
+    centerThumb(stage.index(), true);
+  });
+  for (const element of [stageTrack, stage.slides[0], viewerTrack, strip]) {
+    if (element) sizes.observe(element);
+  }
+  document.addEventListener('astro:before-swap', () => sizes.disconnect(), { once: true });
 
   const open = (index: number) => {
     if (viewer.open || broken(index)) return;
