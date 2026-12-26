@@ -174,8 +174,13 @@ export type Target = {
   before?: { model: Model; close: Model[]; near: number; share: number; box: Box };
 };
 
-export const modelView = (model: Model, box: Box, width: number, height: number): View => {
-  const whole = box.side > width * 1.9 ? tall[model] : undefined;
+export const modelView = (
+  model: Model,
+  box: Box,
+  width: number,
+  height: number,
+  whole = box.side > width * 1.9 ? tall[model] : undefined
+): View => {
   const { yaw, pitch, reach, aim: usual, middle }: Angle = whole ?? models[model];
   const upright = !whole && width / height < 1.05;
   const aim = upright ? narrowAim(model, usual) : usual;
@@ -255,7 +260,13 @@ const along = (
   width: number,
   height: number
 ): View => {
-  const wide = modelView(model, box, width, height);
+  let desk: Angle | undefined;
+  if (model === 'heroProjects' && width / height < 1.05) {
+    const span = Math.max(4.1, (box.side * 2.29) / width);
+    const clearOfButtons = Math.max(1, 345 / width);
+    desk = hero(60, [-1.62, 0.995, -0.18], span * clearOfButtons, 17);
+  }
+  const wide = modelView(model, box, width, height, desk);
   if (!close.length || !push || !near) return wide;
   const at = (i: number) => (i < 0 ? wide : modelView(close[i], box, width, height));
   if (close.length === 1) {
@@ -357,14 +368,13 @@ export const turntable = () => {
         lean.lerp(pointer, 1 - Math.exp(-4 * delta));
         if (!model) follow(stop, delta);
       }
-      now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
-      if (model && close && !reduced) {
-        now = along({ model, close, near, push, box }, width, height);
-        if (before) {
+      if (model && close) {
+        now = along({ model, close, near: reduced ? 0 : near, push, box }, width, height);
+        if (before && !reduced) {
           const start = along({ ...before, push }, width, height);
           now = blend(start, now, smootherstep(before.share, 0, 1), true);
         }
-      }
+      } else now = model ? modelView(model, box, width, height) : at(clamp(place, 0, last));
       const spot = [near, push, before?.share].join();
       const still = spot === walked;
       walked = spot;

@@ -90,6 +90,38 @@ describe('a corner that follows the scroll', () => {
     expect(reachAt(0)).toBeCloseTo(wide);
   });
 
+  test('keeps the keys, monitor and laptop in the portrait Projects stop', () => {
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [430, 932],
+      [768, 1024]
+    ]) {
+      const side = height * 1.05;
+      const desk: Target = {
+        page: 'home',
+        model: 'heroProjects',
+        close: ['closeProjects'],
+        box: { x: (width - side) / 2, y: 64 + height * 0.35 - side * 0.4, side }
+      };
+      for (const reduced of [true, false]) {
+        const view = look(turntable().pose(desk, 0, reduced, still, width, height));
+        const points = [
+          new THREE.Vector3(-1.48, 0.795, 1.09),
+          new THREE.Vector3(-1.48, 0.795, 0.07),
+          new THREE.Vector3(-1.6622, 1.331, -1.152),
+          new THREE.Vector3(-1.6622, 0.98, -0.528),
+          new THREE.Vector3(-1.45, 0.815, -0.562)
+        ];
+        for (const point of points) {
+          const { x, y } = point.project(view);
+          expect(Math.abs(x)).toBeLessThan(1);
+          expect(Math.abs(y)).toBeLessThan(1);
+        }
+      }
+    }
+  });
+
   test('costs nothing while the scroll rests', () => {
     const table = turntable();
     for (let i = 0; i < 3; i++) pose(table, { ...corner, near: 0.5 }, 1 / 60);

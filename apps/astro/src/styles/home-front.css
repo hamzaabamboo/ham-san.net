@@ -53,7 +53,8 @@
   position: absolute;
   z-index: 2;
   bottom: var(--front-edge);
-  translate: 0 calc(var(--gone, 0) * (100% + var(--front-edge) + 9.6rem) - var(--lifted, 0px));
+  translate: 0 calc(var(--gone, 0) * (100% + var(--front-edge) + 9.6rem));
+  transform: translateY(calc(-1 * var(--lifted, 0px)));
   pointer-events: auto;
 }
 

@@ -64,6 +64,7 @@ export const spin = (site: SpinSite) => {
   let cornered = false;
   let sinceShade = 0;
   let skyOn = false;
+  let streetOn = false;
 
   const lift = (card: Card) => {
     if (signal.aborted) return;
@@ -99,8 +100,7 @@ export const spin = (site: SpinSite) => {
       return glyph && { cursor: true, press: () => title.press(glyph) };
     }
     const path = here && places[here];
-    if (!home && path && ray.intersectObject(title.root, true).length)
-      return { cursor: true, press: page(path) };
+    if (!home && path && title.hits(ray)) return { cursor: true, press: page(path) };
     if (!home && !(playing && theme)) return;
     const { open } = hand;
     if (open)
@@ -113,7 +113,7 @@ export const spin = (site: SpinSite) => {
     if (stop === stopOf.projects) {
       if (!screen) return missing('projects');
       const shown = screen;
-      const found = shown.find(ray);
+      const found = shown.find(ray, pointer, canvas);
       if (!found) return;
       const { thumb, turn, sign } = found;
       if (thumb >= 0) return { cursor: true, thumb };
@@ -349,7 +349,8 @@ export const spin = (site: SpinSite) => {
       return resting && table.steady;
     },
     showSky() {
-      sky.show(skyOn, world.night, clock, camera.position.z > -1.92);
+      street.show(streetOn && table.reach < 8.6);
+      sky.show(skyOn && !street.mesh.visible, world.night, clock, camera.position.z > -1.92);
     },
     update(delta: number, target: Target, reduced: boolean, outside: boolean, busy: boolean) {
       const scene = target.scene ?? target.model;
@@ -437,9 +438,8 @@ export const spin = (site: SpinSite) => {
       }
       clock += delta;
       const away = outside || camera.position.distanceTo(middle) > 3.6;
-      const model = away && Boolean(target.model?.startsWith('hero'));
-      street.show(model && outside && table.reach < 8.6);
-      skyOn = model && !street.mesh.visible;
+      skyOn = away && Boolean(target.model?.startsWith('hero'));
+      streetOn = skyOn && outside;
       if (labels) labels.group.visible = !outside || Math.cos(table.yaw) > -0.3;
       title.stand(camera.aspect < 1.05, act);
       const arrived = !table.travelling && table.page === target.page;
@@ -457,9 +457,7 @@ export const spin = (site: SpinSite) => {
       }
       const atLaptop =
         !outside ||
-        (home
-          ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45)
-          : scene === 'projects' && (!playing || act > 0.25));
+        (home ? Math.abs(place - stopOf.now) < (mobile ? 1.1 : 0.45) : scene === 'projects');
       if (laptop?.update(atLaptop, atLaptop || (anywhere && !playing), delta, reduced))
         moving = true;
       if (atLaptop && latest) {

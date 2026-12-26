@@ -12,6 +12,12 @@ export type Spot = {
 
 const quarter = Math.PI / 2;
 export const phoneShift = 1.5;
+export const phoneDesk = {
+  at: [-1.79, 1.96, 0.78] as const,
+  scale: 0.815,
+  signScale: 2.4,
+  gap: 0.033
+};
 
 export const letterSpots: Partial<Record<Model, Spot>> = {
   heroHome: { at: [-3.16, -0.17, -2.2], turn: 0, tall: 1.6, wide: 3.05, flat: true },

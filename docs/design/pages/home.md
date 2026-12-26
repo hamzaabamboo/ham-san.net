@@ -42,6 +42,7 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 
 - The camera travels level from corner to corner in one order and never swings over the room.
 - A jump of more than about two stops moves straight to the new view instead of racing past everything between.
+- On the portrait homepage the Projects stop looks along the keyboard toward the desk. Keep the monitor and laptop in view and the link below the wall letters clear of the picture frames. The page headers keep their own camera.
 - There are no fades and no cuts.
 - After the last stop the page scrolls on like any other: the room, the words and the buttons move up together and the footer follows below them. The footer never covers them (`--lifted`).
 - With motion off, the page shows one still view per stop and the things are already in place.

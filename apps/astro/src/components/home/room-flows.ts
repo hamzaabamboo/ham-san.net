@@ -247,10 +247,17 @@ export const flowPage = (
   let look: [number, number] = [0, 0];
 
   const path = flow === 'hero' ? roomPath(chapters.map(({ id }) => heroes[id])) : undefined;
-  const span = () => Math.max(1, content.offsetHeight - window.innerHeight);
+  let tourHeight = 0;
+  let viewWidth = window.innerWidth;
+  let progress = 0;
+  let footerShare = 0;
+  let previousTop = -1;
+  const span = (height: number) => Math.max(1, height - window.innerHeight);
   const jump = (at: number) => {
-    window.scrollTo({ top: path!.topOf(at) * span(), behavior: 'instant' });
-    path!.scroll(window.scrollY / span());
+    tourHeight = content.offsetHeight;
+    viewWidth = window.innerWidth;
+    window.scrollTo({ top: path!.topOf(at) * span(tourHeight), behavior: 'instant' });
+    read();
     path!.hop();
   };
   const seen = () => path!.read(performance.now(), root.dataset.roomMotion === 'off');
@@ -272,8 +279,22 @@ export const flowPage = (
   };
   const read = () => {
     if (path) {
-      path.scroll(window.scrollY / span());
-      lifted = Math.max(0, Math.round(window.scrollY - span()));
+      const height = content.offsetHeight;
+      const length = span(height);
+      const resized = height !== tourHeight || viewWidth !== window.innerWidth;
+      if (!resized && previousTop === window.scrollY) return;
+      const footer = () => Math.max(1, document.documentElement.scrollHeight - height);
+      if (tourHeight && resized) {
+        const top = progress * length + (footerShare ? footerShare * footer() : 0);
+        window.scrollTo({ top, behavior: 'instant' });
+      }
+      tourHeight = height;
+      viewWidth = window.innerWidth;
+      previousTop = window.scrollY;
+      progress = Math.min(1, Math.max(0, previousTop / length));
+      path.scroll(progress);
+      lifted = Math.max(0, Math.round(previousTop - length));
+      footerShare = lifted ? Math.min(1, lifted / footer()) : 0;
       document.documentElement.style.setProperty('--lifted', `${lifted}px`);
       root.toggleAttribute('data-front-top', window.scrollY < 40);
       return;
@@ -290,11 +311,12 @@ export const flowPage = (
   const aboveFooter = (): Box => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const top = rem * 4.75;
-    const bottom = window.innerHeight - lifted - rem * (portrait() ? 10 : 0.75);
-    const side = Math.min(front.side, (bottom - top) / filled());
+    const bottom = window.innerHeight - rem * (portrait() ? 10 : 0.75);
+    const side = Math.min(front.side, Math.max(1, bottom - top) / filled());
+    const risen = root.hasAttribute('data-room-flying') ? lifted : 0;
     return {
       x: front.x + (front.side - side) / 2,
-      y: (top + bottom - side * filled()) / 2 - side * 0.017,
+      y: (top + bottom - side * filled()) / 2 - side * 0.017 - risen,
       side
     };
   };
@@ -365,7 +387,7 @@ export const flowPage = (
       else chapter.section.scrollIntoView({ behavior: 'instant', block: 'start' });
     },
     get lifted() {
-      return 0;
+      return lifted;
     },
     get wordsShown() {
       return window.scrollY < window.innerHeight / 2;

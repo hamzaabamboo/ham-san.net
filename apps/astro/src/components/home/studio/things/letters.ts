@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { pause } from '../parts';
 import type { Model } from '../turn';
-import { letterSpots, phoneShift } from './letter-spots';
+import { letterSpots, phoneDesk, phoneShift } from './letter-spots';
 import { face, ink as dark, sheet, sky, steady } from './paper';
 import { inside, traceWords } from './trace';
 
@@ -120,10 +120,15 @@ export const letters = (
       shapes: THREE.Shape[][];
       stands: Map<string, THREE.Vector2[]>;
       plate?: THREE.Mesh;
+      setPortrait?: (phone: boolean) => void;
     }
   >();
   const root = new THREE.Group();
   root.name = 'Page names';
+  const label = new THREE.Box3();
+  const letter = new THREE.Box3();
+  const inverse = new THREE.Matrix4();
+  const local = new THREE.Ray();
   let shown: Model | undefined;
   let age = 0;
   let upright = false;
@@ -164,10 +169,30 @@ export const letters = (
     root.add(word);
     const words = links[model];
     const tag = words ? sign(words) : undefined;
+    let setPortrait: ((phone: boolean) => void) | undefined;
     if (tag) {
       const drop = width ? 0.2 * scale + tag.height * 0.75 : 0;
       if (spot.floor) tag.plate.position.set(indent + tag.long / 2, tag.height / 2, 0.36);
       else tag.plate.position.set(indent + tag.long / 2, -drop, spot.sign ?? 0.02);
+      if (model === 'heroProjects') {
+        const origin = tag.plate.position.clone();
+        const margin = (phoneDesk.signScale - 1) / 2;
+        const offset = new THREE.Vector3(
+          tag.long * margin,
+          -tag.height * margin - phoneDesk.gap,
+          0
+        );
+        let portrait = false;
+        setPortrait = (phone) => {
+          if (portrait === phone) return;
+          portrait = phone;
+          word.position.fromArray(phone ? phoneDesk.at : spot.at);
+          word.scale.setScalar(phone ? phoneDesk.scale : 1);
+          tag.plate.position.copy(origin);
+          if (phone) tag.plate.position.add(offset);
+          tag.plate.scale.setScalar(phone ? phoneDesk.signScale : 1);
+        };
+      }
       word.add(tag.plate);
     }
     const entry = {
@@ -175,6 +200,7 @@ export const letters = (
       glyphs: letterGroups,
       shapes: glyphs.map(({ shapes }) => shapes),
       stands: new Map<string, THREE.Vector2[]>(),
+      setPortrait,
       plate: tag?.plate
     };
     made.set(model, entry);
@@ -191,10 +217,29 @@ export const letters = (
       if (typed !== act) changed();
       typed = act;
     },
+    hits(ray: THREE.Raycaster) {
+      const active = shown && made.get(shown);
+      if (!active?.word.visible) return false;
+      if (active.plate?.visible && ray.intersectObject(active.plate, false).length) return true;
+      label.makeEmpty();
+      for (const glyph of active.glyphs) {
+        if (!glyph.visible) continue;
+        const mesh = glyph.children[0] as THREE.Mesh;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        letter
+          .copy(mesh.geometry.boundingBox!)
+          .applyMatrix4(mesh.matrix)
+          .applyMatrix4(glyph.matrix);
+        label.union(letter);
+      }
+      if (label.isEmpty()) return false;
+      inverse.copy(active.word.matrixWorld).invert();
+      return local.copy(ray.ray).applyMatrix4(inverse).intersectsBox(label);
+    },
     under(ray: THREE.Raycaster) {
-      return made
-        .get('heroHome')
-        ?.glyphs.find((glyph) => ray.intersectObject(glyph, true).length > 0);
+      const home = made.get('heroHome');
+      if (!home?.word.visible) return;
+      return home.glyphs.find((glyph) => glyph.visible && ray.intersectObject(glyph, true).length);
     },
     perches(lane: number): Perch[] {
       const entry = made.get('heroHome');
@@ -249,6 +294,7 @@ export const letters = (
       age += delta;
       const count = active.glyphs.length;
       if (active.plate) active.plate.visible = signed;
+      active.setPortrait?.(upright && signed);
       if (spot.flat) active.word.position.z = spot.at[2] + (upright ? phoneShift : 0);
       pressed.forEach((push, glyph) => {
         if (reduced || push.since > dip) pressed.delete(glyph);

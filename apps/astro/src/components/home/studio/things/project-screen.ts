@@ -20,6 +20,8 @@ const [thumbWide, thumbTall] = [54, 35];
 const wide = { x: 44, y: 44, w: 1180, h: 800 };
 const compact = { x: 0, y: 0, w: W, h: 736 };
 const arrow = 290;
+const arrowTarget = 24;
+const [panelWidth, panelHeight] = [0.624, 0.351];
 const mostKept = 10;
 export const flips = 8;
 const pointerSettles = 110;
@@ -205,12 +207,15 @@ export const projectScreen = (
   });
 
   const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.624, 0.351).rotateY(Math.PI / 2),
+    new THREE.PlaneGeometry(panelWidth, panelHeight).rotateY(Math.PI / 2),
     steady(map)
   );
   mesh.name = 'Project screen';
   mesh.userData.roomTarget = 'projects';
   mesh.position.set(-1.6622, 1.1555, -0.84);
+  const point = new THREE.Vector3();
+  const across = (panelWidth * (W - arrow)) / (2 * W);
+  const down = (panelHeight * compact.h) / (2 * H);
   let coverReady: Promise<void> | undefined;
   let stripReady: Promise<void> | undefined;
   let early = false;
@@ -259,7 +264,25 @@ export const projectScreen = (
       for (let i = 0; i <= flips; i++) void request((current + i) % total);
     },
     href: () => `/${locale}/projects/${projects[current].slug}`,
-    find(ray: THREE.Raycaster): Found | undefined {
+    find(
+      ray: THREE.Raycaster,
+      pointer: THREE.Vector2,
+      canvas: HTMLCanvasElement
+    ): Found | undefined {
+      if (small && browsing) {
+        for (const turn of [-1, 1]) {
+          point
+            .set(0, -down, -turn * across)
+            .applyMatrix4(mesh.matrixWorld)
+            .project(ray.camera);
+          if (
+            Math.abs(point.z) <= 1 &&
+            Math.abs(point.x - pointer.x) * canvas.clientWidth <= arrowTarget &&
+            Math.abs(point.y - pointer.y) * canvas.clientHeight <= arrowTarget
+          )
+            return { thumb: -1, turn, sign: false };
+        }
+      }
       const [hit] = ray.intersectObject(mesh, false);
       if (!hit?.uv) return;
       const x = hit.uv.x * W;

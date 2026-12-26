@@ -139,10 +139,6 @@
     visibility: hidden;
   }
 
-  .room-stage {
-    translate: none;
-  }
-
   .home-front {
     --frame: min(112svh, 72vw);
   }
