@@ -43,7 +43,11 @@ export const loadHome = async (locale: Languages) => {
     now,
     cacheUntil: notes?.stale
       ? 0
-      : Math.min(career?.cacheUntil ?? 0, directoryExpiry(started, projects))
+      : Math.min(
+          career?.cacheUntil ?? 0,
+          directoryExpiry(started, projects),
+          report?.nextChange ?? 0
+        )
   };
 };
 

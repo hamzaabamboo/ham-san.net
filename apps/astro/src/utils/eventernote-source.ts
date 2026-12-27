@@ -64,18 +64,27 @@ const rowsOf = (html: string, datesOnly = false) => {
 };
 
 export function parseEventernoteEvents(html: string): EventernoteEvent[] {
-  return rowsOf(html).map(({ event, date, venue, artists }) => {
+  return rowsOf(html).map(({ event, date, venue, time, artists }) => {
     const title = cleanText(event?.text);
     const href = event?.href;
     const dateText = cleanText(date?.text);
     const dateKey = parseDateKey(dateText);
     if (!title || !href || !dateKey) throw new Error('Invalid Eventernote event data');
+    const schedule = cleanText(time?.text);
+    const cutoff =
+      schedule.match(/開演\s*([012]?\d):([0-5]\d)(?!\d)/) ??
+      schedule.match(/終演\s*([012]?\d):([0-5]\d)(?!\d)/);
     return {
       id: href.match(/\/events\/([^/?#]+)/)?.[1] ?? title,
       title,
       url: toAbsoluteUrl(href),
       dateText,
       dateKey,
+      ...(cutoff && {
+        nextUntil:
+          Date.parse(`${dateKey}T00:00:00+09:00`) +
+          (Number(cutoff[1]) * 60 + Number(cutoff[2])) * 60_000
+      }),
       venue: cleanVenueName(venue?.text),
       venueUrl: venue?.href ? toAbsoluteUrl(venue.href) : undefined,
       artists: artists.map(({ text }) => cleanText(text)).filter(Boolean)

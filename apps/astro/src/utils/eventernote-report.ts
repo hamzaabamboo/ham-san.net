@@ -48,12 +48,15 @@ let initialReport: EventernoteReport | undefined;
 let pendingReport: Promise<EventernoteReport> | undefined;
 let nextReportAttempt = 0;
 
+const recount = (report: EventernoteReport, now: number) => {
+  if (now >= report.countedAt && now < report.nextChange) return report;
+  const { events, profile, fetchedAt } = report;
+  return { ...buildEventernoteReport(profile, events, now), fetchedAt };
+};
+
 export async function getEventernoteReport() {
   const now = Date.now();
-  if (cachedReport && toJstDateKey(now) !== toJstDateKey(cachedReport.countedAt)) {
-    const { events, profile, fetchedAt } = cachedReport;
-    cachedReport = { ...buildEventernoteReport(profile, events, now), fetchedAt };
-  }
+  if (cachedReport) cachedReport = recount(cachedReport, now);
   if (!pendingReport && now >= nextReportAttempt) {
     pendingReport = loadEventernoteReport(cachedReport)
       .catch((error) => {
@@ -76,7 +79,7 @@ export async function getEventernoteReport() {
 export const reportDeadline = (report: EventernoteReport, now = Date.now()) => {
   const stale = now >= tomorrow(Date.parse(report.fetchedAt));
   return Math.min(
-    tomorrow(report.countedAt),
+    report.nextChange,
     now + (stale || report.attendanceIncomplete ? retryDelay : 3_600_000)
   );
 };
@@ -101,7 +104,7 @@ const calendar = () => {
 };
 
 let previous:
-  | { events: EventernoteEvent[]; today: string; summary: ReturnType<typeof summarize> }
+  | { events: EventernoteEvent[]; countedAt: number; summary: ReturnType<typeof summarize> }
   | undefined;
 
 export async function getEventernoteSummary() {
@@ -114,9 +117,13 @@ export async function getEventernoteSummary() {
 }
 
 function calendarSummary(events: EventernoteEvent[]) {
-  const today = toJstDateKey(Date.now());
-  if (previous?.events !== events || previous.today !== today) {
-    previous = { events, today, summary: summarize(events, today) };
+  const now = Date.now();
+  if (
+    previous?.events !== events ||
+    now < previous.countedAt ||
+    now >= previous.summary.nextChange
+  ) {
+    previous = { events, countedAt: now, summary: summarize(events, now) };
   }
   return previous.summary;
 }
@@ -128,8 +135,8 @@ export async function getEventernotePage() {
     const history = await within(request, 550).catch(() => undefined);
     if (history) return { history, pending: false };
   }
-  if (initialReport) return { history: initialReport, pending: true };
   const now = Date.now();
+  if (initialReport) return { history: recount(initialReport, now), pending: true };
   const saved = recentEntry<Awaited<ReturnType<typeof readCalendar>>>(
     calendarKey,
     now - startOfDay(now) + 1
@@ -183,20 +190,26 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   return report;
 }
 
-function summarize(events: EventernoteEvent[], today: string) {
-  const sorted = [...events].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
-  const attendedEvents = sorted.filter((event) => event.dateKey <= today);
-  const nextEvents = [...events]
-    .filter((event) => event.dateKey >= today)
-    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+function summarize(events: EventernoteEvent[], now: number) {
+  const today = toJstDateKey(now);
+  const calendar = events.map((event) => ({
+    event,
+    until: event.nextUntil ?? Date.parse(`${event.dateKey}T00:00:00+09:00`) + 86_400_000
+  }));
+  const sorted = calendar.sort((a, b) => b.until - a.until);
+  const attendedEvents = sorted.filter(({ until }) => until <= now).map(({ event }) => event);
+  const upcoming = calendar.filter(({ until }) => until > now).sort((a, b) => a.until - b.until);
+  const nextEvents = upcoming.map(({ event }) => event);
+  const nextChange = Math.min(tomorrow(now), upcoming[0]?.until ?? Infinity);
   const rankedArtists = rankItems(attendedEvents.flatMap((event) => event.artists));
   const rankedVenues = rankItems(attendedEvents.map((event) => event.venue).filter(Boolean));
   const topArtists = rankedArtists.slice(0, 50);
   const multiEventDayStats = calculateMultiEventDayStats(attendedEvents);
   return {
-    events: sorted,
+    events: sorted.map(({ event }) => event),
     attendedEvents,
     nextEvents,
+    nextChange,
     topArtists,
     rankedArtists,
     rankedVenues,
@@ -220,7 +233,7 @@ export function buildEventernoteReport(
   attendanceWindowStart?: string
 ): EventernoteReport {
   const today = toJstDateKey(now);
-  const { rankedArtists, rankedVenues, ...summary } = summarize(events, today);
+  const { rankedArtists, rankedVenues, ...summary } = summarize(events, now);
   const { attendedEvents, multiEventDayStats } = summary;
   const recentEvents = attendedEvents.slice(0, 8);
   const topVenues = rankedVenues.slice(0, 50);
@@ -280,7 +293,8 @@ export function buildEventernoteReport(
       attendedEvents,
       today,
       attendanceWindowEnd,
-      attendanceWindowStart
+      attendanceWindowStart,
+      summary.nextEvents
     ),
     attendanceIncomplete: profile.favoriteArtists.some((artist) => artist.eventDates === undefined),
     weekendEvents,

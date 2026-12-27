@@ -57,7 +57,7 @@ const readPhotos = async (locale: Languages) => {
   return roomPhotos(entries, locale);
 };
 
-const readEvents = async (): Promise<RoomEvents> => {
+const readEvents = async () => {
   const value = await getEventernoteSummary();
   const ticket = ({
     dateKey,
@@ -65,16 +65,16 @@ const readEvents = async (): Promise<RoomEvents> => {
     venue,
     url
   }: (typeof value.attendedEvents)[number]): RoomTicket => ({ date: dateKey, title, venue, url });
-  const newestFirst = (a: RoomTicket, b: RoomTicket) => b.date.localeCompare(a.date);
-  return {
-    tickets: value.attendedEvents.map(ticket).sort(newestFirst),
-    upcoming: value.nextEvents.map(ticket).sort((a, b) => newestFirst(b, a)),
+  const events: RoomEvents = {
+    tickets: value.attendedEvents.map(ticket),
+    upcoming: value.nextEvents.map(ticket),
     venues: value.uniqueVenues,
     favourite: value.topArtists[0] && {
       name: value.topArtists[0].name,
       count: value.topArtists[0].count
     }
   };
+  return { events, cacheUntil: value.nextChange };
 };
 
 const readNotes = async (untitled: string) => {

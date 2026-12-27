@@ -30,7 +30,7 @@ Each project shows its cover picture, else its first picture, else a letter plat
 
 - `effort` and `workDays` are CMS fields. Tiers: `long_running` (kept going over months or years), `sprint` (a few focused days or weeks), `ad_hoc` (one event, joke or request), `one_shot` (a sitting or two).
 - `workDays` counts distinct days with hand-written commits. Automated data commits do not count. Leave it empty when the history is not available.
-- Within a tier, most work days come first, then the newest. A project without a tier appears last under More projects.
+- Within a tier, projects with a published link come first. Sort each set by work days, then newest first. The previous and next links follow the same order in each language. A project without a tier appears last under More projects.
 - Filters stay above the list. The shared instant list remembers the search, effort and technology in `q`, `effort` and `tech`. The return link restores all three.
 
 ## Data and caching

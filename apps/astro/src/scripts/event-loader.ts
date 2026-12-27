@@ -87,6 +87,7 @@ export const finishAttendance = async (root: HTMLElement, signal: AbortSignal) =
     !page ||
     !next ||
     stamp.dataset.reportDate !== next.dataset.reportDate ||
+    stamp.dataset.reportNext !== next.dataset.reportNext ||
     stamp.dataset.reportSourceTime !== next.dataset.reportSourceTime
   ) {
     const message = view.querySelector<HTMLElement>('[data-unavailable]');

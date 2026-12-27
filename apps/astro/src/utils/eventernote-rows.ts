@@ -1,7 +1,7 @@
 import { Parser } from 'htmlparser2';
 
 type Field = { text: string; href?: string };
-type Row = { date?: Field; event?: Field; venue?: Field; artists: Field[] };
+type Row = { date?: Field; event?: Field; venue?: Field; time?: Field; artists: Field[] };
 type Element = {
   tag: string;
   classes?: string[];
@@ -48,6 +48,15 @@ export const eventRows = (html: string, datesOnly = false) => {
         if (tag === 'p' && !row.date && within('.date')) {
           row.date = { text: '' };
           node.field = row.date;
+        } else if (
+          !datesOnly &&
+          tag === 'span' &&
+          !row.time &&
+          node.classes?.includes('s') &&
+          within('.event', '.place')
+        ) {
+          row.time = { text: '' };
+          node.field = row.time;
         } else if (!datesOnly && tag === 'a') {
           const link = { text: '', href: attrs.href };
           if (!row.event && within('.event', 'h4')) {

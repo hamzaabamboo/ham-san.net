@@ -32,3 +32,18 @@ test('projects are grouped by effort, most work days first', () => {
   ]);
   expect(groups[0].projects.map(({ workDays }) => workDays)).toEqual([89, 12]);
 });
+
+test('projects with a destination lead each effort group without hiding unlinked work', () => {
+  const url = 'https://example.org';
+  const groups = groupProjectsByEffort([
+    { effort: 'long_running', workDays: 90, links: [null, { url: ' ' }] },
+    { effort: 'long_running', workDays: 33, links: [{ url }], date: '2025-01-01' },
+    { effort: 'sprint', workDays: 4, links: [{ url }] },
+    { effort: 'long_running', workDays: 75, links: null },
+    { effort: 'long_running', workDays: 33, links: [null, { url }], date: '2026-01-01' },
+    { effort: 'long_running', workDays: 56, links: [{ url }] }
+  ]);
+  expect(groups[0].projects.map((project) => project.workDays)).toEqual([56, 33, 33, 90, 75]);
+  expect(groups[0].projects[1].date).toBe('2026-01-01');
+  expect(groups[1].projects[0].workDays).toBe(4);
+});

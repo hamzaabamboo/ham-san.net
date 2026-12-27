@@ -3,10 +3,19 @@ import type { useTranslations } from '~/i18n/utils';
 export const EFFORTS = ['long_running', 'sprint', 'ad_hoc', 'one_shot'] as const;
 export type Effort = (typeof EFFORTS)[number];
 
-type Sized = { effort?: string | null; workDays?: number | null; date?: string | null };
+type Sized = {
+  effort?: string | null;
+  workDays?: number | null;
+  date?: string | null;
+  links?: Array<{ url?: string | null } | null> | null;
+};
+
+const linked = (project: Sized) => Number(!!project.links?.some((link) => link?.url?.trim()));
 
 const byWork = (a: Sized, b: Sized) =>
-  (b.workDays ?? 0) - (a.workDays ?? 0) || (b.date ?? '').localeCompare(a.date ?? '');
+  linked(b) - linked(a) ||
+  (b.workDays ?? 0) - (a.workDays ?? 0) ||
+  (b.date ?? '').localeCompare(a.date ?? '');
 
 export const effortOf = (project: Sized): Effort | undefined =>
   EFFORTS.find((effort) => effort === project.effort);

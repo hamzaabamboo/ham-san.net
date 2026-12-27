@@ -4,6 +4,7 @@ export type EventernoteEvent = {
   url: string;
   dateText: string;
   dateKey: string;
+  nextUntil?: number;
   venue: string;
   venueUrl: string | undefined;
   artists: string[];
@@ -136,6 +137,7 @@ export type EventernoteReport = {
   favoriteDay?: RankedItem;
   dateRange?: string;
   countedAt: number;
+  nextChange: number;
   fetchedAt: string;
   cached: boolean;
 };

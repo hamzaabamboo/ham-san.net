@@ -310,6 +310,54 @@ describe('eventernote report', () => {
     });
   });
 
+  test('orders shows by Tokyo start time and retires each one without a new calendar', () => {
+    const events = parseEventernoteEvents(
+      eventsHtml
+        .replace('2026-11-14', '2026-05-01')
+        .replace(
+          'Nagoya Dome</a></div>',
+          'Nagoya Dome</a></div><div class="place"><span class="s">開場 15:00 開演 16:30 終演 18:00</p></div>'
+        )
+        .replace(
+          'Tokyo Hall</a></div>',
+          'Tokyo Hall</a></div><div class="place"><span class="s">開場 - 開演 10:30 終演 12:00</p></div>'
+        )
+    );
+    const firstStart = Date.parse('2026-05-01T10:30:00+09:00');
+    const lastStart = Date.parse('2026-05-01T16:30:00+09:00');
+    const profile = parseEventernoteProfile(profileHtml);
+    profile.favoriteArtists = [
+      { name: 'Aqours', count: 2, eventDates: ['2026-05-01', '2026-05-01'] }
+    ];
+    const at = (now: number) => buildEventernoteReport(profile, events, now);
+    const before = at(firstStart - 1);
+    expect(before.nextEvents.map((item) => item.id)).toEqual(['100', '464371']);
+    expect(before.totalEvents).toBe(0);
+    expect(reportDeadline(before, firstStart - 1)).toBe(firstStart);
+    expect(at(firstStart).nextEvents.map((item) => item.id)).toEqual(['464371']);
+    expect(at(firstStart).totalEvents).toBe(1);
+    expect(at(firstStart).favoriteArtistAttendance[0]).toMatchObject({
+      attended: 1,
+      total: 1,
+      missed: 0
+    });
+    expect(at(lastStart).favoriteArtistAttendance[0]).toMatchObject({
+      attended: 2,
+      total: 2,
+      missed: 0
+    });
+    expect(at(lastStart).nextEvents).toEqual([]);
+    expect(at(lastStart).attendedEvents.map((item) => item.id)).toEqual(['464371', '100']);
+    expect(at(lastStart).nextChange).toBe(Date.parse('2026-05-02T00:00:00+09:00'));
+    const untimed = parseEventernoteEvents(eventsHtml);
+    const today = buildEventernoteReport(profile, untimed, firstStart);
+    expect(today.nextEvents.map((item) => item.id)).toEqual(['100', '464371']);
+    expect(today.attendedEvents).toEqual([]);
+    const midnight = Date.parse('2026-05-02T00:00:00+09:00');
+    expect(today.nextChange).toBe(midnight);
+    expect(buildEventernoteReport(profile, untimed, midnight).nextEvents[0].id).toBe('464371');
+  });
+
   test('builds parity analytics used by the Events dashboard', () => {
     const profile = parseEventernoteProfile(profileHtml);
     const events = [

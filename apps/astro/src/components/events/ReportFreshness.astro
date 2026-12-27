@@ -15,6 +15,7 @@ const { t } = f;
 <p
   class="report-freshness"
   data-report-date={toJstDateKey(history.countedAt)}
+  data-report-next={history.nextChange}
   data-report-source-time={history.fetchedAt}
 >
   <span>{t('events.updated-at').replace('{time}', f.time(history.fetchedAt))}</span>

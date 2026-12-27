@@ -183,7 +183,8 @@ export function calculateFavoriteArtistAttendance(
   events: EventernoteEvent[],
   today: string,
   windowEnd?: string,
-  windowStart?: string
+  windowStart?: string,
+  upcoming: EventernoteEvent[] = []
 ): FavoriteArtistAttendanceItem[] {
   const counts = new Map<string, number>();
   const dateKeys = events.map((event) => event.dateKey).sort();
@@ -198,14 +199,23 @@ export function calculateFavoriteArtistAttendance(
 
   if (profile.favoriteArtists.some((artist) => artist.eventDates === undefined)) return [];
 
+  const scheduled = upcoming.filter((event) => event.dateKey <= endDate);
   return profile.favoriteArtists
     .filter((artist) => artist.eventDates !== undefined)
     .map((artist) => {
       const attended = counts.get(artist.name) ?? 0;
+      const pending = new Map<string, number>();
+      for (const event of scheduled) {
+        if (event.artists.includes(artist.name))
+          pending.set(event.dateKey, (pending.get(event.dateKey) ?? 0) + 1);
+      }
       const total = artist.eventDates!.filter((date) => {
         if (startDate && date < startDate) return false;
         if (endDate && date > endDate) return false;
-        return true;
+        const waiting = pending.get(date);
+        if (!waiting) return true;
+        pending.set(date, waiting - 1);
+        return false;
       }).length;
       const missed = Math.max(total - attended, 0);
 

@@ -1,3 +1,4 @@
+import { roomCopy } from '../components/home/room-copy';
 import { languages } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
 import { siteLinks } from './site-links';
@@ -28,7 +29,9 @@ const opening = [
   ja('home.hero-text'),
   ja('home.hero-subtitle'),
   ja('home.availability'),
-  ja('home.enter-room')
+  ja('home.enter-room'),
+  roomCopy.ja.loading,
+  roomCopy.ja.loadingDescription
 ].join('');
 const glyphs = [...new Set(opening)].sort().join('');
 export const japaneseOpeningFont = `${localeFontHref('ja')}&text=${encodeURIComponent(glyphs)}`;

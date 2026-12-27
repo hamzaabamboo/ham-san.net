@@ -25,13 +25,20 @@ export const GET: APIRoute = async ({ params, request }) => {
   const untitled = String(useTranslations(locale)('note.untitled'));
   const result = await read(locale, untitled).catch(() => undefined);
   if (!result) return unavailable();
-  const value = 'projects' in result ? result.projects : 'shelf' in result ? result.shelf : result;
+  const value =
+    'projects' in result
+      ? result.projects
+      : 'shelf' in result
+        ? result.shelf
+        : 'events' in result
+          ? result.events
+          : result;
   const temporary =
     ('stale' in result && result.stale) ||
     ('tiles' in result && (result.pending || result.music?.playing));
-  const shelf = 'shelf' in result && directoryCache(result.cacheUntil);
-  const [browser, edge] = shelf
-    ? [shelf.feed, shelf.cdn]
+  const cache = 'cacheUntil' in result && directoryCache(result.cacheUntil);
+  const [browser, edge] = cache
+    ? [cache.feed, cache.cdn]
     : temporary
       ? ['no-store', 'no-store']
       : kept[part === 'now' ? part : 'usual'];
