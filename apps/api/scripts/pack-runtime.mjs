@@ -22,6 +22,7 @@ const browser = new Set([
   'prismjs',
   'slate',
   'slate-history',
+  'slate-react',
   'sonner',
   'styled-components'
 ]);

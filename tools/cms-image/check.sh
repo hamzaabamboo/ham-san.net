@@ -20,7 +20,8 @@ finish() {
 trap finish EXIT
 
 docker image inspect --format 'Image size in bytes: {{.Size}}' "$image"
-echo "Gzipped export in bytes: $(docker image save "$image" | gzip -n -3 | wc -c)"
+exportBytes=$(docker image save "$image" | gzip -n -3 | wc -c)
+echo "Gzipped export in bytes: $exportBytes"
 docker run --rm --network none --entrypoint sh "$image" -ec '
   test -s node_modules/@strapi/strapi/package.json
   node node_modules/@strapi/strapi/bin/strapi.js --version
@@ -59,10 +60,12 @@ settings=(
   -e APP_KEYS="$(secret),$(secret)" -e JWT_SECRET="$(secret)" -e ADMIN_JWT_SECRET="$(secret)"
   -e API_TOKEN_SALT="$(secret)" -e TRANSFER_TOKEN_SALT="$(secret)"
 )
-app=$(docker run -d "${settings[@]}" \
-  -e S3_ENDPOINT=http://cms-store:9000 -e S3_REGION=us-east-1 -e S3_BUCKET=cms \
-  -e S3_PUBLIC_BASE_URL=http://cms-store:9000/cms -e S3_ROOT_PATH=tests/media \
-  -e S3_ACCESS_KEY_ID="$MINIO_ROOT_USER" -e S3_SECRET_ACCESS_KEY="$MINIO_ROOT_PASSWORD" "$image")
+storage=(
+  -e S3_ENDPOINT=http://cms-store:9000 -e S3_REGION=us-east-1 -e S3_BUCKET=cms
+  -e S3_PUBLIC_BASE_URL=http://cms-store:9000/cms -e S3_ROOT_PATH=tests/media
+  -e S3_ACCESS_KEY_ID="$MINIO_ROOT_USER" -e S3_SECRET_ACCESS_KEY="$MINIO_ROOT_PASSWORD"
+)
+app=$(docker run -d "${settings[@]}" "${storage[@]}" "$image")
 healthy() {
   docker exec "$app" node -e '
     fetch("http://127.0.0.1:1337/_health", { signal: AbortSignal.timeout(2000) })
@@ -80,4 +83,9 @@ if ! healthy || docker logs "$app" 2>&1 | grep 'Failed to load command'; then
 fi
 docker exec -i "$app" node --input-type=module < "$root/smoke.mjs"
 docker stop "$app" >/dev/null
-docker run --rm -i "${settings[@]}" --entrypoint node "$image" --input-type=module < "$root/maintenance.mjs"
+maintenance() {
+  docker run --rm -i "${settings[@]}" "$@" -v "$PWD/apps/api/scripts:/checks:ro" \
+    --entrypoint node "$image" --input-type=module < "$root/maintenance.mjs"
+}
+maintenance "${storage[@]}"
+maintenance

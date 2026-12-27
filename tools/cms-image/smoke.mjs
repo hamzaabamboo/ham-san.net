@@ -12,7 +12,7 @@ function check(condition, message) {
   if (!condition) throw new Failure(message);
 }
 
-async function request(label, path, { token, body, status = 200, origin = api } = {}) {
+async function request(label, path, { token, body, method, status = 200, origin = api } = {}) {
   step = label;
   const url = new URL(path, origin);
   check(url.origin === origin && !url.username && !url.password, 'unexpected origin');
@@ -23,7 +23,7 @@ async function request(label, path, { token, body, status = 200, origin = api } 
     body = JSON.stringify(body);
   }
   const response = await fetch(url, {
-    method: body ? 'POST' : 'GET',
+    method: method ?? (body ? 'POST' : 'GET'),
     headers,
     body,
     redirect: 'error',
@@ -181,6 +181,23 @@ async function checkContent(token, image) {
     topic.projects.length === 1 && topic.projects[0].documentId === entry.documentId,
     'wrong inverse relation'
   );
+
+  const path = `/api/projects/${saved.documentId}`;
+  const { data: updated } = await json('update project', `${path}?status=published`, {
+    method: 'PUT',
+    token,
+    body: { data: { workDays: 5 } }
+  });
+  check(updated.documentId === saved.documentId && updated.workDays === 5, 'wrong update');
+  const { data: extra } = await json('create draft', '/api/projects?status=draft', {
+    token,
+    body: { data: { ...project, slug: 'extra-draft' } },
+    status: 201
+  });
+  check(extra.documentId && !extra.publishedAt, 'unexpected published draft');
+  const draft = `/api/projects/${extra.documentId}`;
+  await request('delete draft', draft, { token, method: 'DELETE', status: 204 });
+  await request('confirm deletion', `${draft}?status=draft`, { token, status: 404 });
 }
 
 try {
