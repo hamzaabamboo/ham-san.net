@@ -71,6 +71,7 @@ export const serve = async ({ warmup = true } = {}) => {
 const port = process.env.PORT ?? 4321;
 const origin = `http://127.0.0.1:${port}`;
 const locales = ['en', 'ja', 'th'];
+const extraDetailsPerSection = 3;
 const sections = [
   '',
   '/projects',
@@ -131,25 +132,31 @@ const waitForAttendance = async (path) => {
 
 export const warmDetails = async (first, rest, read = load) => {
   const details = new Set([...first, ...rest]);
-  const delayed = new Map();
+  const bySection = new Map();
   let ready = 0;
+  let deferred = 0;
   let skipped = 0;
   for (const path of details) {
     const [, , section, slug] = path.split('/', 4);
-    const entries = delayed.get(section) ?? new Set();
-    if (!first.has(path) && entries.size >= 2) {
-      skipped++;
-      continue;
+    if (!bySection.has(section)) bySection.set(section, { extra: 0, delayed: new Set() });
+    const state = bySection.get(section);
+    if (!first.has(path)) {
+      if (state.extra >= extraDetailsPerSection) {
+        deferred++;
+        continue;
+      }
+      if (state.delayed.size >= 2) {
+        skipped++;
+        continue;
+      }
+      state.extra++;
     }
     const started = Date.now();
     const html = await read(path);
     if (html) ready++;
-    if (html === null || Date.now() - started >= 2500) {
-      entries.add(slug);
-      delayed.set(section, entries);
-    }
+    if (html === null || Date.now() - started >= 2500) state.delayed.add(slug);
   }
-  return { ready, total: details.size, skipped };
+  return { ready, total: details.size, deferred, skipped };
 };
 
 const warm = async () => {
@@ -182,13 +189,13 @@ const warm = async () => {
   for (const path of cold) {
     if (!events.includes(path) && !(await visit(path))) missed++;
   }
-  const { ready, total, skipped } = await warmDetails(first, rest);
+  const { ready, total, deferred, skipped } = await warmDetails(first, rest);
   if (events.length) await waitForAttendance(events[0]);
   for (const path of events) {
     if (!(await load(path))) missed++;
   }
   console.log(
-    `Warmed ${ready}/${total} detail pages in ${Math.round((Date.now() - started) / 1000)} s. Skipped ${skipped} after slow or failed reads. ${missed} sections still unavailable.`
+    `Warmed ${ready}/${total} detail pages in ${Math.round((Date.now() - started) / 1000)} s. Deferred ${deferred} at the section limit. Skipped ${skipped} after slow or failed reads. ${missed} sections still unavailable.`
   );
 };
 
