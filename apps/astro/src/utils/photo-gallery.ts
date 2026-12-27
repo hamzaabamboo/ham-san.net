@@ -38,11 +38,14 @@ export const photoWords = (entry: KamekoEntry) =>
     .filter(Boolean)
     .join(' ');
 
-export const readPhotoFilters = (entries: KamekoEntry[], params: URLSearchParams): PhotoFilters => {
+export const photoFilters = (
+  params: URLSearchParams,
+  values: (facet: PhotoFacet) => string[]
+): PhotoFilters => {
   const canonical = (facet: PhotoFacet) => {
     const value = facetValue(params.get(facet)?.trim() ?? '');
     if (!value) return '';
-    const known = entries.flatMap((entry) => optionsOf(entry, facet).map((option) => option.value));
+    const known = values(facet);
     return (
       known.find((option) => option === value) ??
       known.find((option) => option.toLowerCase() === value.toLowerCase()) ??
@@ -56,6 +59,20 @@ export const readPhotoFilters = (entries: KamekoEntry[], params: URLSearchParams
     q: params.get('q')?.trim() ?? ''
   };
 };
+
+export const readPhotoFilters = (entries: KamekoEntry[], params: URLSearchParams) =>
+  photoFilters(params, (facet) =>
+    entries.flatMap((entry) => optionsOf(entry, facet).map((option) => option.value))
+  );
+
+export const photoAddress =
+  (path: string, params: URLSearchParams) => (key: PhotoFacet, value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    const search = next.toString();
+    return search ? `${path}?${search}` : path;
+  };
 
 const entryMatcher = (filters: PhotoFilters) => {
   const terms = fold(filters.q).split(/\s+/).filter(Boolean);

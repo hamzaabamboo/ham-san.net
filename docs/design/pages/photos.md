@@ -56,7 +56,8 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
 - An ordinary click opens the photo viewer. The link leads straight to X without JavaScript or on a modified click.
 - The dialog shows the name, date, event, caption and the link to the original post. The large image replaces the thumbnail when ready. Reuse the tile metadata and load only the current picture when data saving is on or the link is slow. Otherwise prepare one picture in each direction. Release the requests on close.
 - Use the arrows, arrow keys or a swipe to move through the current results. Close with Escape, the close button or the backdrop. Return focus to the current tile.
-- The filters work as links and a GET form. Each filtered view has a URL.
+- Keep normal links and a GET form. A shared URL must show the same results with scripts disabled. While the gallery is open, changing filters updates the address, counts, language links and form without fetching another page. Keep automatic prefetch off for the filters and Clear.
+- The public page index in `src/middleware/photo-page.ts` reads the form, facet links, menu labels, status and tile attributes from an unfiltered render. When changing this markup, check both a direct filtered visit and the same selection in the browser, including a selection with no matches.
 - A failed thumbnail leaves a link and a message. Occasional failures outside the viewport can be skipped when most images are loading successfully.
 - Wait up to 850 ms for the optional camera link. If only the camera link is missing, share the public gallery for five seconds. Never cache a text search or a failed catalog response.
 

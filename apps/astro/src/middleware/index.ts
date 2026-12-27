@@ -16,9 +16,9 @@ export const onRequest = defineMiddleware(
 
     const started = performance.now();
     let rendered = false;
-    const response = await fromMemory(request, () => {
+    const response = await fromMemory(request, (address) => {
       rendered = true;
-      return next();
+      return next(address);
     });
     const who = visitor(request.headers.get('user-agent'));
     tally(`${who} ${answerKind(url, response.status, rendered, performance.now() - started)}`);

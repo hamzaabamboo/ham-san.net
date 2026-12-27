@@ -12,6 +12,7 @@ import { getPhotoCatalog } from '~/utils/photo-catalog';
 import { photoCount } from '~/utils/photo-count';
 import {
   facetValues,
+  photoAddress,
   photoFacets,
   photoOptions,
   photoTiles,
@@ -54,13 +55,7 @@ if (catalog && !params.has('q')) {
 
 const pagePath = `/${locale}${photosPath}`;
 const filters = readPhotoFilters(entries, params);
-const addressWith = (key: string, value: string) => {
-  const next = new URLSearchParams(params);
-  if (value) next.set(key, value);
-  else next.delete(key);
-  const search = next.toString();
-  return search ? `${pagePath}?${search}` : pagePath;
-};
+const addressWith = photoAddress(pagePath, params);
 const misspelt = photoFacets.find((facet) => (params.get(facet) ?? '') !== filters[facet]);
 if (catalog && misspelt) {
   return Astro.redirect(addressWith(misspelt, filters[misspelt]));
@@ -82,6 +77,12 @@ const countCopy = {
   photos: { one: t('photos.photos-one'), other: t('photos.photos-other') },
   posts: { one: t('photos.posts-one'), other: t('photos.posts-other') }
 };
+const status = photoCount(
+  locale,
+  countCopy,
+  visibleTiles.length,
+  new Set(visibleTiles.map(({ entry }) => entry.url)).size
+);
 const dateFormatter = new Intl.DateTimeFormat(locale, {
   dateStyle: 'medium',
   timeZone: 'Asia/Tokyo',
@@ -169,15 +170,19 @@ const describe = (tile: PhotoTile) =>
             })}
           </div>
           <p class="photos-result">
-            <span role="status" data-photos-status data-copy={JSON.stringify(countCopy)}>
-              {photoCount(
-                locale,
-                countCopy,
-                visibleTiles.length,
-                new Set(visibleTiles.map(({ entry }) => entry.url)).size
-              )}
-            </span>
-            <a class="text-link" href={clearAddress} data-instant-clear hidden={!filtered}>
+            <span
+              role="status"
+              data-photos-status
+              data-copy={JSON.stringify(countCopy)}
+              set:text={status}
+            />
+            <a
+              class="text-link"
+              href={clearAddress}
+              data-astro-prefetch="false"
+              data-instant-clear
+              hidden={!filtered}
+            >
               {t('photos.clear')}
             </a>
           </p>
@@ -185,6 +190,7 @@ const describe = (tile: PhotoTile) =>
             <a
               class="chip"
               href={addressWith('person', '')}
+              data-astro-prefetch="false"
               data-facet="person"
               data-value=""
               aria-current={String(!filters.person) as 'true' | 'false'}
@@ -195,6 +201,7 @@ const describe = (tile: PhotoTile) =>
               <a
                 class="chip"
                 href={addressWith('person', value)}
+                data-astro-prefetch="false"
                 data-facet="person"
                 data-value={value}
                 data-none={count === 0 && value !== filters.person ? '' : undefined}

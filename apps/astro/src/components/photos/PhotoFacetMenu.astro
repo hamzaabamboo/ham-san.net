@@ -19,7 +19,7 @@ const current = options.find((option) => option.value === chosen);
 <details
   class="photo-menu"
   name="photo-facet"
-  data-photo-menu
+  data-photo-menu={facet}
   data-chosen={chosen ? '' : undefined}
 >
   <summary>
@@ -34,6 +34,7 @@ const current = options.find((option) => option.value === chosen);
   <div class="photo-menu-list" role="group" aria-label={label}>
     <a
       href={hrefFor('')}
+      data-astro-prefetch="false"
       data-facet={facet}
       data-value=""
       aria-current={String(!chosen) as 'true' | 'false'}
@@ -45,6 +46,7 @@ const current = options.find((option) => option.value === chosen);
       options.map(({ value, name, count }) => (
         <a
           href={hrefFor(value)}
+          data-astro-prefetch="false"
           data-facet={facet}
           data-value={value}
           data-none={count === 0 && value !== chosen ? '' : undefined}

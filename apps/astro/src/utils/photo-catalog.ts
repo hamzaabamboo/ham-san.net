@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { withFailureDelay, withLastGoodState } from './cms-cache';
 import { parseKamekoPosts, unifyEvents } from '~/utils/kameko';
 import type { KamekoEntry, KamekoMedia, KamekoPost } from '~/utils/kameko';
@@ -40,6 +41,8 @@ const cacheTtl = 60_000;
 const cacheLimit = 4;
 const cache = new Map<string, { value: CatalogResult; storedAt: number; retry: number }>();
 const inFlight = new Map<string, Promise<CatalogResult>>();
+let revision = 0;
+export const photoCatalogRevision = () => revision;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -319,6 +322,8 @@ const fetchCatalog = async (base: URL): Promise<CatalogResult> => {
 };
 
 const retainRecent = (key: string, value: CatalogResult) => {
+  const previous = cache.get(key);
+  if (previous && !isDeepStrictEqual(previous.value, value)) revision++;
   cache.delete(key);
   cache.set(key, { value, storedAt: Date.now(), retry: 0 });
   while (cache.size > cacheLimit) {

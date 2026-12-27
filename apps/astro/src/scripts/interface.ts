@@ -103,7 +103,7 @@ document.addEventListener(
   (event) => {
     if (!(event.target instanceof Element)) return;
     const language = event.target.closest<HTMLAnchorElement>('a[hreflang]');
-    if (language?.origin === location.origin) language.search = location.search;
+    if (language?.origin === location.origin && !language.hash) language.search = location.search;
   },
   { capture: true }
 );

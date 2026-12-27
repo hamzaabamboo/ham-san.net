@@ -1,12 +1,45 @@
 import '~/scripts/instant-list';
 import { photoCount, type PhotoCountCopy } from '~/utils/photo-count';
 import { connectViewer } from '~/scripts/photo-viewer';
+import { photoAddress, type PhotoFacet } from '~/utils/photo-gallery';
+
+const connectLinks = (root: HTMLElement) => {
+  const links = root.querySelectorAll<HTMLAnchorElement>('a[data-facet]');
+  const languages = document.querySelectorAll<HTMLAnchorElement>('a[hreflang]');
+  const search = root.querySelector('.photos-search label');
+  let previous = location.search;
+
+  return () => {
+    if (!root.isConnected || previous === location.search) return;
+    previous = location.search;
+    const params = new URLSearchParams(previous);
+    const address = photoAddress(location.pathname.replace(/\/$/, ''), params);
+    links.forEach((link) => {
+      link.href = address(link.dataset.facet as PhotoFacet, link.dataset.value ?? '');
+    });
+    languages.forEach((link) => {
+      if (link.origin === location.origin && !link.hash) link.search = previous;
+    });
+    if (!search) return;
+    root.querySelectorAll('.photos-search input[type="hidden"]').forEach((input) => input.remove());
+    const fields = document.createDocumentFragment();
+    for (const [name, value] of params) {
+      if (name === 'q' || !value) continue;
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      fields.append(input);
+    }
+    search.before(fields);
+  };
+};
 
 const connectStatus = (root: HTMLElement, tiles: HTMLElement[]) => {
   const status = root.querySelector<HTMLElement>('[data-photos-status]');
   const copy: PhotoCountCopy = JSON.parse(status?.dataset.copy ?? 'null');
   const menus = root.querySelectorAll<HTMLElement>('[data-photo-menu]');
-  const links = root.querySelectorAll<HTMLAnchorElement>('a[data-facet]');
+  const updateLinks = connectLinks(root);
 
   return () => {
     const shown = tiles.filter((tile) => !tile.hidden && tile.dataset.failed !== 'gone');
@@ -22,14 +55,7 @@ const connectStatus = (root: HTMLElement, tiles: HTMLElement[]) => {
         ? (chosen.querySelector('[data-photo-option-name]')?.textContent?.trim() ?? '')
         : String(menu.querySelectorAll('[data-value]:not([data-value=""], [data-none])').length);
     });
-    links.forEach((link) => {
-      const address = new URL(location.href);
-      address.hash = '';
-      const { facet, value } = link.dataset;
-      if (value) address.searchParams.set(facet!, value);
-      else address.searchParams.delete(facet!);
-      link.href = `${address.pathname}${address.search}`;
-    });
+    updateLinks();
   };
 };
 

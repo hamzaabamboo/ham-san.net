@@ -21,7 +21,7 @@ The SvelteKit site that came before this one is on the `svelte-final` branch, to
 1. **Middleware** (`src/middleware/index.ts`, `redirect.ts`) prefixes the locale (`en`, `ja`, `th`) onto unprefixed paths. It leaves root assets alone (favicons, `og-default.png`, `robots.txt`, `/images/*`). Anything that looks like a locale code but isn't one becomes a 404.
 2. **The page** (`src/pages/[locale]/…`) validates the locale, reads its data, and sets `CDN-Cache-Control` per branch (ADR 0006).
 3. **Data reads** go through `withLastGood` / `withLastGoodState` (`src/utils/cms-cache.ts`): an in-process map of up to 256 keys that serves the last good value when an upstream throws.
-4. **Finished pages** are kept compressed in memory by `src/middleware/page-memory.ts` for as long as `CDN-Cache-Control` allows, at most five minutes and 8 MB. Requests with a query, errors and `no-store` pages are always rendered, so a page that failed to load its data must be marked `no-store`. `src/middleware/tally.ts` logs how many answers were given and of what kind every ten minutes.
+4. **Finished pages** share an 8 MiB cache in `src/middleware/page-memory.ts`. Fresh responses follow `CDN-Cache-Control` for up to five minutes. During a refresh a stale copy may be served with `no-store` for up to ten more minutes, subject to its explicit expiry. Errors and `no-store` responses never enter the cache. Queries bypass it except for Photography. `src/middleware/tally.ts` reports response counts every ten minutes.
 5. **Layout:**
    - `MainLayout` for the site shell (bar, rail, footer);
    - `BaseLayout` for the full-bleed room.
@@ -41,11 +41,15 @@ The SvelteKit site that came before this one is on the `svelte-final` branch, to
 
 All upstream calls have short timeouts: 7 s for GraphQL and Outline, 12 s for Eventernote, 8 s for the asset proxy.
 
+All three sitemaps share a read of published project addresses in `src/graphql/sitemap-projects.ts`. REST gets up to 2.5 seconds. GraphQL can use the remainder of a seven-second deadline. Both paths check pagination and unique slugs. An incomplete list returns an uncached 503 so crawlers can retry.
+
 ## The photos data flow
 
 1. `scripts/sync-photos.mjs` reads the account's media timeline through FxTwitter from the CMS watermark onward, writes only new posts to Strapi, reads every field back, then moves the watermark. No post data is stored in Git. The paid `scripts/fetch-kameko.mjs` remains for full sweeps.
 2. `src/utils/kameko.ts` parses each post's text into a photo entry: shoot date, event, the named people, caption and tags. It drops any post that names nobody (ADR 0004).
-3. `/hobbies/photography` とホームは `src/utils/photo-catalog.ts` から CMS の投稿・カタログを取得する。同時リクエストを共有し、60 秒後から 5 分以内は最終正常データを即座に返しながら再取得する。5 分以降は再取得を待つ。取得失敗時は過去の CMS データのみを使用し、初回取得も失敗したギャラリーは 503 を返す。有料の取得元や Git データにはフォールバックしない。
+3. Home and Photography share a single in-flight catalog read in `src/utils/photo-catalog.ts`. After 60 seconds the next read returns the last good data and refreshes it in the background. A failed refresh delays the next attempt for 30 seconds. A first visit with no usable catalog gets a 503 on Photography. Neither route calls the paid provider or reads a catalog from Git.
+4. Public photography links reuse one unfiltered page per language and embed mode. `src/middleware/photo-page.ts` indexes the markup once. Only the compressed page and its index stay in memory. A catalog change invalidates all gallery views. Direct visits and script-free forms get the selected photos, counts, links and image priorities. The browser handles subsequent changes locally.
+5. Each gallery reserves 256 KiB for recent compressed filter results. Simultaneous requests for the same public selection share the work. Text searches, unknown query keys and oversized queries stay out of this result cache. A request with cookies or authorization takes the ordinary rendering path.
 
 ## Publishing project content
 
@@ -89,6 +93,7 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 ## Deploy
 
 - **CI** (`.github/workflows/ci.yml`) runs `codegen:prod`, `check` and `bun test` on every branch, and as the first job of a deploy.
+- **CMS image test** (`.github/workflows/cms-image.yml`) checks changes to the image and its dependencies on work branches. The admin is built with the full toolchain. `apps/api/scripts/pack-runtime.mjs` follows the production Bun dependency links and shares identical files. The test starts the resulting image with disposable PostgreSQL and S3 storage, checks the editor and maintenance commands, and discards the data. The test never pushes an image.
 - **Deploy** (`.github/workflows/deploy.yml`, push to `main` or manual):
   - builds the `astro` and `api` images from `Dockerfile` while the checks run, and pushes them to `registry.ham-san.net` under the commit's own tag;
   - once the checks pass, SSHes to the VM and runs `tools/deploy/release.sh` for each changed app. It starts the new image, waits for an answer, and starts the previous image again if none comes. The previous image is kept on the VM, older ones are removed;
@@ -99,6 +104,7 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
 - Before a release that changes how pages are made, run `node tools/flood.mjs http://127.0.0.1:4392` against a local copy. It should give thousands of answers a second; rendering every request gives about sixty.
 - Watch the site for an hour after a release. It shares one processor and 2 GB with about twenty other services, so a page that is cheap on a workstation can still fill its queue there. When that happens nginx runs out of connections and answers 500 for the CMS and the registry as well, which blocks the next release. Run the `restart-site.yml` workflow first, then release the fix. `server-log.yml` reads the state of the machine; it prints counts only, because the logs of a public repository are public.
 - The site image holds only Node, `dist` and `server.mjs`. The build bundles every dependency into `dist/server` (the `self-contained-server` plugin in `astro.config.mjs`), so a package that must stay outside the bundle, such as one with native code, would also have to be copied into the image.
+- Startup visits the section pages in all three languages and prioritizes the first three unique detail links on each page. It tries up to three additional English details per section and stops optional work in a section after two distinct slow or failed entries. Further details load on demand.
 
 ## Gotchas
 
