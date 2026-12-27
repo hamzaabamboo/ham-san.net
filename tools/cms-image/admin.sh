@@ -40,6 +40,7 @@ summary() {
     path: location.pathname,
     headings: [...document.querySelectorAll("h1,h2,[role=alert]")].map(e => e.innerText.slice(0,100)),
     inputs: [...document.querySelectorAll("input")].map(e => e.name),
+    images: [...document.images].filter(e => e.src.includes("cms-store")).map(e => [new URL(e.currentSrc || e.src).pathname, e.complete, e.naturalWidth]),
     tables: [...document.querySelectorAll("table")].map(e => e.innerText.slice(0,200)),
     links: [...document.querySelectorAll("a[href]")].filter(e => e.getClientRects().length && e.origin === location.origin).map(e => e.pathname).slice(0,25),
     failed: performance.getEntriesByType("resource").filter(r => r.responseStatus >= 400 && r.name.startsWith(location.origin)).map(r => [new URL(r.name).pathname,r.responseStatus])
@@ -59,6 +60,7 @@ browser open "$origin$project"
 browser wait --fn 'document.querySelector("input[name=title]")?.value === "Test project"'
 browser wait --fn 'document.querySelector("input[name=slug]")?.value === "test-project"'
 echo 'Admin loaded the content manager, project editor and published fields.'
-browser open "$origin/admin/plugins/upload"
+browser open "$origin/admin/plugins/upload?_q=smoke"
 browser wait --text 'smoke.png'
+browser wait --fn '[...document.images].some(image => image.currentSrc.includes("cms-store:9000/cms/tests/media/") && image.complete && image.naturalWidth > 0)'
 echo 'Admin loaded the media library and uploaded image.'
