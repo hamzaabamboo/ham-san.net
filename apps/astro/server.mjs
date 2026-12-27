@@ -129,6 +129,29 @@ const waitForAttendance = async (path) => {
   }
 };
 
+export const warmDetails = async (first, rest, read = load) => {
+  const details = new Set([...first, ...rest]);
+  const delayed = new Map();
+  let ready = 0;
+  let skipped = 0;
+  for (const path of details) {
+    const [, , section, slug] = path.split('/', 4);
+    const entries = delayed.get(section) ?? new Set();
+    if (!first.has(path) && entries.size >= 2) {
+      skipped++;
+      continue;
+    }
+    const started = Date.now();
+    const html = await read(path);
+    if (html) ready++;
+    if (html === null || Date.now() - started >= 2500) {
+      entries.add(slug);
+      delayed.set(section, entries);
+    }
+  }
+  return { ready, total: details.size, skipped };
+};
+
 const warm = async () => {
   const started = Date.now();
   const pages = sections.flatMap((section) => locales.map((locale) => `/${locale}${section}`));
@@ -159,17 +182,13 @@ const warm = async () => {
   for (const path of cold) {
     if (!events.includes(path) && !(await visit(path))) missed++;
   }
-  const details = new Set([...first, ...rest]);
-  let ready = 0;
-  for (const path of details) {
-    if (await load(path)) ready++;
-  }
+  const { ready, total, skipped } = await warmDetails(first, rest);
   if (events.length) await waitForAttendance(events[0]);
   for (const path of events) {
     if (!(await load(path))) missed++;
   }
   console.log(
-    `Warmed ${ready}/${details.size} detail pages in ${Math.round((Date.now() - started) / 1000)} s. ${missed} sections still unavailable.`
+    `Warmed ${ready}/${total} detail pages in ${Math.round((Date.now() - started) / 1000)} s. Skipped ${skipped} after slow or failed reads. ${missed} sections still unavailable.`
   );
 };
 
