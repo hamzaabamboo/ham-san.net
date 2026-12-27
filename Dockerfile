@@ -24,11 +24,12 @@ RUN bun run build:api
 
 FROM base AS api-dependencies
 RUN bun install --frozen-lockfile --ignore-scripts --production --filter api
+COPY apps/api/scripts/pack-runtime.mjs ./
+RUN du -sb node_modules apps/api/node_modules && node pack-runtime.mjs && du -sb runtime/node_modules runtime/apps/api/node_modules
 
 FROM node:26-bookworm-slim AS api
 ENV DO_NOT_TRACK=1 STRAPI_TELEMETRY_DISABLED=true NODE_ENV=production
-COPY --from=api-dependencies /usr/src/app/node_modules /usr/src/app/node_modules
-COPY --from=api-dependencies /usr/src/app/apps/api/node_modules /usr/src/app/apps/api/node_modules
+COPY --from=api-dependencies /usr/src/app/runtime/ /usr/src/app/
 WORKDIR /usr/src/app/dist/apps/api
 COPY --from=build-api /usr/src/app/apps/api/dist ./
 COPY apps/api/package.json ./

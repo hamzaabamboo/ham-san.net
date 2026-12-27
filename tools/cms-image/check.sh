@@ -25,6 +25,7 @@ docker run --rm --network none --entrypoint sh "$image" -ec '
   test -s node_modules/@strapi/strapi/package.json
   node -e "require(\"pg\")"
   du -sk /usr/src/app/node_modules /usr/src/app/apps/api/node_modules build
+  du -sb /usr/src/app/node_modules /usr/src/app/apps/api/node_modules build
   du -sk /usr/src/app/node_modules/.bun/* | sort -rn | head -25
 '
 
