@@ -1,0 +1,32 @@
+name: CMS image test
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - svelte-final
+    paths:
+      - .github/workflows/cms-image.yml
+      - .dockerignore
+      - Dockerfile
+      - apps/api/**
+      - tools/cms-image/**
+      - apps/astro/package.json
+      - package.json
+      - bun.lock
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the production image without publishing
+        run: docker build --target api -t cms-test:${{ github.sha }} .
+      - name: Check the CMS on an isolated network
+        run: bash tools/cms-image/check.sh cms-test:${{ github.sha }}
