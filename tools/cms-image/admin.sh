@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+address() {
+  docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$1"
+}
+app=$(address "${1:?expected the test app container}")
+store=$(address "${2:?expected the test store container}")
+test -n "$app" && test -n "$store"
+temp=$(mktemp -d)
+session="cms-$RANDOM-$$"
+browser() { "$temp/agent-browser" --session "$session" "$@"; }
+finish() {
+  if [ -x "$temp/agent-browser" ]; then browser close >/dev/null || true; fi
+  rm -f "$temp/browser.tgz" "$temp/agent-browser"
+  rmdir "$temp"
+}
+trap finish EXIT
+
+curl -fsSL --retry 3 --max-time 60 \
+  https://registry.npmjs.org/@agent-browser/cli-linux-x64-gnu/-/cli-linux-x64-gnu-0.45.1.tgz \
+  -o "$temp/browser.tgz"
+checksum=$(openssl dgst -sha512 -binary "$temp/browser.tgz" | openssl base64 -A)
+test "$checksum" = 'Qx8QtvN/t893L5IlOCPhM5N36k0687ER++Ha+z/80i7k9WiFbEwYM/uPbBuJIRntuoc6mHI5TSxeBNFm4RaQvA=='
+tar -xzf "$temp/browser.tgz" -O package/bin/agent-browser > "$temp/agent-browser"
+chmod 700 "$temp/agent-browser"
+
+export DO_NOT_TRACK=1 AGENT_BROWSER_DEFAULT_TIMEOUT=15000
+AGENT_BROWSER_EXECUTABLE_PATH=$(command -v google-chrome)
+export AGENT_BROWSER_EXECUTABLE_PATH
+export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio,--disable-background-networking,--host-resolver-rules=MAP cms-store $store, MAP * ~NOTFOUND, EXCLUDE $app"
+origin="http://$app:1337"
+curl -fsS --max-time 5 "$origin/_health" >/dev/null
+browser open "$origin/admin/"
+browser wait 'input[name="email"]'
+browser fill 'input[name="email"]' cms@example.invalid
+browser fill 'input[name="password"]' "$CMS_TEST_PASSWORD" >/dev/null 2>&1
+browser click 'button[type="submit"]'
+browser wait 'a[href="/admin/content-manager"]'
+echo 'Admin signed in through the browser.'
+browser click 'a[href="/admin/content-manager"]'
+browser wait 'a[href*="api::project.project"]'
+browser click 'a[href*="api::project.project"]'
+browser wait --text 'Test project'
+browser click 'text=Test project'
+browser wait --fn 'document.querySelector("input[name=title]")?.value === "Test project"'
+browser wait --fn 'document.querySelector("input[name=slug]")?.value === "test-project"'
+echo 'Admin loaded the content manager, project editor and published fields.'
+browser click 'a[href="/admin/plugins/upload"]'
+browser wait --text 'smoke.png'
+echo 'Admin loaded the media library and uploaded image.'

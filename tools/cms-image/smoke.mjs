@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const api = 'http://127.0.0.1:1337';
@@ -57,7 +56,8 @@ async function checkAdminShell() {
 }
 
 async function authenticate() {
-  const credentials = { email: 'cms@example.invalid', password: `Aa1!${randomUUID()}` };
+  const credentials = { email: 'cms@example.invalid', password: env.CMS_TEST_PASSWORD };
+  check(credentials.password?.length >= 32, 'missing test password');
   const registration = await json('register admin', '/admin/register-admin', {
     body: { ...credentials, firstname: 'CMS', lastname: 'Test' }
   });

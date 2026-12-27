@@ -8,12 +8,14 @@ network=
 db=
 store=
 app=
+uploads=
 
 finish() {
   for id in "$app" "$store" "$db"; do
     if [ -n "$id" ]; then docker rm -fv "$id" >/dev/null || true; fi
   done
   if [ -n "$network" ]; then docker network rm "$network" >/dev/null || true; fi
+  if [ -n "$uploads" ]; then docker volume rm "$uploads" >/dev/null || true; fi
   rm -f "$temp/minio"
   rmdir "$temp"
 }
@@ -53,8 +55,10 @@ for _ in {1..45}; do
 done
 docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d cms
 
+uploads=$(docker volume create)
 settings=(
-  --network "$network" --tmpfs /usr/src/app/dist/apps/api/public/uploads
+  --network "$network" -v "$uploads:/usr/src/app/dist/apps/api/public/uploads"
+  -v "$PWD/apps/api/scripts:/checks:ro"
   -e CMS_IMAGE_TEST=1 -e DATABASE_HOST=cms-db -e DATABASE_NAME=cms
   -e DATABASE_USERNAME=postgres -e DATABASE_PASSWORD="$POSTGRES_PASSWORD"
   -e APP_KEYS="$(secret),$(secret)" -e JWT_SECRET="$(secret)" -e ADMIN_JWT_SECRET="$(secret)"
@@ -81,11 +85,17 @@ if ! healthy || docker logs "$app" 2>&1 | grep 'Failed to load command'; then
   docker logs "$app" 2>&1 | tail -60
   exit 1
 fi
-docker exec -i "$app" node --input-type=module < "$root/smoke.mjs"
+export CMS_TEST_PASSWORD="Aa1!$(secret)"
+docker exec -i -e CMS_TEST_PASSWORD "$app" node --input-type=module < "$root/smoke.mjs"
+browserStatus=0
+bash "$root/admin.sh" "$app" "$store" || browserStatus=$?
+unset CMS_TEST_PASSWORD
+docker exec -i -e CMS_CHECK_ACCESS=1 "$app" node --input-type=module < "$root/maintenance.mjs"
 docker stop "$app" >/dev/null
 maintenance() {
-  docker run --rm -i "${settings[@]}" "$@" -v "$PWD/apps/api/scripts:/checks:ro" \
+  docker run --rm -i "${settings[@]}" "$@" \
     --entrypoint node "$image" --input-type=module < "$root/maintenance.mjs"
 }
-maintenance "${storage[@]}"
 maintenance
+maintenance "${storage[@]}"
+exit "$browserStatus"
