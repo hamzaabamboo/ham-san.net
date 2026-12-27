@@ -52,8 +52,10 @@ browser click 'button[type="submit"]'
 browser wait --fn '!location.pathname.includes("/auth/") && !!document.querySelector("a[href=\"/admin/content-manager\"]")'
 echo 'Admin signed in through the browser.'
 browser open "$origin/admin/content-manager/collection-types/api::project.project"
-browser wait 'tbody tr a'
-browser click 'tbody tr a'
+browser wait --fn 'document.querySelector("tbody tr")?.innerText.includes("Test project")'
+project=$(browser get attr 'tbody tr a' href)
+[[ "$project" =~ ^/admin/content-manager/collection-types/api::project\.project/[a-z0-9]+(\?.*)?$ ]]
+browser open "$origin$project"
 browser wait --fn 'document.querySelector("input[name=title]")?.value === "Test project"'
 browser wait --fn 'document.querySelector("input[name=slug]")?.value === "test-project"'
 echo 'Admin loaded the content manager, project editor and published fields.'

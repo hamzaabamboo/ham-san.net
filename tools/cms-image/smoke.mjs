@@ -41,6 +41,11 @@ async function json(label, path, options) {
 async function checkAdminShell() {
   const health = await request('health', '/_health', { status: 204 });
   check(health.headers.has('strapi'), 'missing Strapi header');
+  const icon = await request('admin favicon', '/favicon.ico');
+  const bytes = Buffer.from(await icon.arrayBuffer());
+  check(bytes.subarray(1, 4).toString() === 'PNG', 'missing admin icon');
+  const robots = await request('crawler directives', '/robots.txt');
+  check(robots.headers.get('content-type')?.startsWith('text/plain'), 'missing robots.txt');
   const shell = await request('admin shell', '/admin/');
   check(shell.headers.get('content-type')?.startsWith('text/html'), 'expected HTML');
   const html = await shell.text();

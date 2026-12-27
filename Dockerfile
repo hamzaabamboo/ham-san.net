@@ -32,7 +32,8 @@ ENV DO_NOT_TRACK=1 STRAPI_TELEMETRY_DISABLED=true NODE_ENV=production
 COPY --from=api-dependencies /usr/src/app/runtime/ /usr/src/app/
 WORKDIR /usr/src/app/dist/apps/api
 COPY --from=build-api /usr/src/app/apps/api/dist ./
-COPY apps/api/package.json ./
+COPY apps/api/package.json apps/api/favicon.png ./
+COPY apps/api/public/robots.txt ./public/
 RUN ln -s ../../../apps/api/node_modules ./node_modules
 EXPOSE 1337
 CMD ["node", "node_modules/@strapi/strapi/bin/strapi.js", "start"]
