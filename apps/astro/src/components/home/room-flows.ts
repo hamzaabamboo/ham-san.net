@@ -337,7 +337,7 @@ export const flowPage = (
         bottom: row ? controls.offsetHeight + (parseFloat(style.bottom) || 0) : 0
       };
     }
-    const compact = picture.offsetParent === intro?.parentElement;
+    const compact = getComputedStyle(picture).position === 'relative';
     const stacked = portrait() || (compact && actions && actions.offsetLeft < left + width);
     lastView = {
       top: (aside.controls?.top ?? 64) + 12,

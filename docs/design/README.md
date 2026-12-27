@@ -73,7 +73,8 @@ Weights must be ones the font request actually serves; `apps/astro/tests/atelier
 
 ## Layout
 
-- **Bar** (`Navigation.astro`) keeps the brand and search in reach. Show the three languages from 640 px. Show the page links from 1080 px when the bar has at least 61 rem of usable width. The shortcut hint needs 65 rem. The current page is underlined. On the home page the bar is transparent over the first and last view and solid between them.
+- **Bar** (`Navigation.astro`) keeps the brand and search in reach. Show the three languages from 640 px. Show all page links from 1080 px when the bar has at least 61 rem of usable width. The shortcut hint needs 65 rem. The current page is underlined.
+- **Home bar** puts Projects and About me first and keeps both visible when the other links move into Menu. Stack the two links if enlarged text needs more space. Keep the bar transparent over the first and last view and solid between them. The menu, search, footer and inner pages keep their usual link order.
 - **Menu** (`SiteMenu.astro`) gives the same links and languages full screen whenever the page links do not fit in the bar. Close stays within reach as the links scroll. Give the room its own space beside the links or above the languages on narrow screens. On portrait tablets use smaller link type to leave more of the room in view.
 - **Header** (`PageMasthead.astro`): title, one line of explanation and "See it in the room" on the left, the room on the right. On phones the room comes first.
 - **Footer** (`Footer.astro`): copyright and links, aligned to the content column.

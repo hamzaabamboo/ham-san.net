@@ -1,0 +1,122 @@
+.shell-nav-home {
+  height: auto;
+  min-height: min(var(--bar), 70px);
+  padding-block: 4px;
+}
+
+body:has(.shell-nav-home) :is(.shell-content, .room-tour) {
+  --bar: var(--home-bar, min(4rem, 70px));
+
+  @media (width <= 720px) {
+    --bar: var(--home-bar, min(3.5rem, 70px));
+  }
+
+  @media (width < calc(9.5rem + 166px)), (640px <= width < calc(12rem + 360px)) {
+    --bar: var(--home-bar, 96px);
+  }
+}
+
+.shell-nav-home .shell-nav-links {
+  display: flex;
+}
+
+.shell-nav-home [data-direct] {
+  font-weight: 750;
+  color: var(--atelier-fg);
+}
+
+@container site-bar (width < 61rem) {
+  .shell-nav-home .shell-nav-link:not([data-direct]) {
+    display: none;
+  }
+}
+
+@container site-bar (width < 40rem) {
+  .shell-nav-home .shell-nav-find span {
+    display: none;
+  }
+
+  .shell-nav-home .shell-nav-lang {
+    min-width: 44px;
+  }
+
+  .shell-nav-home :is(.shell-nav-find, .shell-nav-menu) {
+    padding-inline: 0;
+  }
+}
+
+@media (width >= 640px) {
+  @container site-bar (width < 33rem) {
+    .shell-nav-home .shell-nav-menu span {
+      display: none;
+    }
+  }
+}
+
+@media screen and (width < 1080px) {
+  .shell-nav-home {
+    gap: clamp(4px, 2vw, 12px);
+
+    .shell-nav-links {
+      gap: clamp(8px, 4.2vw, 22px);
+    }
+
+    .shell-nav-link:not([data-direct]) {
+      display: none;
+    }
+
+    .shell-nav-link {
+      padding: 0;
+      font-size: clamp(0.82rem, 3.9vw, 0.95rem);
+    }
+
+    .shell-nav-actions {
+      gap: 0;
+    }
+
+    :is(.shell-nav-find, .shell-nav-menu) {
+      padding-inline: 0;
+    }
+  }
+
+  @container site-bar (width < 25rem) {
+    .shell-nav-home:not(:lang(en)) .shell-nav-menu span {
+      display: none;
+    }
+  }
+
+  @container site-bar (width < 21rem) {
+    .shell-nav-home .shell-nav-menu span {
+      display: none;
+    }
+  }
+
+  @media (width < 368px) {
+    .shell-nav-home {
+      gap: 4px;
+      padding-inline: 10px;
+    }
+
+    .shell-nav-home .shell-nav-links {
+      gap: 10px;
+    }
+  }
+
+  @container site-bar (width < calc(9.5rem + 146px)) {
+    .shell-nav-home .shell-nav-links {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+  }
+
+  @media (width >= 640px) {
+    @container site-bar (width < calc(12rem + 310px)) {
+      .shell-nav-home .shell-nav-links {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+      }
+    }
+  }
+}

@@ -1,92 +1,29 @@
-@media screen and (max-width: 60rem) and (max-height: 750px) and ((aspect-ratio < 21/20) or (max-height: 520px) or (pointer: coarse)),
-  screen and (max-height: 520px) and (pointer: coarse) and (min-aspect-ratio: 21/20) {
+@media screen {
   :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])) {
-    &:has(.home-front) {
-      --bar: min(4rem, 70px);
-
-      @media (max-width: 720px) {
-        --bar: min(3.5rem, 70px);
-      }
+    .home-chapter.home-intro {
+      container: home-page / size;
+      width: 100%;
+      height: 100svh;
+      padding: 0;
     }
 
-    .home-front {
-      display: grid;
-      grid-template: minmax(96px, 1fr) minmax(0, max-content) auto / minmax(0, 1fr);
-      row-gap: min(0.5rem, 10px);
-      padding: calc(var(--bar) + min(0.5rem, 10px))
-        max(min(3.3rem, 66px), env(safe-area-inset-right))
-        max(min(0.85rem, 17px), env(safe-area-inset-bottom))
-        max(min(1rem, 20px), env(safe-area-inset-left));
+    &:has(.room-tour[data-room-live]) .home-intro {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 2;
       pointer-events: none;
     }
 
-    &:has([data-room-live]) .home-front {
-      position: fixed;
-      z-index: 2;
-    }
-
-    .home-front :is(.front-room, .front-words, .front-actions) {
-      position: relative;
-      inset: auto;
-      width: auto;
-    }
-
-    .home-front .front-room {
-      grid-area: 1 / 1;
-      place-self: start center;
-      top: max(0px, (100% - 100vw + min(4.3rem, 86px)) / 2);
-      height: min(78%, (100vw - min(4.3rem, 86px)) * 0.8);
-      max-width: 100%;
-    }
-
-    .home-front .front-words {
-      grid-area: 2 / 1;
-      container-type: inline-size;
-      min-height: 0;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      grid-auto-rows: max-content;
-      grid-template-columns: minmax(0, 1fr);
-      overflow-wrap: anywhere;
-      gap: 0.34rem;
-      font-size: clamp(0.82rem, 2.6svh, 0.95rem);
-      line-height: 1.4;
-    }
-
-    .front-words:focus-visible {
-      outline: 2px solid var(--atelier-fg);
-      outline-offset: 2px;
-    }
-
-    .front-words > :not(.front-role) {
-      max-width: 100%;
-    }
-
-    .front-role {
-      font-size: clamp(1.2rem, 4.3svh, 1.8rem);
-      line-height: 1.06;
+    &:has(.room-tour[data-room-live]) .home-front,
+    &:has(:where(.room-tour[data-room-live]))
+      .home-front
+      :is(.front-room, .front-words, .front-actions, .front-name) {
+      position: absolute;
     }
 
     .front-role:lang(ja) {
-      font-size: clamp(1rem, min(6.75vw, 8.5cqw, 4svh), 1.52rem);
-    }
-
-    .front-actions {
-      grid-area: 3 / 1;
-      gap: 0.1rem;
-      margin-right: max(-2.3rem, -46px);
-      line-height: 1.25;
+      word-break: keep-all;
       overflow-wrap: anywhere;
-    }
-
-    .front-actions a {
-      font-size: 0.875rem;
-      min-height: min(2.75rem, 55px);
-    }
-
-    .front-enter {
-      min-height: min(2.875rem, 58px);
-      padding-inline: min(1.6rem, 24px);
     }
 
     .room-tour-position button {
@@ -106,30 +43,141 @@
   }
 }
 
-@media screen and (max-width: 60rem) and (aspect-ratio < 21/20) and (max-height: 750px) {
-  :root:has(.room-tour[data-home-flow='hero']) .home-front {
-    .front-words {
-      translate: 0 calc(var(--words-gone, 0) * 100svh);
-    }
+@media screen and (max-width: 60rem) and (max-height: 750px) and ((aspect-ratio < 21/20) or (max-height: 520px) or (pointer: coarse)),
+  screen and (max-height: 520px) and (pointer: coarse) and (min-aspect-ratio: 21/20) {
+  :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])):has(.home-front) {
+    --bar: min(4rem, 70px);
 
-    .front-enter {
-      padding: 3px 0.25rem;
-    }
-
-    .front-actions {
-      text-align: center;
-      translate: 0 calc(var(--gone, 0) * 100svh);
+    @media (max-width: 720px) {
+      --bar: min(3.5rem, 70px);
     }
   }
+}
 
-  :root:has([data-room-leaping], [data-leaving])
-    .room-tour-content
-    .home-front
-    :is(.front-words, .front-actions) {
-    translate: 0 100svh;
+@media screen and (max-width: 60rem) and (max-height: 750px) and ((aspect-ratio < 21/20) or (max-height: 520px) or (pointer: coarse)),
+  screen and (max-height: 520px) and (pointer: coarse) and (min-aspect-ratio: 21/20),
+  screen and (height > 750px) and (aspect-ratio < 21/20) {
+  @container home-page (height < max(752px, 47rem)) {
+    :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])) {
+      .home-front {
+        display: grid;
+        grid-template: minmax(96px, 1fr) minmax(0, max-content) auto / minmax(0, 1fr);
+        row-gap: min(0.5rem, 10px);
+        padding: calc(var(--bar) + min(0.5rem, 10px))
+          max(min(3.3rem, 66px), env(safe-area-inset-right))
+          max(min(0.85rem, 17px), env(safe-area-inset-bottom))
+          max(min(1rem, 20px), env(safe-area-inset-left));
+        pointer-events: none;
+      }
+
+      .home-front :is(.front-room, .front-words, .front-actions) {
+        position: relative;
+        inset: auto;
+        width: auto;
+      }
+
+      .home-front .front-room {
+        grid-area: 1 / 1;
+        place-self: start center;
+        top: max(0px, (100% - 100vw + min(4.3rem, 86px)) / 2);
+        height: min(78%, (100vw - min(4.3rem, 86px)) * 0.8);
+        max-width: 100%;
+      }
+
+      .home-front .front-words {
+        grid-area: 2 / 1;
+        container-type: inline-size;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        grid-auto-rows: max-content;
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
+        gap: 0.34rem;
+        font-size: clamp(0.82rem, 2.6svh, 0.95rem);
+        line-height: 1.4;
+      }
+
+      .front-words:focus-visible {
+        outline: 2px solid var(--atelier-fg);
+        outline-offset: 2px;
+      }
+
+      .front-words > :not(.front-role) {
+        max-width: 100%;
+      }
+
+      .front-role {
+        font-size: clamp(1.2rem, 4.3svh, 1.8rem);
+        line-height: 1.06;
+      }
+
+      .front-role:lang(ja) {
+        font-size: clamp(1rem, min(6.75vw, 8.5cqw, 4svh), 1.52rem);
+      }
+
+      .front-actions {
+        grid-area: 3 / 1;
+        gap: 0.1rem;
+        margin-right: max(-2.3rem, -46px);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+
+      .front-actions a {
+        font-size: 0.875rem;
+        min-height: min(2.75rem, 55px);
+      }
+
+      .front-enter {
+        min-height: min(2.875rem, 58px);
+        padding-inline: min(1.6rem, 24px);
+      }
+    }
+    @media (aspect-ratio < 21/20) {
+      :root:has(.room-tour[data-home-flow='hero']) .home-front {
+        @media (max-height: 750px) {
+          .front-words {
+            translate: 0 calc(var(--words-gone, 0) * 100svh);
+          }
+        }
+
+        .front-enter {
+          padding: 3px 0.25rem;
+        }
+
+        .front-actions {
+          text-align: center;
+          translate: 0 calc(var(--gone, 0) * 100svh);
+        }
+      }
+
+      :root:has([data-room-leaping], [data-leaving])
+        .room-tour-content
+        .home-front
+        :is(.front-words, .front-actions) {
+        translate: 0 100svh;
+      }
+
+      @media (height > 750px) {
+        :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])) .home-front {
+          grid-template-rows: minmax(0, max-content) minmax(22svh, 1fr) auto;
+
+          .front-words {
+            grid-row: 1;
+          }
+
+          .front-room {
+            grid-row: 2;
+          }
+        }
+      }
+    }
   }
-
+}
+@media screen and (aspect-ratio < 21/20) {
   .room-tour[data-home-flow='hero'] .room-tour-position {
+    right: max(min(0.4rem, 8px), env(safe-area-inset-right));
     --actions: max(min(7.5rem, 170px), env(safe-area-inset-bottom) + min(6.65rem, 153px));
     --step: clamp(
       24px,
@@ -137,6 +185,47 @@
       min(2.75rem, 55px)
     );
     top: min(50svh, 100svh - var(--actions) - 4 * var(--step));
+  }
+}
+@media screen and (min-aspect-ratio: 21/20) and (height > 520px) and ((width > 60rem) or (height > 750px) or (pointer: fine)) {
+  :root:has(.room-tour[data-home-flow='hero']) {
+    .room-tour-position button {
+      width: min(2.75rem, 55px);
+      height: clamp(24px, (100svh - 2 * var(--bar) - 16px) / 8, min(2.75rem, 55px));
+    }
+
+    .front-actions {
+      right: max(
+        var(--front-edge),
+        min(2.75rem, 55px) + max(0.4rem, env(safe-area-inset-right)) + 4px
+      );
+    }
+  }
+
+  @container home-page (width >= 976px) and (width < 61rem) {
+    :root:is([data-flow='hero'], :has(.room-tour[data-home-flow='hero'])) {
+      .home-front {
+        --frame: min(86svh, 48vw);
+      }
+
+      .front-room {
+        top: calc(50svh - 0.4 * var(--frame));
+        right: max(2.75rem, 6vw);
+        left: auto;
+      }
+
+      .front-words {
+        max-height: calc(100svh - var(--bar) - 3.2rem);
+        overflow-y: auto;
+        grid-auto-rows: max-content;
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
+      }
+
+      .front-words > p:not(.front-role):lang(ja) {
+        word-break: normal;
+      }
+    }
   }
 }
 

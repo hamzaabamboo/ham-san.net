@@ -9,19 +9,29 @@ import { isCurrentPath, siteLinks } from '~/utils/site-links';
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
+const home = !embedded && Astro.url.pathname.replace(/\/+$/, '') === `/${lang}`;
+const priority = (path: string) => path === '/projects' || path === '/about';
+const links = home
+  ? siteLinks.toSorted((a, b) => Number(priority(b.path)) - Number(priority(a.path)))
+  : siteLinks;
 ---
 
-<nav id="main-nav" class="shell-nav" aria-label={t('common.primary-nav')}>
+<nav
+  id="main-nav"
+  class:list={['shell-nav', { 'shell-nav-home': home }]}
+  aria-label={t('common.primary-nav')}
+>
   <a href={`/${lang}/`} class="shell-nav-brand" aria-label={t('common.name')}>
     <BrandMark />
   </a>
 
   <div class="shell-nav-links">
     {
-      siteLinks.map(({ key, path }) => (
+      links.map(({ key, path }) => (
         <a
           href={`/${lang}${path}`}
           class="shell-nav-link"
+          data-direct={home && priority(path) ? '' : undefined}
           aria-current={isCurrentPath(Astro.url.pathname, lang, path) ? 'page' : undefined}
         >
           {t(key)}
@@ -33,7 +43,13 @@ const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
   <div class="shell-nav-actions">
     {
       !embedded && (
-        <button type="button" class="shell-nav-find" data-open-finder aria-haspopup="dialog">
+        <button
+          type="button"
+          class="shell-nav-find"
+          data-open-finder
+          aria-haspopup="dialog"
+          aria-label={t('common.find')}
+        >
           <Glyph name="search" />
           <span>{t('common.find')}</span>
           <kbd aria-hidden="true" data-finder-key>
@@ -58,7 +74,13 @@ const embedded = Astro.url.searchParams.get('roomEmbed') === '1';
         ))
       }
     </div>
-    <button type="button" class="shell-nav-menu" data-open-menu aria-haspopup="dialog">
+    <button
+      type="button"
+      class="shell-nav-menu"
+      data-open-menu
+      aria-haspopup="dialog"
+      aria-label={t('common.menu')}
+    >
       <Glyph name="menu" />
       <span>{t('common.menu')}</span>
     </button>

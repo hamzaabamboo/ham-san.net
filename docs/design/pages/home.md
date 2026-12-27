@@ -1,7 +1,7 @@
 # Home
 
 - **URL:** `/{locale}`. The root `/` redirects here using the preferred locale, falling back to `en`.
-- **Source:** `apps/astro/src/pages/[locale]/index.astro`, first screen in `src/components/home/HomeFront.astro`, sections in `HomeBody.astro`, the room element in `RoomHome.astro` (rendered by `MainLayout` on every page), page binding in `room-tour.ts` and `room-pages.ts`, motion and connection settings in `room-settings.ts`, scene in `room-runtime.ts` and `studio/`, styles in `src/styles/home-front.css`, `home-tour.css`, `home.css`, `home-compact.css` and `home-chapters.css`
+- **Source:** `apps/astro/src/pages/[locale]/index.astro`, first screen in `src/components/home/HomeFront.astro`, sections in `HomeBody.astro`, the room element in `RoomHome.astro` (rendered by `MainLayout` on every page), page binding in `room-tour.ts` and `room-pages.ts`, motion and connection settings in `room-settings.ts`, scene in `room-runtime.ts` and `studio/`, styles in `src/styles/home-front.css`, `home-tour.css`, `home.css`, `home-compact.css`, `home-navigation.css` and `home-chapters.css`
 - **Layout:** `MainLayout`
 
 ## Purpose
@@ -22,7 +22,9 @@ The stops, their length and their camera views are `heroes` in `room-flows.ts`; 
 | Projects | the monitor (`things/project-screen.ts`) and the laptop | every project, live numbers and music when available |
 | End | the whole room again, fitted between header and footer | "Enter the room", contact |
 
-On short phones the room comes first. Place the introduction and both actions below the room in portrait and on the right in landscape. Reserve space for all seven stops and the motion switch. The opening picture and the camera use the same box. Keep the landscape framing for the final stop. With enlarged text, let the introduction scroll when needed and make it reachable by keyboard. When the landscape view is too short for the buttons beside the room, put them below it. Taller phones and desktop keep the original layout.
+Projects and About me are the first two links after the brand. Both stay in the header on phones. Leave room for the full height of the header above the introduction and the tour controls.
+
+On short phones the room comes first. Place the introduction and both actions below the room in portrait and on the right in landscape. Reserve space for all seven stops and the motion switch. The opening picture and the camera use the same box. Keep the landscape framing for the final stop. With enlarged text, let the introduction scroll when needed and make it reachable by keyboard. When the landscape view is too short for the buttons beside the room, put them below it. Taller phones keep the introduction above the room and desktop keeps it to the left.
 
 ## Life in the room
 

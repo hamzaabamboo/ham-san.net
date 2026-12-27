@@ -24,15 +24,22 @@ const onceCalm = (signal: AbortSignal, go: () => void, since = 0, last = 0) =>
   });
 
 const fitIntroduction = (words: HTMLElement, signal: AbortSignal) => {
+  const nav = document.querySelector<HTMLElement>('.shell-nav-home');
+  const body = document.body;
   const focusable = () => {
+    if (nav) body.style.setProperty('--home-bar', `${nav.offsetHeight}px`);
     if (words.scrollHeight > words.clientHeight && getComputedStyle(words).overflowY === 'auto')
       words.tabIndex = 0;
     else words.removeAttribute('tabindex');
   };
   const sizes = new ResizeObserver(focusable);
+  if (nav) sizes.observe(nav, { box: 'border-box' });
   sizes.observe(words);
   for (const paragraph of words.children) sizes.observe(paragraph);
-  signal.addEventListener('abort', () => sizes.disconnect());
+  signal.addEventListener('abort', () => {
+    sizes.disconnect();
+    body.style.removeProperty('--home-bar');
+  });
   focusable();
 };
 
