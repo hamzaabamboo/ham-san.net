@@ -1,6 +1,7 @@
 import { GraphQLClient } from 'graphql-request';
 import { getSdk } from './generated/client';
 import { projectReader } from './project-reader';
+import { projectSlugReader } from './sitemap-projects';
 
 const privateBackendApiUrl =
   process.env.PRIVATE_BACKEND_API_URL ?? import.meta.env.PRIVATE_BACKEND_API_URL;
@@ -23,3 +24,4 @@ export const graphQLSdk = {
 };
 
 export const readProjects = projects.readProjects;
+export const readProjectSlugs = projectSlugReader(graphQLClient, base);

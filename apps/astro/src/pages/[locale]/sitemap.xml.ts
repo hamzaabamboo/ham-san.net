@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { escapeXml } from 'utils/xml';
-import { readProjects } from '~/graphql';
+import { readProjectSlugs } from '~/graphql';
 
 export const prerender = false;
 
@@ -31,18 +31,13 @@ export const GET: APIRoute = async () => {
   }
 
   try {
-    const data = await readProjects({ freshOnly: true });
-    const projects = data?.projects ?? [];
-    for (const project of projects) {
-      const slug = (project as Record<string, unknown>).slug as string | undefined;
-      if (!slug) continue;
+    for (const slug of await readProjectSlugs()) {
       for (const locale of LOCALES) {
         const href = `${SITE_URL}/${locale}/projects/${encodeURIComponent(slug)}`;
         urls.push(`  <url><loc>${escapeXml(href)}</loc></url>`);
       }
     }
   } catch {
-    // GraphQL unavailable: serve the static routes, but do not cache a truncated sitemap.
     cmsUnavailable = true;
   }
 
