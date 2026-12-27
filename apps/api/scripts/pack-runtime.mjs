@@ -31,7 +31,6 @@ const bundlers = new Set([
   'css-loader',
   'esbuild',
   'esbuild-loader',
-  'esbuild-register',
   'fork-ts-checker-webpack-plugin',
   'html-webpack-plugin',
   'mini-css-extract-plugin',

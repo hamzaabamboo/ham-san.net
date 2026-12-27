@@ -23,6 +23,7 @@ docker image inspect --format 'Image size in bytes: {{.Size}}' "$image"
 echo "Gzipped export in bytes: $(docker image save "$image" | gzip -n -3 | wc -c)"
 docker run --rm --network none --entrypoint sh "$image" -ec '
   test -s node_modules/@strapi/strapi/package.json
+  node node_modules/@strapi/strapi/bin/strapi.js --version
   node -e "require(\"pg\")"
   du -sk /usr/src/app/node_modules /usr/src/app/apps/api/node_modules build
   du -sb /usr/src/app/node_modules /usr/src/app/apps/api/node_modules build
