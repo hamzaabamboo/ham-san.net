@@ -42,15 +42,16 @@ const [catalog, hobbies] = await Promise.all([
 const camera = hobbies && findCamera(hobbies);
 const entries = catalog?.entries ?? [];
 
-if (catalog && hobbies) {
-  Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=60, must-revalidate');
+const params = Astro.url.searchParams;
+if (catalog && !params.has('q')) {
+  const lifetime = hobbies ? 60 : 5;
+  Astro.response.headers.set('CDN-Cache-Control', `public, max-age=${lifetime}, must-revalidate`);
 } else {
   if (!catalog) Astro.response.status = 503;
   Astro.response.headers.set('Cache-Control', 'no-store');
   Astro.response.headers.set('CDN-Cache-Control', 'no-store');
 }
 
-const params = Astro.url.searchParams;
 const pagePath = `/${locale}${photosPath}`;
 const filters = readPhotoFilters(entries, params);
 const addressWith = (key: string, value: string) => {

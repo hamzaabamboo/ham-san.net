@@ -58,13 +58,13 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
 - Use the arrows, arrow keys or a swipe to move through the current results. Close with Escape, the close button or the backdrop. Return focus to the current tile.
 - The filters work as links and a GET form. Each filtered view has a URL.
 - A failed thumbnail leaves a link and a message. Occasional failures outside the viewport can be skipped when most images are loading successfully.
-- Wait up to 850 ms for the optional camera link. Keep the gallery available without it. Do not cache the incomplete page.
+- Wait up to 850 ms for the optional camera link. If only the camera link is missing, share the public gallery for five seconds. Never cache a text search or a failed catalog response.
 
 ## Responsive
 
-- Collage row height is 18rem on desktop and 9rem at ≤700 px (2–3 photos per row).
-- Tile captions always show the person's name; the event line appears on hover or focus.
-- The search form has a visible Search button and a Clear link when a query is set; facet chips are 44px tall; a Back to top link ends the grid.
+- Rows aim for 22rem on desktop and 11rem at widths up to 720 px.
+- The first photo of each post shows the name and event. Other photos show them on hover or keyboard focus.
+- The gallery filters as you type. Without JavaScript a Search button submits the form. A Clear link appears for active filters and a Back to top link ends the grid.
 - When failed images hide tiles, the result line and the viewer's previous/next skip them, and the empty message shows if none remain.
 - Keep the viewer controls available in both orientations. Place the caption beside the photo on wide and short landscape screens and below it on narrow screens. At large text sizes, let the link and arrows occupy separate rows.
 
