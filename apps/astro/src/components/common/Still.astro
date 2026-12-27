@@ -11,6 +11,7 @@ const shelters = ['template', 'noscript'] as const;
   shelters.map((Shelter) => (
     <Shelter data-still={Shelter === 'template' ? '' : undefined}>
       <picture>
+        <slot />
         <source type="image/avif" srcset={still.srcset} sizes={sizes} />
         <img src={still.src} alt="" decoding="async" draggable="false" {...rest} />
       </picture>

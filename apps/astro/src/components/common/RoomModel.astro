@@ -1,21 +1,43 @@
 ---
 import Still from '~/components/common/Still.astro';
+import { getLangFromUrl } from '~/i18n/utils';
 import { daylightAt, type RoomModelName } from '~/utils/corners';
-import { modelStill } from '~/utils/stills';
+import { aboutStill, modelStill } from '~/utils/stills';
 
 interface Props {
   model: RoomModelName;
 }
 
 const { model } = Astro.props;
+const locale = getLangFromUrl(Astro.url);
+const light = daylightAt();
 ---
 
 <div class="room-dock" data-room-dock={model} aria-hidden="true">
   <Still
-    still={modelStill(model, daylightAt())}
+    still={modelStill(model, light)}
     sizes="(max-width: 720px) 11rem, 32vw"
     data-room-model={model}
     width="1200"
     height="960"
-  />
+  >
+    {
+      model === 'about' && (
+        <>
+          <source
+            type="image/webp"
+            data-about-still="tall"
+            media="(max-width: 720px) and (aspect-ratio < 21/20)"
+            srcset={aboutStill(light, locale)}
+          />
+          <source
+            type="image/webp"
+            data-about-still="wide"
+            media="(max-width: 720px), (pointer: coarse) and (max-height: 520px) and (max-width: 60rem)"
+            srcset={aboutStill(light, locale, true)}
+          />
+        </>
+      )
+    }
+  </Still>
 </div>

@@ -38,6 +38,7 @@ const inRoom = !embedded && sayingTheSame[corner] === heading;
         </a>
       )
     }
+    {!embedded && <slot name="after-room" />}
   </div>
   {!embedded && <RoomModel model={corner} />}
 </header>

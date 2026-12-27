@@ -60,6 +60,31 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   text-decoration: none;
 }
 
+:root:has(.room-tour[data-room-unavailable]) {
+  .home-outro .home-chapter-note,
+  :is(.shell-nav-links, .site-menu-links, .site-footer-pages, .masthead) a[href$='/room'] {
+    display: none !important;
+  }
+}
+
+@media (scripting: none) {
+  #main-nav {
+    background-color: var(--atelier-bg);
+  }
+
+  [data-open-menu],
+  [data-open-finder],
+  [data-room-enter],
+  .home-outro .home-chapter-note,
+  :is(.shell-nav-links, .site-footer-pages, .masthead) a[href$='/room'] {
+    display: none !important;
+  }
+
+  .shell-nav-menu {
+    text-decoration: none;
+  }
+}
+
 .shell-nav-links {
   display: none;
   align-items: center;

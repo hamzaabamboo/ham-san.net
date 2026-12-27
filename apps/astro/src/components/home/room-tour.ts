@@ -259,6 +259,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const content = document.querySelector<HTMLElement>('.room-tour-content');
     const toRoom = location.hash === '#room' && !broken;
     const still = broken || (!runtime && !toRoom && slowLink());
+    root.toggleAttribute('data-room-unavailable', broken);
     root.toggleAttribute('data-room-still', still);
     const corners = wantsCorners(root);
     const dock = document.querySelector<HTMLElement>(

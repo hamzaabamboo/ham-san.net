@@ -17,32 +17,33 @@ const light = daylightAt();
 
 <dialog class="site-menu" data-site-menu aria-label={t('common.menu')}>
   <div class="site-menu-views" aria-hidden="true">
-    {
-      siteLinks.map(({ corner }) => {
-        const still = corner === 'room' ? frontStill(light) : modelStill(corner, light);
-        return (
-          <div data-menu-view={corner} data-shown={corner === shown ? '' : undefined}>
-            <picture>
-              <source
-                type="image/avif"
-                srcset={still.srcset}
-                sizes="(max-width: 720px) 78vw, 40rem"
-              />
-              <img
-                data-front-still={corner === 'room' ? '' : undefined}
-                data-room-model={corner === 'room' ? undefined : corner}
-                src={still.src}
-                alt=""
-                width="1200"
-                height="960"
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
-          </div>
-        );
-      })
-    }
+    <template data-menu-pictures>
+      {
+        siteLinks.map(({ corner }) => {
+          const still = corner === 'room' ? frontStill(light) : modelStill(corner, light);
+          return (
+            <div data-menu-view={corner} data-shown={corner === shown ? '' : undefined}>
+              <picture>
+                <source
+                  type="image/avif"
+                  srcset={still.srcset}
+                  sizes="(max-width: 720px) 78vw, 40rem"
+                />
+                <img
+                  data-front-still={corner === 'room' ? '' : undefined}
+                  data-room-model={corner === 'room' ? undefined : corner}
+                  src={still.src}
+                  alt=""
+                  width="1200"
+                  height="960"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          );
+        })
+      }
+    </template>
   </div>
   <div class="site-menu-top">
     <a href={`/${lang}/`} class="shell-nav-brand" aria-label={t('common.name')}>

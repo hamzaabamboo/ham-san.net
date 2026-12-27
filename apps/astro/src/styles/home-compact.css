@@ -238,7 +238,7 @@
 
     .home-front {
       container: opening / size;
-      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(47%, 30rem - 90svh, 62%);
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(49%, 30rem - 90svh, 62%);
       gap: 0.16rem min(0.85rem, 17px);
       padding: calc(var(--bar) + 0.16rem) max(min(1.2rem, 24px), env(safe-area-inset-right))
         max(min(3.1rem, 62px), env(safe-area-inset-bottom) + min(2.9rem, 58px))

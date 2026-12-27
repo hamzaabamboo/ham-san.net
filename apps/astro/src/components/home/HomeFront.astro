@@ -1,9 +1,11 @@
 ---
 import { styled } from 'styled-system/jsx';
 import Still from '~/components/common/Still.astro';
+import { Glyph } from '~/components/ui/glyph';
 import type { Languages } from '~/i18n/ui';
 import { useTranslations } from '~/i18n/utils';
-import { daylightAt } from '~/utils/corners';
+import { daylightAt, roomStops } from '~/utils/corners';
+import { photosPath } from '~/utils/site-links';
 import { frontSizes, frontStill, openingStill } from '~/utils/stills';
 import '~/styles/home-front.css';
 
@@ -66,7 +68,32 @@ const letters = [
   </div>
   <div class="front-words" role="group" aria-labelledby="home-title" tabindex="0">
     <p class="front-role">{t('home.hero-text')}</p>
-    <p>{t('home.hero-subtitle')}</p>
+    <p class="front-summary">{t('home.hero-subtitle')}</p>
+    <div class="front-tour">
+      <p class="front-hello">{t('home.tour-hello')}</p>
+      <p class="front-invite">{t('home.tour-invite')}</p>
+      <p class="front-brief">{t('home.tour-brief')}</p>
+      <div class="front-stops">
+        <a
+          class="text-link"
+          href={`/${locale}/projects`}
+          data-tour-jump={roomStops.projects}
+          data-astro-prefetch="false"
+        >
+          <Glyph name="monitor" />
+          {t('home.tour-projects')}
+        </a>
+        <a
+          class="text-link"
+          href={`/${locale}${photosPath}`}
+          data-tour-jump={roomStops.photos}
+          data-astro-prefetch="false"
+        >
+          <Glyph name="photo_camera" />
+          {t('home.tour-photos')}
+        </a>
+      </div>
+    </div>
     {
       status && (
         <p class="front-status">

@@ -1,3 +1,4 @@
+import type { Languages } from '../i18n/ui';
 import type { Daylight, RoomModelName } from './corners';
 import type { HobbyObject } from './hobby-object';
 
@@ -21,3 +22,5 @@ export const hobbyStill = (object: HobbyObject, light: Daylight) =>
 export const missingStill = (light: Daylight) => still(`missing-${light}`, [960, 1904]);
 export const modelStill = (model: RoomModelName, light: Daylight) =>
   still(`${model}-${light}`, [600, 1200]);
+export const aboutStill = (light: Daylight, locale: Languages, wide = false) =>
+  at(`about-${light}-${locale}${wide ? '-wide' : ''}.webp`);

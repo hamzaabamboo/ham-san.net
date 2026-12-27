@@ -92,8 +92,12 @@ const choose = (
   } else input.removeAttribute('aria-activedescendant');
 };
 
-const show = (ui: NonNullable<ReturnType<typeof parts>>, { hits, state }: Index, keep = false) => {
+const show = (ui: NonNullable<ReturnType<typeof parts>>, indexData: Index, keep = false) => {
   const { input, results, note } = ui;
+  const { state, hits: entries } = indexData;
+  const hits = document.querySelector('.room-tour[data-room-unavailable]')
+    ? entries.filter(({ href }) => href !== `/${document.documentElement.lang}/room`)
+    : entries;
   const previous = keep
     ? (results.querySelector<HTMLAnchorElement>('[data-pending]') ??
       results.querySelector<HTMLAnchorElement>('[aria-selected=true][data-chosen]'))
@@ -194,10 +198,21 @@ const open = async () => {
   render();
   const active = () => ui.dialog.isConnected && ui.dialog.open && ui.input.oninput === render;
   const refresh = () => {
-    if (!active() || !ui.input.value.trim()) return;
+    if (!active()) return;
     deferred = !!press;
     if (!deferred) show(ui, index, true);
   };
+  const room = document.querySelector('.room-tour');
+  if (room) {
+    const observer = new MutationObserver(refresh);
+    const stop = () => {
+      observer.disconnect();
+      document.removeEventListener('astro:before-swap', stop);
+    };
+    observer.observe(room, { attributeFilter: ['data-room-unavailable'] });
+    ui.dialog.addEventListener('close', stop, { once: true });
+    document.addEventListener('astro:before-swap', stop, { once: true });
+  }
   ui.results.onpointerdown = (event) => {
     if (!event.isPrimary || !(event.target instanceof Element) || !event.target.closest('a'))
       return;
@@ -231,7 +246,7 @@ const open = async () => {
   const update = (next: Index) => {
     if (!active()) return;
     index = next.hits.length ? next : { ...next, hits: index.hits };
-    refresh();
+    if (ui.input.value.trim()) refresh();
   };
   const url = ui.dialog.dataset.source!;
   try {

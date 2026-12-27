@@ -18,6 +18,7 @@ if (!validateLocale(locale)) {
 const EMAIL = 'hello@ham-san.net';
 const t = useTranslations(locale);
 const pageTitle = `${t('common.about-me')} | ${t('common.name')}`;
+const story = t('about-me.tour-story').split(/(LLerNote)/);
 
 const { records, pending, cacheUntil } = await readAboutPage(locale, 850);
 const reload =
@@ -37,11 +38,22 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 ---
 
 <MainLayout title={pageTitle} description={t('about-me.hero-summary')}>
-  <PageMasthead
-    corner="about"
-    heading={t('about-me.hero-title')}
-    lede={t('about-me.hero-summary')}
-  />
+  <PageMasthead corner="about" heading={t('about-me.hero-title')} lede={t('about-me.hero-summary')}>
+    <p class="about-story">
+      {
+        story.map((part) =>
+          part === 'LLerNote' ? (
+            <a class="text-link" href={`/${locale}/projects/llernote`} set:text={part} />
+          ) : (
+            part
+          )
+        )
+      }
+    </p>
+    <a slot="after-room" class="text-link about-availability" href={`/${locale}/contact`}>
+      {t('home.availability')}
+    </a>
+  </PageMasthead>
 
   <div class="page about">
     {

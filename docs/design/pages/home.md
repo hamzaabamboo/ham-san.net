@@ -24,6 +24,8 @@ The stops, their length and their camera views are `heroes` in `room-flows.ts`; 
 
 Projects and About me are the first two links after the brand. Both stay in the header on phones. Leave room for the full height of the header above the introduction and the tour controls.
 
+On phones, Ham introduces himself and the room. The two links under the greeting take the visitor to the monitor and the photo album. Move focus to the matching heading so the next Tab reaches that section. Keep real localized links to Projects and Photography for a new tab, the loading screen, a missing stop, slow connections and devices without 3D. Use `home-invitation.css` for this introduction. The header links still open full pages.
+
 On short phones the room comes first. Place the introduction and both actions below the room in portrait and on the right in landscape. Reserve space for all seven stops and the motion switch. The opening picture and the camera use the same box. Keep the landscape framing for the final stop. With enlarged text, let the introduction scroll when needed and make it reachable by keyboard. When the landscape view is too short for the buttons beside the room, put them below it. Taller phones keep the introduction above the room and desktop keeps it to the left.
 
 ## Life in the room
@@ -78,7 +80,7 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 
 ## When something fails
 
-- No WebGL, no AVIF, a failed download or a lost graphics context: the page goes back to the plain sections, and the enter buttons are hidden. The message about it shows only to someone who asked to enter. If the browser gives the graphics back, the room returns.
+- If WebGL, AVIF or a required download fails, show the plain sections. Hide the room entry buttons, links and walking instructions until the room recovers. Show the failure message only to someone who asked to enter. On a slow connection, keep the option to enter unless the room has failed.
 - When a feed fails three times, its stop still opens the matching page. The album keeps a labeled cover.
 - A photo that cannot be loaded leaves an empty frame on its page.
 

@@ -378,6 +378,23 @@ export const flowPage = (
   if (flow === 'turns') livingWords(root, content, signal);
   if (flow === 'hero') {
     const chip = root.querySelector<HTMLElement>('[data-tour-focus]');
+    intro?.querySelectorAll<HTMLAnchorElement>('[data-tour-jump]').forEach((link) => {
+      const stop = chapters.find(({ id }) => id === link.dataset.tourJump);
+      if (!stop) return;
+      link.addEventListener(
+        'click',
+        (event) => {
+          if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+          if (!root.hasAttribute('data-room-revealed')) return;
+          const heading = stop.section.querySelector<HTMLElement>('h2[tabindex]');
+          if (!heading?.isConnected) return;
+          event.preventDefault();
+          heading.focus({ preventScroll: true });
+        },
+        { signal }
+      );
+    });
     content.addEventListener('focusout', () => chip?.setAttribute('hidden', ''), { signal });
     content.addEventListener(
       'focusin',

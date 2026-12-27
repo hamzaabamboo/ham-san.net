@@ -1,8 +1,16 @@
 import { slowLink } from '~/components/home/room-settings';
-import { daylightAt, fieldColour, type RoomModelName } from '~/utils/corners';
+import type { Languages } from '~/i18n/ui';
+import { daylightAt, fieldColour, type Daylight, type RoomModelName } from '~/utils/corners';
 import type { HobbyObject } from '~/utils/hobby-object';
 import { scrolledInto } from '~/utils/page-scroll';
-import { frontStill, hobbyStill, missingStill, modelStill, openingStill } from '~/utils/stills';
+import {
+  aboutStill,
+  frontStill,
+  hobbyStill,
+  missingStill,
+  modelStill,
+  openingStill
+} from '~/utils/stills';
 
 const bar = () => document.getElementById('main-nav');
 let clips: IntersectionObserver | undefined;
@@ -52,16 +60,8 @@ window.addEventListener(
 const scenes = ['room-model', 'front-still', 'hobby-still', 'missing-still']
   .map((name) => `img[data-${name}]`)
   .join();
-const light = () => {
-  const now = daylightAt();
-  document.documentElement.dataset.light = now;
-  document
-    .querySelectorAll<HTMLSourceElement>('.front-opening [data-furnished]')
-    .forEach((source) => {
-      const srcset = openingStill(now, source.dataset.furnished !== 'all', true);
-      if (source.getAttribute('srcset') !== srcset) source.srcset = srcset;
-    });
-  document.querySelectorAll<HTMLImageElement>(scenes).forEach((image) => {
+const lightPictures = (root: ParentNode, now: Daylight) => {
+  root.querySelectorAll<HTMLImageElement>(scenes).forEach((image) => {
     const { roomModel, hobbyStill: hobby } = image.dataset;
     const { src, srcset } = roomModel
       ? modelStill(roomModel as RoomModelName, now)
@@ -71,8 +71,30 @@ const light = () => {
           ? missingStill(now)
           : frontStill(now);
     if (image.getAttribute('src') === src) return;
+    if (roomModel === 'about') {
+      const locale = document.documentElement.lang as Languages;
+      image.parentElement
+        ?.querySelectorAll<HTMLSourceElement>('[data-about-still]')
+        .forEach((source) => {
+          source.srcset = aboutStill(now, locale, source.dataset.aboutStill === 'wide');
+        });
+    }
     image.previousElementSibling?.setAttribute('srcset', srcset);
     image.src = src;
+  });
+};
+const light = () => {
+  const now = daylightAt();
+  document.documentElement.dataset.light = now;
+  document
+    .querySelectorAll<HTMLSourceElement>('.front-opening [data-furnished]')
+    .forEach((source) => {
+      const srcset = openingStill(now, source.dataset.furnished !== 'all', true);
+      if (source.getAttribute('srcset') !== srcset) source.srcset = srcset;
+    });
+  lightPictures(document, now);
+  document.querySelectorAll<HTMLTemplateElement>('template[data-still]').forEach((still) => {
+    lightPictures(still.content, now);
   });
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fieldColour[now]);
 };
@@ -115,10 +137,12 @@ document.addEventListener('click', (event) => {
   const opener = event.target.closest<HTMLElement>('[data-open-menu]');
   const menu = dialog('site-menu');
   if (opener && menu) {
+    const pictures = menu.querySelector<HTMLTemplateElement>('[data-menu-pictures]');
+    if (pictures) {
+      lightPictures(pictures.content, daylightAt());
+      pictures.replaceWith(pictures.content);
+    }
     menu.showModal();
-    menu.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((image) => {
-      image.loading = 'eager';
-    });
     return;
   }
   const closer = event.target.closest('[data-close-dialog]');

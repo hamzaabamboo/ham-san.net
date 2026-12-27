@@ -1,6 +1,7 @@
 @import './home-chapters.css';
 @import './home-compact.css';
 @import './home-navigation.css';
+@import './home-invitation.css';
 
 .home-experience {
   position: relative;

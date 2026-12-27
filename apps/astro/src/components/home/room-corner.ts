@@ -53,11 +53,20 @@ export const cornerPage = (root: HTMLElement, dock: HTMLElement, signal: AbortSi
     document.dispatchEvent(new CustomEvent('room-project', { detail: { slug: roomProject } }));
   } else delete root.dataset.roomProject;
   let box: Box = { x: 0, y: 0, side: 1 };
+  const phone = window.matchMedia(
+    '(max-width: 720px), (pointer: coarse) and (max-height: 520px) and (max-width: 60rem)'
+  );
+  const portrait = window.matchMedia('(aspect-ratio < 21/20)');
   const measure = () => {
     const { x: left, y, side: width } = boxOf(dock);
     const height = dock.offsetHeight;
-    const side = Math.min(Math.max(width, height * 1.5), height * 2.5);
-    box = { x: left + (width - side) / 2, y: y + height / 2 - side * 0.4, side };
+    const about = roomDock === 'about' && phone.matches;
+    const close = about && portrait.matches;
+    const side = close
+      ? Math.min(width * 1.5, height * 2.15)
+      : Math.min(Math.max(width, height * 1.5), height * 2.5);
+    const center = close ? 0.6 : about ? 0.42 : 0.5;
+    box = { x: left + (width - side) / 2, y: y + height * center - side * 0.4, side };
     openWindow(root, [
       y,
       Math.max(0, document.documentElement.clientWidth - left - width),

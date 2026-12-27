@@ -1,0 +1,132 @@
+.front-tour,
+.front-brief {
+  display: none;
+}
+
+@media screen and (max-width: 720px),
+  screen and (pointer: coarse) and (max-height: 520px) and (max-width: 60rem) {
+  :root[data-flow='hero']:has(:where(.room-tour)) .home-front {
+    .front-role,
+    .front-summary {
+      display: none;
+    }
+
+    .front-words > .front-tour {
+      display: block;
+      max-width: none;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.5;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+
+    .front-hello {
+      margin-bottom: 0.625rem;
+      font-size: clamp(2.25rem, 11vw, 2.6875rem);
+      font-weight: var(--weight-display);
+      line-height: 1.09;
+      letter-spacing: -0.055em;
+    }
+
+    .front-hello:lang(ja) {
+      font-size: 2.125rem;
+      letter-spacing: 0;
+    }
+
+    .front-hello:lang(th) {
+      font-size: clamp(1.875rem, 10vw, 2.4375rem);
+      letter-spacing: 0;
+    }
+
+    .front-stops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.1875rem;
+      margin-top: 0.375rem;
+    }
+
+    .front-stops a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      min-height: 44px;
+      padding-inline: 3px;
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .front-stops a:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .front-stops svg {
+      flex: none;
+      font-size: 1.25em;
+    }
+
+    @media (height > 750px) and (aspect-ratio < 21/20) {
+      @container home-page (height >= max(752px, 47rem)) {
+        .front-words {
+          max-height: calc(50svh - 0.4 * var(--frame) - var(--bar) - 0.75rem);
+          overflow-y: auto;
+          grid-auto-rows: max-content;
+          grid-template-columns: minmax(0, 1fr);
+          scrollbar-width: thin;
+        }
+
+        .front-stops {
+          margin-right: 2rem;
+        }
+      }
+    }
+
+    @media (max-height: 750px) {
+      .front-invite {
+        display: none;
+      }
+
+      .front-brief {
+        display: block;
+      }
+
+      .front-words > .front-tour {
+        font-size: clamp(0.875rem, 2.45svh, 1rem);
+        line-height: 1.43;
+      }
+
+      .front-hello {
+        margin-bottom: 0.4375rem;
+        font-size: clamp(1.25rem, 5svh, 1.75rem);
+      }
+
+      .front-hello:lang(ja) {
+        font-size: clamp(1.125rem, 4.25svh, 1.5rem);
+      }
+
+      .front-hello:lang(th) {
+        font-size: clamp(1.25rem, 4.4svh, 1.5625rem);
+      }
+
+      .front-stops {
+        gap: 0 0.625rem;
+        margin: 0;
+      }
+
+      .front-stops a {
+        gap: 0.3125rem;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .front-stops {
+        gap: 0 0.5rem;
+        font-size: 0.875rem;
+      }
+
+      .front-stops a {
+        gap: 0.3125rem;
+      }
+    }
+  }
+}
