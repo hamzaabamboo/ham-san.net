@@ -254,3 +254,37 @@
     }
   }
 }
+
+@media screen and (max-height: 750px) and (max-width: 60rem) {
+  body:has(.room-tour[data-home-flow='hero'][data-room-live]) .shell-footer.site-footer {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    gap: 0 1.25rem;
+    padding-block: 0.5rem max(0.75rem, env(safe-area-inset-bottom));
+
+    :is(nav, .site-footer-elsewhere) {
+      display: flex;
+      column-gap: 0.875rem;
+    }
+
+    .site-footer-pages {
+      flex-basis: 100%;
+      justify-content: space-between;
+    }
+
+    .site-footer-copy {
+      padding-block: 0.5rem;
+    }
+
+    @media (max-height: 400px) and (min-aspect-ratio: 21/20) {
+      font-size: 0.875rem;
+      column-gap: 0.875rem;
+      padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+
+      :is(nav, .site-footer-elsewhere) {
+        column-gap: 0.625rem;
+      }
+    }
+  }
+}

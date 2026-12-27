@@ -1,19 +1,22 @@
 .tags {
+  container: tags / inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.75rem, 3vw, 2.5rem);
   padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem);
 }
 
 .tags-tools {
   display: grid;
-  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(34rem, 70%)) minmax(0, 1fr);
   gap: 0.75rem 1.5rem;
 }
 
 .tags-result {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   min-height: 44px;
   color: var(--atelier-fg-muted);
 }
@@ -50,12 +53,17 @@
 }
 
 .tag-group ul {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 clamp(1.25rem, 2.4vw, 2.25rem);
   padding: 0;
   list-style: none;
+}
+
+.tag-group li {
+  max-width: 100%;
 }
 
 .tag-group li[hidden] {
@@ -67,8 +75,13 @@
   align-items: baseline;
   gap: 0.4rem;
   min-height: 44px;
+  max-width: 100%;
   font-family: var(--font-display);
-  font-size: calc(1.375rem + var(--weight) * var(--heaviest, 2.75rem));
+  font-size: min(
+    calc(1.375rem + var(--weight) * var(--heaviest, 2.75rem)),
+    max(1rem, 19cqi - 0.4rem)
+  );
+  overflow-wrap: anywhere;
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: color-mix(in srgb, var(--atelier-fg) calc(70% + var(--weight) * 30%), var(--atelier-bg));
@@ -210,7 +223,7 @@
   flex: none;
   justify-content: flex-end;
   width: 88px;
-  margin-inline: 0 -0.8rem;
+  margin-inline: 0;
 }
 
 .tag-detail .project-grid {
@@ -256,15 +269,18 @@
   .tag-ways .tag-back {
     flex-basis: 100%;
   }
+  .tag-chips .chip {
+    min-height: 44px;
+  }
+}
+
+@container tags (width < 44rem) {
   .tags-tools,
   .tag-group {
     grid-template-columns: minmax(0, 1fr);
   }
   .tag-name {
     --heaviest: 1.625rem;
-  }
-  .tag-chips .chip {
-    min-height: 44px;
   }
 }
 

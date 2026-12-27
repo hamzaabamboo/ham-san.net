@@ -95,7 +95,6 @@ const links: Record<number, string> = {
   9: 'home-practice'
 };
 
-const filled = () => (portrait() ? 0.98 : 0.815);
 const portrait = () => window.innerWidth / window.innerHeight < 1.05;
 const beside = (): Box => {
   const [width, height] = [window.innerWidth, window.innerHeight];
@@ -241,7 +240,8 @@ export const flowPage = (
         })
       : [];
   track?.replaceChildren(...dots);
-  let footerShift: number | undefined;
+  const actions = content.querySelector<HTMLElement>('.front-actions');
+  let lastView = { top: 0, bottom: 1, aspect: 1 };
   let front: Box = { x: 0, y: 0, side: 1 };
   const place = flow === 'hero' ? wholeScreen : beside;
   const controls = track?.parentElement;
@@ -312,26 +312,19 @@ export const flowPage = (
     content.style.setProperty('--name-gone', String(gone));
   };
   const aboveFooter = (): Box => {
+    const { top, bottom, aspect } = lastView;
+    const side = Math.min(front.side, Math.max(84, bottom - lifted - top) / aspect);
+    const limit = bottom - side * aspect;
     const risen = root.hasAttribute('data-room-flying') ? lifted : 0;
-    if (footerShift !== undefined) return { ...front, y: front.y + footerShift - risen };
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const top = rem * 4.75;
-    const bottom = window.innerHeight - rem * (portrait() ? 10 : 0.75);
-    const side = Math.min(front.side, Math.max(1, bottom - top) / filled());
     return {
       x: front.x + (front.side - side) / 2,
-      y: (top + bottom - side * filled()) / 2 - side * 0.017 - risen,
+      y: Math.min(limit, (lifted + top + limit) / 2) - risen,
       side
     };
   };
   const measure = () => {
     const { left, top, width } = picture.getBoundingClientRect();
     front = { x: left, y: top, side: width };
-    footerShift = undefined;
-    if (intro && picture.offsetParent === intro.parentElement) {
-      const beside = left + width <= intro.getBoundingClientRect().left;
-      footerShift = beside ? 0 : intro.offsetHeight / 2;
-    }
     aside = place();
     if (controls && flow === 'hero') {
       const row = controls.offsetWidth > controls.offsetHeight;
@@ -342,6 +335,16 @@ export const flowPage = (
         bottom: row ? controls.offsetHeight + (parseFloat(style.bottom) || 0) : 0
       };
     }
+    const compact = picture.offsetParent === intro?.parentElement;
+    const stacked = portrait() || (compact && actions && actions.offsetLeft < left + width);
+    lastView = {
+      top: (aside.controls?.top ?? 64) + 12,
+      bottom:
+        (stacked && actions
+          ? actions.offsetTop
+          : window.innerHeight - (aside.controls?.bottom ?? 0)) - 12,
+      aspect: portrait() ? 1 : 0.86
+    };
     read();
   };
   window.addEventListener('scroll', read, { passive: true, signal });
@@ -350,7 +353,6 @@ export const flowPage = (
   if (controls) sizes.observe(controls);
   if (flow === 'hero') {
     if (intro) sizes.observe(intro);
-    const actions = content.querySelector('.front-actions');
     if (actions) sizes.observe(actions);
   }
   sizes.observe(document.documentElement);

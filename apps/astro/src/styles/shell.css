@@ -343,3 +343,94 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
     margin-top: 0;
   }
 }
+
+:root:not(:has(.room-tour[data-room-corners]))
+  .masthead:not(
+    .masthead-plain,
+    .missing,
+    [data-masthead='projects'],
+    [data-masthead='about']:lang(ja)
+  ) {
+  container: corner / inline-size;
+
+  @media (max-width: 720px) {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    align-items: center;
+
+    .room-dock {
+      align-self: center;
+    }
+
+    .masthead-title {
+      font-size: clamp(1.6rem, 9.4cqi, 2.5rem);
+    }
+
+    &[data-masthead='photos']:lang(en) .masthead-title {
+      font-size: clamp(1.375rem, 8.65cqi, 2.25rem);
+    }
+  }
+
+  @container corner (width < 17.25rem) {
+    .masthead-title {
+      grid-column: 1 / -1;
+      max-width: 100%;
+      margin-bottom: 0.35rem;
+      font-size: clamp(1.18rem, 16cqi, 1.9rem);
+      line-height: 1.08;
+    }
+
+    .masthead-title:lang(th) {
+      line-height: 1.2;
+    }
+
+    &[data-masthead='photos']:lang(en) .masthead-title,
+    &[data-masthead='tags'] .masthead-title {
+      font-size: clamp(1.125rem, 15.5cqi, 1.9rem);
+    }
+
+    .room-dock {
+      grid-area: 2 / 1 / 3 / -1;
+      width: min(100%, 12rem, 36svh);
+      justify-self: center;
+      margin: 0;
+    }
+
+    .masthead-room,
+    .tag-ways .chip {
+      max-width: 100%;
+      text-wrap: balance;
+    }
+
+    .tag-ways .chip {
+      padding-inline: 0.4rem;
+      white-space: normal;
+    }
+  }
+
+  @media (min-width: 721px) {
+    @container corner (width < 33rem) {
+      .masthead-inner {
+        display: contents;
+      }
+
+      .masthead-inner > * {
+        grid-column: 1 / -1;
+      }
+
+      .masthead-title {
+        font-size: clamp(1.875rem, 8.2cqi, 2.6rem);
+        max-width: 100%;
+      }
+
+      .room-dock {
+        grid-area: 2 / 1 / 3 / -1;
+        width: min(100%, 15rem, 37svh);
+        justify-self: center;
+      }
+
+      .masthead-lede {
+        margin: 0;
+      }
+    }
+  }
+}

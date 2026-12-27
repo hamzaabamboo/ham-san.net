@@ -1,4 +1,6 @@
 .about {
+  container: biography / inline-size;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: clamp(4rem, 8vw, 7rem);
   padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(4rem, 8vw, 7rem);
@@ -80,6 +82,10 @@
 
 .chapter-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   gap: 1rem;
   max-width: 68ch;
   margin-top: 1rem;
@@ -121,6 +127,7 @@
 
 .chapter-tags li {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   min-height: 44px;
 }
@@ -240,6 +247,9 @@
 
 .about-skills .chip {
   min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .about-all-tags {
@@ -251,6 +261,8 @@
 
 .about-method {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 1.25rem;
   max-width: 60ch;
   font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
@@ -303,7 +315,7 @@
   }
 }
 
-@media (min-width: 1000px) {
+@container biography (width >= 57.5rem) {
   .about-part {
     grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   }
@@ -359,7 +371,9 @@
       }
     }
   }
+}
 
+@container biography (width < 41.5rem) {
   .chapter {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 1.75rem;
@@ -375,6 +389,12 @@
   }
   .about-skills dt {
     padding-top: 0;
+  }
+}
+
+@container biography (width < 13rem) {
+  .about-part-head h2 {
+    font-size: 16cqi;
   }
 }
 
