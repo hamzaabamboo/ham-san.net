@@ -1,4 +1,5 @@
-import { cpSync, existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { hash } from 'node:crypto';
+import { cpSync, existsSync, linkSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
@@ -91,13 +92,27 @@ const collect = (dir) => {
   }
 };
 
-const include = (file) => {
+const copies = new Map();
+let shared = 0;
+const include = (file, target) => {
   if (dirname(file) === store)
     return basename(file) === 'node_modules' || selected.has(basename(file));
   if (/\.(?:[cm]?js\.map|d\.[cm]?ts(?:\.map)?)$/.test(file)) return false;
   if (/\/node_modules\/@strapi\/[^/]+\/dist\/admin$/.test(file)) return false;
-  if (!lstatSync(file).isSymbolicLink()) return true;
-  return existsSync(file) && selected.has(relative(store, realpathSync(file)).split('/')[0]);
+  const info = lstatSync(file);
+  if (info.isSymbolicLink())
+    return existsSync(file) && selected.has(relative(store, realpathSync(file)).split('/')[0]);
+  if (!info.isFile()) return true;
+
+  const key = `${info.mode}:${hash('sha256', readFileSync(file))}`;
+  const previous = copies.get(key);
+  if (previous) {
+    linkSync(previous, target);
+    shared++;
+    return false;
+  }
+  copies.set(key, target);
+  return true;
 };
 
 collect(app);
@@ -108,4 +123,4 @@ for (const path of ['node_modules', 'apps/api/node_modules']) {
     filter: include
   });
 }
-console.log(`Packed ${selected.size} CMS runtime packages.`);
+console.log(`Packed ${selected.size} CMS runtime packages. Shared ${shared} duplicate files.`);
