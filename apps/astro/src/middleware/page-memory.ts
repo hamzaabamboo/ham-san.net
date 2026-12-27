@@ -1,5 +1,6 @@
 import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
+import { acceptsGzip } from './content-encoding';
 import { busy, renderQueue } from './render-queue';
 
 const pack = promisify(gzip);
@@ -50,13 +51,7 @@ const answer = async (
   now: () => number,
   stale = false
 ) => {
-  const small = request.headers
-    .get('accept-encoding')
-    ?.split(',')
-    .some((coding) => {
-      const match = /^gzip(?:\s*;\s*q\s*=\s*([\d.]+))?$/i.exec(coding.trim());
-      return match && Number(match[1] ?? 1) > 0;
-    });
+  const small = acceptsGzip(request);
   const body =
     request.method === 'HEAD' ? null : small ? packed : new Uint8Array(await unpack(packed));
   const response = new Response(body, { headers });

@@ -1,3 +1,7 @@
+import { languages } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import { siteLinks } from './site-links';
+
 const LOCALE_FONTS: Record<string, string> = {
   // Two weights, not three. Each weight of Noto Sans JP is ~30 KB gz across ~124 subsets, and
   // 500 had a single consumer (`.shell-nav-link`) which is now 400. Measured: 91,937 -> 61,265
@@ -11,6 +15,23 @@ export const localeFontHref = (lang: string) => {
   const families = LOCALE_FONTS[lang];
   return families && `https://fonts.googleapis.com/css2?${families}&display=swap`;
 };
+
+const ja = useTranslations('ja');
+const opening = [
+  languages.ja,
+  '⌘',
+  ...siteLinks.map(({ key }) => ja(key)),
+  ja('common.menu'),
+  ja('common.find'),
+  ja('common.sitemap'),
+  ja('common.skip-to-content'),
+  ja('home.hero-text'),
+  ja('home.hero-subtitle'),
+  ja('home.availability'),
+  ja('home.enter-room')
+].join('');
+const glyphs = [...new Set(opening)].sort().join('');
+export const japaneseOpeningFont = `${localeFontHref('ja')}&text=${encodeURIComponent(glyphs)}`;
 
 // Only the printed faces use this family (`.print-card` in namecard-print.css); the page around
 // them uses the site's own fonts.

@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { gunzipSync } from 'node:zlib';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { assetHandler } from '../server.mjs';
 import { compressedAssets } from '../scripts/compressed-assets.mjs';
 
@@ -24,6 +24,9 @@ test('the build keeps original assets and adds gzip only for sizeable scripts, s
       const bytes = await readFile(join(packed, name));
       expect(bytes.length).toBeLessThan(contents.length);
       expect(gunzipSync(bytes)).toEqual(contents);
+      const br = await readFile(join(assets, 'br', name));
+      expect(br.length).toBeLessThan(bytes.length);
+      expect(brotliDecompressSync(br)).toEqual(contents);
       expect(await readFile(join(assets, name))).toEqual(contents);
     }
   } finally {
@@ -91,4 +94,23 @@ test('date validators shared by packed and raw files cannot resume with mixed by
   expect(partial.url).toBe(url);
   expect(partial.output.get('Content-Encoding')).toBeNull();
   expect(partial.headers.range).toBe(range);
+});
+
+test('the smaller variant respects client preferences, availability and range requests', () => {
+  const negotiate = assetHandler([current, 'light.bin'], [current]);
+  const response = (url: string, accept: string, range?: string) => {
+    const output = new Headers();
+    const request = { url, method: 'GET', headers: { 'accept-encoding': accept, range } };
+    negotiate(request, { setHeader: output.set.bind(output) });
+    return [request.url, output.get('Content-Encoding')];
+  };
+  const br = '/_astro/br/' + current;
+  const gzip = '/_astro/gzip/' + current;
+  expect(response(css, 'gzip, br')).toEqual([br, 'br']);
+  expect(response(css, 'br, gzip')).toEqual([br, 'br']);
+  expect(response(css, 'br; q=0.5, gzip')).toEqual([gzip, 'gzip']);
+  expect(response(br, 'gzip, br;q=0')).toEqual([gzip, 'gzip']);
+  expect(response(gzip, 'br;q=0, gzip;q=0')).toEqual([css, null]);
+  expect(response(css, 'br', 'bytes=0-9')).toEqual([css, null]);
+  expect(response('/_astro/light.bin', 'br, gzip')).toEqual(['/_astro/gzip/light.bin', 'gzip']);
 });

@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { jsonFeed } from '~/middleware/content-encoding';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { roomParts } from '~/utils/room-things';
 import { directoryCache } from '~/utils/directory-cache';
@@ -16,7 +17,7 @@ const kept = {
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ params, request }) => {
   const { locale, part = '' } = params;
   if (!validateLocale(locale) || !Object.hasOwn(roomParts, part))
     return new Response(null, { status: 404 });
@@ -34,11 +35,8 @@ export const GET: APIRoute = async ({ params }) => {
     : temporary
       ? ['no-store', 'no-store']
       : kept[part === 'now' ? part : 'usual'];
-  return new Response(JSON.stringify(value), {
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': browser,
-      'CDN-Cache-Control': edge
-    }
+  return jsonFeed(request, value, {
+    'Cache-Control': browser,
+    'CDN-Cache-Control': edge
   });
 };

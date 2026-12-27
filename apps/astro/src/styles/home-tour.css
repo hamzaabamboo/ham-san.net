@@ -72,6 +72,17 @@ body:has(.room-tour):has(.home-experience) .shell-content {
     overflow: hidden;
     clip-path: inset(50%);
   }
+
+  :root:has(.room-tour[data-room-live][data-home-flow='hero']) .home-chapter:not(.home-intro) {
+    &,
+    * {
+      font-family: sans-serif;
+    }
+  }
+
+  :root[data-flow='hero'][data-corners] .home-chapter:not(.home-intro) img {
+    display: none;
+  }
 }
 
 .home-front {

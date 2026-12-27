@@ -255,6 +255,7 @@ export const flowPage = (
   let progress = 0;
   let footerShare = 0;
   let previousTop = -1;
+  let previousSpan = 0;
   const span = (height: number) => Math.max(1, height - window.innerHeight);
   const jump = (at: number) => {
     tourHeight = content.offsetHeight;
@@ -285,7 +286,8 @@ export const flowPage = (
       const height = content.offsetHeight;
       const length = span(height);
       const resized = height !== tourHeight || viewWidth !== window.innerWidth;
-      if (!resized && previousTop === window.scrollY) return;
+      if (!resized && previousTop === window.scrollY && previousSpan === length) return;
+      previousSpan = length;
       const footer = () => Math.max(1, document.documentElement.scrollHeight - height);
       if (tourHeight && resized) {
         const top = progress * length + (footerShare ? footerShare * footer() : 0);
@@ -347,6 +349,7 @@ export const flowPage = (
     };
     read();
   };
+  window.addEventListener('resize', measure, { signal });
   window.addEventListener('scroll', read, { passive: true, signal });
   const sizes = new ResizeObserver(measure);
   sizes.observe(picture);

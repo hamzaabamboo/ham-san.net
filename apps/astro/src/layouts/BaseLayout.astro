@@ -2,7 +2,7 @@
 import { languages } from '../i18n/ui';
 import { getLangFromUrl } from '../i18n/utils';
 import bodyFont from '../assets/fonts/manrope-latin.woff2?url';
-import { localeFontHref } from '../utils/fonts';
+import { japaneseOpeningFont, localeFontHref } from '../utils/fonts';
 import { daylightAt, fieldColour } from '../utils/corners';
 import '../index.css';
 
@@ -19,6 +19,7 @@ const alternateUrl = (code: string) => `${origin}/${code}${localePath}${Astro.ur
 
 const light = daylightAt();
 const localeFonts = localeFontHref(lang);
+const opening = pathname === '/ja';
 const flowScript = import.meta.env.PUBLIC_ROOM_FREE_VIEW
   ? `(() => {
   const asked = new URLSearchParams(location.search).get('flow');
@@ -66,9 +67,10 @@ const flowScript = import.meta.env.PUBLIC_ROOM_FREE_VIEW
           <link
             rel="preload"
             as="style"
-            href={localeFonts}
+            href={opening ? japaneseOpeningFont : localeFonts}
             data-late-fonts
-            data-astro-transition-persist={`fonts-${lang}`}
+            data-full-font={opening ? localeFonts : undefined}
+            data-astro-transition-persist={opening ? 'fonts-ja-home' : `fonts-${lang}`}
           />
         </>
       )
@@ -76,6 +78,16 @@ const flowScript = import.meta.env.PUBLIC_ROOM_FREE_VIEW
     <title>{title}</title>
     <slot name="head" />
     <script is:inline set:html={flowScript} />
+    <script is:inline>
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+          if (!document.querySelector('[data-room-tour][data-room-page]'))
+            delete document.documentElement.dataset.corners;
+        },
+        { once: true }
+      );
+    </script>
   </head>
   <body>
     <slot />
@@ -83,12 +95,41 @@ const flowScript = import.meta.env.PUBLIC_ROOM_FREE_VIEW
 </html>
 
 <script>
-  const useLateFonts = () =>
+  let watching: MutationObserver | undefined;
+
+  const useLateFonts = () => {
+    watching?.disconnect();
     document
       .querySelectorAll<HTMLLinkElement>('link[data-late-fonts][rel="preload"]')
       .forEach((link) => {
         link.rel = 'stylesheet';
       });
+    const face = document.querySelector<HTMLLinkElement>('link[data-full-font]');
+    if (!face) return;
+    const expand = () => {
+      if (
+        !document.querySelector(
+          '[data-room-still], [data-room-entered], [data-room-refused], .front-status, dialog[open], [data-tour-focus]:not([hidden])'
+        )
+      )
+        return;
+      watching?.disconnect();
+      face.href = face.dataset.fullFont!;
+      delete face.dataset.fullFont;
+    };
+    watching = new MutationObserver(expand);
+    for (const target of document.querySelectorAll('[data-room-tour], [data-tour-focus], dialog'))
+      watching.observe(target, {
+        attributeFilter: [
+          'data-room-still',
+          'data-room-entered',
+          'data-room-refused',
+          'open',
+          'hidden'
+        ]
+      });
+    expand();
+  };
   document.addEventListener('astro:after-swap', useLateFonts);
   useLateFonts();
 </script>

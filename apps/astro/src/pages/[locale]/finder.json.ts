@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { jsonFeed } from '~/middleware/content-encoding';
 import { readProjects } from '~/graphql';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { within } from '~/utils/cms-cache';
@@ -9,7 +10,7 @@ import { recentShares } from '~/utils/note-list';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ params, request }) => {
   const { locale } = params;
   if (!validateLocale(locale)) return new Response(null, { status: 404 });
   const t = useTranslations(locale);
@@ -62,13 +63,10 @@ export const GET: APIRoute = async ({ params }) => {
   );
   const hits = settled.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
 
-  return new Response(JSON.stringify([...pages, ...hits]), {
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      ...(partial && { 'X-Finder-Partial': '1' }),
-      ...(pending && { 'Retry-After': '3' }),
-      'Cache-Control': cacheable ? 'public, max-age=60' : 'no-store',
-      'CDN-Cache-Control': cacheable ? 'public, max-age=60, must-revalidate' : 'no-store'
-    }
+  return jsonFeed(request, [...pages, ...hits], {
+    ...(partial && { 'X-Finder-Partial': '1' }),
+    ...(pending && { 'Retry-After': '3' }),
+    'Cache-Control': cacheable ? 'public, max-age=60' : 'no-store',
+    'CDN-Cache-Control': cacheable ? 'public, max-age=60, must-revalidate' : 'no-store'
   });
 };

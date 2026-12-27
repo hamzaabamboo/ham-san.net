@@ -3,15 +3,33 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const styleName = /^style\.[\w-]{8}\.css$/;
 
-export const assetHandler = (names) => {
+const encodingFor = (accept, brotli) => {
+  let encoding = '';
+  let quality = 0;
+  for (const entry of accept.split(',')) {
+    const match = /^(gzip|br)(?:\s*;\s*q\s*=\s*([\d.]+))?$/i.exec(entry.trim());
+    if (!match) continue;
+    const name = match[1].toLowerCase();
+    const weight = Number(match[2] ?? 1);
+    if (!(weight > 0 && weight <= 1) || (name === 'br' && !brotli)) continue;
+    if (weight > quality || (weight === quality && name === 'br')) {
+      encoding = name;
+      quality = weight;
+    }
+  }
+  return encoding;
+};
+
+export const assetHandler = (names, brotliNames = []) => {
   const packed = new Set(names);
+  const brotli = new Set(brotliNames);
   const style = names.find((name) => styleName.test(name));
   return (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return;
     const url = request.url ?? '';
     if (!url.startsWith('/_astro/')) return;
     const path = url.split('?', 1)[0];
-    let file = path.slice('/_astro/'.length).replace(/^gzip\//, '');
+    let file = path.slice('/_astro/'.length).replace(/^(?:br|gzip)\//, '');
     if (!packed.has(file)) {
       if (!style || !styleName.test(file)) return;
       response.setHeader('Cache-Control', 'no-store');
@@ -21,31 +39,28 @@ export const assetHandler = (names) => {
     const validator = request.headers['if-range'];
     if (validator && !validator.includes('"')) delete request.headers.range;
     const accept = request.headers['accept-encoding'] ?? '';
-    const gzip =
-      !request.headers.range &&
-      accept.split(',').some((item) => {
-        const coding = /^gzip(?:\s*;\s*q\s*=\s*([\d.]+))?$/i.exec(item.trim());
-        return coding && Number(coding[1] ?? 1) > 0;
-      });
-    if (gzip) {
-      response.setHeader('Content-Encoding', 'gzip');
+    const encoding = request.headers.range ? '' : encodingFor(accept, brotli.has(file));
+    if (encoding) {
+      response.setHeader('Content-Encoding', encoding);
       response.setHeader('Accept-Ranges', 'none');
     }
-    request.url = '/_astro/' + (gzip ? 'gzip/' : '') + file + url.slice(path.length);
+    request.url = '/_astro/' + (encoding ? encoding + '/' : '') + file + url.slice(path.length);
   };
 };
+
+const variants = (name) =>
+  readdir(new URL(`./dist/client/_astro/${name}/`, import.meta.url)).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
 
 export const serve = async ({ warmup = true } = {}) => {
   process.env.HOST ??= '0.0.0.0';
   process.env.ASTRO_NODE_AUTOSTART = 'disabled';
   const { startServer } = await import('./dist/server/entry.mjs');
-  const assets = new URL('./dist/client/_astro/gzip/', import.meta.url);
-  const names = await readdir(assets).catch((error) => {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  });
+  const [names, brotli] = await Promise.all([variants('gzip'), variants('br')]);
   const { server, done } = startServer();
-  server.server.prependListener('request', assetHandler(names));
+  server.server.prependListener('request', assetHandler(names, brotli));
   done.catch((error) => {
     console.error(error);
     process.exit(1);
