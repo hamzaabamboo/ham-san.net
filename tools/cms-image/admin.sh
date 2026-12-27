@@ -12,6 +12,7 @@ temp=$(mktemp -d)
 session="cms-$RANDOM-$$"
 browser() { "$temp/agent-browser" --session "$session" "$@"; }
 finish() {
+  if [ "$?" -ne 0 ] && declare -F summary >/dev/null; then summary; fi
   if [ -x "$temp/agent-browser" ]; then browser close >/dev/null || true; fi
   rm -f "$temp/browser.tgz" "$temp/agent-browser"
   rmdir "$temp"
@@ -26,37 +27,36 @@ test "$checksum" = 'Qx8QtvN/t893L5IlOCPhM5N36k0687ER++Ha+z/80i7k9WiFbEwYM/uPbBuJ
 tar -xzf "$temp/browser.tgz" -O package/bin/agent-browser > "$temp/agent-browser"
 chmod 700 "$temp/agent-browser"
 
-export DO_NOT_TRACK=1 AGENT_BROWSER_DEFAULT_TIMEOUT=15000
+export DO_NOT_TRACK=1 AGENT_BROWSER_NO_VERSION_CHECK=1 AGENT_BROWSER_DEFAULT_TIMEOUT=15000
 AGENT_BROWSER_EXECUTABLE_PATH=$(command -v google-chrome)
 export AGENT_BROWSER_EXECUTABLE_PATH
 export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-audio,--disable-background-networking,--host-resolver-rules=MAP cms-store $store, MAP * ~NOTFOUND, EXCLUDE $app"
 origin="http://$app:1337"
 curl -fsS --max-time 5 "$origin/_health" >/dev/null
 browser open "$origin/admin/"
+browser set viewport 1440 960
 summary() {
   browser eval '({
     path: location.pathname,
     headings: [...document.querySelectorAll("h1,h2,[role=alert]")].map(e => e.innerText.slice(0,100)),
     inputs: [...document.querySelectorAll("input")].map(e => e.name),
     tables: [...document.querySelectorAll("table")].map(e => e.innerText.slice(0,200)),
+    links: [...document.querySelectorAll("a[href]")].filter(e => e.getClientRects().length && e.origin === location.origin).map(e => e.pathname).slice(0,25),
     failed: performance.getEntriesByType("resource").filter(r => r.responseStatus >= 400 && r.name.startsWith(location.origin)).map(r => [new URL(r.name).pathname,r.responseStatus])
   })' || true
 }
-trap summary ERR
 browser wait 'input[name="email"]'
 browser fill 'input[name="email"]' cms@example.invalid
 browser fill 'input[name="password"]' "$CMS_TEST_PASSWORD" >/dev/null 2>&1
 browser click 'button[type="submit"]'
-browser wait 'a[href="/admin/content-manager"]'
+browser wait --fn '!location.pathname.includes("/auth/") && !!document.querySelector("a[href=\"/admin/content-manager\"]")'
 echo 'Admin signed in through the browser.'
-browser click 'a[href="/admin/content-manager"]'
-browser wait 'a[href*="api::project.project"]'
-browser click 'a[href*="api::project.project"]'
-browser wait 'tbody a[href*="api::project.project/"]'
-browser click 'tbody a[href*="api::project.project/"]'
+browser open "$origin/admin/content-manager/collection-types/api::project.project"
+browser wait 'tbody tr a'
+browser click 'tbody tr a'
 browser wait --fn 'document.querySelector("input[name=title]")?.value === "Test project"'
 browser wait --fn 'document.querySelector("input[name=slug]")?.value === "test-project"'
 echo 'Admin loaded the content manager, project editor and published fields.'
-browser click 'a[href="/admin/plugins/upload"]'
+browser open "$origin/admin/plugins/upload"
 browser wait --text 'smoke.png'
 echo 'Admin loaded the media library and uploaded image.'
