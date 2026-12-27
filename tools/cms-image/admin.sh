@@ -6,7 +6,8 @@ address() {
 }
 app=$(address "${1:?expected the test app container}")
 store=$(address "${2:?expected the test store container}")
-test -n "$app" && test -n "$store"
+test -n "$app"
+test -n "$store"
 temp=$(mktemp -d)
 session="cms-$RANDOM-$$"
 browser() { "$temp/agent-browser" --session "$session" "$@"; }
@@ -32,6 +33,16 @@ export AGENT_BROWSER_ARGS="--use-mock-keychain,--password-store=basic,--mute-aud
 origin="http://$app:1337"
 curl -fsS --max-time 5 "$origin/_health" >/dev/null
 browser open "$origin/admin/"
+summary() {
+  browser eval '({
+    path: location.pathname,
+    headings: [...document.querySelectorAll("h1,h2,[role=alert]")].map(e => e.innerText.slice(0,100)),
+    inputs: [...document.querySelectorAll("input")].map(e => e.name),
+    tables: [...document.querySelectorAll("table")].map(e => e.innerText.slice(0,200)),
+    failed: performance.getEntriesByType("resource").filter(r => r.responseStatus >= 400 && r.name.startsWith(location.origin)).map(r => [new URL(r.name).pathname,r.responseStatus])
+  })' || true
+}
+trap summary ERR
 browser wait 'input[name="email"]'
 browser fill 'input[name="email"]' cms@example.invalid
 browser fill 'input[name="password"]' "$CMS_TEST_PASSWORD" >/dev/null 2>&1
@@ -41,8 +52,8 @@ echo 'Admin signed in through the browser.'
 browser click 'a[href="/admin/content-manager"]'
 browser wait 'a[href*="api::project.project"]'
 browser click 'a[href*="api::project.project"]'
-browser wait --text 'Test project'
-browser click 'text=Test project'
+browser wait 'tbody a[href*="api::project.project/"]'
+browser click 'tbody a[href*="api::project.project/"]'
 browser wait --fn 'document.querySelector("input[name=title]")?.value === "Test project"'
 browser wait --fn 'document.querySelector("input[name=slug]")?.value === "test-project"'
 echo 'Admin loaded the content manager, project editor and published fields.'
