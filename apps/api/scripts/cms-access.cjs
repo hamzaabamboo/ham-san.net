@@ -11,7 +11,7 @@ const permissions = [
   'api::project.project.create',
   'api::project.project.update',
   'api::experience.experience.find',
-  'api::experience.experience.delete',
+  'api::experience.experience.update',
   'api::category.category.find',
   'api::category.category.update',
   'api::tag.tag.find',
