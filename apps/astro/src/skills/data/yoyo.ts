@@ -104,7 +104,7 @@ export const yoyo: Hobby = {
       ],
       needs: {},
       levels: [],
-      tutorial: tricks('bY35K7gSPF4', 'Adjust the yoyo string for your height', 112)
+      tutorial: tricks('bY35K7gSPF4', 'Adjust the yoyo string for your height', 112, [80, 98])
     },
     {
       id: 'wind',
@@ -362,7 +362,7 @@ export const yoyo: Hobby = {
         ['sa', 'Trick 6']
       ],
       goal: ['Higher than your head; a two-handed catch counts', 'jb12'],
-      tutorial: yt('Ecmo_T2aO74', 'Howcast', 'How to Do the Skyrocket | Yo-Yo Tricks', 65)
+      tutorial: yt('Ecmo_T2aO74', 'Howcast', 'How to Do the Skyrocket | Yo-Yo Tricks', 65, [31, 37])
     },
     {
       id: 'bind',

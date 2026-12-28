@@ -396,7 +396,8 @@ export const darts: Hobby = {
         'PpyTEPBcE8s',
         'Dartshopper',
         'Top 5 Tips for your Dart Setup - Beginner’s Guide',
-        353
+        353,
+        [263, 276]
       )
     },
     {
@@ -440,7 +441,8 @@ export const darts: Hobby = {
         'aZ0OEUUfiLE',
         'Flight Path Darts',
         'Throwing Darts Too Hard? This Fix Tightens Your Grouping',
-        396
+        396,
+        [77, 92]
       )
     },
     {
@@ -490,7 +492,8 @@ export const darts: Hobby = {
         'NcLZesxPwfY',
         'Flight Path Darts',
         'Tight Groupings Start With One Simple Arm Extension',
-        291
+        291,
+        [135, 150]
       )
     },
     {
@@ -834,7 +837,8 @@ export const darts: Hobby = {
         'qbix9vvBcuQ',
         'Open Board Darts',
         'Every Darts Checkout Explained in 12 Minutes',
-        720
+        720,
+        [33, 46]
       )
     },
     {
@@ -929,7 +933,8 @@ export const darts: Hobby = {
         'FWnKyH1sZDc',
         'Worldwide Darts',
         'Learning Your Checkouts - 70 Through 79 - Part 3',
-        730
+        730,
+        [502, 514]
       )
     },
     {
@@ -1038,7 +1043,8 @@ export const darts: Hobby = {
         'o_r7tHMMjg0',
         'Darts Uncovered',
         'Why You Can Finish 170 in 3 Darts but Never 169',
-        581
+        581,
+        [535, 545]
       )
     },
 
@@ -1087,7 +1093,8 @@ export const darts: Hobby = {
         '30OMD7OCCv0',
         'DartX',
         'How to Play Cut-Throat Cricket | Darts Rules · DartX',
-        56
+        56,
+        [11, 29]
       )
     },
     {
@@ -1111,7 +1118,8 @@ export const darts: Hobby = {
         'lsYx6YVhAO8',
         'DARTSLIVE TV',
         'クリケット戦略と上達法：山田 勇樹・赤松 大輔【グッドダーツ】',
-        513
+        513,
+        [299, 311]
       )
     },
     {
@@ -1153,7 +1161,8 @@ export const darts: Hobby = {
         'aogZSVje-4M',
         'MOYA / モヤ',
         '【ダーツ】初心者講座！ダーツを投げるすべての人へ！絶対に覚えたほうがいいマナーや礼儀について。【MOYA／モヤ】',
-        700
+        700,
+        [546, 563]
       )
     },
     {

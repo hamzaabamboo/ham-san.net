@@ -541,7 +541,8 @@ export const typing: Hobby = {
         'hVYfUbyxbk4',
         'Realty Tech Guru',
         'The Keyboard Shortcut You Didn’t Know You Needed: Delete Whole Words with CTRL + Backspace',
-        80
+        80,
+        [32, 45]
       )
     },
     {
@@ -797,7 +798,8 @@ export const typing: Hobby = {
         'mhRrzGYWIXU',
         'Vince Sol',
         'How To Double Your Keyboard Typing Speed (50 wpm to 100wpm)',
-        287
+        287,
+        [117, 129]
       )
     },
     {
@@ -851,7 +853,13 @@ export const typing: Hobby = {
         ['aalto', 'Above about 78: the fastest tenth of 168,000']
       ],
       goal: ['4,000 net keystrokes in 10 minutes for 特段', 'nikkenEn'],
-      tutorial: yt('DKMqTYEKHc4', 'Keo Tsang', 'I learned to TYPE Fast | 40 to 120 WPM', 316)
+      tutorial: yt(
+        'DKMqTYEKHc4',
+        'Keo Tsang',
+        'I learned to TYPE Fast | 40 to 120 WPM',
+        316,
+        [175, 187]
+      )
     },
     {
       id: 'speed-120',

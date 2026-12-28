@@ -281,7 +281,12 @@ export const cube: Hobby = {
       ],
       needs: { 'finger-more': 'tutorial' },
       levels: [],
-      tutorial: jp('b-qDVHUA-Wc', "Rubik's Cube: 5 Advanced Finger Tricks for Optimal Turning", 407)
+      tutorial: jp(
+        'b-qDVHUA-Wc',
+        "Rubik's Cube: 5 Advanced Finger Tricks for Optimal Turning",
+        407,
+        [108, 122]
+      )
     },
     {
       id: 'white-cross',
@@ -355,7 +360,8 @@ export const cube: Hobby = {
         'x9Yi77y_mQ8',
         'hesacuber',
         "How to PLAN your CROSS during inspection! | Rubik's cube advanced cross tips.",
-        489
+        489,
+        [158, 176]
       ),
       practice: coach('train/cross-plan', 'Plan the cross')
     },
@@ -377,7 +383,7 @@ export const cube: Hobby = {
       needs: { 'bottom-cross': 'tutorial' },
       levels: [['jpcross', 'Advanced cross tips, sub-40']],
       read: ['jpcross'],
-      tutorial: jp('x93VB_v5ATM', "Rubik's Cube: Advanced Cross Tutorial", 608),
+      tutorial: jp('x93VB_v5ATM', "Rubik's Cube: Advanced Cross Tutorial", 608, [46, 62]),
       practice: coach('sheets/cross', 'Cross edges sheet')
     },
     {
@@ -396,7 +402,7 @@ export const cube: Hobby = {
       ],
       needs: { 'plan-cross': 'own' },
       levels: [['csbeg', 'Beginner: Colour Neutrality']],
-      tutorial: jp('3Rbb2H8A7ms', 'How To Be Color Neutral | Tips & Misconceptions', 601)
+      tutorial: jp('3Rbb2H8A7ms', 'How To Be Color Neutral | Tips & Misconceptions', 601, [32, 46])
     },
     {
       id: 'xcross',
@@ -417,7 +423,7 @@ export const cube: Hobby = {
       ],
       needs: { 'cross-tricks': 'jpcross', 'intuitive-f2l': 'tutorial' },
       levels: [['jpcross', 'X-Cross, sub-20']],
-      tutorial: jp('P9POsBAaKd0', "Rubik's Cube: X-Cross Tutorial (CFOP)", 395),
+      tutorial: jp('P9POsBAaKd0', "Rubik's Cube: X-Cross Tutorial (CFOP)", 395, [199, 214]),
       practice: coach('browse/guides/extended-cross', 'Extended cross')
     },
     {
@@ -529,7 +535,13 @@ export const cube: Hobby = {
       ],
       needs: { 'intuitive-f2l': 'jpf2l' },
       levels: [['csinter', 'Intermediate: Solving Into Different F2L Slots']],
-      tutorial: yt('1TzHHPJ_2HY', 'CubeHead', 'How to Solve F2L in the Back [tips & more]', 682),
+      tutorial: yt(
+        '1TzHHPJ_2HY',
+        'CubeHead',
+        'How to Solve F2L in the Back [tips & more]',
+        682,
+        [257, 270]
+      ),
       practice: coach('browse/guides/no-cube-turns', 'Back slots')
     },
     {
@@ -549,7 +561,8 @@ export const cube: Hobby = {
       tutorial: jp(
         'TWffMVBqj1w',
         "Rubik's Cube: F2L Keyhole Technique & Pseudoslotting (Beginner to Advanced)",
-        474
+        474,
+        [16, 32]
       )
     },
     {
@@ -569,7 +582,7 @@ export const cube: Hobby = {
       ],
       needs: { 'intuitive-f2l': 'jpf2l', 'back-slot': 'tutorial' },
       levels: [['jpf2l', 'Advanced F2L, sub-30']],
-      tutorial: jp('3B_oB2YrLvk', 'Advanced F2L Tutorial (CFOP)', 514),
+      tutorial: jp('3B_oB2YrLvk', 'Advanced F2L Tutorial (CFOP)', 514, [56, 70]),
       practice: coach('train/free-pair', 'Free pair')
     },
     {
@@ -589,7 +602,7 @@ export const cube: Hobby = {
       needs: { 'advanced-f2l': 'tutorial' },
       levels: [['jpf2l', 'F2L optimization, sub-15']],
       read: ['jpf2l'],
-      tutorial: jp('UKRtFQmnKfs', 'Best Algorithms For ALL F2L Cases (pdf)', 491),
+      tutorial: jp('UKRtFQmnKfs', 'Best Algorithms For ALL F2L Cases (pdf)', 491, [272, 290]),
       practice: coach('sheets/f2l', 'F2L pairs sheet')
     },
     {
@@ -612,7 +625,7 @@ export const cube: Hobby = {
       ],
       needs: { keyhole: 'own', 'advanced-f2l': 'tutorial' },
       levels: [['csf2l', 'Advanced: Multislotting']],
-      tutorial: jp('49Izh9ZnBog', "Rubik's Cube: The Art of Pseudoslotting (F2L)", 806)
+      tutorial: jp('49Izh9ZnBog', "Rubik's Cube: The Art of Pseudoslotting (F2L)", 806, [486, 499])
     },
     {
       id: 'edge-orientation',
@@ -856,7 +869,7 @@ export const cube: Hobby = {
       needs: { 'pll-corners': 'jpll', 'pll-edges': 'jpll' },
       levels: [['jpll', 'Full PLL, sub-45']],
       read: ['jpll', 'pllsight'],
-      tutorial: allPll(),
+      tutorial: { ...allPll(), show: [204, 219] },
       practice: coach('browse/cases/set-pll', 'PLL cases')
     },
     {
@@ -907,7 +920,8 @@ export const cube: Hobby = {
         'M0gJR5sqzQY',
         'BrodytheCuber',
         "G Perms Aren't As Hard As You Think | G Perms Tutorial",
-        537
+        537,
+        [167, 185]
       ),
       practice: coach('browse/cases/set-pll', 'PLL cases')
     },
@@ -926,7 +940,7 @@ export const cube: Hobby = {
       needs: { 'pll-a': 'own' },
       levels: [['jpll', 'Full PLL, sub-45']],
       read: ['jpll', 'pllsight'],
-      tutorial: allPll(),
+      tutorial: { ...allPll(), show: [289, 307] },
       practice: coach('browse/cases/set-pll', 'PLL cases')
     },
     {
@@ -949,7 +963,8 @@ export const cube: Hobby = {
       tutorial: shi(
         'CkjFnxRNEu0',
         '[NEW] FULL OLL MADE EASY: DOT CASES PART 1! | Full OLL Tutorial | Mike Shi',
-        360
+        360,
+        [68, 87]
       ),
       practice: coach('browse/cases/set-oll', 'OLL cases')
     },
@@ -976,7 +991,8 @@ export const cube: Hobby = {
       tutorial: shi(
         'i-0D24k-P6Q',
         '[NEW] FULL OLL MADE EASY: SMALL LIGHTNING BOLTS! | Full OLL Tutorial | Mike Shi',
-        390
+        390,
+        [78, 90]
       ),
       practice: coach('browse/cases/set-oll', 'OLL cases')
     },
@@ -1000,7 +1016,8 @@ export const cube: Hobby = {
       tutorial: shi(
         'KlIyvrIqd6k',
         '[NEW] FULL OLL MADE EASY: FISH SHAPES! | Full OLL Tutorial | Mike Shi',
-        411
+        411,
+        [364, 383]
       ),
       practice: coach('browse/cases/set-oll', 'OLL cases')
     },
@@ -1022,7 +1039,8 @@ export const cube: Hobby = {
       tutorial: shi(
         '79SZwpZLLAo',
         '[NEW] FULL OLL MADE EASY: L SHAPES! | Full OLL Tutorial | Mike Shi',
-        344
+        344,
+        [43, 60]
       ),
       practice: coach('browse/cases/set-oll', 'OLL cases')
     },
@@ -1047,7 +1065,8 @@ export const cube: Hobby = {
       tutorial: shi(
         'ltJUAZZge5U',
         '[NEW] FULL OLL MADE EASY: W SHAPES & C SHAPES! | Full OLL Tutorial | Mike Shi',
-        332
+        332,
+        [201, 220]
       ),
       practice: coach('browse/cases/set-oll', 'OLL cases')
     },
@@ -1100,7 +1119,7 @@ export const cube: Hobby = {
       needs: { 'oll-corners': 'jpcoll', 'pll-edges': 'jpcoll' },
       levels: [['cssets', 'Advanced: COLL Algorithms']],
       read: ['jpcoll', 'zbll'],
-      tutorial: yt('EnL7FkcHmik', 'CubeSkills', 'COLL - T and U Cases', 178),
+      tutorial: yt('EnL7FkcHmik', 'CubeSkills', 'COLL - T and U Cases', 178, [7, 21]),
       practice: coach('browse/cases/set-coll', 'COLL cases')
     },
     {
@@ -1176,7 +1195,8 @@ export const cube: Hobby = {
         'trF_6zIzv_A',
         'SpeedyGoneCuber',
         'how does WCA calculate the average of solves?',
-        80
+        80,
+        [13, 31]
       ),
       practice: coach('browse/guides/averages', 'How averages work')
     },
@@ -1222,7 +1242,8 @@ export const cube: Hobby = {
       tutorial: jp(
         'Re6viZ3qtQs',
         'What is GOOD slow turning? | Tip #6 Advanced F2L Look Ahead',
-        178
+        178,
+        [75, 92]
       ),
       practice: coach('train/checklist', 'Slow solves with a checklist')
     },
@@ -1247,7 +1268,7 @@ export const cube: Hobby = {
       needs: { untimed: 'own', 'advanced-f2l': 'tutorial' },
       levels: [['jpf2l', 'Look ahead, sub-20']],
       read: ['jpf2l'],
-      tutorial: jp('Sw3DpueJsWM', "Rubik's Cube: How to Look Ahead (F2L)", 601),
+      tutorial: jp('Sw3DpueJsWM', "Rubik's Cube: How to Look Ahead (F2L)", 601, [473, 492]),
       practice: coach('browse/guides/where-eyes-go', 'Where your eyes go')
     },
     {
@@ -1273,7 +1294,8 @@ export const cube: Hobby = {
       tutorial: jp(
         'R2Nopj0O2Gw',
         'Predicting First Pair! (Cross To F2L Transition Tutorial)',
-        1054
+        1054,
+        [272, 291]
       ),
       practice: coach('browse/guides/first-pair-in-the-cross', 'First pair in the cross')
     },
@@ -1295,7 +1317,8 @@ export const cube: Hobby = {
       tutorial: jp(
         'oYOt67uGLQ0',
         "How to Find Pieces WITHOUT Looking At Them | Rubik's Cube F2L Look Ahead",
-        536
+        536,
+        [204, 215]
       ),
       practice: coach('train/hidden-colours', 'Hidden colours')
     },
@@ -1319,7 +1342,12 @@ export const cube: Hobby = {
       needs: { 'finger-more': 'tutorial', 'pll-g': 'own' },
       levels: [['csinter', 'Intermediate: Improving Turning Speed']],
       read: ['jpft'],
-      tutorial: jp('Q1ZaZlB8Tpk', 'All* PLL Algorithms Sub-1 second | How to Turn Faster', 183),
+      tutorial: jp(
+        'Q1ZaZlB8Tpk',
+        'All* PLL Algorithms Sub-1 second | How to Turn Faster',
+        183,
+        [41, 55]
+      ),
       practice: coach('train/pacer', 'Turn pacer')
     },
     {
@@ -1404,7 +1432,7 @@ export const cube: Hobby = {
       needs: { 'oh-grip': 'jpoh', 'pll-jft': 'own' },
       levels: [['cssets', 'Intermediate: One-Handed PLL Algorithms']],
       read: ['jpoh', 'ohtips'],
-      tutorial: jp('DcG-89-PD0k', "Rubik's Cube PLL Algorithms One-handed (OH)", 446)
+      tutorial: jp('DcG-89-PD0k', "Rubik's Cube PLL Algorithms One-handed (OH)", 446, [24, 38])
     },
     {
       id: 'bld-letters',
@@ -1424,7 +1452,13 @@ export const cube: Hobby = {
       needs: { 'pll-corners': 'own' },
       levels: [],
       read: ['jpbld'],
-      tutorial: yt('Wwcw1_JQSQE', 'Jack Cai', 'HOW TO MEMORISE YOUR LETTER SCHEME FOR 3BLD', 417),
+      tutorial: yt(
+        'Wwcw1_JQSQE',
+        'Jack Cai',
+        'HOW TO MEMORISE YOUR LETTER SCHEME FOR 3BLD',
+        417,
+        [83, 98]
+      ),
       practice: coach('train/blindfold', 'Memo trainer')
     },
     {
@@ -1445,7 +1479,8 @@ export const cube: Hobby = {
       tutorial: jp(
         'A64Sy4WKiWY',
         "(v.2) How to Solve the Rubik's Cube Blindfolded Tutorial [Pochmann Method]",
-        881
+        881,
+        [114, 128]
       )
     },
     {
@@ -1466,7 +1501,8 @@ export const cube: Hobby = {
       tutorial: jp(
         'ZZ41gWvltT8',
         "(New) How to Solve the Rubik's Cube Blindfolded Tutorial [Pochmann Method]",
-        602
+        602,
+        [265, 280]
       )
     },
     {
@@ -1487,7 +1523,12 @@ export const cube: Hobby = {
       needs: { 'bld-corners': 'jpbld' },
       levels: [],
       read: ['jpbld', 'wca'],
-      tutorial: jp('BnCHARaCoi4', "Rubik's Cube Blindfolded: Example Solve (Old Pochmann)", 596),
+      tutorial: jp(
+        'BnCHARaCoi4',
+        "Rubik's Cube Blindfolded: Example Solve (Old Pochmann)",
+        596,
+        [552, 569]
+      ),
       practice: coach('train/blindfold', 'Memo trainer')
     },
     {
@@ -1565,7 +1606,8 @@ export const cube: Hobby = {
         't4QgdA7YWzc',
         'SpeedCubeReview',
         'What You Need To Know Before Doing FMC Fewest Moves at a WCA Cube Competition',
-        342
+        342,
+        [116, 130]
       )
     }
   ]

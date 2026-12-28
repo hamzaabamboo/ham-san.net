@@ -93,7 +93,7 @@ export const kendama: Hobby = {
       needs: {},
       levels: [['ladder', 'Trick 1']],
       read: ['first'],
-      tutorial: sweets('4EKZIV2qDQc', 'Learn the Kendama Grips', 209)
+      tutorial: sweets('4EKZIV2qDQc', 'Learn the Kendama Grips', 209, [35, 52])
     },
     {
       id: 'big-cup',
@@ -509,7 +509,7 @@ export const kendama: Hobby = {
         ['kwc', 'Level 3'],
         ['kentei', 'Advance, 2nd class']
       ],
-      tutorial: sweets('Z_El3mNijzA', 'How to do Around Europe', 128)
+      tutorial: sweets('Z_El3mNijzA', 'How to do Around Europe', 128, [16, 32])
     },
     {
       id: 'around-usa',
@@ -529,7 +529,7 @@ export const kendama: Hobby = {
         ['kwc', 'Level 4'],
         ['kentei', 'Expert, 3rd class']
       ],
-      tutorial: sweets('6AJARBf47Oc', 'How to do Around USA', 157)
+      tutorial: sweets('6AJARBf47Oc', 'How to do Around USA', 157, [17, 29])
     },
     {
       id: 'downspike-fasthand',
@@ -551,7 +551,7 @@ export const kendama: Hobby = {
         ['batb', 'AM'],
         ['ladder', 'Trick 34']
       ],
-      tutorial: sweets('cl37WShmRNg', 'How to Fast Hands', 182)
+      tutorial: sweets('cl37WShmRNg', 'How to Fast Hands', 182, [31, 35])
     },
 
     {
@@ -680,7 +680,7 @@ export const kendama: Hobby = {
         ['kwc', 'Level 4'],
         ['kentei', 'Master, 3rd class']
       ],
-      tutorial: sweets('_PFhVbpHKZs', 'How to 1.5 Flip Trade Spike', 229)
+      tutorial: sweets('_PFhVbpHKZs', 'How to 1.5 Flip Trade Spike', 229, [11, 18])
     },
     {
       id: 'ufo',
@@ -769,7 +769,13 @@ export const kendama: Hobby = {
         ['batb', 'Pro, with 2 turns'],
         ['kco', 'Advanced']
       ],
-      tutorial: yt('M3pE3DMvvYc', 'Sosarama Kendama', 'How to 2 tap, juggle, spike', 277)
+      tutorial: yt(
+        'M3pE3DMvvYc',
+        'Sosarama Kendama',
+        'How to 2 tap, juggle, spike',
+        277,
+        [193, 204]
+      )
     },
 
     {
@@ -933,7 +939,7 @@ export const kendama: Hobby = {
         ['dan', '五段']
       ],
       goal: ['2 of 10 tries for 五段', 'dan'],
-      tutorial: sweets('YsNVXKTSXCU', 'How to Lighthouse Flip', 165)
+      tutorial: sweets('YsNVXKTSXCU', 'How to Lighthouse Flip', 165, [86, 96])
     },
     {
       id: 'stilt',
@@ -1084,7 +1090,7 @@ export const kendama: Hobby = {
       ],
       needs: { 'lighthouse-flip': 'tutorial' },
       levels: [['kwc', 'Level 6']],
-      tutorial: yt('mBXjDRBFqbI', 'DAVECHER', 'Multiple Lighthouse Flips', 365)
+      tutorial: yt('mBXjDRBFqbI', 'DAVECHER', 'Multiple Lighthouse Flips', 365, [28, 43])
     },
     {
       id: 'lunar-barrel-roll',
@@ -1324,7 +1330,7 @@ export const kendama: Hobby = {
         ['kentei', 'Master, 2nd class'],
         ['ladder', 'Trick 40']
       ],
-      tutorial: sweets('KXDiksvE3C0', 'How to do Around Denmark', 203)
+      tutorial: sweets('KXDiksvE3C0', 'How to do Around Denmark', 203, [33, 46])
     },
     {
       id: 'double-gunslinger',
@@ -1386,7 +1392,7 @@ export const kendama: Hobby = {
       wrong: [['No time left', 'Use the fast whirlwind flip, not the slow cup flip.']],
       needs: { 'juggle-spike': 'tutorial', whirlwind: 'tutorial' },
       levels: [['batb', 'Pro']],
-      tutorial: yt('hVMrVEhC9_4', 'DAVECHER', 'Juggle Late Kenflip', 338)
+      tutorial: yt('hVMrVEhC9_4', 'DAVECHER', 'Juggle Late Kenflip', 338, [17, 27])
     },
     {
       id: 'juggle-bird',
@@ -1428,7 +1434,7 @@ export const kendama: Hobby = {
         ['kco', 'Pro'],
         ['kwc', 'Level 10, in a combo']
       ],
-      tutorial: yt('TzzSwI-UIpk', 'DAVECHER', 'Ghost Juggle', 290)
+      tutorial: yt('TzzSwI-UIpk', 'DAVECHER', 'Ghost Juggle', 290, [8, 19])
     },
 
     {

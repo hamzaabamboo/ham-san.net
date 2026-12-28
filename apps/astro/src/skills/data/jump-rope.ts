@@ -169,7 +169,8 @@ export const jumpRope: Hobby = {
         'oc9dRcjs3k0',
         'Kyle Easter',
         'How to Size Your Jump Rope - Sizing Your Jump Rope Correctly Is Very Important!',
-        204
+        204,
+        [48, 62]
       )
     },
     {
@@ -353,7 +354,13 @@ export const jumpRope: Hobby = {
       ],
       needs: { spin: 'own', 'double-under': 'own' },
       levels: [['tt', 'Level 2']],
-      tutorial: yt('h_MGxV40Fdo', 'Tori Boggs', 'JUMP ROPE TUTORIAL // FULL TURN & TWIST', 554)
+      tutorial: yt(
+        'h_MGxV40Fdo',
+        'Tori Boggs',
+        'JUMP ROPE TUTORIAL // FULL TURN & TWIST',
+        554,
+        [412, 421]
+      )
     },
 
     {
@@ -1100,7 +1107,8 @@ export const jumpRope: Hobby = {
       tutorial: nate(
         'PZ3ztmqQrpo',
         'TS CROSS (with slow motion) - JUMP ROPE TUTORIAL | COACH NATE K-G',
-        286
+        286,
+        [274, 285]
       )
     },
     {
@@ -1207,7 +1215,7 @@ export const jumpRope: Hobby = {
         ['fukkun', 'Level 2'],
         ['ijru', 'Level 2, two arms restricted']
       ],
-      tutorial: yt('19g6jVQdF-o', "Let's Jump, LA", 'Jump Rope Tutorial: Caboose', 144)
+      tutorial: yt('19g6jVQdF-o', "Let's Jump, LA", 'Jump Rope Tutorial: Caboose', 144, [97, 106])
     },
 
     {
@@ -1313,7 +1321,8 @@ export const jumpRope: Hobby = {
         'tefJKBI07SI',
         'くまっけ体育',
         '【うしろ二重とび】後ろ二重跳びの3つのコツ！',
-        184
+        184,
+        [23, 38]
       )
     },
     {
@@ -1430,7 +1439,8 @@ export const jumpRope: Hobby = {
         'lNNjCldn35s',
         'くまっけ体育',
         '後ろはやぶさ3つのコツ！できるためにやったことは？【なわとび】',
-        319
+        319,
+        [200, 213]
       )
     },
     {
@@ -1500,7 +1510,8 @@ export const jumpRope: Hobby = {
         'T0MaN_C7SFg',
         'RopeNflash',
         'Double Under EB Tutorial | Jump Rope Tutorial',
-        329
+        329,
+        [249, 265]
       )
     },
     {
@@ -1620,7 +1631,8 @@ export const jumpRope: Hobby = {
       tutorial: nate(
         'SCNhCLVu9rY',
         'How To Do Quadruple Under Jump Rope Skills | JUMP ROPE COACHING',
-        316
+        316,
+        [255, 265]
       )
     },
     {
@@ -1696,7 +1708,13 @@ export const jumpRope: Hobby = {
         ['fukkun', 'Level 1'],
         ['ijru', 'Level 1']
       ],
-      tutorial: yt('k-Sz1dQkWXs', 'Tori Boggs', 'JUMP ROPE TUTORIAL // BASIC RELEASE', 503)
+      tutorial: yt(
+        'k-Sz1dQkWXs',
+        'Tori Boggs',
+        'JUMP ROPE TUTORIAL // BASIC RELEASE',
+        503,
+        [145, 156]
+      )
     },
     {
       id: 'snake',
@@ -1742,7 +1760,8 @@ export const jumpRope: Hobby = {
         'STiRyZU-gZI',
         'Forte Athletics',
         'How to (FINALLY) Unlock the Mic Release | *5-Minute Tutorial*',
-        300
+        300,
+        [232, 246]
       )
     },
     {
@@ -1794,7 +1813,7 @@ export const jumpRope: Hobby = {
       ],
       needs: { 'front-jump': 'own' },
       levels: [['tt', 'Level 1']],
-      tutorial: yt('5ELmkPXU-cY', 'Amber MIller', 'Jump Rope - Rump Jumps', 93)
+      tutorial: yt('5ELmkPXU-cY', 'Amber MIller', 'Jump Rope - Rump Jumps', 93, [72, 86])
     },
     {
       id: 'frog',
@@ -1844,7 +1863,13 @@ export const jumpRope: Hobby = {
         ['ijru', 'Power, level 2']
       ],
       read: ['natePush'],
-      tutorial: yt('FaMM7kTefrU', "Learnin' The Ropes", 'Push Up Tutorial - Learnin The Ropes', 270)
+      tutorial: yt(
+        'FaMM7kTefrU',
+        "Learnin' The Ropes",
+        'Push Up Tutorial - Learnin The Ropes',
+        270,
+        [149, 154]
+      )
     }
   ]
 };

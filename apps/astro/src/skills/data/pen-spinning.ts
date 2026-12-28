@@ -156,7 +156,13 @@ export const penSpinning: Hobby = {
       needs: {},
       levels: [],
       read: ['fenNotation', 'shiryoNames', 'lime'],
-      tutorial: yt('tvlGCEbp12c', 'tilt_ps', 'Pen Spinning: FULL Beginner Notation Guide', 579)
+      tutorial: yt(
+        'tvlGCEbp12c',
+        'tilt_ps',
+        'Pen Spinning: FULL Beginner Notation Guide',
+        579,
+        [99, 112]
+      )
     },
     {
       id: 'pen',
@@ -1483,7 +1489,8 @@ export const penSpinning: Hobby = {
       tutorial: stock(
         'diT0wT7scfQ',
         'Infinity & Figure 8 - detailed Pen Spinning trick tutorial',
-        492
+        492,
+        [239, 254]
       )
     },
     {
@@ -1563,7 +1570,12 @@ export const penSpinning: Hobby = {
         ['shiryoCombo', 'Difficulty 2.0']
       ],
       read: ['shiryoPass'],
-      tutorial: stock('eCtWe3LCCEA', 'Awesome looking pen trick - PowerPass tutorial', 330)
+      tutorial: stock(
+        'eCtWe3LCCEA',
+        'Awesome looking pen trick - PowerPass tutorial',
+        330,
+        [241, 253]
+      )
     },
     {
       id: 'mirrored-powerpass',
@@ -1623,7 +1635,12 @@ export const penSpinning: Hobby = {
         ['fen', 'Easy'],
         ['order', 'Phase 4']
       ],
-      tutorial: stock('tLSylrDd2Pw', 'Easiest pen spinning tricks - Half-Tap and Tap tutorial', 478)
+      tutorial: stock(
+        'tLSylrDd2Pw',
+        'Easiest pen spinning tricks - Half-Tap and Tap tutorial',
+        478,
+        [123, 131]
+      )
     },
     {
       id: 'palmspin',
@@ -1644,7 +1661,7 @@ export const penSpinning: Hobby = {
       needs: { thumbaround: 'tutorial' },
       levels: [['lime', 'Advanced']],
       read: ['fenPalm'],
-      tutorial: yt('aDO53ap7cgM', 'KTrinh93', 'Palmspin Tutorial', 486)
+      tutorial: yt('aDO53ap7cgM', 'KTrinh93', 'Palmspin Tutorial', 486, [399, 412])
     },
     {
       id: 'swivel',
@@ -1724,7 +1741,8 @@ export const penSpinning: Hobby = {
         'SGuizEs3ED8',
         'DawaSmood',
         'I learned the Palm spin FLTA - Penspinning video',
-        548
+        548,
+        [515, 529]
       )
     },
     {
@@ -1748,7 +1766,7 @@ export const penSpinning: Hobby = {
       needs: { indexaround: 'tutorial', palmspin: 'fenPalm' },
       levels: [['lime', 'Expert']],
       read: ['fenPalm'],
-      tutorial: yt('E6ovTC-JRQk', 'Alexandre', 'Pun New Tutorial v2 by A13x', 238)
+      tutorial: yt('E6ovTC-JRQk', 'Alexandre', 'Pun New Tutorial v2 by A13x', 238, [26, 37])
     }
   ]
 };

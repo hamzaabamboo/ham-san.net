@@ -126,11 +126,6 @@ export const balisong: Hobby = {
       url: 'https://www.youtube.com/watch?v=qwh38qUlvMo',
       bare: true
     },
-    bigChoker: {
-      title: 'Big Flips: choker fan',
-      url: 'https://www.youtube.com/watch?v=va_oJTLX8zY',
-      bare: true
-    },
     bigKiss: {
       title: 'Big Flips: kiss goodbye',
       url: 'https://www.youtube.com/watch?v=LxNe8UQWeQA',
@@ -159,7 +154,7 @@ export const balisong: Hobby = {
       ],
       needs: {},
       levels: [],
-      tutorial: benshamin,
+      tutorial: { ...benshamin, show: [75, 93] },
       read: ['kpl', 'anatomy', 'terms']
     },
     {
@@ -179,7 +174,7 @@ export const balisong: Hobby = {
       ],
       needs: { parts: 'own' },
       levels: [['wired', 'Level 1, the three positions']],
-      tutorial: benshamin,
+      tutorial: { ...benshamin, show: [100, 114] },
       read: ['terms', 'roll', 'ladder']
     },
     {
@@ -236,22 +231,25 @@ export const balisong: Hobby = {
       name: 'Icepick opening',
       track: 'open',
       stage: 1,
-      what: 'An open that finishes in icepick grip, comb out of the bottom of your fist.',
+      what: 'A basic open that turns over at the end, so you catch it in icepick grip.',
       steps: [
-        'Icepick grip, with the safe handle on the far side and the bite handle towards you.',
-        'Move your thumb out of the way and let the bite handle drop.',
-        'As it comes down, twist your wrist with a small flick so the trainer turns over.',
-        'Swing it back up and catch it with your thumb.'
+        'Start as for the basic open.',
+        'As it swings back, turn your wrist over so the trainer rests on your palm.',
+        'Wait until the two handles snap together, then let go.',
+        'Let it turn half way round and catch it, comb out of the bottom of your fist.'
       ],
-      wrong: [['It dies at the bottom', 'Flick as it falls instead of only turning your wrist.']],
-      needs: { 'basic-open': 'own', grips: 'own' },
-      levels: [['squid', 'Beginner']],
+      wrong: [
+        ['You catch only one handle', 'You let go too early. Wait for the snap.'],
+        ['It drops', 'You waited too long. Let go right at the snap.']
+      ],
+      needs: { 'basic-open': 'tutorial', grips: 'own' },
+      levels: [],
       tutorial: yt(
-        'YqB3cWc4E0s',
-        'Spar7an Flips',
-        'Balisong Tutorial | Icepick Opening',
-        281,
-        [250, 258]
+        'dgdk1TGRpgk',
+        'Benshamin Flips',
+        'Is This the Fastest Way to Ice Pick? Variation of Standard Open - Balisong Tutorial',
+        181,
+        [118, 127]
       )
     },
 
@@ -311,28 +309,25 @@ export const balisong: Hobby = {
       stage: 1,
       what: 'The same roll as on the thumb, but around the index finger.',
       steps: [
-        'Standard grip on either handle, about an inch below the pivot. Tip the tang towards you.',
-        'Swing the other handle out so it meets your index between the first two knuckles.',
-        'Let go with your thumb for a moment, point the index up and let it fly round.',
-        'Scoop your thumb under the handle coming back and pinch it.'
+        'Hold either handle with your thumb, the other fingers tucked in below the index.',
+        'Swing it, so the other handle falls onto your index finger and the comb points up.',
+        'Let go with your thumb and let it roll round on its own swing.',
+        'Grab the opposite handle and swing the rest up.'
       ],
       wrong: [
-        [
-          'It stalls and falls off',
-          'You hold too near the pivot or throw too slowly. Move down a little.'
-        ],
-        ['It flies out of your hand', 'Release only just before the handle meets your finger.']
+        ['It hits your other fingers', 'Tuck them in further before you throw.'],
+        ['It stops half way', 'The first throw has to carry it round. Swing a little harder.']
       ],
       needs: { 'thumb-roll': 'own' },
       levels: [
         ['squid', 'Beginner'],
         ['flipsI', '#1']
       ],
-      tutorial: squid(
-        'n75YZ81QF74',
-        'How to do the Index Rollover | Beginner Balisong Tutorial',
-        452,
-        [190, 199]
+      tutorial: balitube(
+        'pmjWpUaoGUA',
+        'Index Rollover Balisong Tutorial | EASY BUTTERFLY KNIFE TRICKS',
+        147,
+        [9, 19]
       )
     },
     {
@@ -361,7 +356,8 @@ export const balisong: Hobby = {
       tutorial: balitube(
         '7wTDQhDI71M',
         'Y2K Butterfly Knife Tutorial Beginner! Learn The Y2K Balisong Trick How To Flip',
-        125
+        125,
+        [7, 20]
       ),
       read: ['bigY2k', 'wired']
     },
@@ -391,7 +387,8 @@ export const balisong: Hobby = {
       tutorial: balitube(
         'eyP8qG4Pjj4',
         'Zen Rollover Balisong Tutorial | EASY BUTTERFLY KNIFE TRICKS',
-        288
+        288,
+        [9, 22]
       ),
       read: ['bigZen', 'roll']
     },
@@ -418,7 +415,12 @@ export const balisong: Hobby = {
         ['squid', 'Beginner'],
         ['flipsB', '#14.5']
       ],
-      tutorial: squid('Rh1XuY40ASA', 'How to do the Half Orbit | Beginner Balisong Tutorial', 188)
+      tutorial: squid(
+        'Rh1XuY40ASA',
+        'How to do the Half Orbit | Beginner Balisong Tutorial',
+        188,
+        [8, 18]
+      )
     },
     {
       id: 'reverse-thumb',
@@ -440,7 +442,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'A7VLJUx26iY',
         'How to do the Reverse Thumb Rollover │ Beginner Balisong/Butterfly Knife Tutorial',
-        44
+        44,
+        [9, 19]
       )
     },
     {
@@ -466,7 +469,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'rlMw2xrHSfw',
         'How to do the Whip Rollover | Beginner Balisong / Butterfly Knife Tutorial',
-        280
+        280,
+        [9, 15]
       )
     },
     {
@@ -493,7 +497,7 @@ export const balisong: Hobby = {
         ['wired', 'Level 7'],
         ['flipsA', '#2']
       ],
-      tutorial: eightBall
+      tutorial: { ...eightBall, show: [205, 223] }
     },
     {
       id: 'reverse-helix',
@@ -565,7 +569,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'lcwrmU22j60',
         'How to do the Chaplin | Beginner Balisong/Butterfly Knife Tutorial',
-        440
+        440,
+        [292, 304]
       )
     },
     {
@@ -592,7 +597,7 @@ export const balisong: Hobby = {
         ['wired', 'Level 6'],
         ['flipsI', '#16']
       ],
-      tutorial: eightBall
+      tutorial: { ...eightBall, show: [152, 159] }
     },
     {
       id: 'reverse-bt8b',
@@ -662,7 +667,12 @@ export const balisong: Hobby = {
       ],
       needs: { 'basic-twirl': 'own' },
       levels: [['flipsB', '#6']],
-      tutorial: balitube('r2nc-crpZL0', 'BackHand Twirl Tutorial! EASY BUTTERFLY KNIFE TRICKS', 195)
+      tutorial: balitube(
+        'r2nc-crpZL0',
+        'BackHand Twirl Tutorial! EASY BUTTERFLY KNIFE TRICKS',
+        195,
+        [9, 22]
+      )
     },
     {
       id: 'full-twirl',
@@ -688,7 +698,8 @@ export const balisong: Hobby = {
       tutorial: balitube(
         'spm423IsQZw',
         'Full Twirl Balisong Tutorial | EASY BUTTERFLY KNIFE TRICKS',
-        156
+        156,
+        [8, 27]
       )
     },
     {
@@ -719,7 +730,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'xIOAKq3eU-4',
         'How to do the Murnax Ladder | Intermediate Balisong/Butterfly Knife Tutorial',
-        414
+        414,
+        [9, 27]
       )
     },
     {
@@ -748,7 +760,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'uyxb8YE_UBo',
         'How to do the Kiss Goodbye | Intermediate Balisong / Butterfly Knife Tutorial',
-        396
+        396,
+        [8, 22]
       ),
       read: ['bigKiss']
     },
@@ -826,37 +839,9 @@ export const balisong: Hobby = {
       tutorial: squid(
         'nwCj1yK_ocA',
         '3 Simple Fan Combos | Beginner Balisong/Butterfly Knife Tutorial',
-        566
+        566,
+        [138, 153]
       )
-    },
-    {
-      id: 'choker-fan',
-      name: 'Choker fan',
-      track: 'fan',
-      stage: 4,
-      what: 'A fan under your hand while the held handle swaps between fingers.',
-      steps: [
-        'Pinch the safe handle low with thumb and middle finger and twist to start a strong spin.',
-        'Move it to middle and ring fingers, then turn your palm down and away.',
-        'Swap the ring finger for the index, then bring your thumb back against the safe handle.',
-        'Finish with a thumb rollover.'
-      ],
-      wrong: [
-        ['The spin dies', 'Start with a hard twist, then pinch as lightly as you can.'],
-        ['The roll tips over', 'Start the move low and finish high.']
-      ],
-      needs: { fan: 'wired' },
-      levels: [
-        ['squid', 'Intermediate'],
-        ['wired', 'Level 15'],
-        ['flipsA', '#17.1']
-      ],
-      tutorial: squid(
-        'khyeXXRBGWU',
-        'How to do the Choker Fan | Intermediate Balisong/Butterfly Knife Tutorial',
-        499
-      ),
-      read: ['bigChoker', 'wired']
     },
 
     {
@@ -877,7 +862,7 @@ export const balisong: Hobby = {
         ['wired', 'Level 9'],
         ['flipsB', '#17']
       ],
-      tutorial: aerials
+      tutorial: { ...aerials, show: [37, 44] }
     },
     {
       id: 'icepick-aerial',
@@ -899,7 +884,8 @@ export const balisong: Hobby = {
       tutorial: balitube(
         '8A1dD-h4_zs',
         'Icepick Aerial Tutorial | EASY BUTTERFLY KNIFE TRICKS',
-        116
+        116,
+        [6, 17]
       )
     },
     {
@@ -916,7 +902,7 @@ export const balisong: Hobby = {
       wrong: [['It goes high but turns once', 'Put the effort into the flick, not the height.']],
       needs: { 'basic-aerial': 'tutorial' },
       levels: [],
-      tutorial: aerials,
+      tutorial: { ...aerials, show: [328, 342] },
       read: ['combos']
     },
     {
@@ -944,7 +930,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'v3nfEL92YjQ',
         'The ULTIMATE Guide to Scissoring | Intermediate Balisong/Butterfly Knife Tutorial',
-        461
+        461,
+        [24, 34]
       )
     },
     {
@@ -974,7 +961,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'HhMYdQz0638',
         'How to do the Shortstop | Beginner Balisong/Butterfly Knife Tutorial',
-        341
+        341,
+        [209, 221]
       )
     },
     {
@@ -1029,7 +1017,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'DWpYrfvRovg',
         'Gun Slinger - Squid Industries Balisong Tutorial (Advanced) by @SeijiBrown !',
-        188
+        188,
+        [106, 124]
       )
     }
   ]

@@ -449,7 +449,7 @@ export const cardistry: Hobby = {
       ],
       needs: { 'thumb-cut': 'tutorial' },
       levels: [['cb', 'Level 6']],
-      tutorial: soc('ghvrY7vzDWA', 'One-handed Cut - L Cut Tutorial', 512)
+      tutorial: soc('ghvrY7vzDWA', 'One-handed Cut - L Cut Tutorial', 512, [272, 290])
     },
     {
       id: 'one-hand-shuffle',
@@ -473,7 +473,13 @@ export const cardistry: Hobby = {
         ['cb', 'Level 6'],
         ['wired', 'Level 18 of 22']
       ],
-      tutorial: yt('TlfbxprcyMo', 'Chandler Henry', 'CARDISTRY TUTORIAL // ONE HANDED SHUFFLE', 814)
+      tutorial: yt(
+        'TlfbxprcyMo',
+        'Chandler Henry',
+        'CARDISTRY TUTORIAL // ONE HANDED SHUFFLE',
+        814,
+        [3, 13]
+      )
     },
 
     {
@@ -669,7 +675,8 @@ export const cardistry: Hobby = {
         'ao3IL4SmYOY',
         'Fontaine Cards',
         'Combo 101 // Cardistry Tutorial // the Classics',
-        251
+        251,
+        [8, 28]
       )
     },
     {
@@ -742,7 +749,7 @@ export const cardistry: Hobby = {
         ['cb', 'Level 3'],
         ['jh', 'Intermediate']
       ],
-      tutorial: soc('xcz0KAOPs0g', 'Two-handed Cut - Tornado Cut Tutorial', 611)
+      tutorial: soc('xcz0KAOPs0g', 'Two-handed Cut - Tornado Cut Tutorial', 611, [314, 329])
     },
     {
       id: 'mockingbird',
@@ -765,7 +772,7 @@ export const cardistry: Hobby = {
         ['cb', 'Level 7'],
         ['crd', 'Intermediate']
       ],
-      tutorial: yt('iNshScb6Z1s', 'Ekaterina', 'CARDISTRY BASICS - MOCKINGBIRD', 589)
+      tutorial: yt('iNshScb6Z1s', 'Ekaterina', 'CARDISTRY BASICS - MOCKINGBIRD', 589, [549, 566])
     },
     {
       id: 'freestyle',
