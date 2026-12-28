@@ -1,6 +1,6 @@
 # Skill trees live in the code
 
-ADR 0007 keeps editorial content out of the application. The skill trees are the exception. A tree is typed data: every skill has needs, a level, a source for each of them and a moment in a video, and scripts check that every need exists, nothing goes in a circle and every address answers. Outline documents cannot carry or check that. The files are in `apps/astro/src/skills/data/`, one for each hobby, and a page loads only its own.
+ADR 0007 keeps editorial content out of the application. The skill trees are the exception. A tree is typed data: every skill has needs, a level, a source for each of them and a moment in a video, and scripts check that every need exists, nothing goes in a circle and every address answers. Outline documents cannot carry or check that. The files are in `apps/astro/src/skills/data/` (kept by an exception in `.gitignore`), one for each hobby, and a page loads only its own.
 
 Hobby notes stay in Outline. A note whose title names a hobby with a tree links to it (`utils/skill-tree.ts`).
 

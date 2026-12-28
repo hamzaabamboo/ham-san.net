@@ -1,0 +1,54 @@
+export type Source = {
+  title: string;
+  url: string;
+  /** Shows a live blade: named, but not linked. */ bare?: true;
+};
+
+/** 'tutorial': said in the skill's own tutorial. 'own': this app's judgement. Otherwise a key of `Hobby.sources`. */
+export type Origin = 'tutorial' | 'own' | (string & {});
+
+export type Tutorial = {
+  url: string;
+  title: string;
+  by: string;
+  seconds?: number;
+  lang?: 'ja';
+  /** The moment that shows the trick, in seconds. */ show?: [from: number, to: number];
+  /** The rest of the video shows a live blade: no link and no controls. */ only?: true;
+};
+
+export type Skill = {
+  id: string;
+  name: string;
+  ja?: string;
+  track: string;
+  stage: number;
+  /** One sentence: what it is. */
+  what: string;
+  steps: string[];
+  /** What goes wrong, and what to change. */
+  wrong: [problem: string, fix: string][];
+  needs: Record<string, Origin>;
+  /** Where published lists place it. Empty means the stage is this app's judgement. */
+  levels: [source: string, place: string][];
+  /** A published pass mark. */
+  goal?: [text: string, source: string];
+  tutorial: Tutorial;
+  /** Further sources read for the text, besides the tutorial. */
+  read?: string[];
+  /** A lesson for this in one of Ham's own apps. */
+  practice?: { url: string; label: string };
+};
+
+export type Track = { id: string; name: string; ja?: string };
+export type Stage = { name: string; basis: string };
+
+export type Hobby = {
+  id: string;
+  name: string;
+  ja?: string;
+  tracks: Track[];
+  stages: Stage[];
+  sources: Record<string, Source>;
+  skills: Skill[];
+};
