@@ -26,6 +26,8 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
   const half = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
+  const rate = useRef(1);
+  rate.current = slow ? 0.5 : 1;
   const video = videoOf(tutorial)!;
   const [from, to] = tutorial.show ?? [0, undefined];
 
@@ -42,6 +44,7 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
     );
     const hear = (event: MessageEvent) => {
       if (event.origin !== HOST || event.source !== frame.current?.contentWindow) return;
+      if (!heard) command('setPlaybackRate', rate.current);
       heard = true;
       const { info } = JSON.parse(event.data) as {
         info?: { currentTime?: number; playerState?: number };
@@ -63,8 +66,11 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
     if (playing) command('setPlaybackRate', slow ? 0.5 : 1);
   }, [slow, playing]);
 
+  /** The player is lower than the drawing it replaces, so it would open above the visible part of the sheet. */
   useEffect(() => {
-    if (playing) half.current!.focus({ preventScroll: true });
+    if (!playing) return;
+    half.current!.focus({ preventScroll: true });
+    frame.current!.scrollIntoView({ block: 'nearest' });
   }, [playing]);
 
   if (!playing) {

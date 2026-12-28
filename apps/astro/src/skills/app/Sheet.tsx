@@ -20,6 +20,7 @@ const panel = css({
   fontFamily: 'var(--text)',
   bg: 'var(--paper)',
   boxShadow: '0 -8px 40px rgb(0 0 0 / .28)',
+  _short: { top: 'calc(var(--above, 0px) + 8px)', right: '8px', bottom: '8px' },
   animation: 'rise .32s cubic-bezier(.2,.9,.3,1)',
   _wide: {
     top: 'calc(var(--above, 0px) + 20px)',
@@ -76,9 +77,15 @@ const small = css({ color: 'var(--dim)', fontSize: '14px' });
 
 const SourceName = ({ title: name, url, bare }: Source) =>
   bare ? (
-    <>{name}</>
+    <span lang="en">{name}</span>
   ) : (
-    <a href={url} target="_blank" rel="noreferrer" className={css({ textDecoration: 'underline' })}>
+    <a
+      href={url}
+      lang="en"
+      target="_blank"
+      rel="noreferrer"
+      className={css({ textDecoration: 'underline' })}
+    >
       {name}
     </a>
   );
@@ -129,7 +136,8 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           px: '20px',
           pt: '18px',
           pb: '10px',
-          touchAction: 'none'
+          touchAction: 'none',
+          _short: { pt: '10px', pb: '4px' }
         })}
         onPointerDown={(event) => {
           if ((event.target as Element).closest('a')) return;
@@ -304,7 +312,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             <h3 className={heading}>{t('skills.learn-first')}</h3>
             {Object.keys(skill.needs).map((id) => (
               <a key={id} {...link(href(hobby.id, id))} className={jump}>
-                {name(id).name}
+                <span lang="en">{name(id).name}</span>
                 {marks[id] === 'learned' && ' ✓'}
               </a>
             ))}
@@ -314,7 +322,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           <>
             <h3 className={heading}>{t('skills.opens')}</h3>
             {listed.map((entry) => (
-              <a key={entry.id} {...link(href(hobby.id, entry.id))} className={jump}>
+              <a key={entry.id} {...link(href(hobby.id, entry.id))} lang="en" className={jump}>
                 {entry.name}
               </a>
             ))}
@@ -338,12 +346,29 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             className={css({
               cursor: 'pointer',
               display: 'flex',
+              gap: '8px',
               alignItems: 'center',
               minHeight: '44px',
               fontWeight: 800
             })}
           >
             {t('skills.levels')}
+            <svg
+              className={css({ '[open] &': { transform: 'rotate(180deg)' } })}
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              aria-hidden
+            >
+              <path
+                d="M2 4l4 4 4-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </summary>
           <p>
             {t('skills.level-basis', {
@@ -385,7 +410,12 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
         </details>
       </div>
       <footer
-        className={css({ px: '16px', pt: '10px', pb: 'max(14px, env(safe-area-inset-bottom))' })}
+        className={css({
+          px: '16px',
+          pt: '10px',
+          pb: 'max(14px, env(safe-area-inset-bottom))',
+          _short: { pt: '6px', pb: '8px' }
+        })}
       >
         {asked === skill.id && before.length > 0 && (
           <button

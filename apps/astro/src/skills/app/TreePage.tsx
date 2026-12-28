@@ -4,7 +4,7 @@ import { css, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
 import { mapOf, near, whole as wholeSizes, type Measure } from '../tree/map';
 import { paintOf } from '../tree/palette';
-import { faces, theme } from '../tree/theme';
+import { faces, isWide, theme } from '../tree/theme';
 import { TreeNode } from '../tree/TreeNode';
 import { usePanZoom } from '../tree/usePanZoom';
 import { nameIn, place, t } from './place';
@@ -117,7 +117,7 @@ const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
   const branches = hobby.tracks.filter((track) =>
     hobby.skills.some((skill) => skill.track === track.id && skill.stage > 0)
   ).length;
-  const column = Math.min(150, Math.max(32, (room < 900 ? room - 66 : room - 134) / branches));
+  const column = Math.min(150, Math.max(32, (isWide() ? room - 134 : room - 66) / branches));
   return {
     close: useMemo(() => mapOf(hobby, measureIn(normal), near), [hobby, ready]),
     all: useMemo(() => mapOf(hobby, measureIn(narrow), wholeSizes(column)), [hobby, ready, column])
@@ -138,7 +138,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const box = useRef<HTMLDivElement>(null);
   const canvasBox = useRef<HTMLDivElement>(null);
   const skill = hobby.skills.find((entry) => entry.id === open);
-  const wide = matchMedia('(min-width: 900px)').matches;
+  const wide = isWide();
   const changing = useRef(false);
   const [picked, setPicked] = useState<string>();
   const change = (to: boolean, at?: { x: number; y: number }) => {

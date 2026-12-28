@@ -19,3 +19,7 @@ const body = () => getComputedStyle(document.body).getPropertyValue('--font-body
 
 /** The faces as names, to measure text before it is drawn. */
 export const faces = () => ({ normal: body(), narrow: `'Sofia Sans Extra Condensed', ${body()}` });
+
+/** Sheet beside the map: wide windows, and phones held sideways. The same query as `_wide` in the Panda config. */
+export const isWide = () =>
+  matchMedia('(min-width: 900px), (min-width: 600px) and (max-height: 500px)').matches;

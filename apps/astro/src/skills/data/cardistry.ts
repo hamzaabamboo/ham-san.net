@@ -668,7 +668,11 @@ export const cardistry: Hobby = {
         spring: 'tutorial',
         'swing-cut': 'tutorial',
         'one-hand-fan': 'tutorial',
-        charlier: 'tutorial'
+        charlier: 'tutorial',
+        'thumb-fan': 'tutorial',
+        pirouette: 'tutorial',
+        'card-twirl': 'tutorial',
+        waterfall: 'tutorial'
       },
       levels: [],
       tutorial: yt(

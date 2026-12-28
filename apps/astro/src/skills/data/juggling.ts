@@ -740,7 +740,7 @@ export const juggling: Hobby = {
     },
     {
       id: 'sync-fountain',
-      name: 'Synchronous Fountain',
+      name: 'Sync Fountain',
       track: 'more',
       stage: 5,
       what: 'The four-ball fountain with both hands throwing at the same moment.',

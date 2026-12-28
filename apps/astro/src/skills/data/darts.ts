@@ -467,10 +467,11 @@ export const darts: Hobby = {
       goal: ['400 points as a first target', 'dlcountup'],
       read: ['dlcountup', 'countup'],
       tutorial: ja(
-        '-aznRB5q-Bg',
-        '菊地山口の動画チャンネル',
-        '【ダーツ】カウントアップ調子良い時悪い時どうやって改善する【菊地山口】',
-        754
+        'euj8_RLaP0M',
+        'ちゃーりーちゃんねる',
+        '【ダーツ初心者】カウントアップのルール、遊び方を解説！',
+        262,
+        [158, 177]
       )
     },
     {
@@ -1021,7 +1022,8 @@ export const darts: Hobby = {
         'q873zXnl2nY',
         'Winmau Darts',
         'Practice Routines: Master Your Darts Skills with Luke Humphries',
-        178
+        178,
+        [131, 172]
       )
     },
     {
@@ -1198,23 +1200,23 @@ export const darts: Hobby = {
       stage: 3,
       what: 'Get a DARTSLIVE rating from 01 and cricket matches and reach Rating 4.',
       steps: [
-        'Play with a DARTSLIVE card against other people.',
-        'Play ten games of 01 and standard cricket so that a rating shows.',
-        'Throw only as hard as it takes to reach the board.'
+        'Connect the DARTSLIVE app or a DARTSLIVE card to the machine.',
+        'Play 01 and standard cricket against somebody, at least ten times, so a rating shows.',
+        'Friends you play against can be added in the app, so you can compare.'
       ],
       wrong: [
-        ['Your throw would carry far past the board', 'Turn the power down a little at a time.']
+        ['No rating appears', 'Games on your own do not count, only matches against somebody.']
       ],
       needs: { 'count-up': 'own', cricket: 'own' },
       levels: [['dllevel', 'First rating to aim for']],
       goal: ['Rating 4, Flight CC', 'dllevel'],
       read: ['rating'],
-      tutorial: ja(
-        '6SP96D1lrtA',
-        '菊地山口の動画チャンネル',
-        '【ダーツ】レーティングがなかなか上がらない人全員○○です【菊地山口】',
-        810
-      )
+      tutorial: {
+        url: 'https://www.dartslive.com/jp/beginner/level/',
+        title: 'あなたはダーツがどれくらいうまい？',
+        by: 'DARTSLIVE',
+        lang: 'ja'
+      }
     },
     {
       id: 'nerves',
