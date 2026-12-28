@@ -75,7 +75,7 @@ The room keeps moving when nobody scrolls, but never more than two acts at once 
 - The acrylic stands start with a small texture. The large one follows a moment after someone has entered the room.
 - Pages scroll natively. No script may ease, slow or capture scrolling. Project pictures load when the monitor is near.
 - The soft reflected light is baked for day and night in `src/assets/room/light-*.bin`. After changing large surfaces, windows or lamps, start the dev server and run `apps/astro/scripts/room-light/bake.sh`. Without the files the room still works, but it computes the light on every visit.
-- Phones on slow connections, with little memory or with data saving on, do not load the room until asked. They get the sections below the first screen as an ordinary page. Other pages start the live room by themselves only on desktop.
+- Phones on slow connections, with little memory or with data saving on, do not load the room until asked. They get the sections below the first screen as an ordinary page. On other connections the room can also start on a phone when a page has a room corner. See [checking room entry](../../architecture.md#checking-room-entry).
 - Room files live in `src/assets/room/` so that their addresses change with their content and Cloudflare keeps them for good. Models end in `.bin`, because Cloudflare does not keep `.glb` files. Keep what the first visit loads under 3 MB (`dog.bin` and the large acrylic texture load later): colour pictures are AVIF, models use meshopt.
 
 ## When something fails

@@ -9,7 +9,7 @@ How ham-san.net is put together, for anyone changing more than one file. Domain 
 | Website | `apps/astro` | **Live.** Astro 7 SSR with React islands and Panda CSS. |
 | CMS | `apps/api` | **Live.** Strapi 5. Serves projects, the about profile and tags over GraphQL. |
 | Shared code | `libs/graphql`, `libs/i18n`, `libs/outline`, `libs/utils` | Source shared through path aliases, used by `apps/astro`. Not packages; what they import is listed in the root `package.json`. |
-| 3D room sources | `assets/room/`, `tools/room-harness/` | Blender scene, generator scripts and the verification harness for `/room`. |
+| Live room | `apps/astro/src/components/home/studio/`, `apps/astro/src/assets/room/`, `tools/room-harness/browser/` | Scene, assets and browser checks. The earlier Blender scene lives under `assets/room/`. |
 | Planning | `conductor/`, `docs/`, `specs/`, `stitch_exports/` | Specs, handoffs, design references. Not part of the build. |
 
 The workspace is plain Bun: two apps, one lockfile, no task runner. Bun installs packages and runs the tests; Node runs both apps in production. Versions are pinned in `.mise.toml`, `packageManager` in `package.json` and the `Dockerfile`; raise all three together. Each app keeps its own React (Strapi's admin needs 18, the site uses 19), so do not force one version at the root.
@@ -19,13 +19,11 @@ The SvelteKit site that came before this one is on the `svelte-final` branch, to
 ## Request path (apps/astro)
 
 1. **Middleware** (`src/middleware/index.ts`, `redirect.ts`) prefixes the locale (`en`, `ja`, `th`) onto unprefixed paths. It leaves root assets alone (favicons, `og-default.png`, `robots.txt`, `/images/*`). Anything that looks like a locale code but isn't one becomes a 404.
-2. **The page** (`src/pages/[locale]/…`) validates the locale, reads its data, and sets `CDN-Cache-Control` per branch (ADR 0006).
-3. **Data reads** go through `withLastGood` / `withLastGoodState` (`src/utils/cms-cache.ts`): an in-process map of up to 256 keys that serves the last good value when an upstream throws.
-4. **Finished pages** share an 8 MiB cache in `src/middleware/page-memory.ts`. Fresh responses follow `CDN-Cache-Control` for up to five minutes. During a refresh a stale copy may be served with `no-store` for up to ten more minutes, subject to its explicit expiry. Errors and `no-store` responses never enter the cache. Queries bypass it except for Photography. `src/middleware/tally.ts` reports response counts every ten minutes.
-5. **Layout:**
-   - `MainLayout` for the site shell (bar, rail, footer);
-   - `BaseLayout` for the full-bleed room.
-6. **Islands** hydrate only where needed: the drawer `Sidebar`, `Carousel`, hobby modules, and the room runtime.
+2. **Finished pages** share an 8 MiB cache in `src/middleware/page-memory.ts` in production. Fresh responses follow `CDN-Cache-Control` for up to five minutes. A stale page can be served with `no-store` for up to ten more minutes, subject to its explicit expiry. A GET can start a refresh in the background. Errors and `no-store` responses never enter the cache. Cookies, authorization and queries bypass it, with a [special path for photo filters](#the-photos-data-flow).
+3. **Rendering** shares a pending page across eligible requests. `src/middleware/render-queue.ts` limits concurrent renders to three, with separate queues for feeds and Outline attachments. Development skips page memory and these queues. Use a production build to check them. See [ADR 0006](adr/0006-server-rendered-pages-with-cdn-and-last-good-cache.md).
+4. **The page** (`src/pages/[locale]/…`) validates the locale, reads its data and sets `CDN-Cache-Control` according to the result. Readers use source-specific caches or `withLastGood` / `withLastGoodState` in `src/utils/cms-cache.ts`.
+5. **Layout.** `MainLayout` wraps the page in `BaseLayout`, adds navigation, search and the footer, and includes one `RoomHome` unless the page is embedded with `?roomEmbed=1`.
+6. **Interactivity.** React islands hydrate where needed. The room starts separately and can survive navigation within a language.
 
 ## External systems
 
@@ -59,11 +57,17 @@ Project text, pictures and links live in Strapi. Bulk changes go through a tempo
 2. Save a copy of the published and draft entries, write the changes, and read every field back.
 3. Run the workflow with `revoke` and check that the old token answers 401.
 
-Pages keep serving cached text for up to five minutes, and the first request after that still gets the old copy. Check live pages on the second pass.
+After an edit, an anonymous GET can still return the previous page while it triggers a refresh. A HEAD request alone will not start that refresh. Check the actual edited fields on a subsequent GET after the refresh finishes. A 200 alone cannot tell you which version you saw.
 
 ## The room on the site
 
-The room is built in code from photos of the real one: `apps/astro/src/components/home/studio/`. `world.ts` holds the opening key and the scene, `fit-out.ts` builds the rest in two parts, `lens.ts` draws the picture and `play/` holds the games. Soft items, prints and the baked light are files in `src/assets/room/`. How it starts and how the camera moves: `docs/design/pages/home.md`.
+The room is built in code from photos of the real one in `apps/astro/src/components/home/studio/`. `world.ts` sets up the scene, `fit-out.ts` adds the furnishings in stages and `lens.ts` draws the picture. Soft items, prints and baked light live in `src/assets/room/`. The [home guide](design/pages/home.md) covers startup, camera movement and stills.
+
+### Checking room entry
+
+Enter from About and keep the same tab. The address stays on About. Wait for `[data-room-entered][data-room-tour-ready]`, a visible exit control and a canvas with a nonzero drawing buffer. Press Escape with no object selected and check that About returns with the same canvas. `data-room-live` identifies the home tour. Waiting for it on About, or waiting for `data-room-flying` to clear during entry, can time out in a working room.
+
+Check the monitor in the browser. A media request can return 200 while the browser still blocks the texture. `fetchPicture` uses CORS without credentials. A local production build and the public site send different origins. Compare the response's `Access-Control-Allow-Origin` with the requesting origin. Development and free-view previews use `/dev-media`, so a successful preview alone cannot verify production access.
 
 ## The older Blender pipeline
 
@@ -100,11 +104,13 @@ Requirements for the room live in `conductor/room-spec.md` and `conductor/room-m
   - moves the `latest` tag to what is live.
 - **CMS releases** go through `tools/deploy/check-cms.sh` first. It saves the database to `~/cms-backups` on the VM (the last ten are kept). When the Strapi version changes, it also restores that copy into a throwaway database, starts the new version on it, asks it for projects and tags, and compares row counts. The live CMS is only touched after that passes. To restore by hand: `pg_restore --clean --if-exists -d <database> <file>`.
 - Before publishing, compare both ways: `git log origin/main..HEAD` and `git log HEAD..origin/main`. Content work is sometimes published from another branch, so `main` can hold commits a long-lived branch lacks. Merge them first; never force the push.
+- Record the last successful image for each service separately. A release can change only one, so the previous commit on `main` may identify neither running image. Before a rollback, verify the inverse patch against the intended tree in an isolated Git index. Preserve later changes and editorial data. Reverting site code does not require restoring the CMS database.
 - After publishing, run `node tools/smoke.mjs https://ham-san.net`: every page type, feed and redirect in three languages. `tools/room-harness/browser/run.sh` covers the first load, late frames and the room.
 - Before a release that changes how pages are made, run `node tools/flood.mjs http://127.0.0.1:4392` against a local copy. It should give thousands of answers a second; rendering every request gives about sixty.
 - Watch the site for an hour after a release. It shares one processor and 2 GB with about twenty other services, so a page that is cheap on a workstation can still fill its queue there. When that happens nginx runs out of connections and answers 500 for the CMS and the registry as well, which blocks the next release. Run the `restart-site.yml` workflow first, then release the fix. `server-log.yml` reads the state of the machine; it prints counts only, because the logs of a public repository are public.
 - The site image holds only Node, `dist` and `server.mjs`. The build bundles every dependency into `dist/server` (the `self-contained-server` plugin in `astro.config.mjs`), so a package that must stay outside the bundle, such as one with native code, would also have to be copied into the image.
 - Startup visits the section pages in all three languages and prioritizes the first three unique detail links on each page. It tries up to three additional English details per section and stops optional work in a section after two distinct slow or failed entries. Further details load on demand.
+- In the ten-minute reports, count `visitor`, `crawler` and `warmup` separately. The reports identify the section for a 503 and omit exact URLs. Reopen the section lists and candidate detail links one at a time in each language. Record which pages now work and leave the original failing URL unknown.
 
 ## Gotchas
 

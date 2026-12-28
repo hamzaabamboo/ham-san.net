@@ -12,4 +12,4 @@ X's search index silently misses posts in "Latest" mode, so the deep sweep queri
 
 ## Update, 23 December 2026
 
-The index now lives in Strapi, and the daily refresh reads FxTwitter instead of twitterapi.io: it is free, needs no key and returns the account's media timeline completely, so only posts newer than the watermark are walked. twitterapi.io stays as the paid fallback for full sweeps. The page still never calls either one.
+The index now lives in Strapi. The [scheduled refresh](../design/pages/photos.md) reads FxTwitter every two weeks. It needs no provider key and walks only posts newer than the watermark. Full sweeps through twitterapi.io require separate approval. The page never calls either provider.

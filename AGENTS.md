@@ -22,7 +22,7 @@ When the user requests every word or every code file in supplied references, inv
 
 - Primary gate for the Stitch workstream: `cd apps/astro && bun run build`
 - Route verification must use `agent-browser`
-- Room motion evidence must preserve the existing task tab and record its actual motion state. Keep `AGENT_BROWSER_HEADED=true` on every call. The CLI recorder creates a new context and may drop media preferences and storage; use `tools/room-harness/capture-session.mjs` against the owned session's CDP URL when continuity matters, then inspect the resulting sequence.
+- Run one muted, headless 3D browser at a time. Preserve the task tab and record its actual motion state. The CLI recorder creates a new context and may drop media preferences and storage. Use `tools/room-harness/capture-session.mjs` against the owned session's CDP URL when continuity matters, then inspect the resulting sequence. Close the owned session after each group of checks.
 - Verify wheel scroll containment with `agent-browser mouse wheel` and compare `scrollY` before and after. Page-scroll commands do not establish wheel behavior. If native input stalls while page reads work, activate the existing task tab before retrying.
 - Compare implemented pages against `stitch_exports/4878703984446574546`
 - Validate one route at a time
@@ -34,9 +34,10 @@ When the user requests every word or every code file in supplied references, inv
 
 ## Operational Notes
 
-- The active workstream is Astro fidelity against Stitch project `4878703984446574546`
+- Follow the approved One place design in [the site guide](docs/design/README.md) and [ADR 0008](docs/adr/0008-the-home-page-is-a-tour-of-the-room.md). Show two or three pictures for approval before a new visual direction.
 - Treat the repository code as the product source of truth
-- Treat the Stitch export HTML and screenshots as design reference for composition, hierarchy, spacing, and tone
+- Use the earlier Stitch exports to check page contents. The site guide governs current colours, typography and layout.
+- Keep load tests local. A push to `main` publishes the site. Get approval for each release, then follow [the deployment checks](docs/architecture.md#deploy) for the full hour.
 - Preserve real repo behavior; do not replace working systems with fake visual replicas
 - Use relevant available skills when they materially improve planning, implementation, or validation
 - The normal loop should not depend on a separate planning run before doing useful work
@@ -86,6 +87,8 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 - Tangerine is the field on every page and sky blue the second colour; text on sky blue is ink. Roles and values are in `docs/design/README.md`. A new hue is a design-system change first, not a component-local literal.
 
 ## 3Dホームの設計方針
+
+The live room is built in [studio](apps/astro/src/components/home/studio/). Follow the [home guide](docs/design/pages/home.md) for camera views, motion, lighting and stills. The Blender and GLB instructions below apply to the older model only.
 
 - 再開時はconductor/CURRENT_TASK.mdを唯一のライブ索引とし、指定された次作業の原本だけを読む。完全な制作手順・失敗回避・検証境界はconductor/room-full-handoff-2026-09-07.md。旧停止資料の権限・モデルハッシュを現状と取り違えない。
 - 現行の制作元は`assets/room/room-v2.blend`、書出しは`assets/room/export_room_v2.py`。旧`room.blend`と9月のチェックポイントは履歴資料。編集前にネイティブMCPの現在パスを確認する。GLB書出しでは昼夜両方の背景を保持し、制作時の表示状態を復元する。
