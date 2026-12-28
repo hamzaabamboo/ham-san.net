@@ -8,7 +8,8 @@ const trees: [id: string, title: RegExp][] = [
   ['juggling', /juggl|ジャグリング|จั๊กกลิ้ง|โยนรับ/],
   ['balisong', /balisong|バリソン|บาลิซอง/],
   ['cube', /rubik|cube|ルービック|รูบิก/],
-  ['darts', /dart|ダーツ|ดาร์ต|ปาเป้า/]
+  ['darts', /dart|ダーツ|ดาร์ต|ปาเป้า/],
+  ['typing', /typing|keyboard|steno|タイピング|พิมพ์/]
 ];
 
 export const skillTreesPath = '/hobbies/skills';
