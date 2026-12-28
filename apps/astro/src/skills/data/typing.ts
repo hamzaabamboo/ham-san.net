@@ -105,6 +105,46 @@ export const typing: Hobby = {
       title: 'Apple: Mac keyboard shortcuts',
       url: 'https://support.apple.com/en-us/102650'
     },
+    applejp: {
+      title: 'Apple: switch to a Japanese input source on Mac',
+      url: 'https://support.apple.com/guide/japanese-input-method/switch-the-input-source-jpimf6ffb247/mac'
+    },
+    applejpset: {
+      title: 'Apple: set up a Japanese input source on Mac',
+      url: 'https://support.apple.com/guide/japanese-input-method/set-up-the-input-source-jpim10267/mac'
+    },
+    applejptext: {
+      title: 'Apple: enter Japanese text on Mac',
+      url: 'https://support.apple.com/guide/japanese-input-method/enter-japanese-text-jpim10265/mac'
+    },
+    applekeys: {
+      title: 'Apple: keyboard shortcuts for Japanese conversions on Mac',
+      url: 'https://support.apple.com/guide/japanese-input-method/keyboard-shortcuts-jpim10263/mac'
+    },
+    applekana: {
+      title: 'Apple: Roman characters and corresponding kana on Mac',
+      url: 'https://support.apple.com/guide/japanese-input-method/roman-characters-and-corresponding-kana-jpim10277/mac'
+    },
+    applelang: {
+      title: 'Apple: write in another language on Mac',
+      url: 'https://support.apple.com/guide/mac-help/write-in-another-language-on-mac-mchlp1406/mac'
+    },
+    ipad: {
+      title: 'Apple: add or change keyboards on iPad',
+      url: 'https://support.apple.com/guide/ipad/add-or-change-keyboards-ipad1aa5a19a/ipados'
+    },
+    iphone: {
+      title: 'Apple: add or change keyboards on iPhone',
+      url: 'https://support.apple.com/guide/iphone/add-or-change-keyboards-iph73b71eb/ios'
+    },
+    ime: {
+      title: 'Microsoft: Japanese IME',
+      url: 'https://support.microsoft.com/en-us/windows/hardware/input-devices/microsoft-japanese-ime'
+    },
+    winkeys: {
+      title: 'Microsoft: keyboard shortcuts in Windows',
+      url: 'https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows'
+    },
     day2: {
       title: 'typingo day 2: ring and little fingers',
       url: 'https://www.youtube.com/watch?v=HSeOu8SjBVY'
@@ -426,7 +466,7 @@ export const typing: Hobby = {
         'Keep your eyes on what you are copying.'
       ],
       wrong: [
-        ['The keys move the cursor', 'Turn Num Lock on.'],
+        ['The keys move the cursor', 'On a Windows keyboard, turn Num Lock on.'],
         ['Digits swap places', 'Slow down on long numbers and read them in small groups.']
       ],
       needs: { 'home-row': 'own' },
@@ -485,14 +525,14 @@ export const typing: Hobby = {
       name: 'Delete a word',
       track: 'technique',
       stage: 2,
-      what: 'Ctrl and Backspace, or Option and Delete on a Mac, removes a whole word.',
+      what: 'Option and Delete removes a whole word. On Windows it is Ctrl and Backspace.',
       steps: [
-        'When a word goes wrong, hold Ctrl. On a Mac, hold Option.',
-        'Tap Backspace once. On a Mac that key is Delete.',
+        'When a word goes wrong, hold Option. On Windows, hold Ctrl.',
+        'Tap Delete once. On Windows that key is Backspace.',
         'Type the word again.'
       ],
       wrong: [
-        ['You hammer Backspace letter by letter', 'One press with Ctrl or Option takes the word.']
+        ['You hammer Delete letter by letter', 'One press with Option or Ctrl takes the word.']
       ],
       needs: { accuracy: 'own' },
       levels: [],
@@ -867,13 +907,15 @@ export const typing: Hobby = {
       stage: 1,
       what: 'Type Japanese kana by spelling each sound with Latin letters.',
       steps: [
-        'Switch to Japanese input with the 半角/全角 key.',
+        'Mac: System Settings, Keyboard, Text Input, Edit. Add Japanese - Romaji.',
+        'Control-Space switches to it. Japanese keyboards have かな and 英数, Windows ones 半角/全角.',
         'Learn where the five vowels a i u e o are.',
         'Add a consonant in front: ka, sa, ta and so on.'
       ],
       wrong: [['All fifty sounds at once', 'Vowels first, then one consonant row at a time.']],
-      needs: { 'home-row': 'own' },
+      needs: { 'home-row': 'own', 'switch-language': 'own' },
       levels: [],
+      read: ['applejpset', 'applejp', 'ime'],
       tutorial: ja(
         'o3pG2aNxlOI',
         'らすパソコンハウツー',
@@ -897,6 +939,7 @@ export const typing: Hobby = {
       wrong: [['ttu typed for every っ', 'Double the consonant that follows.']],
       needs: { romaji: 'own' },
       levels: [],
+      read: ['applekana'],
       tutorial: ja(
         'hP8whX7lSRw',
         'たかしのしかた',
@@ -913,9 +956,10 @@ export const typing: Hobby = {
       stage: 2,
       what: 'Turn kana into the right kanji with as few conversions as possible.',
       steps: [
-        'With no sound-alike words, type the whole sentence, then convert.',
-        'Before a word with several kanji, convert what you have.',
-        'Shift and an arrow changes the range. An arrow alone moves on.'
+        'Mac: Live Conversion turns kana into kanji as you type. Its switch is in the Input menu.',
+        'Space shows other choices, Return confirms. Without Live Conversion, Space converts.',
+        'Shift with the left or right arrow changes how much is converted.',
+        'Before a word with several kanji, convert what you have.'
       ],
       wrong: [
         ['You convert after every phrase', 'Take longer pieces.'],
@@ -923,7 +967,7 @@ export const typing: Hobby = {
       ],
       needs: { romaji: 'own' },
       levels: [],
-      read: ['mynavi'],
+      read: ['applejptext', 'applekeys', 'mynavi'],
       tutorial: ja(
         'bYIZvWionDI',
         'けんぴのタイピング解説ch',
@@ -934,21 +978,26 @@ export const typing: Hobby = {
     },
     {
       id: 'function-keys',
-      name: 'F7 to F10',
-      ja: 'ファンクションキー',
+      name: 'Kana shortcuts',
+      ja: 'カタカナ変換',
       track: 'japanese',
       stage: 2,
       what: 'Turn what you typed straight into katakana or Latin letters.',
       steps: [
-        'F7 makes full width katakana, F8 half width.',
-        'F9 makes full width letters, F10 half width.',
-        'Press it before you confirm the word.'
+        'Before you confirm: Control-K for katakana, Control-J for hiragana. Or F7 and F6.',
+        'F10 turns it into plain letters. Control-L or F9 makes wide ones.',
+        'On a Mac an F key may need Fn held down with it.',
+        'Only on Windows: F8 makes half width katakana. On a Mac it gives plain letters.'
       ],
       wrong: [
-        ['Scrolling through candidates for a product name', 'F7 gets the katakana in one press.']
+        [
+          'Scrolling through candidates for a product name',
+          'Control-K gets the katakana at once. On Windows press F7.'
+        ]
       ],
       needs: { convert: 'own' },
       levels: [],
+      read: ['applekeys', 'ime'],
       tutorial: ja(
         'zTsnl_PlgRw',
         'ゼロからパソコン',
@@ -1086,13 +1135,13 @@ export const typing: Hobby = {
       what: 'Many sounds have two romaji spellings. Take the one your fingers like.',
       steps: [
         'Type ふ as hu or fu, whichever spreads the work.',
-        'Use c for ka, ku, ko when k would repeat a finger.',
-        'Type ん as xn before a な row sound.'
+        'Type ん as nn or xn, whichever avoids a repeated finger.',
+        'Windows also takes c for か, く and こ. Apple’s table lists only k.'
       ],
       wrong: [['The same spelling everywhere', 'Choose by what comes before and after.']],
       needs: { optimise: 'own' },
       levels: [],
-      read: ['welame'],
+      read: ['welame', 'applekana'],
       tutorial: {
         url: 'https://news.mynavi.jp/article/20180809-672162/',
         title: '5分で理解するタッチタイピングのスゴ技 - 3つの超絶テクニック',
@@ -1146,22 +1195,50 @@ export const typing: Hobby = {
     },
 
     {
+      id: 'switch-language',
+      name: 'Switch language',
+      track: 'layouts',
+      stage: 1,
+      what: 'Go between English, Japanese and Thai without leaving the keyboard.',
+      steps: [
+        'Mac: Control-Space goes back to the last language, Control-Option-Space to the next.',
+        'Hold Control and keep tapping Space to pick from the list.',
+        'iPad with a keyboard: hold Control, press Space. On the screen: hold the globe key.',
+        'Windows: Windows key and Space.'
+      ],
+      wrong: [
+        [
+          'You cycle through three languages every time',
+          'Let Caps Lock switch to English and back: Keyboard settings, Text Input, Edit.'
+        ]
+      ],
+      needs: { 'home-row': 'own' },
+      levels: [],
+      read: ['applejp', 'ipad', 'iphone', 'winkeys'],
+      tutorial: {
+        url: 'https://support.apple.com/guide/mac-help/write-in-another-language-on-mac-mchlp1406/mac',
+        title: 'Write in another language on Mac',
+        by: 'Apple'
+      }
+    },
+    {
       id: 'thai',
       name: 'Thai Kedmanee',
       track: 'layouts',
       stage: 2,
       what: 'The home row of the standard Thai layout: ฟ ห ก ด and ่ า ส ว.',
       steps: [
-        'Left little to index on ฟ ห ก ด.',
-        'Right index to little on ่ า ส ว.',
+        'Mac: add the layout called Thai, not Thai – Pattachote or Thai – QWERTY.',
+        'Left little to index on ฟ ห ก ด. Right index to little on ่ า ส ว.',
+        'Lost? Input menu, Show Keyboard Viewer draws the layout on the screen.',
         'Tap space with either thumb.'
       ],
       wrong: [
         ['Every letter comes out one column off', 'The bumps are under ด and ่. Start from them.']
       ],
-      needs: { 'finger-map': 'thaimap' },
+      needs: { 'finger-map': 'thaimap', 'switch-language': 'own' },
       levels: [],
-      read: ['thaimap'],
+      read: ['thaimap', 'applelang'],
       tutorial: yt(
         '_sUip5pXmoQ',
         'สาธิต จันทร์อู่',
