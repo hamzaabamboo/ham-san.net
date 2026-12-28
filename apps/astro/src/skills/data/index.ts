@@ -1,5 +1,6 @@
 import { balisong } from './balisong';
 import { cube } from './cube';
+import { darts } from './darts';
 import { jumpRope } from './jump-rope';
 import { juggling } from './juggling';
 import { kendama } from './kendama';
@@ -16,6 +17,7 @@ export const hobbies: Hobby[] = [
   jumpRope,
   juggling,
   balisong,
-  cube
+  cube,
+  darts
 ];
 export const hobbyById = (id: string) => hobbies.find((hobby) => hobby.id === id);
