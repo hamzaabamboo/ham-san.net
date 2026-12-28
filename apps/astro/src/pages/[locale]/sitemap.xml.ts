@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { escapeXml } from 'utils/xml';
 import { readProjectSlugs } from '~/graphql';
+import { hobbies } from '~/skills/data';
 
 export const prerender = false;
 
@@ -16,7 +17,9 @@ const STATIC_ROUTES = [
   '/contact',
   '/tags',
   '/events',
-  '/hobbies/photography'
+  '/hobbies/photography',
+  '/hobbies/skills',
+  ...hobbies.map(({ id }) => `/hobbies/skills/${id}`)
 ];
 
 export const GET: APIRoute = async () => {

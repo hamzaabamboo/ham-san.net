@@ -53,7 +53,7 @@ When the user requests every word or every code file in supplied references, inv
 
 ### Content ownership
 
-- Strapi owns projects, experience, profile, tags, screenshots, graphics, and photo catalog metadata. Outline owns notes and hobbies. Do not add editorial content or per-project copy overrides to application code.
+- Strapi owns projects, experience, profile, tags, screenshots, graphics, and photo catalog metadata. Outline owns notes and hobbies. Do not add editorial content or per-project copy overrides to application code. Skill trees are the one exception, see `docs/adr/0009-skill-trees-live-in-the-code.md`.
 - Photo images remain on X; store their original URLs and metadata in Strapi. Runtime pages must never call the paid post provider or fall back to a Git catalog.
 - The whole homepage should be an immersive Three.js experience, not an isolated graphic or a Kameko photo as its hero. Keep catalog photos in their own section.
 - Migrate with an idempotent import and complete field readback before advancing the catalog watermark. Retain the existing migration seed until production readback succeeds, then remove the tracked seed while preserving an ignored recovery copy.

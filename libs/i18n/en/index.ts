@@ -8,6 +8,7 @@ import nameCard from './name-card.json';
 import note from './note.json';
 import photos from './photos.json';
 import project from './project.json';
+import skills from './skills.json';
 
 export default {
   'about-me': aboutMe,
@@ -19,5 +20,6 @@ export default {
   note,
   photos,
   project,
-  hobbies
+  hobbies,
+  skills
 };

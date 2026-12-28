@@ -1,0 +1,56 @@
+---
+import Footer from '~/components/layout/Footer.astro';
+import { useTranslations, validateLocale } from '~/i18n/utils';
+import SkillLayout from '~/layouts/SkillLayout.astro';
+import { hobbies } from '~/skills/data';
+import { Toy } from '~/skills/toys';
+import { paintOf } from '~/skills/tree/palette';
+
+export const prerender = false;
+
+const { locale } = Astro.params;
+if (!validateLocale(locale)) return Astro.redirect('/404');
+Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
+
+const t = useTranslations(locale);
+const nameOf = ({ name, ja }: (typeof hobbies)[number]) => (locale === 'ja' && ja ? ja : name);
+---
+
+<SkillLayout
+  title={`${t('skills.title')} | ${t('common.name')}`}
+  description={String(t('skills.lede'))}
+>
+  <div class="page">
+    <header class="skills-head">
+      <a class="back-link" href={`/${locale}/hobbies`}>{t('hobbies.back-to-hobbies')}</a>
+      <h1>{t('skills.title')}</h1>
+      <p>{t('skills.lede')} {t('skills.english')}</p>
+    </header>
+    <ul class="skills-list" role="list" data-count={t('skills.count')}>
+      {
+        hobbies.map((hobby) => (
+          <li>
+            <a
+              href={`/${locale}/hobbies/skills/${hobby.id}`}
+              data-hobby={hobby.id}
+              data-all={hobby.skills.length}
+            >
+              <svg viewBox="-36 -36 72 72" aria-hidden="true">
+                <Toy hobby={hobby.id} level={2} lit color={paintOf(0)} track={0} />
+              </svg>
+              <strong>{nameOf(hobby)}</strong>
+              <small>
+                {String(t('skills.skills')).replace('{all}', String(hobby.skills.length))}
+              </small>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <Footer slot="after" />
+</SkillLayout>
+
+<script>
+  import '~/scripts/skill-counts';
+</script>

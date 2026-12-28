@@ -20,6 +20,7 @@ import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outlin
 import { getPhotoCatalog } from '~/utils/photo-catalog';
 import { photoCount } from '~/utils/photo-count';
 import { photosPath } from '~/utils/site-links';
+import { skillTreesPath } from '~/utils/skill-tree';
 import { tileSpans } from '~/utils/tile-rows';
 import '~/styles/hobbies.css';
 
@@ -188,6 +189,12 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
       </div>
     ) : (
       <div class="page hobbies">
+        <p class="hobby-trees">
+          <a class="action" href={`/${locale}${skillTreesPath}`}>
+            {t('skills.title')}
+          </a>
+          <span>{t('skills.lede')}</span>
+        </p>
         <div class="hobby-tiles">
           <a class="hobby-tile" href={`/${locale}${photosPath}`} data-span={photoSpan}>
             <HobbyPicture id="photography" object="camera" banner={camera?.banner} eager />

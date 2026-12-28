@@ -13,6 +13,7 @@ export const conditions = {
     active: '&:not(:disabled):is(:active, [data-active])',
     dark: '.dark &',
     light: ':root &, .light &',
-    invalid: '&:is([aria-invalid])'
+    invalid: '&:is([aria-invalid])',
+    wide: '@media (min-width: 900px)'
   }
 };
