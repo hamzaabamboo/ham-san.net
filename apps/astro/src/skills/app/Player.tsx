@@ -23,6 +23,7 @@ const speed = css({
 /** The tutorial in YouTube's own player. Nothing loads before the tap; then it takes the place of the drawing and repeats the moment of the trick. */
 export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: ReactNode }) => {
   const frame = useRef<HTMLIFrameElement>(null);
+  const half = useRef<HTMLButtonElement>(null);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
   const video = videoOf(tutorial)!;
@@ -61,6 +62,10 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
   useEffect(() => {
     if (playing) command('setPlaybackRate', slow ? 0.5 : 1);
   }, [slow, playing]);
+
+  useEffect(() => {
+    if (playing) half.current!.focus({ preventScroll: true });
+  }, [playing]);
 
   if (!playing) {
     return (
@@ -127,10 +132,15 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
         title={tutorial.title}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         referrerPolicy="strict-origin-when-cross-origin"
-        className={css({ display: 'block', aspectRatio: '16 / 9', width: '100%', bg: '#000' })}
+        className={css({
+          display: 'block',
+          aspectRatio: '16 / 9',
+          width: '100%',
+          bg: 'var(--toy-black)'
+        })}
       />
       <div className={css({ display: 'flex', gap: '8px', mt: '8px' })}>
-        <button className={speed} aria-pressed={slow} onClick={() => setSlow(!slow)}>
+        <button ref={half} className={speed} aria-pressed={slow} onClick={() => setSlow(!slow)}>
           {t('skills.half-speed')}
         </button>
         {!tutorial.only && (

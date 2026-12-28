@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { css } from 'styled-system/css';
-import { place } from '../app/place';
+import { place, t } from '../app/place';
 
-/** Siteswap in, ball paths out. 'in': thrown inside, caught outside. 'out': the reverse. 'half': right hand over the top. 'tennis': one ball over the top. 'lanes': straight up and down. */
+/** Siteswap in, ball paths out. A third value sets the beats every ball flies, when a hand waits longer than the pattern needs. 'in': thrown inside, caught outside. 'out': the reverse. 'half': right hand over the top. 'tennis': one ball over the top. 'lanes': straight up and down. */
 type Path = 'in' | 'out' | 'half' | 'tennis' | 'lanes';
-export const patterns: Record<string, [siteswap: string, path?: Path]> = {
+export const patterns: Record<string, [siteswap: string, path?: Path, air?: number]> = {
   'one-ball': ['300'],
   exchange: ['330'],
-  flash: ['55500'],
+  flash: ['7770000', 'in', 1.7],
   cascade: ['3'],
   'two-in-one': ['40'],
   tennis: ['3', 'tennis'],
@@ -63,10 +63,11 @@ const throwsOf = (siteswap: string) => {
 const hold = (n: number) => (n === 1 ? 0.5 : Math.min(1.3, n * 0.5));
 const side = (hand: number) => (hand ? 1 : -1);
 
-const placeOf = (siteswap: string, path: Path) => {
+const placeOf = (siteswap: string, path: Path, fixed?: number) => {
+  const airOf = (n: number) => fixed ?? n - hold(n);
   const at = throwsOf(siteswap);
   const highest = Math.max(...[...siteswap.matchAll(/\d/g)].map((match) => Number(match[0])));
-  const lift = TOP / ((highest - hold(highest)) ** 2 / 4);
+  const lift = TOP / (airOf(highest) ** 2 / 4);
   const outer = HAND + WIDE;
   const inner = HAND - WIDE;
   /** Where a throw leaves, where it lands, and how high it goes compared with an even one. */
@@ -93,7 +94,7 @@ const placeOf = (siteswap: string, path: Path) => {
             ? 1
             : 0.7
           : 1;
-    const air = n - hold(n);
+    const air = airOf(n);
     const t = now - beat;
     if (n === 2 && !cross)
       return {
@@ -104,16 +105,16 @@ const placeOf = (siteswap: string, path: Path) => {
       };
     if (t <= air)
       return { x: from + (land - from) * (t / air), y: FLOOR - lift * scale * t * (air - t), land };
-    return { x: land, y: FLOOR, land, rest: (t - air) / hold(n), to, arrives: beat + n };
+    return { x: land, y: FLOOR, land, rest: (t - air) / (n - air), to, arrives: beat + n };
   };
 };
 
 type Spot = { x: number; y: number };
 
 /** Follows every ball. Time only runs forward. */
-export const juggle = (siteswap: string, path: Path) => {
+export const juggle = (siteswap: string, path: Path, air?: number) => {
   const at = throwsOf(siteswap);
-  const place = placeOf(siteswap, path);
+  const place = placeOf(siteswap, path, air);
   const owner = new Map<string, number>();
   let known = 0;
   let made = 0;
@@ -157,8 +158,8 @@ const SETTLED = 24;
 const FINE = 24;
 
 /** The whole way of one ball until it repeats, and the places where hands hold a ball. */
-const traceBall = (siteswap: string, path: Path, followed: number) => {
-  const move = juggle(siteswap, path);
+const traceBall = (siteswap: string, path: Path, followed: number, air?: number) => {
+  const move = juggle(siteswap, path, air);
   const beats = [...siteswap.matchAll(/\d/g)].length * 2;
   const way: Spot[] = [];
   const held: [number, number][] = [];
@@ -196,23 +197,26 @@ const traceBall = (siteswap: string, path: Path, followed: number) => {
 };
 
 /** The ball that shows the most of the pattern. */
-const traceOf = (siteswap: string, path: Path, count: number) =>
-  Array.from({ length: count }, (_, ball) => traceBall(siteswap, path, ball)).reduce(
+const traceOf = (siteswap: string, path: Path, count: number, air?: number) =>
+  Array.from({ length: count }, (_, ball) => traceBall(siteswap, path, ball, air)).reduce(
     (best, trace) => (trace.throws > best.throws ? trace : best)
   );
 
 export const JugglingFigure = ({ id }: { id: string }) => {
-  const [siteswap, path = 'in'] = patterns[id];
+  const [siteswap, path = 'in', air] = patterns[id];
   const balls = useRef<(SVGGElement | null)[]>([]);
   const paused = useRef(false);
   const count = useMemo(() => {
     const digits = [...siteswap.matchAll(/\d/g)].map((match) => Number(match[0]));
     return digits.reduce((sum, digit) => sum + digit, 0) / digits.length;
   }, [siteswap]);
-  const { line, marks } = useMemo(() => traceOf(siteswap, path, count), [siteswap, path, count]);
+  const { line, marks } = useMemo(
+    () => traceOf(siteswap, path, count, air),
+    [siteswap, path, count, air]
+  );
 
   useEffect(() => {
-    const move = juggle(siteswap, path);
+    const move = juggle(siteswap, path, air);
     const draw = (now: number) => {
       for (const { ball, spot } of move(now))
         balls.current[ball]?.setAttribute('transform', `translate(${spot.x} ${spot.y})`);
@@ -230,12 +234,12 @@ export const JugglingFigure = ({ id }: { id: string }) => {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [siteswap, path]);
+  }, [siteswap, path, air]);
 
   return (
     <button
       type="button"
-      aria-label={`The paths of ${count} balls. Press to stop or go on.`}
+      aria-label={t('skills.balls', { count })}
       onClick={() => {
         paused.current = !paused.current;
       }}

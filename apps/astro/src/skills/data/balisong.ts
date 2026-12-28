@@ -500,22 +500,22 @@ export const balisong: Hobby = {
       name: 'Reverse helix',
       track: 'roll',
       stage: 5,
-      what: 'The helix run backwards, from the bite handle.',
+      what: 'A reverse thumb roll that runs straight into an index roll under your hand.',
       steps: [
-        'From the bite handle swing the safe handle over your thumb for one full turn and catch.',
-        'On the next spin put your index in instead of your thumb and let it carry round.',
-        'Add your thumb to the safe handle, let it drop, and move the thumb in between the handles.',
-        'Finish with a zen rollover under your hand.'
+        'From the safe handle do one full reverse thumb roll.',
+        'Stop the safe handle with your little finger and the edge of your palm.',
+        'Turn your wrist over, make a ring with thumb and index, and roll once round the index.',
+        'Stop the safe handle inside with your middle finger, then twist it over and close.'
       ],
       wrong: [
         [
-          'It dies going to the index',
-          'Carry the momentum straight from the thumb turn into the index.'
+          'The two rolls fall apart',
+          'Practise the index roll alone with your wrist turned over, then add the start.'
         ]
       ],
-      needs: { helix: 'own', zen: 'own' },
+      needs: { helix: 'tutorial', whip: 'tutorial', 'reverse-thumb': 'own' },
       levels: [['flipsA', '#26']],
-      tutorial: reverses
+      tutorial: { ...reverses, show: [205, 214] }
     },
 
     {
@@ -599,22 +599,22 @@ export const balisong: Hobby = {
       name: 'Reverse 8 ball',
       track: 'chap',
       stage: 5,
-      what: 'Behind the 8 ball run from the end to the start.',
+      what: 'Behind the 8 ball the other way round: a reverse turn on the thumb, then one on the index.',
       steps: [
-        'From the safe handle swing it open, spine over your thumb, and turn it backwards once.',
-        'Turn your thumb down, make an OK sign and pass it to your index.',
-        'Let it go round under your index and stop it with your middle finger.',
-        'Leave through a full twirl.'
+        'From the safe handle flick out, turn your hand over and do one reverse turn on the thumb.',
+        'Stop it with your hand, then make a ring with thumb and index.',
+        'Do a single chaplin on the index finger, with your hand still turned over.',
+        'Catch the safe handle and bring the bite handle up.'
       ],
       wrong: [
         ['It falls between thumb and index', 'Close the ring before the trainer crosses over.']
       ],
-      needs: { bt8b: 'wired' },
+      needs: { bt8b: 'tutorial', whip: 'tutorial' },
       levels: [
         ['wired', 'Level 17'],
         ['flipsA', '#17']
       ],
-      tutorial: reverses,
+      tutorial: { ...reverses, show: [113, 122] },
       read: ['wired']
     },
 
@@ -982,14 +982,20 @@ export const balisong: Hobby = {
       name: 'Double scissor',
       track: 'air',
       stage: 6,
-      what: 'A scissor, then one more flick and turn into the same catch.',
+      what: 'A scissor, then a flick into one more turn and the same catch.',
       steps: [
-        'Catch a single scissor.',
-        'Flick it off again and roll your wrist up, for one more turn.',
-        'Catch it in exactly the same place, then twirl or open out.'
+        'Throw a scissor straight, at a speed you are comfortable with.',
+        'Catch it near the pivot and fling it up again at about the same speed.',
+        'Catch it in exactly the same place and end there. Add the full twirl later.'
       ],
-      wrong: [['It wanders away', 'Keep it in one spot, and drill the second flick on its own.']],
-      needs: { scissor: 'own' },
+      wrong: [
+        [
+          'It twists or flies out of control',
+          'You flung it too fast. Match the speed of the first throw.'
+        ],
+        ['It does not make the full turn', 'Too slow. Give it a little more.']
+      ],
+      needs: { scissor: 'tutorial' },
       levels: [
         ['squid', 'Advanced'],
         ['flipsA', '#28']
@@ -997,7 +1003,8 @@ export const balisong: Hobby = {
       tutorial: squid(
         'aDncdZHP2OQ',
         'How to Double Scissor | Advanced Balisong / Butterfly Knife Tutorial',
-        247
+        247,
+        [7, 13]
       )
     },
     {

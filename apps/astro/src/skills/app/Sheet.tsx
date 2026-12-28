@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cva, cx } from 'styled-system/css';
-import type { Hobby, Skill } from '../data/types';
+import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
 import { place, t } from './place';
 import { Player, videoOf } from './Player';
@@ -41,7 +41,8 @@ const title = css({
   fontFamily: 'var(--display)',
   fontSize: '26px',
   fontWeight: 800,
-  lineHeight: '1.15'
+  lineHeight: '1.15',
+  '&&': { outline: 'none' }
 });
 const heading = css({ mt: '18px', mb: '6px', fontSize: '15px', fontWeight: 800 });
 const button = cva({
@@ -73,8 +74,18 @@ const jump = css({
 });
 const small = css({ color: 'var(--dim)', fontSize: '14px' });
 
+const SourceName = ({ title: name, url, bare }: Source) =>
+  bare ? (
+    <>{name}</>
+  ) : (
+    <a href={url} target="_blank" rel="noreferrer" className={css({ textDecoration: 'underline' })}>
+      {name}
+    </a>
+  );
+
 export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; marks: Marks }) => {
   const body = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLHeadingElement>(null);
   const drag = useRef<number | null>(null);
   const root = useRef<HTMLElement>(null);
   const [asked, setAsked] = useState<string>();
@@ -93,6 +104,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
 
   useEffect(() => {
     body.current!.scrollTop = 0;
+    head.current!.focus({ preventScroll: true });
   }, [skill.id]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -137,7 +149,9 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
         }}
       >
         <div className={css({ flex: '1', minWidth: 0 })}>
-          <h2 className={title}>{skill.name}</h2>
+          <h2 ref={head} tabIndex={-1} lang="en" className={title}>
+            {skill.name}
+          </h2>
           {skill.ja && (
             <p lang="ja" className={small}>
               {skill.ja}
@@ -331,22 +345,17 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           >
             {t('skills.levels')}
           </summary>
+          <p>
+            {t('skills.level-basis', {
+              level: hobby.stages[skill.stage].name,
+              basis: hobby.stages[skill.stage].basis
+            })}
+          </p>
+          {!skill.levels.length && <p>{t('skills.level-own')}</p>}
           {skill.goal && <p>{t('skills.pass-mark', { mark: skill.goal[0] })}</p>}
           {skill.levels.map(([source, place]) => (
             <p key={source}>
-              {hobby.sources[source].bare ? (
-                hobby.sources[source].title
-              ) : (
-                <a
-                  href={hobby.sources[source].url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={css({ textDecoration: 'underline' })}
-                >
-                  {hobby.sources[source].title}
-                </a>
-              )}
-              : {place}
+              <SourceName {...hobby.sources[source]} />: {place}
             </p>
           ))}
           {Object.entries(skill.needs).map(([need, origin]) => (
@@ -362,6 +371,17 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
               })}
             </p>
           ))}
+          {!!skill.read?.length && (
+            <p>
+              {t('skills.also-read')}:{' '}
+              {skill.read.map((source, index) => (
+                <span key={source}>
+                  {index > 0 && ', '}
+                  <SourceName {...hobby.sources[source]} />
+                </span>
+              ))}
+            </p>
+          )}
         </details>
       </div>
       <footer

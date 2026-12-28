@@ -34,5 +34,13 @@
   "catch": "キャッチ",
   "start-catch": "始めとキャッチ",
   "english": "技の説明は今のところ英語です。",
-  "entry": "スキルツリーを見る"
+  "entry": "スキルツリーを見る",
+  "level-own": "レベル：このサイトの判断",
+  "level-basis": "{level}：{basis}",
+  "also-read": "ほかの参考資料",
+  "balls": "ボール{count}個の軌道。押すと止まり、もう一度押すと動きます。",
+  "fingers": "Tは親指、1から4は人差し指から小指。スロットは指と指のあいだです。",
+  "pen-route": "スロット{start}から始めて、{caught}で受けます",
+  "board": "盤面。自分：{mine}。相手：{theirs}。",
+  "board-move": "指し手：{move}。"
 }

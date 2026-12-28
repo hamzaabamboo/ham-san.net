@@ -8,6 +8,8 @@ type Options = {
   column: number;
   /** Room kept free below, as a share of the frame. */
   below: number;
+  /** Pixels of the frame covered on the right. */
+  beside: number;
   /** The whole view has real pixel sizes: it only scrolls. */
   whole: boolean;
   /** A pinch or a zoom past the end changes the view. `at` is the point of the map under the fingers. */
@@ -42,10 +44,10 @@ export const usePanZoom = (
 
   const fit = useCallback(
     (next: View): View => {
-      const { width, height, below } = settings.current;
-      const { clientWidth, clientHeight } = frame.current!;
+      const { width, height, below, beside } = settings.current;
+      const { clientHeight } = frame.current!;
       const k = settings.current.whole ? 1 : clamp(next.k, lowest(), 1.7);
-      const slackX = clientWidth - width * k;
+      const slackX = frame.current!.clientWidth - beside - width * k;
       return {
         k,
         x: slackX > 0 ? slackX / 2 : clamp(next.x, slackX, 0),
@@ -103,7 +105,14 @@ export const usePanZoom = (
     (x: number, y: number, at = 0.4, instant = false) => {
       const { clientWidth, clientHeight } = frame.current!;
       const k = Math.max(view.current.k, closeUp());
-      flyTo({ k, x: snap(clientWidth / 2 - x * k, k), y: clientHeight * at - y * k }, instant);
+      flyTo(
+        {
+          k,
+          x: snap((clientWidth - settings.current.beside) / 2 - x * k, k),
+          y: clientHeight * at - y * k
+        },
+        instant
+      );
     },
     [closeUp, flyTo, frame, snap]
   );
@@ -116,6 +125,11 @@ export const usePanZoom = (
     },
     [closeUp, flyTo, frame, snap]
   );
+
+  const { beside } = options;
+  useEffect(() => {
+    if (!beside && view.current.k) flyTo(view.current);
+  }, [beside, flyTo]);
 
   useEffect(() => {
     const element = frame.current!;

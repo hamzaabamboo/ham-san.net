@@ -2,13 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { loadHobby } from '../data/load';
 import { standAt, type Words } from './place';
 
-type Props = { hobby: string; base: string; assets: string; words: Words };
+type Props = { hobby: string; lang: string; base: string; assets: string; words: Words };
 
 /** One tree on a page of its own, as ham-san.net shows it. The server draws nothing: the tree needs the size of the window. */
-export const SkillTree = ({ hobby: id, base, assets, words }: Props) => {
+export const SkillTree = ({ hobby: id, lang, base, assets, words }: Props) => {
   const [tree, setTree] = useState<ReactNode>();
   useEffect(() => {
-    standAt({ base, assets, words });
+    standAt({ lang, base, assets, words });
     const open = async () => {
       const [hobby, { Tree }, { account }] = await Promise.all([
         loadHobby(id),
@@ -18,6 +18,6 @@ export const SkillTree = ({ hobby: id, base, assets, words }: Props) => {
       if (!(await account?.open().catch(() => false))) setTree(<Tree hobby={hobby} />);
     };
     void open();
-  }, [id, base, assets, words]);
+  }, [id, lang, base, assets, words]);
   return tree;
 };

@@ -707,7 +707,7 @@ export const kendama: Hobby = {
       name: 'Stuntplane fasthand',
       ja: 'スタントプレーンファストハンド',
       track: 'plane',
-      stage: 4,
+      stage: 5,
       what: 'Drop the ball onto the rising ken and catch the ken instead.',
       steps: [
         'Hold the ball, hole down, finger over the hole.',
@@ -720,7 +720,7 @@ export const kendama: Hobby = {
       ],
       needs: { stuntplane: 'tutorial' },
       levels: [
-        ['kwc', 'Level 4'],
+        ['kwc', 'Level 5, after a 1-turn lighthouse'],
         ['batb', 'Advanced']
       ],
       tutorial: sweets('BT0mWQ3TioU', 'How to Stuntplane Fasthands', 131)

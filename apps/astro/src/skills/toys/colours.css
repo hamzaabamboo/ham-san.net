@@ -1,0 +1,47 @@
+/* Colours of the drawn toys and of the branches. The page itself uses the --atelier colours. */
+:root {
+  --branch-1: #e0342b;
+  --branch-2: #1f45c4;
+  --branch-3: #0b7a56;
+  --branch-4: #7a35d1;
+  --branch-5: #17130a;
+  --branch-6: #c21f6b;
+  --toy-black: #000;
+  --toy-board: #e2b569;
+  --toy-board-line: #7a5426;
+  --toy-brush: #231708;
+  --toy-cube: #101114;
+  --toy-hit: #ff4b3e;
+  --toy-ink: #1b1f29;
+  --toy-piece: #f6dcaa;
+  --toy-promoted: #c21f2b;
+  --toy-steel-1: #f4f5f8;
+  --toy-steel-10: #9aa1ad;
+  --toy-steel-11: #8f96a3;
+  --toy-steel-12: #7e8799;
+  --toy-steel-13: #6d7480;
+  --toy-steel-14: #5e6573;
+  --toy-steel-2: #f1f3f6;
+  --toy-steel-3: #dfe3ea;
+  --toy-steel-4: #c9ced8;
+  --toy-steel-5: #c3c9d4;
+  --toy-steel-6: #aeb6c6;
+  --toy-steel-7: #a9b0bd;
+  --toy-steel-8: #a9aeb9;
+  --toy-steel-9: #a4aab6;
+  --toy-suit: #d3202c;
+  --toy-white: #fff;
+  --toy-wood-1: #efe9dc;
+  --toy-wood-10: #8a6231;
+  --toy-wood-11: #7d5a3c;
+  --toy-wood-12: #3b2a14;
+  --toy-wood-2: #f2ead8;
+  --toy-wood-3: #f3d49b;
+  --toy-wood-4: #f0cf98;
+  --toy-wood-5: #a8a294;
+  --toy-wood-6: #a39c8c;
+  --toy-wood-7: #b99a72;
+  --toy-wood-8: #b39468;
+  --toy-wood-9: #8a6638;
+  --toy-yellow: #ffc928;
+}

@@ -3,6 +3,7 @@ import { useTranslations, validateLocale } from '~/i18n/utils';
 import { ui } from '~/i18n/ui';
 import SkillLayout from '~/layouts/SkillLayout.astro';
 import { SkillTree } from '~/skills/app/SkillTree';
+import { nameIn } from '~/skills/app/place';
 import { hobbyById } from '~/skills/data';
 
 export const prerender = false;
@@ -16,7 +17,7 @@ if (!hobby || (rest && !skill)) return Astro.redirect(`/${locale}/404`);
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 
 const t = useTranslations(locale);
-const name = [skill?.name, hobby.name].filter(Boolean).join(', ');
+const name = [skill?.name, nameIn(locale, hobby)].filter(Boolean).join(', ');
 ---
 
 <SkillLayout
@@ -26,13 +27,14 @@ const name = [skill?.name, hobby.name].filter(Boolean).join(', ');
   <SkillTree
     client:idle
     hobby={hobby.id}
+    lang={locale}
     base={`/${locale}/hobbies/skills`}
     assets="/images/skills/"
     words={ui[locale].skills}
   />
   <noscript>
     <div class="page skills-head">
-      <h1>{skill?.name ?? hobby.name}</h1>
+      <h1>{skill?.name ?? nameIn(locale, hobby)}</h1>
       <div lang="en">
         {skill && <p>{skill.what}</p>}
         {

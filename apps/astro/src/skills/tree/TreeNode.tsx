@@ -57,9 +57,18 @@ export const TreeNode = memo(
             <circle
               r="34"
               fill="none"
-              stroke="#fff"
+              stroke="var(--toy-white)"
               strokeWidth="4"
               style={{ animation: 'done .5s ease-out both' }}
+            />
+          )}
+          {needed && !open && (
+            <circle
+              r="42"
+              fill="none"
+              stroke="var(--on-field)"
+              strokeWidth="3"
+              strokeDasharray="7 6"
             />
           )}
           {open && (

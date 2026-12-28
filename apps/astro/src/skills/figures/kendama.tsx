@@ -53,29 +53,12 @@ const stops: Record<string, Rest[]> = {
 };
 export const hasStops = (id: string) => id in stops;
 
-const words: Record<Rest, string> = {
-  big: 'in the big cup',
-  small: 'in the small cup',
-  base: 'on the base cup',
-  spike: 'on the spike',
-  pan: 'above the cups against the spike',
-  plane: 'spike down in the ball',
-  bird: 'on the big cup rim against the spike',
-  gale: 'on the small cup rim against the spike',
-  lighthouse: 'ken standing on the ball',
-  lunar: 'big cup on the ball',
-  stilt: 'ken upside down on the ball',
-  handle: 'on the handle end',
-  under: 'under the big cup against the handle'
-};
-
 export const KendamaFigure = ({ id }: { id: string }) => {
   const list = stops[id];
   return (
     <div
       className={css({ display: 'flex', justifyContent: 'space-around', alignItems: 'center' })}
-      role="img"
-      aria-label={`Ball or ken ends: ${list.map((stop) => words[stop]).join(', then ')}`}
+      aria-hidden
     >
       {list.map((stop, index) => (
         <img

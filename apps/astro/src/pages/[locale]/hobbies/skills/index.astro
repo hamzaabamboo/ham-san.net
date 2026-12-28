@@ -2,6 +2,7 @@
 import Footer from '~/components/layout/Footer.astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import SkillLayout from '~/layouts/SkillLayout.astro';
+import { nameIn } from '~/skills/app/place';
 import { hobbies } from '~/skills/data';
 import { Toy } from '~/skills/toys';
 import { paintOf } from '~/skills/tree/palette';
@@ -13,7 +14,6 @@ if (!validateLocale(locale)) return Astro.redirect('/404');
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 
 const t = useTranslations(locale);
-const nameOf = ({ name, ja }: (typeof hobbies)[number]) => (locale === 'ja' && ja ? ja : name);
 ---
 
 <SkillLayout
@@ -38,7 +38,9 @@ const nameOf = ({ name, ja }: (typeof hobbies)[number]) => (locale === 'ja' && j
               <svg viewBox="-36 -36 72 72" aria-hidden="true">
                 <Toy hobby={hobby.id} level={2} lit color={paintOf(0)} track={0} />
               </svg>
-              <strong>{nameOf(hobby)}</strong>
+              <strong lang={nameIn(locale, hobby) === hobby.name ? 'en' : undefined}>
+                {nameIn(locale, hobby)}
+              </strong>
               <small>
                 {String(t('skills.skills')).replace('{all}', String(hobby.skills.length))}
               </small>

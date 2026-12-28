@@ -53,7 +53,7 @@ export const PenFigure = ({ id }: { id: string }) => {
         viewBox="0 0 236 66"
         className={css({ display: 'block', width: '100%', maxWidth: '360px' })}
         role="img"
-        aria-label="Fingers: T is the thumb, 1 to 4 are index to little finger. A slot is the gap between two."
+        aria-label={t('skills.fingers')}
       >
         <Tips />
         {['T1', '12', '23', '34'].map((slot) => (
@@ -69,7 +69,7 @@ export const PenFigure = ({ id }: { id: string }) => {
       viewBox="0 0 236 76"
       className={css({ display: 'block', width: '100%', maxWidth: '360px' })}
       role="img"
-      aria-label={`Starts in slot ${start}, caught in slot ${caught}`}
+      aria-label={t('skills.pen-route', { start, caught })}
     >
       <Tips />
       {start !== caught && (

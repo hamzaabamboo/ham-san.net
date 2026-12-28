@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject }
 import { flushSync } from 'react-dom';
 import { css, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
-import { mapOf, near, whole as wholeSizes, type Measure, type Node, type Sizes } from '../tree/map';
+import { mapOf, near, whole as wholeSizes, type Measure } from '../tree/map';
 import { paintOf } from '../tree/palette';
 import { faces, theme } from '../tree/theme';
 import { TreeNode } from '../tree/TreeNode';
 import { usePanZoom } from '../tree/usePanZoom';
-import { t } from './place';
+import { nameIn, place, t } from './place';
 import { isReady, nextSkills, useMarks, type Marks } from './progress';
 import { href, link } from './route';
 import { Sheet } from './Sheet';
@@ -124,30 +124,23 @@ const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
   };
 };
 
-/** From a needed skill to the open one, around their names: downwards, upwards, or level when they share a row. */
-const needLine = (from: Node, to: Node, { gap, leading }: Sizes) => {
-  const under = ({ y, r, label }: Node) =>
-    y + r + gap * 2 + (label ? label.lines.length * label.size * leading : 0);
-  const [start, end] = [under(from), to.y - to.r - 14];
-  if (end > start)
-    return `M${from.x} ${start}C${from.x} ${(start + end) / 2} ${to.x} ${(start + end) / 2} ${to.x} ${end}`;
-  if (from.y - from.r > under(to)) return `M${from.x} ${from.y - from.r - 8}L${to.x} ${under(to)}`;
-  const side = Math.sign(to.x - from.x);
-  return `M${from.x + side * (from.r + 14)} ${from.y}L${to.x - side * (to.r + 14)} ${to.y}`;
-};
+/** Width the sheet takes from the map on wide screens. */
+const SHEET = 420;
 
 export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const marks = useMarks(hobby.id);
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const maps = useMaps(hobby, root);
   const [showAll, setShowAll] = useState(false);
   const whole = showAll && !open;
   const map = whole ? maps.all : maps.close;
   const sizes = whole ? wholeSizes(map.width / map.columns.length) : near;
   const box = useRef<HTMLDivElement>(null);
+  const canvasBox = useRef<HTMLDivElement>(null);
   const skill = hobby.skills.find((entry) => entry.id === open);
   const wide = matchMedia('(min-width: 900px)').matches;
   const changing = useRef(false);
+  const [picked, setPicked] = useState<string>();
   const change = (to: boolean, at?: { x: number; y: number }) => {
     if (changing.current) return;
     const from = map;
@@ -161,7 +154,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     const update = () => {
       flushSync(() => {
         setShowAll(to);
-        setPicked(undefined);
+        setPicked(to ? undefined : closest?.skill.id);
       });
       const target = to
         ? undefined
@@ -170,6 +163,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           );
       if (target) start(target.x, maps.close.bands[target.skill.stage].from);
       else start(0, 0);
+      if (target && closest) focus(target.x, target.y, 0.4, true);
     };
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       changing.current = true;
@@ -186,16 +180,22 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     height: map.height,
     column: sizes.column,
     below: skill && !wide ? 0.74 : 0,
+    beside: skill && wide ? SHEET : 0,
     whole,
     onChange: change
   });
-  const [picked, setPicked] = useState<string>();
   const next = nextSkills(hobby, marks);
   const [skip, setSkip] = useState(0);
   const pick = next[skip % Math.max(1, next.length)];
   const shown = hobby.skills.find((entry) => entry.id === picked) ?? pick;
+  /** The whole view is a map of the close one: a tap anywhere goes there, so nobody has to hit a small toy. */
+  const zoomTo = ({ clientX, clientY }: MouseEvent) => {
+    const { left, top } = canvasBox.current!.getBoundingClientRect();
+    change(false, { x: clientX - left, y: clientY - top });
+  };
   const nodes = useMemo(() => new Map(map.nodes.map((node) => [node.skill.id, node])), [map]);
   const first = useRef(true);
+  const last = useRef<string>(undefined);
   const before = useRef<Marks>(marks);
   const fresh = hobby.skills.find(
     (entry) => marks[entry.id] === 'learned' && before.current[entry.id] !== 'learned'
@@ -216,6 +216,11 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     }
     first.current = false;
     if (skill) setShowAll(false);
+    if (!skill && last.current)
+      root
+        .current!.querySelector<HTMLElement>(`[data-skill="${last.current}"]`)
+        ?.focus({ preventScroll: true });
+    last.current = skill?.id;
   }, [skill?.id, nodes, focus, start]);
 
   const learned = hobby.skills.filter((entry) => marks[entry.id] === 'learned').length;
@@ -223,14 +228,22 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const linked = skill && new Set([skill.id, ...Object.keys(skill.needs)]);
 
   return (
-    <main
+    <div
       ref={root}
       className={cx(theme, page)}
       data-open={skill ? '' : undefined}
       data-whole={whole ? '' : undefined}
     >
-      <div ref={box} className={frame} data-frame>
-        <div className={canvas} style={{ width: map.width, height: map.height }}>
+      <div
+        ref={box}
+        className={frame}
+        data-frame
+        lang="en"
+        onClick={(event) => {
+          if (whole) zoomTo(event);
+        }}
+      >
+        <div ref={canvasBox} className={canvas} style={{ width: map.width, height: map.height }}>
           {map.bands.map(({ name, from, to }) => (
             <div key={name} className={band} style={{ top: from, height: to - from }} />
           ))}
@@ -258,23 +271,6 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
               />
             ))}
           </svg>
-          {skill && (
-            <svg
-              width={map.width}
-              height={map.height}
-              className={css({ inset: 0, position: 'absolute', overflow: 'visible' })}
-              fill="none"
-              stroke="var(--on-field)"
-              strokeWidth="4"
-              strokeLinecap="round"
-              data-extra
-              aria-hidden
-            >
-              {Object.keys(skill.needs).map((id) => (
-                <path key={id} d={needLine(nodes.get(id)!, nodes.get(skill.id)!, sizes)} />
-              ))}
-            </svg>
-          )}
           {map.nodes.map((node) => {
             const { id, name, track } = node.skill;
             const index = hobby.tracks.findIndex((entry) => entry.id === track);
@@ -286,10 +282,11 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                       href: href(hobby.id, id),
                       onClick: (event: MouseEvent) => {
                         event.preventDefault();
-                        setPicked(id);
+                        if (!event.detail) change(false, node);
                       }
                     }
                   : link(href(hobby.id, id), !!skill))}
+                data-skill={id}
                 draggable={false}
                 className={css({ position: 'absolute', outlineColor: 'var(--on-field)' })}
                 style={{
@@ -311,7 +308,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   track={index}
                   mark={marks[id]}
                   ready={isReady(node.skill, marks)}
-                  open={id === open || (whole && id === shown?.id)}
+                  open={id === open || (!skill && id === (whole ? shown?.id : picked))}
                   dim={!!linked && !linked.has(id)}
                   needed={!!linked && linked.has(id)}
                   fresh={id === fresh}
@@ -340,6 +337,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           <span
             key={track.id}
             className={branch}
+            lang="en"
             data-map-text
             style={{
               left: `calc(var(--x) + var(--k) * ${x}px)`,
@@ -365,6 +363,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           <span
             key={name}
             className={level}
+            lang="en"
             data-map-text
             style={{
               top: `min(max(calc(var(--y) + var(--k) * ${from}px + 8px), 8px), calc(var(--y) + var(--k) * ${to}px - 34px))`
@@ -386,24 +385,28 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           alignItems: 'center'
         })}
       >
-        <a
-          href={href()}
-          className={css({
-            display: 'flex',
-            gap: '10px',
-            alignItems: 'center',
-            minHeight: '48px',
-            fontFamily: 'var(--display)',
-            fontSize: '24px',
-            fontWeight: 800,
-            lineHeight: '1.1'
-          })}
-        >
-          {hobby.name}
-          <span className={css({ fontSize: '15px' })}>
-            {t('skills.count', { done: learned, all: hobby.skills.length })}
-          </span>
-        </a>
+        <h1>
+          <a
+            href={href()}
+            className={css({
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'center',
+              minHeight: '48px',
+              fontFamily: 'var(--display)',
+              fontSize: '24px',
+              fontWeight: 800,
+              lineHeight: '1.1'
+            })}
+          >
+            <span lang={nameIn(place.lang, hobby) === hobby.name ? 'en' : undefined}>
+              {nameIn(place.lang, hobby)}
+            </span>
+            <span className={css({ fontSize: '15px' })}>
+              {t('skills.count', { done: learned, all: hobby.skills.length })}
+            </span>
+          </a>
+        </h1>
         <button
           className={cx(button, skill && css({ visibility: 'hidden' }))}
           aria-label={whole ? t('skills.zoom-in') : t('skills.whole-tree')}
@@ -464,7 +467,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   ? t('skills.keep-at')
                   : t('skills.next')}
             </span>
-            {shown.name}
+            <span lang="en">{shown.name}</span>
           </a>
           {next.length > 1 && !whole && (
             <button
@@ -502,6 +505,6 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
         </nav>
       )}
       {skill && <Sheet hobby={hobby} skill={skill} marks={marks} />}
-    </main>
+    </div>
   );
 };

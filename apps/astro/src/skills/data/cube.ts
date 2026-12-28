@@ -8,7 +8,8 @@ const yt = (
 ): Tutorial => ({ url: `https://www.youtube.com/watch?v=${id}`, by, title, seconds, show });
 const jp = (id: string, title: string, seconds?: number, show?: [number, number]) =>
   yt(id, 'J Perm', title, seconds, show);
-const shi = (id: string, title: string, seconds: number) => yt(id, 'Mike Shi', title, seconds);
+const shi = (id: string, title: string, seconds: number, show?: [number, number]) =>
+  yt(id, 'Mike Shi', title, seconds, show);
 const coach = (path: string, label: string) => ({
   url: `https://hamproductions.github.io/smartcube-coach/#/${path}`,
   label
@@ -620,15 +621,22 @@ export const cube: Hobby = {
       stage: 6,
       what: 'Know at a glance whether an edge goes in with R, U and L alone.',
       steps: [
-        'White down, edge on top: look only at its side sticker.',
-        'Left or right centre colour there means good.',
-        'Front or back colour there means bad: fix it or rotate.'
+        'White down, edge on top: look at its sticker facing up.',
+        'Front or back colour up there means good: U, R and L turns can insert it.',
+        'Left or right colour means bad: most often you have to rotate.',
+        'Three good top edges in the last slot? Then the last pair is good too.'
       ],
       wrong: [['The answer changes after y', 'Judge again after every cube rotation.']],
       needs: { 'back-slot': 'own' },
       levels: [['csf2l', 'Advanced: Edge Orientation and Rotations']],
       read: ['pseudo'],
-      tutorial: yt('RrrMRqchaq4', 'CubeSkills', 'Advanced F2L - Edge Orientation & Rotations', 304),
+      tutorial: yt(
+        'RrrMRqchaq4',
+        'CubeSkills',
+        'Advanced F2L - Edge Orientation & Rotations',
+        304,
+        [59, 72]
+      ),
       practice: coach('train/edge-orientation', 'Edge orientation')
     },
     {
@@ -815,20 +823,20 @@ export const cube: Hobby = {
       stage: 3,
       what: 'Two cases where three corners cycle and the edges stay put.',
       steps: [
-        'Spot the case: headlights on one side, edges already matched.',
-        'Learn one until it runs without thinking, then its mirror.',
+        'Look for a block of four and headlights. Hold the block at the front left.',
+        'Headlights at the back: Aa. Headlights on the side: Ab.',
+        'Opposite colours on a side mean the headlights are across from it.',
         'Drill both from all four angles.'
       ],
-      wrong: [
-        ['You mix up the two', 'Check which way the corners have to travel before you start.']
-      ],
+      wrong: [['You take a V perm for an A', 'V has the same block but no headlights.']],
       needs: { 'pll-edges': 'jpll' },
       levels: [['jpll', 'Full PLL, sub-45']],
       read: ['jpll', 'pllsight'],
       tutorial: shi(
         'Uq9NTKXjDQ4',
         'A Perms Made Easy! Full PLL Tutorial: Aa & Ab, Recognition & Execution + AUF!',
-        247
+        247,
+        [113, 121]
       ),
       practice: coach('browse/cases/set-pll', 'PLL cases')
     },
@@ -858,9 +866,9 @@ export const cube: Hobby = {
       stage: 3,
       what: 'Two mirrored cases with headlights and one block.',
       steps: [
-        'Headlights on one side and a single block: check for R.',
-        'Learn Ra and Rb as a pair.',
-        'Turn the top to your starting angle, then go.'
+        'Hold the headlights at the front. A two-sticker bar is attached to them.',
+        'Bar on the left: Rb. Bar on the right: Ra.',
+        'Practise U2 flicks with both hands: the algorithm uses them in turn.'
       ],
       wrong: [
         [
@@ -874,7 +882,8 @@ export const cube: Hobby = {
       tutorial: shi(
         'JhFxwjmtjGI',
         'R Perms Made Easy! Full PLL Tutorial: Ra & Rb, Recognition & Execution + AUF!',
-        186
+        186,
+        [34, 42]
       ),
       practice: coach('browse/cases/set-pll', 'PLL cases')
     },
@@ -1049,9 +1058,10 @@ export const cube: Hobby = {
       stage: 4,
       what: 'The last eight shapes, which finish all 57 cases.',
       steps: [
-        'Take one shape at a time, so you can tell what you know.',
-        'Break each algorithm into short triggers.',
-        'Start and end with both thumbs on the front.'
+        'Awkward shape: a small bolt plus one yellow corner. First look for headlights.',
+        'Headlights: hold them at the back. None: hold the small bolt at the back.',
+        'Yellow corner front right: right-hand version. Front left: left-hand version.',
+        'The headlights case is a Sune, then the T shape you know.'
       ],
       wrong: [
         [
@@ -1065,7 +1075,8 @@ export const cube: Hobby = {
       tutorial: shi(
         '8CV3gcoVBVo',
         '[NEW] FULL OLL MADE EASY: AWKWARD SHAPES! | Full OLL Tutorial | Mike Shi',
-        397
+        397,
+        [64, 84]
       ),
       practice: coach('browse/cases/set-oll', 'OLL cases')
     },
@@ -1100,19 +1111,20 @@ export const cube: Hobby = {
       what: 'Insert the last pair and turn the whole top yellow in one algorithm.',
       steps: [
         "Needs the yellow cross done and a pair that R U' R' would insert.",
-        'Count the yellow corners to find the group.',
-        'Do the algorithm, then go straight to PLL.'
+        'Start with the easy one, all other corners yellow up: U2, insert the pair, U2 back.',
+        'Add only cases you spot at once, then go straight to PLL.'
       ],
       wrong: [
+        ['The top edges come out wrong', 'It only works when all top edges are already yellow up.'],
         [
-          'The top edges come out wrong',
-          'It only works when all four top edges are already yellow up.'
+          'Spotting the case takes too long',
+          'Insert normally and do the OLL. That is often as fast.'
         ]
       ],
       needs: { 'f2l-inserts': 'jpwv', 'oll-corners': 'jpwv' },
       levels: [['cssets', 'Advanced: WV Algorithms']],
       read: ['jpwv'],
-      tutorial: jp('rbRJWAH_pts', 'Easiest Winter Variation (OLL Skip) Cases', 384),
+      tutorial: jp('rbRJWAH_pts', 'Easiest Winter Variation (OLL Skip) Cases', 384, [44, 53]),
       practice: coach('browse/cases/set-wvls', 'Winter variation cases')
     },
     {
@@ -1123,7 +1135,8 @@ export const cube: Hobby = {
       what: 'Finish any last layer that has a yellow cross in one of several hundred algorithms.',
       steps: [
         'Learn COLL first: it trains the same first look.',
-        'Add the T set, then the U set.',
+        'Start with T and U cases made of two Sunes you know, one after the other.',
+        'Tell them apart by the edges: a whole bar on one side, opposite colours on another.',
         'Review on a schedule, since each case is rare in solves.'
       ],
       wrong: [
@@ -1139,7 +1152,8 @@ export const cube: Hobby = {
         'h0cmrhwuUL4',
         'BrodytheCuber',
         'How To Turn 4 Algs You Already Know Into 20+ ZBLLs',
-        668
+        668,
+        [90, 101]
       ),
       practice: coach('browse/cases/set-zbll', 'ZBLL cases')
     },
@@ -1174,9 +1188,9 @@ export const cube: Hobby = {
       what: 'Read the front and right stickers only and name the case.',
       steps: [
         'Find blocks, bars and headlights on the two sides you see.',
-        'Use opposite colours to rule cases out.',
-        'Name the case and the top turn it needs together.',
-        'Practise from all four angles.'
+        'Two colours in turn over five stickers: an R perm. Over four: a G perm.',
+        'Already in the OLL, see if the corners need no swap, a neighbour swap or a diagonal one.',
+        'Name the case and the top turn it needs together.'
       ],
       wrong: [
         [
@@ -1187,7 +1201,7 @@ export const cube: Hobby = {
       needs: { 'pll-g': 'own', 'pll-diagonal': 'own' },
       levels: [['csll', 'Intermediate: PLL Recognition']],
       read: ['pllsight'],
-      tutorial: jp('_gIAQm_B170', "Rubik's Cube: Advanced PLL Recognition", 412),
+      tutorial: jp('_gIAQm_B170', "Rubik's Cube: Advanced PLL Recognition", 412, [78, 90]),
       practice: coach('sheets/pll-two-sides', 'PLL from two sides')
     },
     {
@@ -1315,15 +1329,20 @@ export const cube: Hobby = {
       stage: 5,
       what: 'See before the PLL ends which final top turn it needs.',
       steps: [
-        'Pick one PLL you know well.',
-        'Learn which side colour tells you the last turn.',
-        'Start that turn as the algorithm finishes.'
+        'A perm: the block of four does not move. Its colour in front is the one you end with.',
+        'R perm with the bar on the left: read the sticker between the headlights.',
+        'That colour tells you the last turn before you start. Learn it for one PLL at a time.'
       ],
       wrong: [['You stop, look, then turn', 'Decide during recognition, not after the last move.']],
       needs: { 'pll-two-sides': 'own' },
       levels: [['jpll', 'Last layer optimization, sub-15']],
       read: ['jpll', 'pllsight'],
-      tutorial: jp('EI_ZVEphfuo', "Rubik's Cube: 7 Last Layer Tips (CFOP)"),
+      tutorial: shi(
+        'Uq9NTKXjDQ4',
+        'A Perms Made Easy! Full PLL Tutorial: Aa & Ab, Recognition & Execution + AUF!',
+        247,
+        [179, 196]
+      ),
       practice: coach('browse/guides/last-turn', 'The last top turn')
     },
     {
@@ -1334,7 +1353,7 @@ export const cube: Hobby = {
       what: 'Solve under official rules: inspect, start the timer, stop it flat-handed.',
       steps: [
         'Inspect for under 15 seconds. Turn nothing.',
-        'Hands on the timer, lift to start.',
+        'Fingers on the pads, wait for the green light, then lift to start.',
         'Let go of the cube, then stop the timer with both hands, palms down.',
         'Do not touch it until the judge has looked, then check and sign.'
       ],
@@ -1354,11 +1373,11 @@ export const cube: Hobby = {
       ja: '片手',
       track: 'events',
       stage: 3,
-      what: 'Hold and turn with one hand, usually the one you do not write with.',
+      what: 'Hold and turn with one hand, most often the left, where R and U turns come easiest.',
       steps: [
-        'Thumb in front, ring finger behind, pinky on the side layer.',
-        'Practise every turn from that grip, one by one.',
-        'Flick the top with your index finger.',
+        'Thumb in front, middle and ring finger behind.',
+        'Turn the right side with your little finger, the top with your index finger.',
+        "Learn just R, R', U and U' first. For other sides, turn the whole cube.",
         'Inspect with two hands, then solve with one only.'
       ],
       wrong: [
@@ -1368,7 +1387,7 @@ export const cube: Hobby = {
       needs: { 'pll-corners': 'csoh', 'intuitive-f2l': 'csoh' },
       levels: [['csoh', 'Beginner, after F2L and 4-look last layer']],
       read: ['ohgrip', 'ohturn', 'wca'],
-      tutorial: jp('mUF3aPDTO-4', "Rubik's Cube: How To Solve One Handed (OH)", 652)
+      tutorial: jp('mUF3aPDTO-4', "Rubik's Cube: How To Solve One Handed (OH)", 652, [133, 143])
     },
     {
       id: 'oh-algs',
@@ -1395,7 +1414,7 @@ export const cube: Hobby = {
       stage: 3,
       what: 'Give every sticker a letter and store a scramble as a short story.',
       steps: [
-        'Learn one letter for each edge and corner sticker.',
+        'Learn the first letter of each side: A, E, I, M, Q, U. Then go clockwise round it.',
         'Trace where the buffer piece goes, then the next, letter by letter.',
         'Pair the letters into words and tie them into a story.'
       ],
@@ -1457,9 +1476,9 @@ export const cube: Hobby = {
       stage: 4,
       what: 'Memorise, put the blindfold on and solve without looking again.',
       steps: [
-        'Memorise without turning anything or writing notes.',
+        'Memorise corners first, then edges. No turning, no notes.',
         'Blindfold fully on before your first move.',
-        'Edges, parity if needed, then corners.',
+        'Solve edges, parity if needed, then corners.',
         'Release the cube and stop the timer.'
       ],
       wrong: [
@@ -1478,17 +1497,21 @@ export const cube: Hobby = {
       stage: 6,
       what: 'A faster blind edge method where the swap is the single move M2.',
       steps: [
-        'The buffer moves to the bottom front, the target to the top back.',
-        'Set up, do M2, undo the setup.',
-        'Learn the four special letters and the new parity fix.'
+        'Buffer at the bottom front, target at the top back. The swap is just M2.',
+        'Set up without touching the middle slice, do M2, undo the setup.',
+        'C, I, S and W sit in that slice: each has its own algorithm.',
+        'When one comes second in a pair, use its opposite: C and W, I and S.'
       ],
       wrong: [
-        ['The special letters come out wrong', 'Practise those four alone until you stop thinking.']
+        [
+          'The middle slice gets mixed up',
+          "Your setup went through it. U' L' U keeps it whole, L' U does not."
+        ]
       ],
       needs: { 'bld-solve': 'jpbld' },
       levels: [],
       read: ['jpbld2'],
-      tutorial: jp('JTkSQxWk_u8', "Rubik's Cube Blindfolded: M2 Method Tutorial", 874)
+      tutorial: jp('JTkSQxWk_u8', "Rubik's Cube Blindfolded: M2 Method Tutorial", 874, [203, 213])
     },
     {
       id: 'three-style',
@@ -1497,9 +1520,10 @@ export const cube: Hobby = {
       stage: 6,
       what: 'Cycle three pieces at once with short sequences you work out yourself.',
       steps: [
-        'Learn how a commutator moves three pieces and nothing else.',
-        'Keep your buffer as one of the three.',
-        'Solve two letters with each sequence.'
+        'Memorise as before, then solve two letters with one commutator.',
+        'Find one turn that swaps two of the three spots. Insert the third piece by hand.',
+        'Do that turn, then undo the insert and the turn.',
+        'If nothing lines up, add one setup move first.'
       ],
       wrong: [
         [
@@ -1507,10 +1531,15 @@ export const cube: Hobby = {
           'Keep the old one for cases you have not learned yet.'
         ]
       ],
-      needs: { m2: 'own' },
+      needs: { 'bld-solve': 'tutorial', m2: 'own' },
       levels: [],
       read: ['jpbld2'],
-      tutorial: jp('9KPqwwKNldc', '3x3 Blindfolded: 3-Style Method Tutorial (3BLD)', 613)
+      tutorial: jp(
+        '9KPqwwKNldc',
+        '3x3 Blindfolded: 3-Style Method Tutorial (3BLD)',
+        613,
+        [173, 186]
+      )
     },
     {
       id: 'fewest-moves',
@@ -1520,16 +1549,14 @@ export const cube: Hobby = {
       stage: 6,
       what: 'Find a short solution on paper for one scramble within an hour.',
       steps: [
-        'Note the clock: 60 minutes, and hand in one clear line of moves.',
-        'Do not build it from the scramble run backwards.',
-        'Check it: scramble, then your moves, must end solved.',
-        'Stay within 80 moves, rotations included.'
+        'You get 60 minutes, paper, a pen and up to three of your own cubes.',
+        'Write your name first. Then look for a short solution in any way you like.',
+        'Write wide turns as Rw. A small r, or M, S or E, disqualifies it.',
+        'Keep five minutes to copy it out and check it. The sheet holds 80 moves.'
       ],
       wrong: [
-        [
-          'One wrong letter loses the attempt',
-          'Run your written line on a cube before you hand it in.'
-        ]
+        ['One move off', 'There is no +2 here. The attempt does not count, so check it twice.'],
+        ['Time is up while you write', 'Pens go down at once. Start copying earlier.']
       ],
       needs: { 'advanced-f2l': 'own' },
       levels: [],

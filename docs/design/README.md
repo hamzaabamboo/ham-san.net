@@ -35,7 +35,7 @@ The owner replaced the dark Atelier look on 2026-12-24 (ADR 0008). The Atelier c
 
 ## Colour
 
-All colours come from the `--atelier-*` custom properties in `apps/astro/src/index.css`. The Panda tokens in `src/theme/tokens/atelier.ts` point at those properties, so there is one definition. Raw hex values in components are defects; `@pandacss/no-hardcoded-color` warns on them. `BaseLayout` sets `data-light` on `<html>` from the time in Tokyo, and `scripts/interface.ts` keeps it current.
+All colours come from the `--atelier-*` custom properties in `apps/astro/src/index.css`. The Panda tokens in `src/theme/tokens/atelier.ts` point at those properties, so there is one definition. The one exception are the drawn toys and branches of the skill trees, defined in `src/skills/toys/colours.css` ([skill trees](pages/skills.md)). Raw hex values in components are defects; `@pandacss/no-hardcoded-color` warns on them. `BaseLayout` sets `data-light` on `<html>` from the time in Tokyo, and `scripts/interface.ts` keeps it current.
 
 | Token | Day | Night | Role |
 | --- | --- | --- | --- |

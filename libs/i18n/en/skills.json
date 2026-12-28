@@ -34,5 +34,13 @@
   "catch": "catch",
   "start-catch": "start and catch",
   "english": "",
-  "entry": "See the skill tree"
+  "entry": "See the skill tree",
+  "level-own": "Level: our own judgement",
+  "level-basis": "{level}: {basis}",
+  "also-read": "Also used",
+  "balls": "The paths of {count} balls. Press to stop or go on.",
+  "fingers": "T is the thumb, 1 to 4 are index to little finger. A slot is the gap between two.",
+  "pen-route": "Starts in slot {start}, caught in slot {caught}",
+  "board": "Board. Yours: {mine}. Opponent: {theirs}.",
+  "board-move": "Move: {move}."
 }
