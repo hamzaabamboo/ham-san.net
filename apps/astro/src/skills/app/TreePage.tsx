@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject }
 import { flushSync } from 'react-dom';
 import { css, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
-import { mapOf, near, whole as wholeSizes, type Measure } from '../tree/map';
+import { mapOf, near, whole as wholeSizes, type Measure, type Node, type Sizes } from '../tree/map';
 import { paintOf } from '../tree/palette';
 import { faces, theme } from '../tree/theme';
 import { TreeNode } from '../tree/TreeNode';
@@ -122,6 +122,18 @@ const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
     close: useMemo(() => mapOf(hobby, measureIn(normal), near), [hobby, ready]),
     all: useMemo(() => mapOf(hobby, measureIn(narrow), wholeSizes(column)), [hobby, ready, column])
   };
+};
+
+/** From a needed skill to the open one, around their names: downwards, upwards, or level when they share a row. */
+const needLine = (from: Node, to: Node, { gap, leading }: Sizes) => {
+  const under = ({ y, r, label }: Node) =>
+    y + r + gap * 2 + (label ? label.lines.length * label.size * leading : 0);
+  const [start, end] = [under(from), to.y - to.r - 14];
+  if (end > start)
+    return `M${from.x} ${start}C${from.x} ${(start + end) / 2} ${to.x} ${(start + end) / 2} ${to.x} ${end}`;
+  if (from.y - from.r > under(to)) return `M${from.x} ${from.y - from.r - 8}L${to.x} ${under(to)}`;
+  const side = Math.sign(to.x - from.x);
+  return `M${from.x + side * (from.r + 14)} ${from.y}L${to.x - side * (to.r + 14)} ${to.y}`;
 };
 
 export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
@@ -258,26 +270,9 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
               data-extra
               aria-hidden
             >
-              {Object.keys(skill.needs).map((id) => {
-                const [a, b] = [nodes.get(id)!, nodes.get(skill.id)!];
-                const top =
-                  a.y +
-                  a.r +
-                  sizes.gap * 2 +
-                  (a.label ? a.label.lines.length * a.label.size * sizes.leading : 0);
-                const end = b.y - b.r - 14;
-                const mid = (top + end) / 2;
-                return (
-                  <path
-                    key={id}
-                    d={
-                      end > top
-                        ? `M${a.x} ${top}C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${end}`
-                        : `M${a.x + Math.sign(b.x - a.x) * (a.r + 14)} ${a.y}L${b.x - Math.sign(b.x - a.x) * (b.r + 14)} ${b.y}`
-                    }
-                  />
-                );
-              })}
+              {Object.keys(skill.needs).map((id) => (
+                <path key={id} d={needLine(nodes.get(id)!, nodes.get(skill.id)!, sizes)} />
+              ))}
             </svg>
           )}
           {map.nodes.map((node) => {

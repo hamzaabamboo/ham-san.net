@@ -8,7 +8,8 @@ const files: Record<string, () => Promise<Hobby>> = {
   'pen-spinning': () => import('./pen-spinning').then(({ penSpinning }) => penSpinning),
   'jump-rope': () => import('./jump-rope').then(({ jumpRope }) => jumpRope),
   juggling: () => import('./juggling').then(({ juggling }) => juggling),
-  balisong: () => import('./balisong').then(({ balisong }) => balisong)
+  balisong: () => import('./balisong').then(({ balisong }) => balisong),
+  cube: () => import('./cube').then(({ cube }) => cube)
 };
 
 export const loadHobby = (id: string) => files[id]();
