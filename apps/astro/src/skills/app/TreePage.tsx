@@ -29,6 +29,7 @@ const page = css({
     '--foot': '56px',
     '&[data-open]': { '--head': '112px', '--top': '154px' }
   },
+  '@supports (overflow: clip)': { overflow: 'clip' },
   '--side': '0px',
   '--right': '0px',
   '--head': '180px',
@@ -47,6 +48,7 @@ const frame = css({
   touchAction: 'none',
   userSelect: 'none',
   _active: { cursor: 'grabbing' },
+  '@supports (overflow: clip)': { overflow: 'clip' },
   '[data-open] &': { bottom: 0 }
 });
 const canvas = css({

@@ -95,3 +95,12 @@
 body:has(.skills) .shell-nav {
   background-color: var(--atelier-tangerine);
 }
+
+/* What gets the focus stops between the bar above and the one below, or the panel of a touched stamp. */
+html:has(.skills) {
+  scroll-padding-block: calc(var(--bar) + 8px) calc(90px + env(safe-area-inset-bottom));
+}
+
+html:has(.skills [data-panel]) {
+  scroll-padding-bottom: calc(190px + env(safe-area-inset-bottom));
+}
