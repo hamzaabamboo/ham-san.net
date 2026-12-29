@@ -1,0 +1,63 @@
+import { readFileSync } from 'node:fs';
+import { fetchEventernoteCalendar, type EventernoteCalendar } from './eventernote-calendar';
+import {
+  EVENTERNOTE_PROFILE_URL,
+  fetchEventernoteHtml,
+  fetchFavoriteArtistEvents,
+  parseEventernoteProfile
+} from './eventernote-source';
+import type { EventernoteProfile } from './eventernote-types';
+
+/** A complete calendar from the build of this version. The server shows it until its first own read. */
+export type SavedEvents = {
+  savedAt: number;
+  calendar: EventernoteCalendar;
+  profile: EventernoteProfile;
+};
+
+const isComplete = ({ savedAt, calendar, profile }: SavedEvents) =>
+  Number.isFinite(savedAt) &&
+  savedAt <= Date.now() &&
+  calendar.complete === true &&
+  calendar.events.length > 0 &&
+  calendar.events.every(
+    ({ id, title, dateKey, artists }) =>
+      Boolean(id && title) && /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Array.isArray(artists)
+  ) &&
+  Boolean(profile.username) &&
+  profile.favoriteArtists.every(({ name, eventDates }) => name && Array.isArray(eventDates));
+
+export const readSavedEvents = (path = process.env.EVENTS_FILE): SavedEvents | undefined => {
+  if (!path) return;
+  try {
+    const saved = JSON.parse(readFileSync(path, 'utf8')) as SavedEvents;
+    if (isComplete(saved)) return saved;
+  } catch {
+    return;
+  }
+};
+
+/** Asks until calendar and artists are complete. Gives up without an answer, never with a partial one. */
+export async function collectEvents(tries = 4, pause = 10_000): Promise<SavedEvents | undefined> {
+  let calendar: EventernoteCalendar | undefined;
+  let profile: EventernoteProfile | undefined;
+  for (let left = tries; left > 0; left -= 1) {
+    try {
+      const savedAt = Date.now();
+      if (!calendar?.complete) calendar = await fetchEventernoteCalendar(calendar);
+      profile ??= parseEventernoteProfile(await fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL));
+      const dates = await fetchFavoriteArtistEvents(
+        profile.favoriteArtists.filter((artist) => !artist.eventDates)
+      );
+      profile.favoriteArtists = profile.favoriteArtists.map((artist) => ({
+        ...artist,
+        ...dates.get(artist.name)
+      }));
+      const saved = { savedAt, calendar, profile };
+      if (isComplete(saved)) return saved;
+    } catch {
+      // The next try asks again.
+    }
+    if (left > 1) await new Promise((resolve) => setTimeout(resolve, pause));
+  }
+}

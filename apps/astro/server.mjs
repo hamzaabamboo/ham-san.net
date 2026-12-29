@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 
 const styleName = /^style\.[\w-]{8}\.css$/;
 
@@ -57,6 +58,7 @@ const variants = (name) =>
 export const serve = async ({ warmup = true } = {}) => {
   process.env.HOST ??= '0.0.0.0';
   process.env.ASTRO_NODE_AUTOSTART = 'disabled';
+  process.env.EVENTS_FILE ??= fileURLToPath(new URL('./dist/events.json', import.meta.url));
   const { startServer } = await import('./dist/server/entry.mjs');
   const [names, brotli] = await Promise.all([variants('gzip'), variants('br')]);
   const { server, done } = startServer();
