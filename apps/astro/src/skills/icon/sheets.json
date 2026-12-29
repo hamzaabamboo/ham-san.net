@@ -91,7 +91,7 @@
   },
   "darts": {
     "file": "darts.webp",
-    "columns": 5,
+    "columns": 6,
     "cells": [
       "big-fish",
       "big-single",
@@ -112,7 +112,20 @@
       "round-the-clock",
       "three-dart",
       "treble-20",
-      "two-dart"
+      "two-dart",
+      "aim",
+      "count-up",
+      "counting",
+      "follow-through",
+      "game-301",
+      "grip",
+      "manners",
+      "on-board",
+      "release",
+      "rhythm",
+      "set-up-darts",
+      "stance",
+      "throw"
     ]
   },
   "juggling": {
@@ -259,7 +272,7 @@
   },
   "piano": {
     "file": "piano.webp",
-    "columns": 6,
+    "columns": 7,
     "cells": [
       "accidentals",
       "add9",
@@ -294,7 +307,10 @@
       "slash",
       "sus",
       "two-five-one",
-      "voice-leading"
+      "voice-leading",
+      "grand-staff",
+      "posture",
+      "pulse"
     ]
   },
   "shogi": {
@@ -335,7 +351,8 @@
       "splitting-silver",
       "striking-pawn",
       "tsumero",
-      "yagura"
+      "yagura",
+      "fouls"
     ]
   },
   "typing": {
@@ -368,7 +385,10 @@
       "switch-language",
       "symbols",
       "thai",
-      "top-row"
+      "top-row",
+      "first-test",
+      "no-look",
+      "posture"
     ]
   },
   "yoyo": {
