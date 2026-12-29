@@ -20,12 +20,20 @@ const speed = css({
   '&[aria-pressed=true]': { color: 'var(--on-accent)', bg: 'var(--accent)' }
 });
 
+const STUCK_AFTER = 2000;
+const ENDED = 0;
+const PAUSED = 2;
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`;
+
 /** The tutorial in YouTube's own player. Nothing loads before the tap; then it takes the place of the drawing and repeats the moment of the trick. */
 export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: ReactNode }) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const half = useRef<HTMLButtonElement>(null);
+  const elsewhere = useRef<HTMLParagraphElement>(null);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const rate = useRef(1);
   rate.current = slow ? 0.5 : 1;
   const video = videoOf(tutorial)!;
@@ -38,6 +46,10 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
   useEffect(() => {
     if (!playing) return;
     let heard = false;
+    let resting = false;
+    let last: number | undefined;
+    let movedAt = Date.now();
+    const watch = setInterval(() => setStuck(!resting && Date.now() - movedAt > STUCK_AFTER), 250);
     const greet = setInterval(
       () => (heard ? clearInterval(greet) : tell({ event: 'listening', id: video })),
       250
@@ -49,8 +61,19 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
       const { info } = JSON.parse(event.data) as {
         info?: { currentTime?: number; playerState?: number };
       };
-      if (to === undefined || !info) return;
-      if (info.playerState === 0 || (info.currentTime ?? 0) >= to - 0.15) {
+      if (!info) return;
+      if (info.playerState !== undefined) {
+        const rests =
+          info.playerState === PAUSED || (info.playerState === ENDED && to === undefined);
+        if (resting && !rests) movedAt = Date.now();
+        resting = rests;
+      }
+      if (info.currentTime !== undefined) {
+        if (last !== undefined && last >= from && info.currentTime !== last) movedAt = Date.now();
+        last = info.currentTime;
+      }
+      if (to === undefined) return;
+      if (info.playerState === ENDED || (info.currentTime ?? 0) >= to - 0.15) {
         command('seekTo', from, true);
         command('playVideo');
       }
@@ -58,6 +81,7 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
     window.addEventListener('message', hear);
     return () => {
       clearInterval(greet);
+      clearInterval(watch);
       window.removeEventListener('message', hear);
     };
   }, [playing, video, from, to]);
@@ -72,6 +96,10 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
     half.current!.focus({ preventScroll: true });
     frame.current!.scrollIntoView({ block: 'nearest' });
   }, [playing]);
+
+  useEffect(() => {
+    if (stuck) elsewhere.current?.scrollIntoView({ block: 'nearest' });
+  }, [stuck]);
 
   if (!playing) {
     return (
@@ -161,6 +189,26 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
           </a>
         )}
       </div>
+      {stuck && !tutorial.only && (
+        <p ref={elsewhere} role="status" className={css({ mt: '4px', fontSize: '15px' })}>
+          {t('skills.stuck')}{' '}
+          <a
+            href={`https://www.youtube.com/watch?v=${video}&t=${Math.floor(from)}s`}
+            target="_blank"
+            rel="noreferrer"
+            className={css({
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: '44px',
+              textDecoration: 'underline',
+              fontWeight: 800,
+              textUnderlineOffset: '3px'
+            })}
+          >
+            {t('skills.open-at', { time: clock(from) })}
+          </a>
+        </p>
+      )}
     </div>
   );
 };
