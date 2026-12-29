@@ -272,7 +272,7 @@ const options = { wild: false, grooving: true, busy: false, letters: false, view
 function tick(opt = options, looks = 0) {
   action.update(opt, 1 / 60, looks);
 }
-for (const cutoff of [
+const cutoffs = new Set([
   187,
   199,
   212,
@@ -288,8 +288,12 @@ for (const cutoff of [
   988,
   1020,
   1140,
-  ...Array.from({ length: 54 }, (_, i) => 200 + i * 16)
-]) {
+  ...Array.from({ length: 54 }, (_, i) => 200 + i * 16),
+  ...Array.from({ length: 132 }, (_, i) => 400 + i * 4),
+  ...Array.from({ length: 32 }, (_, i) => 712 + i)
+]);
+console.log('Interrupted trips', cutoffs.size);
+for (const cutoff of cutoffs) {
   prior = {};
   action = party(room, title);
   for (let i = 0; i < cutoff; i++) {
