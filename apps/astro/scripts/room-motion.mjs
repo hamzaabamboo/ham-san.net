@@ -313,7 +313,8 @@ const cutoffs = new Set([
   1140,
   ...Array.from({ length: 54 }, (_, i) => 200 + i * 16),
   ...Array.from({ length: 132 }, (_, i) => 400 + i * 4),
-  ...Array.from({ length: 32 }, (_, i) => 712 + i)
+  ...Array.from({ length: 32 }, (_, i) => 712 + i),
+  ...Array.from({ length: 120 }, (_, i) => 900 + i)
 ]);
 console.log('Interrupted trips', cutoffs.size);
 for (const cutoff of cutoffs) {
