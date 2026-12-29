@@ -10,4 +10,5 @@ serve; check offline node offline.mjs "$server"; kill "$server" 2>/dev/null
 serve; export SITE=1 BASE=http://localhost:5191/en/hobbies/skills
 check visit node check-visit.mjs
 check keys node check-keys.mjs
+check tabs node check-tabs.mjs
 kill "$server" 2>/dev/null; echo "checks that failed: $failed"; exit "$failed"
