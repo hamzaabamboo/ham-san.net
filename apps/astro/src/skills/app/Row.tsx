@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { css } from 'styled-system/css';
 import type { Hobby, Skill } from '../data/types';
 import { Icon, stateOf } from '../icon/Icon';
+import { numberOf } from '../icon/number';
 import { t } from './place';
 import type { Mark } from './progress';
 import { href, link } from './route';
@@ -38,7 +39,13 @@ export const SkillRow = ({
   const to = href(hobby.id, skill.id);
   return (
     <a {...(plain ? { href: to } : link(to))} className={row} data-row={skill.id}>
-      <Icon hobby={hobby.id} skill={skill.id} state={stateOf(mark)} size={46} />
+      <Icon
+        hobby={hobby.id}
+        skill={skill.id}
+        number={numberOf(hobby, skill.id)}
+        state={stateOf(mark)}
+        size={46}
+      />
       <span className={css({ minWidth: 0 })}>
         <span
           className={css({

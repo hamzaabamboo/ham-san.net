@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import type { Hobby, Skill } from '../data/types';
 import { Icon, stateOf } from '../icon/Icon';
+import { numberOf, onCard } from '../icon/number';
 import { isDrawn } from '../icon/objects';
 import { theme } from '../tree/theme';
 import { HobbyHead } from './HobbyHead';
@@ -49,9 +50,11 @@ const Stamp = ({
   quiet,
   fresh,
   label,
+  number,
   onTouch
 }: {
   label: string;
+  number?: number;
   hobby: string;
   skill: Skill;
   state: ReturnType<typeof stateOf>;
@@ -86,7 +89,15 @@ const Stamp = ({
       className={css({ borderRadius: '50%' })}
       style={{ boxShadow: touched ? '0 0 0 4px var(--ink)' : undefined }}
     >
-      <Icon hobby={hobby} skill={skill.id} state={state} size={size} fresh={fresh} back={quiet} />
+      <Icon
+        hobby={hobby}
+        skill={skill.id}
+        number={number}
+        state={state}
+        size={size}
+        fresh={fresh}
+        back={quiet}
+      />
     </span>
     {names && (
       <span
@@ -141,7 +152,6 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     ids.map((id) => hobby.skills.find((entry) => entry.id === id)!.name).join(', ');
   const next = nextSkills(hobby, marks)[0];
   const skill = hobby.skills.find(({ id }) => id === open);
-  const order = (entry: Skill) => hobby.tracks.findIndex(({ id }) => id === entry.track);
   const resize = (to: boolean) => {
     localStorage.setItem(KEY, to ? 'large' : 'small');
     setWanted(to);
@@ -205,9 +215,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
       <HobbyHead hobby={hobby} marks={marks} view="card" />
       <div data-lines={shown ? '' : undefined} className={css({ position: 'relative' })}>
         {hobby.stages.map(({ name }, stage) => {
-          const all = hobby.skills
-            .filter((entry) => entry.stage === stage)
-            .sort((a, b) => order(a) - order(b));
+          const all = onCard(hobby, stage);
           return (
             <section key={name} className={cx(level, grain)} aria-labelledby={`level-${stage}`}>
               <div
@@ -271,6 +279,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                     }
                     fresh={entry.id === fresh}
                     label={spoken(hobby, entry, marks)}
+                    number={numberOf(hobby, entry.id)}
                     onTouch={() => touch(entry)}
                   />
                 ))}
@@ -326,6 +335,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             <Icon
               hobby={hobby.id}
               skill={picked.id}
+              number={numberOf(hobby, picked.id)}
               state={stateOf(marks[picked.id], isReady(picked, marks))}
               size={74}
             />

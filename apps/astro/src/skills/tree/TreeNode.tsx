@@ -19,6 +19,7 @@ const opened = css({ px: '8px', '&&': { color: 'var(--cream)', bg: 'var(--on-fie
 
 type Props = {
   node: Node;
+  number?: number;
   gap: number;
   leading: number;
   hobby: string;
@@ -31,7 +32,7 @@ type Props = {
 };
 
 export const TreeNode = memo(
-  ({ node, gap, leading, hobby, mark, ready, open, dim, needed, fresh }: Props) => {
+  ({ node, number, gap, leading, hobby, mark, ready, open, dim, needed, fresh }: Props) => {
     const { r, label } = node;
     return (
       <span
@@ -49,6 +50,7 @@ export const TreeNode = memo(
             <IconArt
               hobby={hobby}
               skill={node.skill.id}
+              number={number}
               state={stateOf(mark, ready)}
               size={r * 2}
               fresh={fresh}

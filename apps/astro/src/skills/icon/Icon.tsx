@@ -11,6 +11,7 @@ const PAPER = 'var(--atelier-surface)';
 type Art = Subject & {
   state: State;
   size: number;
+  /** Stands in the ring when there is no picture yet. */ number?: number;
   /** Just stamped: the postmark comes down. */ fresh?: boolean;
   /** Another stamp is touched: the picture steps back, the ring keeps its state. */ back?: boolean;
 };
@@ -19,7 +20,7 @@ const tilt = (text = '') =>
   ([...text].reduce((sum, sign) => sum * 31 + sign.charCodeAt(0), 7) % 50) - 25;
 
 /** The picture in its place on the card, in a square from -50 to 50: an empty place is dashed, a learned one has the postmark. */
-export const IconArt = ({ hobby, skill, state, size, fresh, back }: Art) => (
+export const IconArt = ({ hobby, skill, state, size, number, fresh, back }: Art) => (
   <>
     {state !== 'learned' && (
       <circle
@@ -35,7 +36,20 @@ export const IconArt = ({ hobby, skill, state, size, fresh, back }: Art) => (
       <path d="M0-47A47 47 0 0 1 0 47" fill="none" stroke={STAMP} strokeWidth="7" />
     )}
     <g style={{ opacity: back ? 0.22 : state === 'locked' ? 0.4 : 1, transition: 'opacity .16s' }}>
-      {objectOf({ hobby, skill })}
+      {objectOf({ hobby, skill }) ?? (
+        <text
+          y={size < 30 ? 16 : 13}
+          textAnchor="middle"
+          fontFamily="var(--font-body)"
+          fontWeight="800"
+          fontSize={size < 30 ? 46 : 38}
+          letterSpacing="-1.5"
+          fill={state === 'learned' || state === 'learning' ? STAMP : INK}
+          stroke="none"
+        >
+          {number}
+        </text>
+      )}
     </g>
     {state === 'learned' && (
       <g style={fresh ? { animation: 'stampDown .15s cubic-bezier(.3,0,.2,1) both' } : undefined}>

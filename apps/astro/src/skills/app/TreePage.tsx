@@ -8,6 +8,7 @@ import { TreeNode } from '../tree/TreeNode';
 import { usePanZoom } from '../tree/usePanZoom';
 import { HobbyHead } from './HobbyHead';
 import { grain, grainOf, press, tile } from './parts';
+import { numberOf } from '../icon/number';
 import { t } from './place';
 import { percentOf, standsOf } from '../log/level';
 import { isReady, nextSkills, useMarks, type Marks } from './progress';
@@ -306,6 +307,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
               >
                 <TreeNode
                   node={node}
+                  number={numberOf(hobby, id)}
                   leading={sizes.leading}
                   hobby={hobby.id}
                   mark={marks[id]}
