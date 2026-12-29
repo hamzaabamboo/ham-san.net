@@ -8,14 +8,19 @@ import {
 } from './eventernote-source';
 import type { EventernoteProfile } from './eventernote-types';
 
+/** Goes up when the shape of the file changes. A file in another format counts as none. */
+const FORMAT = 1;
+
 /** A complete calendar from the build of this version. The server shows it until its first own read. */
 export type SavedEvents = {
+  format: typeof FORMAT;
   savedAt: number;
   calendar: EventernoteCalendar;
   profile: EventernoteProfile;
 };
 
-const isComplete = ({ savedAt, calendar, profile }: SavedEvents) =>
+const isComplete = ({ format, savedAt, calendar, profile }: SavedEvents) =>
+  format === FORMAT &&
   Number.isFinite(savedAt) &&
   savedAt <= Date.now() &&
   calendar.complete === true &&
@@ -25,7 +30,9 @@ const isComplete = ({ savedAt, calendar, profile }: SavedEvents) =>
       Boolean(id && title) && /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Array.isArray(artists)
   ) &&
   Boolean(profile.username) &&
-  profile.favoriteArtists.every(({ name, eventDates }) => name && Array.isArray(eventDates));
+  profile.favoriteArtists.every(
+    ({ name, href, eventDates }) => name && (!href || Array.isArray(eventDates))
+  );
 
 export const readSavedEvents = (path = process.env.EVENTS_FILE): SavedEvents | undefined => {
   if (!path) return;
@@ -38,7 +45,7 @@ export const readSavedEvents = (path = process.env.EVENTS_FILE): SavedEvents | u
 };
 
 /** Asks until calendar and artists are complete. Gives up without an answer, never with a partial one. */
-export async function collectEvents(tries = 4, pause = 10_000): Promise<SavedEvents | undefined> {
+export async function collectEvents(tries = 2, pause = 60_000): Promise<SavedEvents | undefined> {
   let calendar: EventernoteCalendar | undefined;
   let profile: EventernoteProfile | undefined;
   for (let left = tries; left > 0; left -= 1) {
@@ -53,7 +60,7 @@ export async function collectEvents(tries = 4, pause = 10_000): Promise<SavedEve
         ...artist,
         ...dates.get(artist.name)
       }));
-      const saved = { savedAt, calendar, profile };
+      const saved: SavedEvents = { format: FORMAT, savedAt, calendar, profile };
       if (isComplete(saved)) return saved;
     } catch {
       // The next try asks again.

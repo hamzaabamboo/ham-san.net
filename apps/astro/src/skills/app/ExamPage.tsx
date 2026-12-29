@@ -18,7 +18,7 @@ import {
   Title,
   title
 } from './parts';
-import { place, t } from './place';
+import { place, t, taskName } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { Words } from './Words';
@@ -247,14 +247,15 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
               task.kind !== 'count' &&
               task.kind !== 'score' &&
               (task.kind !== 'clock' || task.run.length === 1);
+            const both = taskName(task);
             const name = (
               <>
-                <b lang="en" className={css({ fontSize: '17px' })}>
-                  {task.name}
+                <b lang={both.lang} className={css({ fontSize: '17px' })}>
+                  {both.name}
                 </b>
-                {task.ja && (
-                  <span lang="ja" className={cx(dim, css({ ml: '8px' }))}>
-                    {task.ja}
+                {both.also && (
+                  <span lang={both.alsoLang} className={cx(dim, css({ ml: '8px' }))}>
+                    {both.also}
                   </span>
                 )}
               </>

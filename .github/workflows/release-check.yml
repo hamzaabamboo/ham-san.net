@@ -79,11 +79,17 @@ jobs:
   image:
     name: Cold start of the image
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      ARGS: --target astro --build-arg PUBLIC_API_URL=https://api.ham-san.net --build-arg PUBLIC_URL=https://ham-san.net --build-arg PUBLIC_OUTLINE_URL= --build-arg PUBLIC_SKILLS_ACCOUNT_URL=
     steps:
       - uses: actions/checkout@v7
-      - name: Build the image
-        run: docker build --target astro --build-arg PUBLIC_API_URL=https://api.ham-san.net --build-arg PUBLIC_URL=https://ham-san.net --build-arg PUBLIC_OUTLINE_URL= --build-arg PUBLIC_SKILLS_ACCOUNT_URL= -t site . 2>&1 | grep -E "Saved|No complete|ERROR|error" || true
+      - name: Build without a release
+        run: docker build --progress plain $ARGS -t plain . > plain.log 2>&1; grep -E "Saved|starts without" plain.log | grep -v "RUN if" || echo "no calendar asked for"; docker run --rm plain ls dist
+      - name: Build a release
+        run: docker build --progress plain $ARGS --build-arg RELEASE=one -t site . 2>&1 | grep -E "Saved|starts without" | grep -v "RUN if"
+      - name: Build the next one from the same code
+        run: docker build --progress plain $ARGS --build-arg RELEASE=two -t site . 2>&1 | grep -E "Saved|starts without" | grep -v "RUN if"; docker run --rm site sh -c "ls dist dist/client | grep -n events; ls -la dist/events.json"
       - name: With the calendar of the build
         run: bash tools/release-check/cold.sh
       - name: Without it

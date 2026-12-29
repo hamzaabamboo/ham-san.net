@@ -191,6 +191,9 @@ async function readProfile(saved?: EventernoteProfile) {
   return profile;
 }
 
+/** Artists whose latest answer failed. Their earlier dates stay on the page until the next try. */
+let outdated = new Set<string>();
+
 async function loadEventernoteReport(saved?: EventernoteReport) {
   const history = await calendar();
   if (history.fromCache) throw new Error('Eventernote calendar unavailable');
@@ -198,7 +201,9 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   const profile = await readProfile(
     saved && Date.parse(saved.fetchedAt) === fetchedAt ? saved.profile : undefined
   );
-  const missing = profile.favoriteArtists.filter((artist) => !artist.eventDates);
+  const missing = profile.favoriteArtists.filter(
+    (artist) => !artist.eventDates || outdated.has(artist.name)
+  );
   if (!saved && missing.length) {
     initialReport = buildEventernoteReport(profile, events);
     initialReport.fetchedAt = new Date(fetchedAt).toISOString();
@@ -208,27 +213,35 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
       : calendarRetryDelay(incompleteCalendarReads);
   }
   const favoriteArtistEvents = await fetchFavoriteArtistEvents(missing);
+  const earlier = new Map(saved?.profile.favoriteArtists.map((artist) => [artist.href, artist]));
+  outdated = new Set();
   const hydratedProfile = {
     ...profile,
     favoriteArtists: profile.favoriteArtists.map((artist) => {
       const eventData = favoriteArtistEvents.get(artist.name);
-      return eventData ? { ...artist, ...eventData } : artist;
+      if (eventData) return { ...artist, ...eventData };
+      const { eventDates, totalEvents } = (artist.href && earlier.get(artist.href)) || {};
+      if (!eventDates || !missing.includes(artist)) return artist;
+      outdated.add(artist.name);
+      return { ...artist, eventDates, totalEvents };
     })
   };
   const now = Date.now();
   const report = buildEventernoteReport(hydratedProfile, events, now);
   report.fetchedAt = new Date(fetchedAt).toISOString();
   report.calendarIncomplete = !history.value.complete;
-  report.calendarRetryDelay = history.value.complete
-    ? undefined
-    : calendarRetryDelay(incompleteCalendarReads);
+  if (outdated.size) report.calendarRetryDelay = retryDelay;
+  else if (!history.value.complete)
+    report.calendarRetryDelay = calendarRetryDelay(incompleteCalendarReads);
   const midnight = tomorrow(now);
   nextReportAttempt =
-    report.attendanceIncomplete || report.calendarIncomplete
+    report.attendanceIncomplete || report.calendarIncomplete || outdated.size
       ? Math.min(
           midnight,
           now +
-            (report.attendanceIncomplete ? retryDelay : (report.calendarRetryDelay ?? retryDelay))
+            (report.attendanceIncomplete || outdated.size
+              ? retryDelay
+              : (report.calendarRetryDelay ?? retryDelay))
         )
       : midnight;
   cachedReport = report;

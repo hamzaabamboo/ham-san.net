@@ -63,7 +63,14 @@ export const plain = (text: string) =>
     .replace(/uu/g, 'u')
     .replace(/mb/g, 'nb');
 
-type Named = { id: string; name: string; ja?: string; what: string; texts?: { what: string } };
+type Named = {
+  id: string;
+  name: string;
+  ja?: string;
+  also?: string;
+  what: string;
+  texts?: { what: string };
+};
 export type Found<T> = { item: T; rank: number };
 
 /** Best first: the name starts with it, a word of the name does, the name has it, the description has it. */
@@ -76,7 +83,14 @@ export const find = <T extends Named>(hobby: string, items: T[], query: string):
   return items
     .flatMap((item) => {
       const others = `${names[hobby]?.[item.id] ?? ''} ${typed[hobby]?.[item.id] ?? ''}`;
-      const titles = [item.name, item.ja ?? '', romaji(item.ja ?? ''), others, item.id];
+      const titles = [
+        item.name,
+        item.also ?? '',
+        item.ja ?? '',
+        romaji(item.ja ?? ''),
+        others,
+        item.id
+      ];
       const whole = titles.map(plain);
       const words = titles.flatMap((title) => title.split(/[\s\-〜]+/)).map(plain);
       const has = (fits: (title: string, asked: string) => boolean, among: string[]) =>
