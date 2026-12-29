@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { css, cva, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
 import { theme } from '../tree/theme';
@@ -208,11 +208,25 @@ export const dayName = (date: string) =>
   day(date, date.slice(0, 4) !== String(new Date().getFullYear()));
 export const fullDay = (date: string) => day(date, true);
 
-export const HobbyName = ({ hobby }: { hobby: Hobby }) => (
-  <span lang={nameIn(place.lang, hobby) === hobby.name ? 'en' : undefined}>
-    {nameIn(place.lang, hobby)}
-  </span>
-);
+/** `parts` lets a long name break between its words and nowhere else. */
+export const HobbyName = ({ hobby, parts }: { hobby: Hobby; parts?: boolean }) => {
+  const name = nameIn(place.lang, hobby);
+  return (
+    <span lang={name === hobby.name ? 'en' : undefined}>
+      {parts
+        ? name
+            .replace(' &', '\u00a0&')
+            .split(/(?<=ルービック|カーディ|・)/)
+            .map((part, index) => (
+              <Fragment key={part}>
+                {index > 0 && <wbr />}
+                {part}
+              </Fragment>
+            ))
+        : name}
+    </span>
+  );
+};
 
 export const Back = ({ to, children }: { to: string; children: ReactNode }) => (
   <a {...link(to)} className={cx(inked, css({ gap: '6px' }))}>

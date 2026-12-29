@@ -57,6 +57,7 @@ export const photographyExams: Exam[] = [
       written('1', '1級', 'Grade 1', 80, 7600),
       {
         id: 'ex',
+        after: '1',
         name: 'フォトマスターEX',
         en: 'Photo Master Expert',
         closed: {

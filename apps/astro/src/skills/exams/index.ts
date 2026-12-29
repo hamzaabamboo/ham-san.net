@@ -94,8 +94,9 @@ export const coverOf = (exam: Exam, grade: Grade, marks: Marks, log: Record<stri
 /** The grade above the highest one that is covered, or the last one. Nothing for an exam that has ended. */
 export const nextGrade = (exam: Exam, marks: Marks, log: Record<string, Entry>) => {
   const held = isClosed(exam.closed) ? [] : exam.grades.filter(({ closed }) => !isClosed(closed));
-  return (
-    held[held.findLastIndex((grade) => !coverOf(exam, grade, marks, log).missing.length) + 1] ??
-    held.at(-1)
+  const covers = (grade?: Grade) => !!grade && !coverOf(exam, grade, marks, log).missing.length;
+  const open = held.filter(
+    ({ after }) => !after || covers(exam.grades.find(({ id }) => id === after))
   );
+  return open[open.findLastIndex(covers) + 1] ?? open.at(-1);
 };

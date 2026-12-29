@@ -48,10 +48,10 @@ export const HobbyHead = ({
             {...link(href(hobby.id, 'progress'))}
             className={css({
               display: 'flex',
-              flex: '1',
+              flex: '1 0 auto',
               gap: '12px',
               alignItems: 'center',
-              minWidth: 0
+              width: 'min-content'
             })}
           >
             <LevelBadge hobby={hobby.id} level={level} of={hobby.stages.length} size={74} />
@@ -63,12 +63,17 @@ export const HobbyHead = ({
                   fontWeight: 800,
                   letterSpacing: '-.05em',
                   lineHeight: '1.02',
+                  overflowWrap: 'normal',
                   '&[data-long]': { fontSize: '24px' },
-                  '&:lang(ja), &:lang(th)': { fontSize: '23px', letterSpacing: 0 }
+                  '&:lang(ja), &:lang(th)': {
+                    fontSize: '20px',
+                    letterSpacing: 0,
+                    wordBreak: 'keep-all'
+                  }
                 })}
                 data-long={nameIn(place.lang, hobby).length > 8 || undefined}
               >
-                <HobbyName hobby={hobby} />
+                <HobbyName hobby={hobby} parts />
               </Name>
               <span
                 className={css({
@@ -90,12 +95,14 @@ export const HobbyHead = ({
               className={cx(
                 press(),
                 css({
-                  flexShrink: 0,
+                  flex: '0 1 auto',
+                  minWidth: 0,
                   maxWidth: '158px',
                   minHeight: '54px!',
                   px: '13px!',
                   fontSize: '15px!',
                   fontWeight: '700!',
+                  lineHeight: '1.15!',
                   textAlign: 'left!'
                 })
               )}

@@ -50,6 +50,8 @@ export type Grade = {
   notes?: string[];
   fee?: string;
   /** Set when it is no longer held: what stopped, and when. The app shows this first and never offers it as a goal. */
+  /** Only those who hold this grade may enter. */
+  after?: string;
   closed?: {
     text: string;
     url: string;
