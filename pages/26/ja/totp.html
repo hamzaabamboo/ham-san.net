@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html class="login-pf" lang="ja" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+            <meta name="viewport" content="width=device-width,initial-scale=1"/>
+            <meta name="color-scheme" content="light"/>
+            <meta name="theme-color" content="#63c6ff"/>
+    <title>Ham ログイン</title>
+        <link rel="icon" href="/theme/img/favicon.ico" />
+            <link href="/theme/css/ham-2.css" rel="stylesheet" />
+            <link href="/theme/css/ham-2-form.css" rel="stylesheet" />
+            <script src="/theme/js/ham-2.js" type="text/javascript"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "rfc4648": "/none/vendor/rfc4648/rfc4648.js"
+            }
+        }
+    </script>
+    <script src="/theme/js/menu-button-links.js" type="module"></script>
+    <script type="module">
+        import { startSessionPolling } from "/theme/js/authChecker.js";
+
+        startSessionPolling(
+            "#other-tab"
+        );
+    </script>
+    <script type="module">
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest("a[data-once-link]");
+
+            if (!link) {
+                return;
+            }
+
+            if (link.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            const { disabledClass } = link.dataset;
+
+            if (disabledClass) {
+                link.classList.add(...disabledClass.trim().split(/\s+/));
+            }
+
+            link.setAttribute("role", "link");
+            link.setAttribute("aria-disabled", "true");
+        });
+    </script>
+</head>
+
+<body class="" data-page-id="login-login-config-totp">
+<div class="login-pf-page">
+    <div id="kc-header" class="login-pf-page-header">
+        <div id="kc-header-wrapper"
+             class=""><a href="https://ham-san.net/ja" rel="nofollow">Ham</a></div>
+    </div>
+    <div class="card-pf">
+        <header class="login-pf-header">
+                <div class="pf-c-dropdown" id="kc-locale">
+                    <div id="kc-locale-wrapper" class="">
+                        <div id="kc-locale-dropdown" class="menu-button-links ">
+                            <button tabindex="1" id="kc-current-locale-link" aria-label="言語" aria-haspopup="true" aria-expanded="false" aria-controls="language-switch1">日本語</button>
+                            <ul role="menu" tabindex="-1" aria-labelledby="kc-current-locale-link" aria-activedescendant="" id="language-switch1" class="pf-c-dropdown__menu pf-m-align-right">
+                                    <li class="" role="none">
+                                        <a role="menuitem" id="language-1" class="pf-c-dropdown__menu-item" href="../en/totp.html?kc_locale=en">English</a>
+                                    </li>
+                                    <li class="" role="none">
+                                        <a role="menuitem" id="language-2" class="pf-c-dropdown__menu-item" href="../ja/totp.html?kc_locale=ja">日本語</a>
+                                    </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <h1 id="kc-page-title">
+        認証アプリの​設定
+</h1>
+      </header>
+      <div id="kc-content">
+        <div id="kc-content-wrapper">
+
+              <div class="alert-warning pf-c-alert pf-m-inline pf-m-warning">
+                  <div class="pf-c-alert__icon">
+                      
+                      <span class="fa fa-fw fa-exclamation-triangle"></span>
+                      
+                      
+                  </div>
+                      <span class="pf-c-alert__title kc-feedback-text">アカウントを使うには、認証アプリの設定が必要です。</span>
+              </div>
+
+
+        <ol id="kc-totp-settings">
+            <li>
+                <p>次のいずれかのアプリをスマートフォンに入れてください。</p>
+
+                <ul id="kc-totp-supported-apps">
+                        <li>FreeOTP</li>
+                        <li>Google Authenticator</li>
+                        <li>Microsoft Authenticator</li>
+                </ul>
+            </li>
+
+                <li>
+                    <p>アプリを開き、QRコードを読み取ってください。</p>
+                    <img id="kc-totp-secret-qr-code" src="data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" alt="Figure: Barcode"><br/>
+                    <p><a href="#" id="mode-manual">読み取れない場合</a></p>
+                </li>
+            <li>
+                <p>アプリに表示されたコードを入力し、「送信」を押してください。</p>
+                <p>あとで見分けられるように、端末に名前を付けてください。</p>
+            </li>
+        </ol>
+
+        <form action="#loginAction" class="form-horizontal" id="kc-totp-settings-form" method="post">
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <label for="totp" class="pf-c-form__label pf-c-form__label-text">ワンタイムコード</label> <span class="required">*</span>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <input type="text" id="totp" name="totp" autocomplete="one-time-code" class="pf-c-form-control"
+                           aria-invalid=""
+                           inputmode="numeric"
+                           dir="ltr"
+                    />
+
+
+                </div>
+                <input type="hidden" id="totpSecret" name="totpSecret" value="x" />
+                
+            </div>
+
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <label for="userLabel" class="pf-c-form__label pf-c-form__label-text">端末の名前</label> 
+                </div>
+
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <input type="text" class="pf-c-form-control" id="userLabel" name="userLabel" autocomplete="off"
+                           aria-invalid="" dir="ltr"
+                    />
+
+                </div>
+            </div>
+
+            <div class="form-group">
+    <div id="kc-form-options" class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+        <div class="">
+            <div class="checkbox">
+                <label>
+                    <input type="checkbox" id="logout-sessions" name="logout-sessions" value="on">
+                    ほかの端末からログアウトする
+                </label>
+            </div>
+        </div>
+    </div>
+
+                <div id="kc-form-buttons" class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <input type="submit"
+                               class="pf-c-button pf-m-primary pf-m-block btn-lg"
+                               id="saveTOTPBtn" value="送信"
+                        />
+                </div>
+            </div>
+        </form>
+
+
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

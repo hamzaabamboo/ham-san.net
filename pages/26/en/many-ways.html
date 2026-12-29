@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html class="login-pf" lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+            <meta name="viewport" content="width=device-width,initial-scale=1"/>
+            <meta name="color-scheme" content="light"/>
+            <meta name="theme-color" content="#63c6ff"/>
+    <title>Ham sign-in</title>
+        <link rel="icon" href="/theme/img/favicon.ico" />
+            <link href="/theme/css/ham-2.css" rel="stylesheet" />
+            <link href="/theme/css/ham-2-form.css" rel="stylesheet" />
+            <script src="/theme/js/ham-2.js" type="text/javascript"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "rfc4648": "/none/vendor/rfc4648/rfc4648.js"
+            }
+        }
+    </script>
+    <script src="/theme/js/menu-button-links.js" type="module"></script>
+    <script type="module">
+        import { startSessionPolling } from "/theme/js/authChecker.js";
+
+        startSessionPolling(
+            "#other-tab"
+        );
+    </script>
+    <script type="module">
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest("a[data-once-link]");
+
+            if (!link) {
+                return;
+            }
+
+            if (link.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            const { disabledClass } = link.dataset;
+
+            if (disabledClass) {
+                link.classList.add(...disabledClass.trim().split(/\s+/));
+            }
+
+            link.setAttribute("role", "link");
+            link.setAttribute("aria-disabled", "true");
+        });
+    </script>
+</head>
+
+<body class="" data-page-id="login-login">
+<div class="login-pf-page">
+    <div id="kc-header" class="login-pf-page-header">
+        <div id="kc-header-wrapper"
+             class=""><a href="https://ham-san.net" rel="nofollow">Ham</a></div>
+    </div>
+    <div class="card-pf">
+        <header class="login-pf-header">
+                <div class="pf-c-dropdown" id="kc-locale">
+                    <div id="kc-locale-wrapper" class="">
+                        <div id="kc-locale-dropdown" class="menu-button-links ">
+                            <button tabindex="1" id="kc-current-locale-link" aria-label="Languages" aria-haspopup="true" aria-expanded="false" aria-controls="language-switch1">English</button>
+                            <ul role="menu" tabindex="-1" aria-labelledby="kc-current-locale-link" aria-activedescendant="" id="language-switch1" class="pf-c-dropdown__menu pf-m-align-right">
+                                    <li class="" role="none">
+                                        <a role="menuitem" id="language-1" class="pf-c-dropdown__menu-item" href="../en/many-ways.html?kc_locale=en">English</a>
+                                    </li>
+                                    <li class="" role="none">
+                                        <a role="menuitem" id="language-2" class="pf-c-dropdown__menu-item" href="../ja/many-ways.html?kc_locale=ja">日本語</a>
+                                    </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <h1 id="kc-page-title">        Sign in
+
+</h1>
+      </header>
+      <div id="kc-content">
+        <div id="kc-content-wrapper">
+
+
+        <div id="kc-form">
+          <div id="kc-form-wrapper">
+                <form id="kc-form-login" onsubmit="login.disabled = true; return true;" action="#loginAction" method="post">
+                        <div class="form-group">
+                            <label for="username" class="pf-c-form__label pf-c-form__label-text">Username or email</label>
+
+                            <input tabindex="2" id="username" class="pf-c-form-control" name="username" value=""  type="text"
+                                   autofocus autocomplete="username"
+                                   aria-invalid=""
+                                   dir="ltr"
+                            />
+
+
+                        </div>
+
+                    <div class="form-group">
+                        <label for="password" class="pf-c-form__label pf-c-form__label-text">Password</label>
+
+                        <div class="pf-c-input-group" dir="ltr">
+                            <input tabindex="3" id="password" class="pf-c-form-control" name="password" type="password" autocomplete="current-password"
+                                   aria-invalid=""
+                            />
+                            <button class="pf-c-button pf-m-control" type="button" aria-label="Show password"
+                                    aria-controls="password" data-password-toggle tabindex="4"
+                                    data-icon-show="fa fa-eye" data-icon-hide="fa fa-eye-slash"
+                                    data-label-show="Show password" data-label-hide="Hide password">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+
+                    </div>
+
+                    <div class="form-group login-pf-settings">
+                        <div id="kc-form-options">
+                                <div class="checkbox">
+                                    <label>
+                                            <input tabindex="5" id="rememberMe" name="rememberMe" type="checkbox"> Remember me
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="">
+                                    <span><a tabindex="6" href="#loginResetCredentialsUrl">Forgot your password?</a></span>
+                            </div>
+
+                      </div>
+
+                      <div id="kc-form-buttons" class="form-group">
+                          <input type="hidden" id="id-hidden-input" name="credentialId" />
+                          <input tabindex="7" class="pf-c-button pf-m-primary pf-m-block btn-lg" name="login" id="kc-login" type="submit" value="Sign in"/>
+                      </div>
+                </form>
+            </div>
+        </div>
+        <script type="module" src="/theme/js/passwordVisibility.js"></script>
+
+
+
+
+            <div id="kc-social-providers" class="kc-social-section kc-social-gray">
+                <hr/>
+                <h2>Or sign in with</h2>
+
+                <ul class="pf-c-login__main-footer-links kc-social-links pf-l-grid kc-social-grid">
+                        <li>
+                            <a data-once-link data-disabled-class="pf-m-aria-disabled" id="social-google"
+                                    class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                    type="button" href="#Google">
+                                    <i class="kc-social-provider-logo kc-social-gray fa fa-google" aria-hidden="true"></i>
+                                    <span class="kc-social-provider-name kc-social-icon-text">Google</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a data-once-link data-disabled-class="pf-m-aria-disabled" id="social-github"
+                                    class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                    type="button" href="#GitHub">
+                                    <i class="kc-social-provider-logo kc-social-gray fa fa-github" aria-hidden="true"></i>
+                                    <span class="kc-social-provider-name kc-social-icon-text">GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a data-once-link data-disabled-class="pf-m-aria-disabled" id="social-discord"
+                                    class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                    type="button" href="#Discord">
+                                    <span class="kc-social-provider-name">Discord</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a data-once-link data-disabled-class="pf-m-aria-disabled" id="social-a"
+                                    class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                    type="button" href="#A provider with a rather long name">
+                                    <span class="kc-social-provider-name">A provider with a rather long name</span>
+                            </a>
+                        </li>
+                </ul>
+            </div>
+
+
+              <div id="kc-info" class="login-pf-signup">
+                  <div id="kc-info-wrapper" class="">
+            <div id="kc-registration-container">
+                <div id="kc-registration">
+                    <span>New user? <a tabindex="8"
+                                                 href="#registrationUrl">Register</a></span>
+                </div>
+            </div>
+
+                  </div>
+              </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

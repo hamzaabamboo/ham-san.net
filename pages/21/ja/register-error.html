@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html class="login-pf">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="robots" content="noindex, nofollow">
+
+            <meta name="viewport" content="width=device-width,initial-scale=1"/>
+            <meta name="color-scheme" content="light"/>
+            <meta name="theme-color" content="#63c6ff"/>
+    <title>Ham ログイン</title>
+    <link rel="icon" href="/theme/img/favicon.ico" />
+            <link href="/theme/css/ham-2.css" rel="stylesheet" />
+            <link href="/theme/css/ham-2-form.css" rel="stylesheet" />
+            <script src="/theme/js/ham-2.js" type="text/javascript"></script>
+</head>
+
+<body class="">
+<div class="login-pf-page">
+    <div id="kc-header" class="login-pf-page-header">
+        <div id="kc-header-wrapper"
+             class=""><a href="https://ham-san.net/ja" rel="nofollow">Ham</a></div>
+    </div>
+    <div class="card-pf">
+        <header class="login-pf-header">
+                <div class="pf-c-dropdown" id="kc-locale">
+                    <div id="kc-locale-wrapper" class="">
+                        <div id="kc-locale-dropdown" class="">
+                            <a href="#" id="kc-current-locale-link">日本語</a>
+                            <ul class="pf-c-dropdown__menu pf-m-align-right">
+                                    <li class="">
+                                        <a class="pf-c-dropdown__menu-item" href="../en/register-error.html?kc_locale=en">English</a>
+                                    </li>
+                                    <li class="">
+                                        <a class="pf-c-dropdown__menu-item" href="../ja/register-error.html?kc_locale=ja">日本語</a>
+                                    </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <h1 id="kc-page-title">        アカウント​登録
+</h1>
+      </header>
+      <div id="kc-content">
+        <div id="kc-content-wrapper">
+
+
+        <form id="kc-register-form" class="form-horizontal" action="#registrationAction" method="post">
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <label for="firstName" class="pf-c-form__label pf-c-form__label-text">名</label>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <input type="text" id="firstName" class="pf-c-form-control" name="firstName"
+                           value="Momo"
+                           aria-invalid=""
+                    />
+
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <label for="lastName" class="pf-c-form__label pf-c-form__label-text">姓</label>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <input type="text" id="lastName" class="pf-c-form-control" name="lastName"
+                           value=""
+                           aria-invalid="true"
+                    />
+
+                        <span id="input-error-lastname" class="pf-c-form__helper-text pf-m-error required kc-feedback-text" aria-live="polite">
+                            姓を入力してください。
+                        </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <label for="email" class="pf-c-form__label pf-c-form__label-text">メールアドレス</label>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <input type="text" id="email" class="pf-c-form-control" name="email"
+                           value="momo@" autocomplete="email"
+                           aria-invalid="true"
+                    />
+
+                        <span id="input-error-email" class="pf-c-form__helper-text pf-m-error required kc-feedback-text" aria-live="polite">
+                            メールアドレスの形式が正しくありません。
+                        </span>
+                </div>
+            </div>
+
+                <div class="form-group">
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <label for="username" class="pf-c-form__label pf-c-form__label-text">ユーザー名</label>
+                    </div>
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <input type="text" id="username" class="pf-c-form-control" name="username"
+                               value="momo" autocomplete="username"
+                               aria-invalid="true"
+                        />
+
+                            <span id="input-error-username" class="pf-c-form__helper-text pf-m-error required kc-feedback-text" aria-live="polite">
+                                このユーザー名はすでに使われています。
+                            </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <label for="password" class="pf-c-form__label pf-c-form__label-text">パスワード</label>
+                    </div>
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <input type="password" id="password" class="pf-c-form-control" name="password"
+                               autocomplete="new-password"
+                               aria-invalid="true"
+                        />
+
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <label for="password-confirm"
+                               class="pf-c-form__label pf-c-form__label-text">パスワード（確認）</label>
+                    </div>
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        <input type="password" id="password-confirm" class="pf-c-form-control"
+                               name="password-confirm"
+                               aria-invalid="true"
+                        />
+
+                            <span id="input-error-password-confirm" class="pf-c-form__helper-text pf-m-error required kc-feedback-text" aria-live="polite">
+                                パスワードが一致しません。
+                            </span>
+                    </div>
+                </div>
+
+
+            <div class="form-group">
+                <div id="kc-form-options" class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <div class="">
+                        <span><a href="#loginUrl">ログインに戻る</a></span>
+                    </div>
+                </div>
+
+                <div id="kc-form-buttons" class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <input class="pf-c-button pf-m-primary pf-m-block btn-lg" type="submit" value="登録する"/>
+                </div>
+            </div>
+        </form>
+
+
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

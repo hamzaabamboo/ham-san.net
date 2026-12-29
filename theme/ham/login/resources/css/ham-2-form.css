@@ -1,0 +1,497 @@
+hr {
+  display: none;
+}
+
+.form-group {
+  margin-bottom: 1.15rem;
+}
+
+.form-group .form-group {
+  margin-bottom: 0;
+}
+
+label {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.required {
+  color: var(--danger);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='hidden']),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  height: var(--field);
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--ink);
+  background: var(--pale-sky);
+  border: 0;
+  border-bottom: 4px solid var(--ink);
+  border-image: var(--dots);
+  border-radius: 0;
+  font: 500 1.0625rem/1.5 var(--face);
+  appearance: none;
+}
+
+textarea {
+  height: auto;
+  min-height: 8rem;
+  padding-block: 0.75rem;
+}
+
+select:not([multiple]) {
+  padding-right: 3rem;
+  background: var(--pale-sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2317130a' stroke-width='2.5'%3E%3Cpath d='M2.5 5.5l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E") right 1rem center / 14px no-repeat;
+}
+
+select[multiple] {
+  height: auto;
+  padding-block: 0.5rem;
+}
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 4rem var(--pale-sky);
+}
+
+input[readonly],
+:is(input, select, textarea):disabled {
+  background: var(--warm-paper);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']):focus,
+textarea:focus,
+select:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: 0;
+}
+
+::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+
+:is(input, select, textarea)[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
+  border-image: none;
+}
+
+:is(input, select, textarea)[aria-invalid='true']:not([type='checkbox'], [type='radio']):focus {
+  outline-color: var(--danger);
+}
+
+.pf-m-error {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--danger);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+input::-ms-reveal {
+  display: none;
+}
+
+input:has(+ .ham-eye),
+.pf-c-input-group input {
+  padding-right: 3.5rem;
+}
+
+.ham-eye,
+.pf-c-input-group > button {
+  position: relative;
+  display: block;
+  width: var(--field);
+  height: var(--field);
+  min-height: 0;
+  margin: calc(-1 * var(--field)) 0 0 auto;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  mask: none;
+  cursor: pointer;
+}
+
+.ham-eye::before,
+.pf-c-input-group i {
+  content: '';
+  position: absolute;
+  inset: 0 0 4px;
+  background: url('../img/eye.svg') center / 22px no-repeat;
+}
+
+.ham-eye[aria-pressed='true']::before,
+.pf-c-input-group i[class*='slash'] {
+  background-image: url('../img/eye-off.svg');
+}
+
+.ham-eye:focus-visible,
+.pf-c-input-group > button:focus-visible {
+  outline-offset: -8px;
+}
+
+.login-pf-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+#kc-form-login .login-pf-settings {
+  margin: -0.35rem 0 0.75rem;
+}
+
+.login-pf-settings > #kc-form-buttons {
+  flex: 1 0 100%;
+}
+
+.checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--pale-sky) center / 16px no-repeat;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+:is(.pf-c-radio, .pf-c-check),
+:is(.pf-c-radio, .pf-c-check) label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+}
+
+:is(.pf-c-radio, .pf-c-check) label {
+  flex: 1;
+  margin: 0;
+  font-weight: 500;
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  background-color: var(--blue);
+  background-image: var(--tick);
+  border-color: var(--blue);
+}
+
+.pf-c-button,
+.btn,
+#kc-error-message a,
+#kc-info-message a,
+.ham-choices > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.375rem;
+  margin: 0;
+  padding: 0.5rem 1.35rem;
+  color: var(--ink);
+  background: var(--sky);
+  border: 0;
+  border-radius: 0;
+  font: 700 1rem/1.25 var(--face);
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+  appearance: none;
+  mask: var(--notch);
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    translate 150ms ease-out;
+}
+
+.pf-c-button.pf-m-primary,
+.btn-primary,
+#kc-error-message a,
+#kc-content-wrapper > #kc-info-message a,
+.ham-choices > #loginRestartLink {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+:is(.pf-c-button, .btn, #kc-error-message a, #kc-info-message a, .ham-choices > a):focus-visible {
+  mask: none;
+}
+
+.pf-c-button + .pf-c-button {
+  margin-top: 0.75rem;
+}
+
+@media (hover: hover) {
+  .pf-c-button:hover,
+  .btn:hover,
+  #kc-info-message a:hover,
+  .ham-choices > #loginContinueLink:hover {
+    background: var(--hover);
+  }
+
+  .pf-c-button.pf-m-primary:hover,
+  .btn-primary:hover,
+  #kc-error-message a:hover,
+  #kc-content-wrapper > #kc-info-message a:hover,
+  .ham-choices > #loginRestartLink:hover {
+    background: var(--blue);
+  }
+
+  .ham-eye:hover,
+  .pf-c-input-group > button:hover {
+    background: none;
+  }
+}
+
+:is(.pf-c-button, .btn, #kc-error-message a, #kc-info-message a, .ham-choices > a):active {
+  translate: 0 2px;
+}
+
+.pf-c-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+#kc-form-login > #kc-form-buttons {
+  margin-bottom: 0;
+}
+
+#kc-social-providers :is(h2, h4) {
+  margin: 1.1rem 0 0.5rem;
+}
+
+.kc-social-links {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-social-item.pf-c-button {
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.fa-google {
+  width: 20px;
+  height: 20px;
+  background: url('../img/google.svg') center / contain no-repeat;
+}
+
+[class*='alert-'] {
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--warm-paper);
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.alert-error {
+  color: var(--danger);
+}
+
+.pf-c-alert__icon {
+  display: none;
+}
+
+#kc-username {
+  min-width: 0;
+  margin: 0;
+}
+
+#kc-attempted-username {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.instruction {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+#kc-content-wrapper > :is(#kc-error-message, #kc-info-message) {
+  display: grid;
+  gap: 1.5rem;
+}
+
+:is(#kc-error-message, #kc-info-message) > p {
+  margin: 0;
+}
+
+.ham-choices > #loginContinueLink {
+  margin-top: 0.75rem;
+}
+
+#kc-webauthn-settings-form {
+  margin-top: 0.75rem;
+}
+
+#kc-info {
+  margin-top: 1.25rem;
+}
+
+#kc-content-wrapper > :last-child,
+#kc-content-wrapper > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+#kc-totp-settings {
+  padding-left: min(1.25rem, 6.25vw);
+}
+
+#kc-totp-settings li::marker {
+  font-weight: 800;
+}
+
+#kc-totp-settings ul {
+  padding-left: min(1.1rem, 5.5vw);
+}
+
+#kc-totp-secret-qr-code {
+  display: block;
+  width: 13rem;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+#kc-totp-secret-key {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  background: var(--pale-sky);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.select-auth-box-parent,
+.pf-c-tile {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  color: inherit;
+  background: var(--pale-sky);
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pf-c-tile {
+  font-weight: 700;
+}
+
+.select-auth-box-parent:hover,
+.pf-c-tile:hover {
+  background: var(--hover);
+}
+
+#kc-form-webauthn .select-auth-box-parent {
+  background: var(--pale-sky);
+  cursor: auto;
+}
+
+.select-auth-box-headline {
+  font-weight: 700;
+}
+
+.pf-c-tile__input {
+  position: absolute;
+  opacity: 0;
+}
+
+.pf-c-tile__input:checked + .pf-c-tile {
+  color: var(--paper);
+  background: var(--blue) var(--tick) right 1.25rem center / 20px no-repeat;
+}
+
+.pf-c-tile__input:focus-visible + .pf-c-tile {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 60em) {
+  #kc-content-wrapper > :is(#kc-error-message, #kc-info-message) > .instruction {
+    font-size: 1.25rem;
+  }
+
+  #kc-attempted-username {
+    font-size: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    translate: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .login-pf-header,
+  #kc-content,
+  .pf-c-button,
+  .btn,
+  .pf-c-tile,
+  #kc-error-message a,
+  #kc-info-message a,
+  .ham-choices > a {
+    border: 1px solid;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  select {
+    appearance: auto;
+  }
+
+  .pf-c-tile__input {
+    position: static;
+    opacity: 1;
+  }
+
+  #kc-header a::before,
+  .ham-eye::before,
+  .pf-c-input-group i {
+    background-color: var(--paper);
+    forced-color-adjust: none;
+  }
+}

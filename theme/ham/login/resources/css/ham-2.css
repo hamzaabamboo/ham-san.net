@@ -1,0 +1,469 @@
+@font-face {
+  font-family: Manrope;
+  src: url('../fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url('../fonts/manrope-latin-ext.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial');
+  size-adjust: 104.28%;
+  ascent-override: 102.23%;
+  descent-override: 28.77%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --paper: #fff6e9;
+  --warm-paper: #fbe6cb;
+  --pale-sky: #dff2ff;
+  --sky: #63c6ff;
+  --tangerine: #ffa047;
+  --blue: #1f4fb4;
+  --overprint: #1f3232;
+  --ink: #17130a;
+  --danger: #8a1c14;
+  --hover: #ffd3a3;
+  --edge: 1rem;
+  --horizon: 44vh;
+  --field: 3.25rem;
+  --cut: 11px;
+  --picture: clamp(3.25rem, 95vw - 15.75rem, 6.5rem);
+  --grain: url('../img/grain.webp');
+  --dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%2317130a'%3E%3Ccircle cx='16' cy='4' r='4'/%3E%3Ccircle cx='16' cy='28' r='4'/%3E%3Ccircle cx='4' cy='16' r='4'/%3E%3Ccircle cx='28' cy='16' r='4'/%3E%3C/svg%3E")
+    8 round;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff6e9' stroke-width='2.5'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E");
+  --notch:
+    radial-gradient(circle 7px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+  --face: Manrope, 'Manrope Fallback', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Noto Sans Thai', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --horizon: 44svh;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--tangerine);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 500 1rem/1.5 var(--face);
+  text-wrap: pretty;
+}
+
+p,
+ul,
+ol,
+h2,
+h3,
+h4 {
+  margin: 0 0 1rem;
+}
+
+h2,
+h3,
+h4 {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.login-pf-page {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 4.25rem var(--edge) 2rem;
+  background:
+    var(--grain),
+    linear-gradient(var(--sky) var(--horizon), var(--tangerine) 0);
+}
+
+#kc-header {
+  position: absolute;
+  top: 0;
+  left: var(--edge);
+}
+
+#kc-header a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.25rem;
+  color: inherit;
+  font-size: 1.4375rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+
+#kc-header a::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff6e9' d='M2 2h9v2H4v7H2zM28 21h2v9h-9v-2h7z'/%3E%3Cpath fill='%2317130a' d='M9 8h4v6h6V8h4v16h-4v-6h-6v6H9z'/%3E%3C/svg%3E");
+}
+
+#kc-locale {
+  position: absolute;
+  top: 0.75rem;
+  right: var(--edge);
+}
+
+#kc-locale ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#kc-locale li a,
+button#kc-current-locale-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  font: 700 0.9375rem/1.2 var(--face);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#kc-locale li a[aria-current],
+#kc-locale li a:hover,
+button#kc-current-locale-link {
+  text-decoration: underline var(--blue) 3px;
+  text-underline-offset: 0.4em;
+}
+
+#kc-locale ul[role='menu'] a:focus-visible {
+  outline-offset: -4px;
+}
+
+a#kc-current-locale-link {
+  display: none;
+}
+
+button#kc-current-locale-link + ul {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  display: none;
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--paper);
+}
+
+.card-pf {
+  display: grid;
+  width: min(30rem, 100%);
+  min-width: 0;
+}
+
+.login-pf-header {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, var(--picture));
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 7rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  background:
+    var(--grain),
+    radial-gradient(circle var(--cut) at 0 100%, #0000 96%, var(--paper)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--cut) at 100% 100%, #0000 96%, var(--paper)) right / 51% 100% no-repeat;
+}
+
+.login-pf-header::after {
+  content: '';
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  background: url('../img/room-600.avif') center / contain no-repeat;
+}
+
+.card-pf:has(#kc-form-login, #kc-otp-login-form) {
+  --picture: clamp(5.5rem, 31vw, 8.25rem);
+}
+
+#kc-content {
+  min-width: 0;
+  margin-top: -1px;
+  background:
+    var(--grain),
+    radial-gradient(circle var(--cut) at 0 0, #0000 96%, var(--paper)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--cut) at 100% 0, #0000 96%, var(--paper)) right / 51% 100% no-repeat;
+}
+
+#kc-content-wrapper {
+  position: relative;
+  padding: 1.5rem 1.25rem;
+}
+
+#kc-content-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: -2px 1.25rem auto;
+  border-top: 4px solid var(--ink);
+  border-image: var(--dots);
+}
+
+#kc-page-title {
+  min-width: 0;
+  margin: 0;
+  color: var(--overprint);
+  font-size: min(clamp(2rem, 8.2vw, 2.25rem), 10.8vw);
+  font-weight: 740;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-shadow:
+    -0.026em -0.021em 0 var(--tangerine),
+    0.026em 0.021em 0 var(--blue);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.card-pf:has(#kc-form-login, #kc-otp-login-form) #kc-page-title {
+  font-size: clamp(2.5rem, 12.6vw, 3.5rem);
+  letter-spacing: -0.06em;
+}
+
+#kc-page-title p {
+  margin: 0;
+}
+
+:lang(ja) {
+  line-break: strict;
+}
+
+:lang(ja) #kc-page-title,
+.login-pf-page:has(#kc-header a[href$='/ja']) #kc-page-title {
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
+  word-break: keep-all;
+  text-shadow:
+    -0.02em -0.016em 0 var(--tangerine),
+    0.02em 0.016em 0 var(--blue);
+}
+
+.login-pf-page:has(#kc-header a[href$='/ja']) .card-pf:has(#kc-form-login, #kc-otp-login-form) #kc-page-title {
+  font-size: min(clamp(2.125rem, 11vw, 2.875rem), 16vw);
+}
+
+:where(#kc-content a:not(.pf-c-button, .btn), #reset-login) {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline var(--blue) 3px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.24em;
+}
+
+:where(#kc-content a:not(.pf-c-button, .btn), #reset-login):hover {
+  text-decoration-color: currentColor;
+}
+
+#reset-login,
+#kc-form-options span > a,
+#kc-form-options + div a,
+#try-another-way,
+#kc-registration a,
+#mode-barcode,
+#mode-manual {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.card-pf.ham-stub > #kc-content {
+  display: none;
+}
+
+.card-pf.ham-stub > .login-pf-header {
+  background:
+    var(--grain),
+    radial-gradient(circle 4px at 50% 100%, #0000 92%, var(--paper)) 50% 100% / 12px 8px repeat-x,
+    linear-gradient(var(--paper) 0 0) 0 0 / 100% calc(100% - 7px) no-repeat;
+}
+
+@media (max-width: 59.99em) {
+  .login-pf-page:has(.ham-stub, #kc-content-wrapper > :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction)) {
+    align-content: center;
+  }
+
+  .card-pf:is(.ham-stub, :has(#kc-content-wrapper > :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction))) {
+    width: min(26.5rem, 100%);
+  }
+
+  .card-pf:is(.ham-stub, :has(#kc-content-wrapper > :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction))) > .login-pf-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.5rem 0.5rem 1.5rem 1.25rem;
+  }
+
+  .card-pf:is(.ham-stub, :has(#kc-content-wrapper > :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction))) > .login-pf-header::after {
+    max-height: 38vh;
+    background-position: left;
+  }
+
+  .card-pf:is(.ham-stub, :has(#kc-content-wrapper > :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction))) #kc-page-title {
+    font-size: clamp(2.25rem, 12vw, 3.25rem);
+  }
+
+  .login-pf-page:has(#kc-header a[href$='/ja']) .card-pf:is(.ham-stub, :has(#kc-content-wrapper > :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction))) #kc-page-title {
+    font-size: clamp(2rem, 9.6vw, 2.5rem);
+  }
+}
+
+@media (max-width: 39.99em) {
+  #kc-header a {
+    width: 44px;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  #kc-header a::before {
+    flex: none;
+  }
+}
+
+@media (min-width: 40em) {
+  :root {
+    --edge: 3.5rem;
+  }
+
+  .login-pf-page {
+    padding-top: 6rem;
+  }
+}
+
+@media (min-width: 60em) {
+  .login-pf-page {
+    align-content: center;
+    padding-block: 5.5rem 3rem;
+  }
+
+  .card-pf {
+    grid-template-columns: minmax(0, 26.5fr) minmax(0, 33.5fr);
+    width: min(60rem, 100%);
+  }
+
+  .login-pf-header {
+    grid-template: auto minmax(auto, 20rem) / minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 1.5rem;
+    padding: 2.75rem 1.75rem 2.5rem 2.75rem;
+    background:
+      var(--grain),
+      radial-gradient(circle var(--cut) at 100% 0, #0000 96%, var(--paper)) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--cut) at 100% 100%, #0000 96%, var(--paper)) bottom / 100% 51% no-repeat;
+  }
+
+  .login-pf-header::after {
+    align-self: end;
+  }
+
+  #kc-content {
+    display: grid;
+    margin: 0;
+    background:
+      var(--grain),
+      radial-gradient(circle var(--cut) at 0 0, #0000 96%, var(--paper)) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--cut) at 0 100%, #0000 96%, var(--paper)) bottom / 100% 51% no-repeat;
+  }
+
+  #kc-content-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    padding: 3rem 3.5rem;
+  }
+
+  #kc-content-wrapper:has(> :is(#kc-error-message, #kc-info-message, #kc-logout-confirm, #kc-oauth, .instruction)) {
+    align-content: center;
+  }
+
+  #kc-content-wrapper::before {
+    inset: 1.75rem auto 1.75rem -2px;
+    border: 0;
+    border-left: 4px solid var(--ink);
+    border-image: var(--dots);
+  }
+
+  #kc-page-title {
+    font-size: 3.375rem;
+    line-height: 0.98;
+  }
+
+  .card-pf:has(#kc-form-login, #kc-otp-login-form) #kc-page-title {
+    font-size: 6.25rem;
+    line-height: 0.95;
+  }
+
+  .login-pf-page:has(#kc-header a[href$='/ja']) #kc-page-title {
+    font-size: 2.625rem;
+  }
+
+  .login-pf-page:has(#kc-header a[href$='/ja']) .card-pf:has(#kc-form-login, #kc-otp-login-form) #kc-page-title {
+    font-size: min(5.125rem, 7.6vw);
+    line-height: 1.1;
+  }
+
+  .card-pf.ham-stub {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(26.5rem, 100%);
+  }
+
+  .card-pf.ham-stub > .login-pf-header {
+    padding-bottom: 2.5rem;
+    background:
+      var(--grain),
+      radial-gradient(circle 4px at 100% 50%, #0000 92%, var(--paper)) 100% 50% / 8px 12px repeat-y,
+      linear-gradient(var(--paper) 0 0) 0 0 / calc(100% - 7px) 100% no-repeat;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --dots: none;
+    --notch: none;
+  }
+
+  .login-pf-page,
+  .login-pf-header,
+  #kc-content {
+    background: Canvas !important;
+  }
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html class="login-pf">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="robots" content="noindex, nofollow">
+
+            <meta name="viewport" content="width=device-width,initial-scale=1"/>
+            <meta name="color-scheme" content="light"/>
+            <meta name="theme-color" content="#63c6ff"/>
+    <title>Ham ログイン</title>
+    <link rel="icon" href="/theme/img/favicon.ico" />
+            <link href="/theme/css/ham-2.css" rel="stylesheet" />
+            <link href="/theme/css/ham-2-form.css" rel="stylesheet" />
+            <script src="/theme/js/ham-2.js" type="text/javascript"></script>
+</head>
+
+<body class="">
+<div class="login-pf-page">
+    <div id="kc-header" class="login-pf-page-header">
+        <div id="kc-header-wrapper"
+             class=""><a href="https://ham-san.net/ja" rel="nofollow">Ham</a></div>
+    </div>
+    <div class="card-pf">
+        <header class="login-pf-header">
+                <div class="pf-c-dropdown" id="kc-locale">
+                    <div id="kc-locale-wrapper" class="">
+                        <div id="kc-locale-dropdown" class="">
+                            <a href="#" id="kc-current-locale-link">日本語</a>
+                            <ul class="pf-c-dropdown__menu pf-m-align-right">
+                                    <li class="">
+                                        <a class="pf-c-dropdown__menu-item" href="../en/many-ways.html?kc_locale=en">English</a>
+                                    </li>
+                                    <li class="">
+                                        <a class="pf-c-dropdown__menu-item" href="../ja/many-ways.html?kc_locale=ja">日本語</a>
+                                    </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <h1 id="kc-page-title">        ログイン
+
+</h1>
+      </header>
+      <div id="kc-content">
+        <div id="kc-content-wrapper">
+
+
+    <div id="kc-form">
+      <div id="kc-form-wrapper">
+            <form id="kc-form-login" onsubmit="login.disabled = true; return true;" action="#loginAction" method="post">
+                    <div class="form-group">
+                        <label for="username" class="pf-c-form__label pf-c-form__label-text">ユーザー名またはメールアドレス</label>
+
+                        <input tabindex="1" id="username" class="pf-c-form-control" name="username" value=""  type="text" autofocus autocomplete="off"
+                               aria-invalid=""
+                        />
+
+
+                    </div>
+
+                <div class="form-group">
+                    <label for="password" class="pf-c-form__label pf-c-form__label-text">パスワード</label>
+
+                    <input tabindex="2" id="password" class="pf-c-form-control" name="password" type="password" autocomplete="off"
+                           aria-invalid=""
+                    />
+
+
+                </div>
+
+                <div class="form-group login-pf-settings">
+                    <div id="kc-form-options">
+                            <div class="checkbox">
+                                <label>
+                                        <input tabindex="3" id="rememberMe" name="rememberMe" type="checkbox"> ログインしたままにする
+                                </label>
+                            </div>
+                        </div>
+                        <div class="">
+                                <span><a tabindex="5" href="#loginResetCredentialsUrl">パスワードを忘れた場合</a></span>
+                        </div>
+
+                  </div>
+
+                  <div id="kc-form-buttons" class="form-group">
+                      <input type="hidden" id="id-hidden-input" name="credentialId" />
+                      <input tabindex="4" class="pf-c-button pf-m-primary pf-m-block btn-lg" name="login" id="kc-login" type="submit" value="ログイン"/>
+                  </div>
+            </form>
+        </div>
+
+    </div>
+
+
+
+            <div id="kc-social-providers" class="kc-social-section kc-social-gray">
+                <hr/>
+                <h4>または次の方法でログイン</h4>
+
+                <ul class="pf-c-login__main-footer-links kc-social-links pf-l-grid kc-social-grid">
+                        <a id="social-google" class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                type="button" href="#Google">
+                                <i class="kc-social-provider-logo kc-social-gray fa fa-google" aria-hidden="true"></i>
+                                <span class="kc-social-provider-name kc-social-icon-text">Google</span>
+                        </a>
+                        <a id="social-github" class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                type="button" href="#GitHub">
+                                <i class="kc-social-provider-logo kc-social-gray fa fa-github" aria-hidden="true"></i>
+                                <span class="kc-social-provider-name kc-social-icon-text">GitHub</span>
+                        </a>
+                        <a id="social-discord" class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                type="button" href="#Discord">
+                                <span class="kc-social-provider-name">Discord</span>
+                        </a>
+                        <a id="social-a" class="pf-c-button pf-m-control pf-m-block kc-social-item kc-social-gray pf-l-grid__item"
+                                type="button" href="#A provider with a rather long name">
+                                <span class="kc-social-provider-name">A provider with a rather long name</span>
+                        </a>
+                </ul>
+            </div>
+
+
+              <div id="kc-info" class="login-pf-signup">
+                  <div id="kc-info-wrapper" class="">
+            <div id="kc-registration-container">
+                <div id="kc-registration">
+                    <span>アカウントをお持ちでない場合 <a tabindex="6"
+                                                 href="#registrationUrl">登録する</a></span>
+                </div>
+            </div>
+
+                  </div>
+              </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

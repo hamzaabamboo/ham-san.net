@@ -1,0 +1,48 @@
+name: Sign-in check
+
+# Tries the sign-in theme on made-up pages and on a throwaway Keycloak. No deployment, no secrets, only on its own branch.
+on:
+  push:
+    branches: [sign-in-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sign-in-check
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: '1'
+
+jobs:
+  check:
+    name: ${{ matrix.part }} ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, keycloak]
+        version: ['21', '26']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Browser and Japanese font
+        run: |
+          npm install --silent --no-audit --no-fund
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          npx playwright install --with-deps ${{ matrix.part == 'pages' && 'chromium webkit' || 'chromium' }} > /dev/null
+      - name: Made-up pages
+        if: matrix.part == 'pages'
+        run: node check.mjs ${{ matrix.version }}
+      - name: Real Keycloak
+        if: matrix.part == 'keycloak'
+        run: keycloak/run.sh ${{ matrix.version }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ matrix.part }}-${{ matrix.version }}
+          path: results-${{ matrix.part }}-${{ matrix.version }}
+          retention-days: 3
