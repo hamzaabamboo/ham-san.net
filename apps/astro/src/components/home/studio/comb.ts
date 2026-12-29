@@ -28,15 +28,13 @@ const handle = (outer: 1 | -1) => {
       'metal'
     );
   const spine = new THREE.BoxGeometry(0.0014, long - 0.02, 0.0062);
-  return fuse(
-    [
-      paint(plate().translate(0, 0, 0.0039), steel, 'metal'),
-      paint(plate().translate(0, 0, -0.0039), steel, 'metal'),
-      paint(spine.translate(outer * (wide / 2 - 0.0012), top - long / 2, 0), steel, 'metal'),
-      screw(0, 0.0026),
-      screw(top - long + 0.006, 0.0018)
-    ].map((part) => part.toNonIndexed())
-  );
+  return fuse([
+    paint(plate().translate(0, 0, 0.0039), steel, 'metal'),
+    paint(plate().translate(0, 0, -0.0039), steel, 'metal'),
+    paint(spine.translate(outer * (wide / 2 - 0.0012), top - long / 2, 0), steel, 'metal'),
+    screw(0, 0.0026),
+    screw(top - long + 0.006, 0.0018)
+  ]);
 };
 
 const blade = () => {

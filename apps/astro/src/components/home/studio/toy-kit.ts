@@ -47,11 +47,14 @@ export const paint = (
 ) => {
   const geometry = source.index ? source.toNonIndexed() : source;
   const { count } = geometry.attributes.position;
-  const tint = new THREE.Color(colour).toArray();
-  const colours = Float32Array.from({ length: count * 3 }, (_, i) => tint[i % 3]);
-  geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  const tint = new THREE.Color(colour);
+  const colours = new Float32Array(count * 3);
   const column = (Object.keys(coats).indexOf(coat) + 0.5) / 4;
-  for (let i = 0; i < count; i++) geometry.attributes.uv.setXY(i, column, 0.5);
+  for (let i = 0; i < count; i++) {
+    tint.toArray(colours, i * 3);
+    geometry.attributes.uv.setXY(i, column, 0.5);
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   return geometry;
 };
 

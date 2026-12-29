@@ -1,13 +1,12 @@
 import * as THREE from 'three';
-import { roomFile } from './files';
+import { roomBlob } from './files';
 import { createDust, createWindowBeam } from '../room-atmosphere';
 
 export const probe = new THREE.Vector3(0.75, 1.25, 0.1);
 const glow = { width: 336, height: 128 };
 const readGlow = async (light: string) => {
-  const response = await fetch(roomFile(`light-${light}.bin`));
-  if (!response.ok || !response.body) throw new Error('The room light did not load');
-  const open = response.body.pipeThrough(new DecompressionStream('gzip'));
+  const lightMap = await roomBlob(`light-${light}.bin`);
+  const open = lightMap.stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(open).arrayBuffer());
 };
 
