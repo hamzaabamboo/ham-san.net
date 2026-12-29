@@ -10,7 +10,7 @@ import { parseAmount } from '../log/amount';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
 import { t, taskName } from './place';
 import { href, link } from './route';
-import { Words } from './Words';
+import { Said, Words } from './Words';
 
 const big = css({ minHeight: '112px!', fontSize: '24px!' });
 type Run = { landed: boolean; seconds?: number; late?: { seconds: number; limit: number } };
@@ -227,12 +227,7 @@ export const MockPage = (props: { hobby: Hobby; exam: Exam; grade: Grade }) => {
                       {taskName(task).also}
                     </span>
                     <br />
-                    {wanted(task, true)}{' '}
-                    {task.note && (
-                      <span lang="en">
-                        <Words>{task.note}</Words>
-                      </span>
-                    )}
+                    {wanted(task, true)} {task.note && <Said>{task.note}</Said>}
                   </span>
                 </label>
               </li>
@@ -499,8 +494,8 @@ const Mock = ({
       </p>
       <p className={css({ mt: '6px', fontSize: '17px' })}>{wanted(task, !!grade.misses)}</p>
       {task.note && (
-        <p lang="en" className={dim}>
-          <Words>{task.note}</Words>
+        <p className={dim}>
+          <Said>{task.note}</Said>
         </p>
       )}
       {task.kind === 'tries' && !grade.misses && (
@@ -565,7 +560,6 @@ const Mock = ({
       )}
       {task.kind === 'clock' && task.run.length > 1 && (
         <ol
-          lang="en"
           className={css({
             my: '12px',
             pl: '1.4em',
@@ -575,7 +569,9 @@ const Mock = ({
           })}
         >
           {task.run.map((entry) => (
-            <li key={entry}>{entry}</li>
+            <li key={entry}>
+              <Said>{entry}</Said>
+            </li>
           ))}
         </ol>
       )}

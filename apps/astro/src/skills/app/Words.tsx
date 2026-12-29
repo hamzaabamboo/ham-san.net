@@ -1,4 +1,5 @@
 import { css } from 'styled-system/css';
+import { said } from '../exams/said';
 
 const JAPANESE =
   /([\u3005-\u30ff\u3400-\u9fff\uff01-\uff60][\u3000-\u30ff\u3400-\u9fff\uff01-\uff60]*)/;
@@ -31,3 +32,13 @@ export const Words = ({ children }: { children: string }) =>
       marked(part)
     )
   );
+
+/** A sentence of an exam, in the language it is there in. */
+export const Said = ({ children }: { children: string }) => {
+  const { text, lang } = said(children);
+  return (
+    <span lang={lang}>
+      <Words>{text}</Words>
+    </span>
+  );
+};

@@ -317,7 +317,7 @@ export const kendama: Hobby = {
     {
       id: 'cup-spike',
       name: 'Big cup to spike',
-      ja: '大皿〜けん',
+      ja: '村一周',
       track: 'spike',
       stage: 1,
       what: 'Catch the big cup so that you can see the hole, then toss to the spike.',
@@ -766,6 +766,7 @@ export const kendama: Hobby = {
     {
       id: 'two-tap',
       name: '2-tap juggle spike',
+      ja: '2タップジャグルけん',
       track: 'plane',
       stage: 6,
       what: 'Two taps on the base cup, one juggle, one spike.',
