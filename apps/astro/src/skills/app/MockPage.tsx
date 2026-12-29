@@ -8,7 +8,7 @@ import { addMock, addResult, addTry, dayOf, dropMock, dropResult } from '../log/
 import { wanted } from './ExamPage';
 import { parseAmount } from '../log/amount';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
-import { t, taskName } from './place';
+import { gradeOf, t, taskName } from './place';
 import { href, link } from './route';
 import { Said, Words } from './Words';
 
@@ -373,10 +373,7 @@ const Mock = ({
               {state.result === 'passed' ? t('skills.mock-passed') : t('skills.mock-failed')}
             </h1>
             <p className={css({ mt: '4px', fontSize: '19px', fontWeight: 800 })}>
-              <span lang="en">
-                <Words>{exam.short}</Words>
-              </span>{' '}
-              <span lang="ja">{grade.name}</span>
+              <Words>{gradeOf(exam, grade)}</Words>
             </p>
           </Title>
         }
@@ -425,9 +422,7 @@ const Mock = ({
             {t('skills.again')}
           </button>
           <a {...link(back)} className={press({ main: true })}>
-            <span lang="ja">
-              {exam.short} {grade.name}
-            </span>
+            <Words>{gradeOf(exam, grade)}</Words>
           </a>
         </div>
         {state.result === 'failed' && task.skill && (
@@ -455,10 +450,7 @@ const Mock = ({
             >
               <Back to={back}>{t('skills.stop')}</Back>
               <span className={css({ fontWeight: 800 })}>
-                {t('skills.mock')},{' '}
-                <span lang="ja">
-                  {exam.short} {grade.name}
-                </span>
+                {t('skills.mock')}, <Words>{gradeOf(exam, grade)}</Words>
               </span>
             </div>
           }

@@ -3,7 +3,7 @@ import { css, cx } from 'styled-system/css';
 import { textsOf } from '../data/texts';
 import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
-import { alsoOf, place, t } from './place';
+import { alsoOf, gradeOf, place, t } from './place';
 import { grain, press } from './parts';
 import { LogPanel } from './LogPanel';
 import { Player, speed, videoOf } from './Player';
@@ -405,10 +405,9 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
                 <a
                   key={exam.id + grade.id}
                   {...link(href(hobby.id, 'exam', exam.id, grade.id))}
-                  lang="ja"
                   className={jump}
                 >
-                  {exam.short} {grade.name}
+                  <Words>{gradeOf(exam, grade)}</Words>
                 </a>
               ))}
             </>
