@@ -1069,7 +1069,7 @@ export const cube: Hobby = {
       what: 'Insert the last pair and turn the whole top yellow in one algorithm.',
       steps: [
         "Needs the yellow cross done and a pair that R U' R' would insert.",
-        "Start with the easy one, all other corners yellow up: U2 L' U2 R U' R' U2 L.",
+        "Start with the easy one, all other corners yellow up: L' U2 R U R' U2 L.",
         'Add only cases you spot at once, then go straight to PLL.'
       ],
       wrong: [
