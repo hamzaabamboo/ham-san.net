@@ -197,6 +197,14 @@ export const names: Record<string, Record<string, string>> = {
     'speed-tokudan': 'tokudan'
   },
   piano: {
+    'half-steps': 'hanon zenon',
+    intervals: 'ontei',
+    inversions: 'tenkaikei',
+    'key-signatures': 'chogo',
+    slash: 'bunsu kodo スラッシュコード オンコード',
+    borrowed: 'shakuyo waon',
+    transpose: 'icho',
+    modulation: 'tencho',
     'royal-road': 'odo shinko 4536',
     sustain: 'damper pedal',
     'two-five-one': '2 5 1 ii v i',
