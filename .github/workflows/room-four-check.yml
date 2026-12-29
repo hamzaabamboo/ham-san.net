@@ -16,24 +16,6 @@ env:
   RAYON_NUM_THREADS: '2'
 
 jobs:
-  comparison:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: e44c6673baab71f1d862086ef75aeea739c38b23
-          persist-credentials: false
-      - uses: ./.github/composite-actions/setup
-      - run: bun run codegen:prod
-      - run: bun run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: room-base
-          path: apps/astro/dist
-          if-no-files-found: error
-          retention-days: 1
-
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15

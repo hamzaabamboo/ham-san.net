@@ -219,9 +219,28 @@ for (const name of ['sleepy', 'lemon', 'tealeye']) {
   assert(removed > 125);
 }
 const packed = await io.writeBinary(doc);
-const after = (await io.readBinary(packed)).getRoot().getDefaultScene().listChildren().map(sig);
-assert.deepEqual(after, nodes.map(sig));
-assert.deepEqual(after.slice(0, 13), old.slice(0, 13));
+const result = await io.readBinary(packed);
+const after = result.getRoot().getDefaultScene().listChildren();
+assert.deepEqual(after.slice(0, 13).map(sig), old.slice(0, 13));
+for (const [index, item] of after.entries()) {
+  const children = nodes[index].listChildren();
+  for (const [j, part] of item.listChildren().entries()) {
+    if (!part.getMesh()) continue;
+    for (const [k, p] of part.getMesh().listPrimitives().entries()) {
+      const actual = p.getIndices().getArray();
+      const original = children[j].getMesh().listPrimitives()[k].getIndices().getArray();
+      assert.equal(actual.length, original.length);
+      for (let i = 0; i < actual.length; i += 3) {
+        const same = (offset) =>
+          [0, 1, 2].every((d) => actual[i + d] === original[i + ((d + offset) % 3)]);
+        assert(same(0) || same(1) || same(2));
+      }
+      original.set(actual);
+    }
+  }
+}
+assert.deepEqual(after.map(sig), nodes.map(sig));
+assert.equal(sha(await io.writeBinary(result)), sha(packed));
 console.log('Final bytes', packed.length, sha(packed));
 assert(packed.length <= input.length);
 writeFileSync(file, packed);
