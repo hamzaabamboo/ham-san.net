@@ -1,9 +1,9 @@
 import { recentEntry, withFreshLastGoodState, within, withinLastGood } from './cms-cache';
+import { fetchEventernoteCalendar, uniqueEvents } from './eventernote-calendar';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
   fetchFavoriteArtistEvents,
-  parseEventernoteEvents,
   parseEventernoteProfile
 } from './eventernote-source';
 import {
@@ -90,8 +90,7 @@ const readCalendar = async () => {
   const fetchedAt = Date.now();
   if (fetchedAt < nextCalendarAttempt) throw new Error('Eventernote calendar unavailable');
   try {
-    const html = await fetchEventernoteHtml(`${EVENTERNOTE_PROFILE_URL}/events?limit=10000`);
-    return { events: parseEventernoteEvents(html), fetchedAt };
+    return { events: await fetchEventernoteCalendar(), fetchedAt };
   } catch (error) {
     nextCalendarAttempt = Date.now() + 5 * 60_000;
     throw error;
@@ -192,7 +191,7 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
 
 function summarize(events: EventernoteEvent[], now: number) {
   const today = toJstDateKey(now);
-  const calendar = events.map((event) => ({
+  const calendar = uniqueEvents(events).map((event) => ({
     event,
     until: event.nextUntil ?? Date.parse(`${event.dateKey}T00:00:00+09:00`) + 86_400_000
   }));
