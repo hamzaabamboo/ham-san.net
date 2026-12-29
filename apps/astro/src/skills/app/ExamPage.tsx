@@ -210,7 +210,11 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
     <Page
       head={
         <Title
-          back={<Back to={href(hobby.id, 'exam', exam.id)}>{exam.short}</Back>}
+          back={
+            <Back to={href(hobby.id, 'exam', exam.id)}>
+              <Words>{exam.short}</Words>
+            </Back>
+          }
           tool={
             <button className={press()} onClick={() => window.print()}>
               {t('skills.print')}
@@ -218,7 +222,10 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
           }
         >
           <h1 className={title}>
-            <span lang="en">{exam.short}</span> <span lang="ja">{grade.name}</span>
+            <span lang="en">
+              <Words>{exam.short}</Words>
+            </span>{' '}
+            <span lang="ja">{grade.name}</span>
           </h1>
           <p>
             {t('skills.covers', { done: covered, all })}

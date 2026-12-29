@@ -379,7 +379,10 @@ const Mock = ({
               {state.result === 'passed' ? t('skills.mock-passed') : t('skills.mock-failed')}
             </h1>
             <p className={css({ mt: '4px', fontSize: '19px', fontWeight: 800 })}>
-              <span lang="en">{exam.short}</span> <span lang="ja">{grade.name}</span>
+              <span lang="en">
+                <Words>{exam.short}</Words>
+              </span>{' '}
+              <span lang="ja">{grade.name}</span>
             </p>
           </Title>
         }

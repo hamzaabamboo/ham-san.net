@@ -14,6 +14,7 @@ import { nameIn, place, t } from './place';
 import { nextSkills, setMarks, useAllMarks, type Marks } from './progress';
 import { href } from './route';
 import { SkillRow } from './Row';
+import { Words } from './Words';
 
 const MOST = 4;
 const FOUND = 24;
@@ -92,7 +93,7 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
               {cover && grade && (
                 <>
                   <br />
-                  {exam.short} {grade.name}, {cover.covered}/{cover.all}
+                  <Words>{`${exam.short} ${grade.name}, ${cover.covered}/${cover.all}`}</Words>
                 </>
               )}
             </span>
