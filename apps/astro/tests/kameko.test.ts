@@ -20,3 +20,9 @@ test.each(['2026.13.1', '2026.12.32', '2026/19/12', '12月32日'])(
     expect(daysOf(post('1', '2026.12.18'), post('2', date))).toEqual(['2026-12-18', '2026-12-20']);
   }
 );
+
+test("last year's number in a post from the first hours of January is corrected", () => {
+  expect(daysOf(post('1', '2026.1.1', '2026-12-31T20:00:00.000Z'))).toEqual(['2027-01-01']);
+  expect(daysOf(post('2', '2026.1.1', '2027-01-01T03:00:00.000Z'))).toEqual(['2027-01-01']);
+  expect(daysOf(post('3', '2026.12.31', '2026-12-31T20:00:00.000Z'))).toEqual(['2026-12-31']);
+});
