@@ -201,6 +201,13 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   const profile = await readProfile(
     saved && Date.parse(saved.fetchedAt) === fetchedAt ? saved.profile : undefined
   );
+  // A profile page that comes without its artists does not empty the table.
+  if (!profile.favoriteArtists.length && saved)
+    profile.favoriteArtists = saved.profile.favoriteArtists.map((artist) => ({
+      ...artist,
+      eventDates: undefined,
+      totalEvents: undefined
+    }));
   const missing = profile.favoriteArtists.filter(
     (artist) => !artist.eventDates || outdated.has(artist.name)
   );

@@ -39,6 +39,10 @@ const file = {
   }
 };
 
+const withoutArtists = profile('', '').replace(/<ul class="gb_actors_list">.*<\/ul>/, '');
+const noEvents =
+  '<html><body><div class="span8 page"><p class="t2">イベントはありません</p></div></body></html>';
+
 /** What Eventernote answers. An answer left out means that it cannot be reached. */
 type Answers = { calendar?: string; month?: string; profile?: string; artist?: string };
 const complete: Answers = {
@@ -196,11 +200,35 @@ describe('the calendar from the build', () => {
     expect(again).toBeLessThanOrEqual(60_000);
   });
 
+  test('keeps the artists when the profile page comes without them, and still takes in new events', async () => {
+    const { later } = await start(good, {
+      ...complete,
+      calendar: list([1, 2, 3, 4, 5]),
+      profile: withoutArtists
+    });
+    expect(later).toMatchObject({
+      ids: ['1', '2', '3', '4', '5'],
+      artists: [['Example artist', 2]],
+      notice: false
+    });
+  });
+
+  test('keeps the events when Eventernote says that there are none', async () => {
+    const { later, again } = await start(good, { ...complete, calendar: noEvents });
+    expect(later).toMatchObject({
+      ids: ['1', '2', '3', '4'],
+      artists: [['Example artist', 1]],
+      fetchedAt: new Date(file.savedAt).toISOString()
+    });
+    expect(again).toBeLessThanOrEqual(60_000);
+  });
+
   test.each([
     ['missing', undefined],
     ['broken', '{"format":1,'],
     ['of another format', { ...file, format: 2 }],
     ['incomplete', { ...file, calendar: { ...file.calendar, complete: false } }],
+    ['without artists', { ...file, profile: { ...file.profile, favoriteArtists: [] } }],
     [
       'without the dates of an artist',
       {
@@ -217,5 +245,53 @@ describe('the calendar from the build', () => {
     const down = await start(path, {});
     expect(down.pages[0].ids).toBeUndefined();
     expect(down.later).toBeUndefined();
+  });
+});
+
+describe('saving the calendar in the build', () => {
+  /** The first answers hold for 300 ms, the second try comes after 600 ms and gets the next ones. */
+  const collect = async (rounds: Answers[]) => {
+    const code = `
+      const rounds = ${JSON.stringify(rounds)};
+      let round = 0;
+      const asked = [];
+      globalThis.fetch = async (input) => {
+        const url = new URL(String(input));
+        const kind = !url.pathname.endsWith('/events') && !url.pathname.endsWith('/events/') ? 'profile' : url.pathname.startsWith('/actors') ? 'artist' : url.searchParams.has('year') ? 'month' : 'calendar';
+        if (kind === 'calendar') asked.push(Date.now());
+        const answer = rounds[Math.min(round, rounds.length - 1)][kind];
+        if (!answer) throw new Error('down');
+        return new Response(answer);
+      };
+      const { collectEvents } = await import('./src/utils/eventernote-saved');
+      setTimeout(() => { round = 1; }, 300);
+      const saved = await collectEvents(2, 600);
+      console.log(JSON.stringify({ artists: saved?.profile.favoriteArtists.map(({ name }) => name), late: saved && saved.savedAt - asked[0], asked: asked.length }));
+      process.exit(0);`;
+    const run = Bun.spawn([process.execPath, '-e', code], {
+      cwd: join(import.meta.dir, '..'),
+      stdout: 'pipe',
+      stderr: 'pipe'
+    });
+    const [out, error] = await Promise.all([
+      new Response(run.stdout).text(),
+      new Response(run.stderr).text()
+    ]);
+    if (await run.exited) throw new Error(error);
+    return JSON.parse(out.trim().split('\n').at(-1)!) as {
+      artists?: string[];
+      late?: number;
+      asked: number;
+    };
+  };
+
+  test('asks again for a profile without artists and keeps the time of the calendar', async () => {
+    const saved = await collect([{ ...complete, profile: withoutArtists }, complete]);
+    expect(saved).toMatchObject({ artists: ['Example artist'], asked: 1 });
+    expect(saved.late).toBeLessThan(300);
+  });
+
+  test('saves nothing without artists', async () => {
+    expect((await collect([{ ...complete, profile: withoutArtists }])).artists).toBeUndefined();
   });
 });

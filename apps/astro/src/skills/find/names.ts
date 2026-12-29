@@ -115,6 +115,7 @@ export const names: Record<string, Record<string, string>> = {
   },
   'jump-rope': {
     'rope-length': 'nawa no nagasa',
+    'side-open': 'サイドオープン',
     'leg-wrap': 'ashishita',
     'crougar-wrap': 'ashi rappu',
     turning: 'mawashikata',
