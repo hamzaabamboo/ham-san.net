@@ -51,6 +51,38 @@ export const shogi: Hobby = {
       title: 'Wikipedia: 端攻め',
       url: 'https://ja.wikipedia.org/wiki/%E7%AB%AF%E6%94%BB%E3%82%81'
     },
+    jsa: {
+      title: 'Japan Shogi Association: 対局規則, the official rules',
+      url: 'https://www.shogi.or.jp/match/taikyoku_rules/'
+    },
+    haragin: {
+      title: '将棋講座ドットコム: 腹銀',
+      url: 'https://xn--pet04dr1n5x9a.com/%E6%89%8B%E7%AD%8B/%E8%85%B9%E9%8A%80.html'
+    },
+    minocastle: {
+      title: 'Wikipedia: 美濃囲い',
+      url: 'https://ja.wikipedia.org/wiki/%E7%BE%8E%E6%BF%83%E5%9B%B2%E3%81%84'
+    },
+    boatcastle: {
+      title: 'Wikipedia: 舟囲い',
+      url: 'https://ja.wikipedia.org/wiki/%E8%88%9F%E5%9B%B2%E3%81%84'
+    },
+    yaguracastle: {
+      title: 'Wikipedia: 矢倉囲い',
+      url: 'https://ja.wikipedia.org/wiki/%E7%9F%A2%E5%80%89%E5%9B%B2%E3%81%84'
+    },
+    anagumacastle: {
+      title: 'Wikipedia: 穴熊囲い',
+      url: 'https://ja.wikipedia.org/wiki/%E7%A9%B4%E7%86%8A%E5%9B%B2%E3%81%84'
+    },
+    sidepawn: {
+      title: 'Wikipedia: 横歩取り',
+      url: 'https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%AD%A9%E5%8F%96%E3%82%8A'
+    },
+    exchange: {
+      title: 'Wikipedia: 角換わり',
+      url: 'https://ja.wikipedia.org/wiki/%E8%A7%92%E6%8F%9B%E3%82%8F%E3%82%8A'
+    },
     entering: { title: 'Wikipedia: 入玉', url: 'https://ja.wikipedia.org/wiki/%E5%85%A5%E7%8E%89' }
   },
   skills: [
@@ -62,11 +94,18 @@ export const shogi: Hobby = {
       stage: 0,
       what: 'Eight kinds of pieces, each with its own steps.',
       steps: [
-        'Pawn and lance go straight ahead. The knight jumps two rows up, one to the side.',
-        'Gold: forward, sideways, straight back. Silver: forward and all four diagonals.',
+        'Pawn: one step ahead. Lance: straight ahead as far as it likes.',
+        'Knight: two rows up and one to the side. Only the knight jumps over pieces.',
+        'Gold: one step ahead, diagonally ahead, sideways or straight back.',
+        'Silver: one step ahead or on any of the four diagonals.',
         'Bishop slides on diagonals, rook on lines, the king steps one square anywhere.'
       ],
-      wrong: [['Mixing up gold and silver', 'Only the silver can step diagonally back.']],
+      wrong: [
+        [
+          'Mixing up gold and silver',
+          'The silver steps diagonally back, never sideways. The gold does the opposite.'
+        ]
+      ],
       needs: {},
       levels: [['ranks', '15級 to 10級']],
       read: ['gym'],
@@ -103,9 +142,10 @@ export const shogi: Hobby = {
       stage: 0,
       what: 'Flip a piece when it moves into, inside or out of the last three rows.',
       steps: [
-        'Rook and bishop keep their moves and gain a step to every side.',
-        'Pawn, lance, knight and silver turn into golds.',
-        'You may also decline. A silver often stays a silver.'
+        'The rook keeps its moves and gains one step diagonally.',
+        'The bishop keeps its moves and gains one step straight or sideways.',
+        'Pawn, lance, knight and silver now move like a gold. King and gold never promote.',
+        'You may decline, unless the piece could never move again. A silver often stays a silver.'
       ],
       wrong: [
         [
@@ -128,7 +168,8 @@ export const shogi: Hobby = {
       steps: [
         'In check, look for three answers: take, block, run.',
         'If none works, it is mate.',
-        'To give mate, close the last exit with a protected piece.'
+        'To give mate, find the check that leaves none of the three.',
+        'A piece right next to the king needs a protector, or the king takes it.'
       ],
       wrong: [['Running at once', 'First see whether you can take the attacker.']],
       needs: { promotion: 'gym' },
@@ -146,12 +187,13 @@ export const shogi: Hobby = {
       steps: [
         'Never leave your king where it can be taken.',
         'Never have two of your unpromoted pawns on one file (二歩).',
-        'Never give mate by dropping a pawn (打ち歩詰め). Pushing one is fine.'
+        'Never give mate by dropping a pawn (打ち歩詰め). Pushing one is fine.',
+        'Never repeat a position four times by checking every move. The checking side loses.'
       ],
       wrong: [['Two pawns on a file', 'Look along the whole file before you drop a pawn.']],
       needs: { checkmate: 'gym' },
       levels: [['ranks', '15級 to 10級']],
-      read: ['gym'],
+      read: ['gym', 'jsa'],
       tutorial: read(813, '禁じ手って？将棋の反則負けの一覧')
     },
 
@@ -182,7 +224,7 @@ export const shogi: Hobby = {
       stage: 1,
       what: 'A protected gold right in front of the king. The most common mate.',
       steps: [
-        'Push the king to the edge of the board.',
+        'Push the king back to its last row.',
         'Get a pawn or another friend covering the square in front of it.',
         'Drop the gold there.'
       ],
@@ -226,10 +268,10 @@ export const shogi: Hobby = {
       ja: '詰めろ',
       track: 'mate',
       stage: 2,
-      what: 'A quiet move that says: ignore this and the next move is mate.',
+      what: 'A quiet move that says: ignore this and you get mated.',
       steps: [
         'Do not check. Bring a piece close first.',
-        'Make sure the next move would really be mate.',
+        'Make sure you could really mate from there if they do nothing.',
         'Best of all, attack a second thing at the same time.'
       ],
       wrong: [
@@ -311,7 +353,9 @@ export const shogi: Hobby = {
       stage: 4,
       what: 'Sacrifices, discovered checks and double checks inside a longer mate.',
       steps: [
-        'Give a piece to move the defender away.',
+        'Give a piece on a square two defenders cover. Whoever takes lets go of something.',
+        'Give a piece to pull the king down to its last row.',
+        'Drop rook and bishop from a distance, so there is room to promote with check.',
         'Move the blocker with an attack of its own: discovered check.',
         'Two checkers at once: the king has to move.'
       ],
@@ -358,7 +402,7 @@ export const shogi: Hobby = {
       wrong: [['You drop out halfway', 'Go back to a length you can finish, then add two moves.']],
       needs: { 'mate-in-nine': 'ranks', 'mate-tactics': 'own' },
       levels: [['ranks', '四段 and up']],
-      tutorial: read(580, '将棋の終盤力を鍛える'),
+      tutorial: read(2418, '詰将棋の効果とは？読みの力を鍛える勉強法'),
       practice: tsume
     },
 
@@ -370,9 +414,10 @@ export const shogi: Hobby = {
       stage: 1,
       what: 'One piece attacks two. They can save only one.',
       steps: [
-        'Look for two enemy pieces with a gap between them.',
+        'Look for two enemy pieces that one of yours could hit from a single square.',
         'Find the square that hits both.',
-        'Check that your piece cannot be taken there.'
+        'Check that your piece cannot be taken there.',
+        'Best targets: king and rook, or two pieces without a protector.'
       ],
       wrong: [['They save one with an attack', 'A fork with check leaves them no time.']],
       needs: { drops: 'own', checkmate: 'own' },
@@ -391,7 +436,7 @@ export const shogi: Hobby = {
       steps: [
         'Find the piece that protects your target.',
         'Drop a pawn on its head.',
-        'If it takes, the target behind it is free.'
+        'If it takes, the target it guarded is free. If it stays, take it.'
       ],
       wrong: [
         ['Nothing happens after they take', 'Strike only when you have the next move ready.']
@@ -408,13 +453,15 @@ export const shogi: Hobby = {
       ja: '垂れ歩',
       track: 'tesuji',
       stage: 2,
-      what: 'Drop a pawn just outside the camp, so it promotes next move.',
+      what: 'Drop a pawn that attacks nothing yet, but promotes next move.',
       steps: [
-        'Find an empty square one step before the last three rows.',
+        'Find an empty square one step before the last three rows. Inside them works too.',
         'Check that nothing can simply take the pawn.',
         'Drop it. Next move it becomes a tokin.'
       ],
-      wrong: [['The pawn gets taken', 'Drop it where a friend watches the square.']],
+      wrong: [
+        ['The pawn gets taken', 'Drop it where nothing reaches it, or where a friend protects it.']
+      ],
       needs: { 'striking-pawn': 'own', promotion: 'own' },
       levels: [['order', 'Step 2']],
       read: ['gym', 'tesujiwiki'],
@@ -427,13 +474,19 @@ export const shogi: Hobby = {
       ja: '割り打ちの銀',
       track: 'tesuji',
       stage: 2,
-      what: 'Drop a silver behind a gold and a rook on the same row.',
+      what: 'Drop a silver behind two pieces on one row, usually a gold and a rook.',
       steps: [
         'Look for two pieces on one row with one square between them.',
         'Drop the silver on the row behind, in the gap.',
-        'It hits both diagonally.'
+        'It hits both diagonally backwards, where gold and rook cannot take it.'
       ],
-      wrong: [['The silver gets caught', 'Look first at who covers that square.']],
+      wrong: [
+        [
+          'The rook runs and the silver gets taken',
+          'Take the gold first. Silver for gold still gains, and their castle is torn open.'
+        ],
+        ['The silver gets caught', 'Look first at who covers that square.']
+      ],
       needs: { fork: 'own' },
       levels: [['order', 'Step 2']],
       read: ['gym', 'tesujiwiki'],
@@ -446,14 +499,17 @@ export const shogi: Hobby = {
       ja: 'ふんどしの桂',
       track: 'tesuji',
       stage: 2,
-      what: 'One knight hits two pieces that stand side by side with a gap.',
+      what: 'One knight hits two pieces on the same row with one square between them.',
       steps: [
         'Look for two pieces on one row, one square apart.',
         'Drop or jump the knight two rows below the gap.',
         'Take the bigger one.'
       ],
       wrong: [
-        ['A pawn takes the knight', 'Its weak spot is its head. Check the file in front of it.']
+        [
+          'A pawn takes the knight',
+          'Its weak spot is its head. Check the square right in front of it.'
+        ]
       ],
       needs: { fork: 'own' },
       levels: [['order', 'Step 2']],
@@ -470,6 +526,7 @@ export const shogi: Hobby = {
       what: 'Drop a lance below two pieces standing in a line.',
       steps: [
         'Look up each file for two pieces above one another.',
+        'The front one must not be able to take straight ahead: a bishop or a knight is ideal.',
         'Drop the lance from below, with nothing in between.',
         'Whatever moves, you take the other.'
       ],
@@ -505,13 +562,20 @@ export const shogi: Hobby = {
       ja: '継ぎ歩と垂れ歩',
       track: 'tesuji',
       stage: 3,
-      what: 'Three pawns in hand make an attack against the rook’s file.',
+      what: 'Three pawns in hand open the file in front of your rook.',
       steps: [
-        'Offer one pawn and let them take.',
-        'Drop the next one right in front of it: 継ぎ歩.',
-        'Drop the last one to wait outside the camp: 垂れ歩.'
+        'Your rook is on 2h and the file is free of your pawns. Drop a pawn on 2d. Their pawn takes.',
+        'Drop the second on 2e, right in front of it: 継ぎ歩. It takes again.',
+        'Drop the third on 2d, behind their pawn: 垂れ歩.',
+        'Next come rook takes 2e and a tokin on 2c.'
       ],
-      wrong: [['You run out of pawns', 'Count to three before you start.']],
+      wrong: [
+        ['You run out of pawns', 'Count to three before you start.'],
+        [
+          'You drop the third pawn on 2c',
+          'The bishop steps away and the attack is over. 2d is the square.'
+        ]
+      ],
       needs: { 'dangling-pawn': 'tutorial', 'striking-pawn': 'own' },
       levels: [['ranks', '5級 to 1級, tesuji']],
       read: ['gym'],
@@ -524,21 +588,18 @@ export const shogi: Hobby = {
       ja: '腹銀',
       track: 'tesuji',
       stage: 3,
-      what: 'Drop a silver beside the king. It closes the exits, mate comes next.',
+      what: 'Drop a silver right beside the king. No check, but it shuts the exits.',
       steps: [
-        'Do not check yet.',
-        'Put the silver right next to the king, on its side.',
-        'Finish with a gold from the front or behind.'
+        'Do not check yet. A check would let the king run upwards.',
+        'Put the silver right next to the king, on the same row.',
+        'Look for two mates at once, from above and from below. They can stop only one.'
       ],
       wrong: [
-        [
-          'The king takes the silver',
-          'It needs a protector, or the king must be unable to reach it.'
-        ]
+        ['The king takes the silver', 'It needs a protector: the king stands right next to it.']
       ],
       needs: { 'splitting-silver': 'own', tsumero: 'own' },
       levels: [['ranks', '5級 to 1級, tesuji']],
-      read: ['gym'],
+      read: ['haragin'],
       tutorial: read(1313, '銀将の手筋と使い方、割打ちの銀に腹銀'),
       practice: tesuji
     },
@@ -583,31 +644,36 @@ export const shogi: Hobby = {
     {
       id: 'pin',
       name: 'Pin',
-      ja: '角でしばる',
+      ja: 'ピン',
       track: 'tesuji',
       stage: 3,
       what: 'A piece in front of its king cannot leave the bishop’s line.',
       steps: [
         'Line up your bishop with an enemy piece and the king behind it.',
-        'Attack the stuck piece with a pawn.',
-        'Remember: a pinned piece protects nothing.'
+        'Attack the stuck piece with a pawn. It cannot take the pawn off the line.',
+        'Remember: a pinned piece cannot take back anywhere off the line.'
       ],
       wrong: [
         [
-          'They block with something cheap',
-          'Pin from a distance only if you can add a second attacker.'
+          'The king steps off the line',
+          'Then the pin is gone. Pin only when you can attack the stuck piece next.'
         ]
       ],
       needs: { skewer: 'own' },
       levels: [['ranks', '5級 to 1級, tesuji']],
       read: ['gym'],
-      tutorial: read(1586, '角行の手筋と使い方'),
+      tutorial: {
+        url: 'https://note.com/anaakeki/n/n829ac18b1b3e',
+        by: 'あなあき',
+        title: '１手詰の解き方 ③: ピン',
+        lang: 'ja'
+      },
       practice: tesuji
     },
     {
       id: 'dragon-gap',
       name: 'Dragon, one gap away',
-      ja: '一間竜',
+      ja: '一間龍',
       track: 'tesuji',
       stage: 4,
       what: 'A dragon checks with exactly one square between it and the king.',
@@ -619,7 +685,7 @@ export const shogi: Hobby = {
       wrong: [
         [
           'You check from right next to it',
-          'One gap also covers the squares diagonal to the dragon.'
+          'Unprotected there, it gets taken. From one gap away it also covers a square next to the king.'
         ]
       ],
       needs: { pin: 'own', 'mate-in-three': 'own' },
@@ -637,16 +703,16 @@ export const shogi: Hobby = {
       stage: 1,
       what: 'Three moves and your king is out of the way. Quick, a little thin.',
       steps: [
-        'King up and to the left, away from the rook.',
-        'One more step left.',
-        'Right gold up one, next to the other pieces.'
+        'King diagonally up to 6h, away from the rook.',
+        'King one more step left, to 7h.',
+        'Right gold diagonally up to 5h.'
       ],
       wrong: [
         ['The square above the king is hit', 'Answer early when a pawn or knight comes near it.']
       ],
       needs: { fouls: 'own' },
       levels: [],
-      read: ['gym'],
+      read: ['gym', 'boatcastle'],
       tutorial: read(6068, '将棋初心者向けのオススメの囲い')
     },
     {
@@ -658,9 +724,9 @@ export const shogi: Hobby = {
       what: 'The house for players whose rook goes left. Strong against side attacks.',
       steps: [
         'Rook to the left first.',
-        'King three steps right, to 2h.',
+        'King over 4h and 3h to 2h.',
         'Silver up to 3h.',
-        'Left gold to 5h. The gold on 4i never moves.'
+        'Left gold to 5h. The gold on 4i stays home.'
       ],
       wrong: [
         ['Mate from the edge', 'Push the edge pawn once, so the king can breathe.'],
@@ -668,7 +734,7 @@ export const shogi: Hobby = {
       ],
       needs: { boat: 'own' },
       levels: [['ranks', '10級 to 5級, one castle']],
-      read: ['gym'],
+      read: ['gym', 'minocastle'],
       tutorial: read(5985, '美濃囲いの種類、発展形一覧')
     },
     {
@@ -679,10 +745,11 @@ export const shogi: Hobby = {
       stage: 2,
       what: 'A wall of golds and silver in front of the king, when both rooks stay home.',
       steps: [
-        'Left silver to 7g.',
-        'Golds to 7h and 6g.',
-        'Move the bishop out of the way.',
-        'King into 8h.'
+        'Pawn to 7f. Left silver over 6h to 7g.',
+        'Left gold to 7h.',
+        'Pawn to 6f. Right gold over 5h to 6g.',
+        'Bishop out of the way, over 7i to 6h.',
+        'King over 7i into 8h.'
       ],
       wrong: [
         [
@@ -692,7 +759,7 @@ export const shogi: Hobby = {
       ],
       needs: { boat: 'own' },
       levels: [['ranks', '10級 to 5級, one castle']],
-      read: ['gym'],
+      read: ['gym', 'yaguracastle'],
       tutorial: read(5958, '矢倉囲いの種類、発展形一覧')
     },
     {
@@ -703,10 +770,10 @@ export const shogi: Hobby = {
       stage: 3,
       what: 'A Mino on the left, for a rook that stays on the right.',
       steps: [
-        'King two left, right gold up.',
-        'Bishop up one.',
-        'King takes the bishop’s old square.',
-        'Silver beside the king.'
+        'Build the Boat first: king to 7h, right gold to 5h.',
+        'Pawn to 7f, then bishop to 7g.',
+        'King to 8h, where the bishop was.',
+        'Left silver up to 7h. The gold on 6i stays home.'
       ],
       wrong: [
         [
@@ -727,19 +794,23 @@ export const shogi: Hobby = {
       stage: 3,
       what: 'Two upgrades of the Mino that also hold against attacks from above.',
       steps: [
-        'High Mino: raise the left gold one row.',
-        'Silver Crown: bring the silver above the king.',
-        'Move the gold next to the king when you have time.'
+        'High Mino: push the pawn to 4f, then the left gold from 5h to 4g.',
+        'Silver Crown: push the pawn to 2f, then the silver from 3h to 2g, above the king.',
+        'Right gold from 4i to 3h, next to the king.'
       ],
       wrong: [
         [
           'Caught halfway',
           'While the silver moves, the castle is open. Do it when nothing is happening.'
+        ],
+        [
+          'A rook drops in from the side',
+          'A High Mino is weaker there. With a rook in their hand, keep the gold on 5h.'
         ]
       ],
       needs: { mino: 'own' },
       levels: [],
-      read: ['gym'],
+      read: ['gym', 'minocastle'],
       tutorial: read(5985, '美濃囲いの種類、発展形一覧')
     },
     {
@@ -750,10 +821,11 @@ export const shogi: Hobby = {
       stage: 3,
       what: 'The king in the corner with a silver as the lid. Far away from everything.',
       steps: [
-        'Lance up one.',
-        'King into the corner behind it.',
-        'Close the lid with the silver.',
-        'Bring the golds close.'
+        'Rook on the right: bishop to 7g, king over 6h and 7h to 8h.',
+        'Lance up to 9h. King into the corner on 9i.',
+        'Close the lid: silver to 8h.',
+        'Golds to 7i and 7h.',
+        'Rook on the left: the same in the other corner. King 1i, lance 1h, silver 2h.'
       ],
       wrong: [
         ['They attack before the lid is shut', 'Close it before you start a fight.'],
@@ -764,7 +836,7 @@ export const shogi: Hobby = {
       ],
       needs: { mino: 'own', yagura: 'own' },
       levels: [],
-      read: ['gym'],
+      read: ['gym', 'anagumacastle'],
       tutorial: read(6021, '穴熊囲いの種類、発展形一覧')
     },
     {
@@ -775,11 +847,15 @@ export const shogi: Hobby = {
       stage: 4,
       what: 'Attack the king’s diagonal, called the kobin.',
       steps: [
-        'Get your bishop on the line to the king.',
-        'Drop a knight with check. The pawn may not take it.',
-        'Drop a gold where the king ran.'
+        'Put your bishop on the diagonal to their king on 8b, for example on 5e.',
+        'Drop a knight on 7d: check. The pawn on 7c is pinned and cannot take it.',
+        'The king runs to 7a or 9b.',
+        'Drop a gold on 8b, the square it left. The knight protects it: mate.'
       ],
-      wrong: [['The pawn takes the knight', 'Then your bishop was not on the king’s line.']],
+      wrong: [
+        ['The pawn takes the knight', 'Then your bishop was not on the king’s line.'],
+        ['You have a silver and no gold', 'Then the king escapes on 9b. This mate needs the gold.']
+      ],
       needs: { 'silver-crown': 'own', yose: 'own', pin: 'own' },
       levels: [],
       read: ['gym'],
@@ -793,10 +869,10 @@ export const shogi: Hobby = {
       stage: 4,
       what: 'Go for the file next to the corner, with pawns, lance and knight.',
       steps: [
-        'Collect pieces on the second file.',
-        'Offer a pawn, then strike with the next one.',
-        'Take the gold or silver that answers.',
-        'Keep the dragon there. Do not run.'
+        'Aim at 2c, in front of the silver lid.',
+        'Drop a pawn on 2d. When their pawn takes, drop the next on 2c.',
+        'If the silver leaves the lid, your rook or dragon takes the gold on 3a.',
+        'Dragon attacked? Look for the next blow first. Running gives them time to rebuild.'
       ],
       wrong: [
         ['Your attack stops', 'Leave it only one way to defend, and always threaten something.']
@@ -815,8 +891,9 @@ export const shogi: Hobby = {
       what: 'Open the edge, where every castle has the fewest guards.',
       steps: [
         'Point lance, knight and bishop at the edge first.',
-        'Push the edge pawn and give it up.',
-        'Drop a pawn to pull the lance forward, then break in.'
+        'Push the edge pawn against theirs. They take.',
+        'Drop a pawn right in front of their lance. If it takes, it stands forward and loose.',
+        'Break in with knight and lance.'
       ],
       wrong: [['You open your own edge', 'Count what they can drop there in return.']],
       needs: { 'joined-pawns': 'own', anaguma: 'own' },
@@ -861,11 +938,13 @@ export const shogi: Hobby = {
       what: 'Walk a silver straight up in front of the rook and break through.',
       steps: [
         'Push the rook’s pawn.',
-        'Bring the right silver up behind it.',
+        'Bring the right silver over 3h and 2g to 2f.',
         'Aim rook and silver at one square.',
         'Go in when you have more attackers than they have guards.'
       ],
-      wrong: [['The door is shut', 'Take the next file, or bring one more attacker.']],
+      wrong: [
+        ['The door is shut', 'Open the third file with the pawn there, or bring one more attacker.']
+      ],
       needs: { 'first-moves': 'own' },
       levels: [
         ['ranks', '10級 to 5級, one strategy'],
@@ -883,7 +962,7 @@ export const shogi: Hobby = {
       stage: 2,
       what: 'Rook to the fourth file from the left, king into a Mino on the right.',
       steps: [
-        'Open the bishop’s line, then close it with the next pawn.',
+        'Open the bishop’s line. Once they open theirs, close it with a pawn on 6f.',
         'Rook to 6h.',
         'Build the Mino.',
         'Wait for their attack and trade pieces.'
@@ -906,9 +985,10 @@ export const shogi: Hobby = {
       stage: 3,
       what: 'Rook to the middle file and fight there, with the bishop’s line open.',
       steps: [
+        'Open the bishop’s line and leave it open.',
         'Push the middle pawn.',
-        'Rook behind it.',
-        'King to the right, then attack the centre.'
+        'Rook behind it, on the middle file.',
+        'King to the right into a Mino, then attack the centre.'
       ],
       wrong: [
         [
@@ -930,7 +1010,7 @@ export const shogi: Hobby = {
       stage: 3,
       what: 'Trade bishops early and play with one in hand.',
       steps: [
-        'Trade the bishops on 7g and take back with the silver.',
+        'Bishop to 7g, silver to 8h. When they take on 7g, take back with the silver.',
         'Build a shape without holes.',
         'Watch for holes in their camp and drop your bishop there.'
       ],
@@ -942,7 +1022,7 @@ export const shogi: Hobby = {
       ],
       needs: { 'climbing-silver': 'own', yagura: 'own' },
       levels: [],
-      read: ['gym'],
+      read: ['gym', 'exchange'],
       tutorial: read(2865, '角換わりの出だしと基本の駒組み'),
       practice: gym('openings/kakugawari', 'Bishop Exchange')
     },
@@ -954,9 +1034,9 @@ export const shogi: Hobby = {
       stage: 4,
       what: 'The silver sits in front of the centre pawn. The classic line is the Kimura joseki.',
       steps: [
-        'From the Bishop Exchange, bring the silver to 5f.',
+        'From the Bishop Exchange, bring the right silver over 4g to 5f.',
         'Castle fully first.',
-        'Give up pawns in order to open a road for the knight.'
+        'Give up pawns one after another. The first, on 4e, opens the knight’s road.'
       ],
       wrong: [
         ['You know the moves, not the reasons', 'For each pawn you give up, say what it opens.']
@@ -975,14 +1055,15 @@ export const shogi: Hobby = {
       stage: 4,
       what: 'The rook steps aside and takes a loose pawn. Sharp from the first move.',
       steps: [
-        'Trade the rook’s pawn.',
-        'Take the pawn on 3d.',
-        'Bring the rook home safely before you attack.'
+        'Left gold to 7h first.',
+        'Push the pawn to 2d. They take, your rook takes back.',
+        'After their trade on 8f, slide the rook to 3d and take the pawn.',
+        'Bring the rook back to safety before you attack.'
       ],
       wrong: [['Your rook gets trapped', 'You won a pawn and lost time. Go home first.']],
       needs: { 'bishop-exchange': 'own' },
       levels: [['ranks', '初段 to 三段, joseki']],
-      read: ['gym'],
+      read: ['gym', 'sidepawn'],
       tutorial: read(3783, '横歩取りの基本、最初の駒組み'),
       practice: gym('openings/yokofudori', 'Side Pawn Capture')
     },
@@ -995,8 +1076,8 @@ export const shogi: Hobby = {
       what: 'Both sides push the pawn in front of the rook and attack head on.',
       steps: [
         'Push the rook’s pawn at once.',
-        'Protect the bishop’s head with the left gold.',
-        'Then trade the pawn and choose where the rook rests.'
+        'Protect the bishop’s head: left gold to 7h.',
+        'Then trade the pawn. Rest the rook on 2f, or go home to 2h.'
       ],
       wrong: [['You trade before the gold is up', 'Gold to 7h first, then the pawn.']],
       needs: { 'climbing-silver': 'own' },
@@ -1037,11 +1118,21 @@ export const shogi: Hobby = {
         'One short? Bring a friend first.',
         'Capture with the cheapest piece.'
       ],
-      wrong: [['You attack with two pieces', 'Call a third, then go.']],
+      wrong: [
+        [
+          'Equal numbers, and the attack stops',
+          'Equal is not enough: the defender holds. Bring one more, then go.'
+        ]
+      ],
       needs: { 'piece-values': 'own' },
       levels: [['ranks', '15級 to 10級']],
       read: ['gym'],
-      tutorial: read(3271, '攻め方と受け方の基本のキ')
+      tutorial: {
+        url: 'https://www.shogi-rule.com/senryaku_komakazu/',
+        by: '将棋ルール.com',
+        title: '攻めの基本は数の攻め',
+        lang: 'ja'
+      }
     },
     {
       id: 'three-questions',
@@ -1074,7 +1165,10 @@ export const shogi: Hobby = {
         'Keep one lesson per game.'
       ],
       wrong: [
-        ['You just start the next game', 'Playing alone rarely helps. Look back right away.']
+        [
+          'You just start the next game',
+          'Playing without looking back rarely helps. Do it right away.'
+        ]
       ],
       needs: { 'three-questions': 'own' },
       levels: [['order', 'Step 5']],
@@ -1122,7 +1216,8 @@ export const shogi: Hobby = {
       steps: [
         'Count your moves to mate, then theirs.',
         'Equal count: the player to move wins.',
-        'Behind by one: defend, best with check.'
+        'Behind: defend, but the defence must cost them two moves. One only puts it off.',
+        'Best of all is a defence that threatens mate as well.'
       ],
       wrong: [
         ['You defend when you were faster', 'Look for a mate with checks only before you defend.']
@@ -1130,7 +1225,12 @@ export const shogi: Hobby = {
       needs: { 'four-factors': 'own', hisshi: 'own' },
       levels: [],
       read: ['gym'],
-      tutorial: read(3239, '初心者のための終盤の考え方')
+      tutorial: {
+        url: 'https://www.hekotarou.work/entry/2015/01/10/235957',
+        by: 'へこたろう',
+        title: '終盤の受けのざっくりとした考え',
+        lang: 'ja'
+      }
     },
     {
       id: 'entering-king',
@@ -1142,12 +1242,13 @@ export const shogi: Hobby = {
       steps: [
         'Send tokins ahead, then the king.',
         'Run forward. Most pieces are weak backwards.',
-        'Know the counting rules when both kings get in.'
+        'Both kings in? Rook and bishop count 5, the rest 1, the king 0.',
+        'Professional rules: under 24 loses, 24 to 30 is played again. Many amateur events use 27.'
       ],
       wrong: [['You run too late', 'Go before the check comes, while the road is open.']],
       needs: { race: 'own' },
       levels: [],
-      read: ['gym'],
+      read: ['gym', 'jsa'],
       tutorial: {
         url: 'https://ja.wikipedia.org/wiki/%E5%85%A5%E7%8E%89',
         by: 'Wikipedia',
