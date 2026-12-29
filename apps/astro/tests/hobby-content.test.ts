@@ -17,9 +17,9 @@ describe('parseHobbyContent', () => {
   });
 
   test('keeps descriptions in Japanese and Thai', () => {
-    expect(parseHobbyContent({ title: '写真', text: '電車の写真を撮るのが好きです。' }).description).toBe(
-      '電車の写真を撮るのが好きです。'
-    );
+    expect(
+      parseHobbyContent({ title: '写真', text: '電車の写真を撮るのが好きです。' }).description
+    ).toBe('電車の写真を撮るのが好きです。');
     expect(parseHobbyContent({ title: 'กล้อง', text: 'ชอบถ่ายรูปรถไฟ' }).description).toBe(
       'ชอบถ่ายรูปรถไฟ'
     );

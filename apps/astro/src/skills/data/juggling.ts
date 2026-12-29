@@ -168,6 +168,7 @@ export const juggling: Hobby = {
     {
       id: 'tennis',
       name: 'Juggler’s Tennis',
+      ja: 'ジャグラーズテニス',
       track: 'cross',
       stage: 1,
       what: 'A cascade in which one ball always flies over the others, like a tennis match.',
@@ -210,6 +211,7 @@ export const juggling: Hobby = {
     {
       id: 'yo-yo',
       name: 'Yo-Yo and Oy-Oy',
+      ja: 'ヨーヨー',
       track: 'columns',
       stage: 1,
       what: 'Carry a ball above the thrown one, as if on a string. Oy-Oy: carry it below.',
@@ -287,6 +289,7 @@ export const juggling: Hobby = {
     {
       id: 'factory',
       name: 'Factory',
+      ja: 'ファクトリー',
       track: 'columns',
       stage: 2,
       what: 'One arm carries a ball over the pattern like a robot and drops it on the other side.',
@@ -323,6 +326,7 @@ export const juggling: Hobby = {
     {
       id: 'half-shower',
       name: 'Half-Shower',
+      ja: 'ハーフシャワー',
       track: 'shower',
       stage: 2,
       what: 'One hand always throws over the top, the other always underneath.',
@@ -344,6 +348,7 @@ export const juggling: Hobby = {
     {
       id: 'reverse-cascade',
       name: 'Reverse Cascade',
+      ja: 'リバースカスケード',
       track: 'cross',
       stage: 3,
       what: 'Every throw goes over the top: thrown outside, caught in the middle.',
@@ -384,6 +389,7 @@ export const juggling: Hobby = {
     {
       id: 'chops',
       name: 'Chops',
+      ja: 'チョップ',
       track: 'arms',
       stage: 3,
       what: 'Swing a held ball down across your body and throw under that arm.',
@@ -404,6 +410,7 @@ export const juggling: Hobby = {
     {
       id: 'crossed-arms',
       name: 'Crossed-Arm Cascade',
+      ja: 'クロスアーム',
       track: 'arms',
       stage: 3,
       what: 'A normal cascade with your arms crossed all the time.',
@@ -423,6 +430,7 @@ export const juggling: Hobby = {
     {
       id: 'statue',
       name: 'Statue of Liberty',
+      ja: 'スタチューオブリバティ',
       track: 'shower',
       stage: 3,
       what: 'One hand high above your head drops balls, the other feeds them back up.',
@@ -485,6 +493,7 @@ export const juggling: Hobby = {
     {
       id: 'burkes-barrage',
       name: 'Burke’s Barrage',
+      ja: 'バークスバラージ',
       track: 'arms',
       stage: 3,
       what: 'Like Takeouts, but the hand circles between the two balls, fast and low.',
@@ -597,6 +606,7 @@ export const juggling: Hobby = {
     {
       id: 'mills-mess',
       name: 'Mills Mess',
+      ja: 'ミルズメス',
       track: 'arms',
       stage: 4,
       what: 'Arms cross and uncross while the balls flow from side to side.',
@@ -620,6 +630,7 @@ export const juggling: Hobby = {
     {
       id: 'windmill',
       name: 'Windmill',
+      ja: 'ウィンドミル',
       track: 'arms',
       stage: 4,
       what: 'The balls travel in one circle, thrown on one side and caught on the other.',
@@ -682,6 +693,7 @@ export const juggling: Hobby = {
     {
       id: 'box',
       name: 'Box',
+      ja: 'ボックス',
       track: 'shower',
       stage: 5,
       what: 'One ball up on the left, one up on the right, one passed straight across below.',
@@ -710,6 +722,7 @@ export const juggling: Hobby = {
     {
       id: 'shuffle',
       name: 'Shuffle',
+      ja: 'シャッフル',
       track: 'shower',
       stage: 5,
       what: 'A shower whose pass goes down through the middle instead of underneath.',
@@ -730,6 +743,7 @@ export const juggling: Hobby = {
     {
       id: 'rubensteins-revenge',
       name: 'Rubenstein’s Revenge',
+      ja: 'ルーベンシュタインズリベンジ',
       track: 'arms',
       stage: 5,
       what: 'Mills Mess with a full circle of the arms after every third throw.',
@@ -764,6 +778,7 @@ export const juggling: Hobby = {
     {
       id: 'boston-mess',
       name: 'Boston Mess',
+      ja: 'ボストンメス',
       track: 'arms',
       stage: 5,
       what: 'Mills Mess arms, but every ball stays in its own column.',
@@ -784,6 +799,7 @@ export const juggling: Hobby = {
     {
       id: 'backcrosses',
       name: 'Backcrosses',
+      ja: 'バッククロス',
       track: 'cross',
       stage: 5,
       what: 'A cascade thrown behind your back, over the shoulder, caught in front.',

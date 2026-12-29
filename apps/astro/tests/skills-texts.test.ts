@@ -40,7 +40,7 @@ test('a sheet that does not match stays English as a whole', () => {
 });
 test('nothing else changes', () => {
   const hobby = inLanguage(jumpRope, 'ja', { tj: made('tj') });
-  expect(hobby.skills.map(({ texts, ...rest }) => rest)).toEqual(jumpRope.skills);
+  expect(hobby.skills.map((skill) => ({ ...skill, texts: undefined }))).toEqual(jumpRope.skills);
   expect(hobby.skills.filter(({ texts }) => texts).map(({ id }) => id)).toEqual(['tj']);
 });
 test('the search reads the translation and the English text', () => {
