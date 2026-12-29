@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css } from 'styled-system/css';
+import { textsOf } from '../data/texts';
 import type { Hobby, Skill } from '../data/types';
 import { Icon, stateOf } from '../icon/Icon';
 import { numberOf } from '../icon/number';
@@ -69,10 +70,17 @@ export const SkillRow = ({
         </span>
         {what && (
           <span
-            lang="en"
-            className={css({ display: 'block', mt: '1px', fontSize: '14.5px', lineHeight: '1.35' })}
+            lang={textsOf(skill).lang}
+            className={css({
+              display: 'block',
+              mt: '1px',
+              textWrap: 'pretty',
+              fontSize: '14.5px',
+              lineHeight: '1.35',
+              '&:lang(ja)': { wordBreak: 'auto-phrase' }
+            })}
           >
-            <Words>{skill.what}</Words>
+            <Words>{textsOf(skill).what}</Words>
           </span>
         )}
       </span>

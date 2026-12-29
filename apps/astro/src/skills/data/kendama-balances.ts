@@ -316,7 +316,7 @@ export const kendamaBalances: Skill[] = [
   {
     id: 'double-lighthouse-flip',
     name: 'Double lighthouse flip',
-    ja: '2回転灯台とんぼ返り',
+    ja: '灯台2回転とんぼ返り',
     track: 'stall',
     stage: 5,
     what: 'Two flips of the ken between two lighthouses.',

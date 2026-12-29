@@ -37,7 +37,7 @@ const row = css({
 export const ToNext = ({ hobby, stand }: { hobby: Hobby; stand: Stand }) => (
   <section>
     <h2 className={heading}>
-      <LevelName name={stand.name}>
+      <LevelName name={stand.name} lang={hobby.names}>
         {(name) => t('skills.to-next', { n: stand.stage + 1, name })}
       </LevelName>
     </h2>
@@ -75,7 +75,7 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
         >
           <h1 className={title}>
             {level ? (
-              <LevelName name={stands[level - 1].name}>
+              <LevelName name={stands[level - 1].name} lang={hobby.names}>
                 {(name) => t('skills.level', { n: level, name })}
               </LevelName>
             ) : (
@@ -131,7 +131,7 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
       {stands.map((stand) => (
         <a key={stand.name} {...link(href(hobby.id, 'level', stand.stage + 1))} className={row}>
           <span className={css({ display: 'grid', gap: '6px' })}>
-            <span lang="en">
+            <span lang={hobby.names ?? 'en'}>
               {stand.stage + 1}. {stand.name}
             </span>
             <Bar value={stand.percent} />
@@ -148,7 +148,7 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
         return (
           <div key={id} className={row}>
             <span className={css({ display: 'grid', gap: '6px' })}>
-              <span lang="en">{name}</span>
+              <span lang={hobby.names ?? 'en'}>{name}</span>
               <Bar value={value} />
             </span>
             <Percent value={value} />

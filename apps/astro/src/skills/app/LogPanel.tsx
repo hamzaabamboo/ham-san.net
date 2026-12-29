@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
+import { textsOf } from '../data/texts';
 import type { Hobby, Skill } from '../data/types';
 import { addResult, addTry, dayOf, dropResult, setNote, useLog, type Entry } from '../log/log';
 import { parseAmount } from '../log/amount';
@@ -104,6 +105,7 @@ export const LogPanel = ({
   const [took, setTook] = useState('');
   const [draft, setDraft] = useState<string>();
   const measure = measureOf(hobby.id, skill.id);
+  const texts = textsOf(skill);
   const best = measure && bestOf(entry, measure.less);
   const value = parseAmount(text, measure?.unit === 'seconds');
   const last = lastDone(entry);
@@ -161,9 +163,9 @@ export const LogPanel = ({
           t('skills.no-tries')
         )}
       </p>
-      {skill.goal && (
-        <p lang="en" className={css({ mb: '12px', fontSize: '15px' })}>
-          <Words>{t('skills.pass-mark', { mark: skill.goal[0] })}</Words>
+      {texts.goal && (
+        <p lang={texts.lang} className={css({ mb: '12px', fontSize: '15px' })}>
+          <Words>{t('skills.pass-mark', { mark: texts.goal })}</Words>
         </p>
       )}
       <div className={pair}>
