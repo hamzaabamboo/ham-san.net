@@ -24,6 +24,15 @@ describe('parseHobbyContent', () => {
     expect(result.description).toContain('Gear notes and lens research');
   });
 
+  test.each(['電車の写真を撮るのが好きです。', 'ชอบถ่ายรูปรถไฟ', 'I like photos of trains.'])(
+    'uses a description in any language (%s)',
+    (text) => {
+      expect(parseHobbyContent({ title: 'Trains', text }).description).toBe(text);
+      const written = `---\ndescription: ${text}\n---\nSomething else.`;
+      expect(parseHobbyContent({ title: 'Trains', text: written }).description).toBe(text);
+    }
+  );
+
   test('renders documents without directives as plain markdown with no modules', () => {
     const content = parseHobbyContent({
       title: 'Camera',

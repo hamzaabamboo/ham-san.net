@@ -80,8 +80,8 @@ const cleanDescription = (value?: string) => {
     .replace(/(?:https?:\/\/|www\.)\S+/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!/[a-z0-9]{3}/i.test(withoutUrls)) return undefined;
-  if (!/[a-z0-9]{3}/i.test(cleaned)) return undefined;
+  if (!/[\p{L}\p{M}\p{N}]{3}/u.test(withoutUrls)) return undefined;
+  if (!/[\p{L}\p{M}\p{N}]{3}/u.test(cleaned)) return undefined;
   if (/^[\w\s/-]+:$/.test(cleaned)) return undefined;
   return cleaned;
 };
