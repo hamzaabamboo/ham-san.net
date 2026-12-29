@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { outlineApiToken, outlineServerUrl } from '~/utils/outline-api';
+import { isOutlineAssetVersion } from '~/utils/outline-assets';
 
 export const prerender = false;
 
@@ -8,9 +9,15 @@ export const GET: APIRoute = async ({ url }) => {
   if (!id) {
     return new Response('Missing asset id', { status: 400 });
   }
+  if (!isOutlineAssetVersion(id, url.searchParams.get('v'))) {
+    return new Response('Asset not found', {
+      status: 404,
+      headers: { 'CDN-Cache-Control': 'no-store', 'Cache-Control': 'no-store' }
+    });
+  }
 
   const outlineBaseUrl = outlineServerUrl.replace(/\/api$/, '');
-  const upstreamUrl = `${outlineBaseUrl}/api/attachments.redirect?${url.searchParams.toString()}`;
+  const upstreamUrl = `${outlineBaseUrl}/api/attachments.redirect?${new URLSearchParams({ id })}`;
   const waiting = new AbortController();
   const timeout = setTimeout(() => waiting.abort(), 8000);
   let upstreamResponse: Response;
