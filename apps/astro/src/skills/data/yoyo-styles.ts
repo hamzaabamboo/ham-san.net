@@ -1,5 +1,5 @@
 import type { Skill } from './types';
-import { film, rewind, tricks } from './yoyo-tutorial';
+import { film, rewind } from './yoyo-tutorial';
 
 /** The contest styles besides one yo-yo on a finger, and the freestyle itself. */
 export const yoyoStyles: Skill[] = [

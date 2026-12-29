@@ -247,11 +247,11 @@ export const JugglingFigure = ({ id }: { id: string }) => {
       onClick={() => {
         paused.current = !paused.current;
       }}
-      className={css({ display: 'block', width: '100%', cursor: 'pointer' })}
+      className={css({ cursor: 'pointer', display: 'block', width: '100%' })}
     >
       <svg
         viewBox="-100 -66 200 150"
-        className={css({ width: '100%', display: 'block', maxHeight: '270px' })}
+        className={css({ display: 'block', width: '100%', maxHeight: '270px' })}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
