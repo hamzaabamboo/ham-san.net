@@ -18,7 +18,8 @@ export type TagDetail = TagFragment & {
 const ids = (items: Array<{ id: string } | null>) =>
   new Set(items.flatMap((item) => (item ? [item.id] : [])));
 
-const confirmedMissing = new WeakMap<Directory, string>();
+const checkedAt = new WeakMap<Directory, number>();
+const checkedFor = 10_000;
 
 const findTag = (about: Directory, slug: string) =>
   about.tags.find((item) => item?.slug === slug) ??
@@ -29,7 +30,7 @@ const directory = (slug?: string) =>
     usable: (about) =>
       !slug ||
       about.tags.length >= 100 ||
-      confirmedMissing.get(about) === slug ||
+      Date.now() - (checkedAt.get(about) ?? -Infinity) < checkedFor ||
       !!findTag(about, slug)
   });
 
@@ -40,7 +41,7 @@ const readTag = async (slug: string, locale: string) => {
   const tag = findTag(about, slug);
   if (!tag && about.tags.length < 100) {
     if (saved) throw new Error('Cannot confirm a missing tag from a saved directory');
-    confirmedMissing.set(about, slug);
+    if (!checkedAt.has(about)) checkedAt.set(about, Date.now());
     return;
   }
   if (tag && tagSlug(tag) !== slug) return { redirect: tagSlug(tag) };

@@ -106,6 +106,24 @@ describe('pageMemory', () => {
     }
   });
 
+  it('answers links from the room and from campaigns with the saved page', async () => {
+    const answer = pageMemory();
+    const asked: (string | undefined)[] = [];
+    const render = async (address?: URL) => {
+      asked.push(address && address.pathname + address.search);
+      return page('list ' + asked.length);
+    };
+    const visit = async (path: string) => read(await answer(ask(path), render));
+    expect(await visit('/en/notes?fbclid=1&utm_source=x')).toBe('list 1');
+    expect(await visit('/en/notes')).toBe('list 1');
+    expect(await visit('/en/notes?fbclid=2')).toBe('list 1');
+    expect(await visit('/en/notes?roomEmbed=1')).toBe('list 2');
+    expect(await visit('/en/notes?roomEmbed=1&gclid=3')).toBe('list 2');
+    expect(await visit('/en/notes?tag=a&fbclid=4')).toBe('list 3');
+    expect(await visit('/en/notes?tag=a&fbclid=4')).toBe('list 4');
+    expect(asked).toEqual(['/en/notes', undefined, undefined, undefined]);
+  });
+
   it('lets visitors who arrive together share one render', async () => {
     const answer = pageMemory();
     const { render, times } = counted(() => page('together'));
