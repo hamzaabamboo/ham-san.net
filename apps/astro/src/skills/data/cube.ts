@@ -1,3 +1,4 @@
+import { cubeSources } from './cube-sources';
 import type { Hobby, Tutorial } from './types';
 const yt = (
   id: string,
@@ -49,73 +50,7 @@ export const cube: Hobby = {
     { name: 'No pauses', basis: 'J Perm CFOP, recommended for sub-20 and sub-15' },
     { name: 'Pro', basis: 'J Perm sub-12 next steps and the CubeSkills advanced modules' }
   ],
-  sources: {
-    jpbeg: { title: 'J Perm: how to solve the 3x3', url: 'https://jperm.net/3x3' },
-    jpmoves: { title: 'J Perm: move notation', url: 'https://jperm.net/3x3/moves' },
-    jpft: { title: 'J Perm: finger tricks', url: 'https://jperm.net/3x3/fingertricks' },
-    jpcfop: { title: 'J Perm: CFOP method', url: 'https://jperm.net/3x3/cfop' },
-    jpcross: { title: 'J Perm: CFOP cross', url: 'https://jperm.net/3x3/cfop/cross' },
-    jpf2l: { title: 'J Perm: CFOP F2L', url: 'https://jperm.net/3x3/cfop/f2l' },
-    jpll: { title: 'J Perm: CFOP last layer', url: 'https://jperm.net/3x3/cfop/ll' },
-    jpcoll: { title: 'J Perm: COLL algorithms', url: 'https://jperm.net/algs/coll' },
-    jpwv: { title: 'J Perm: winter variation', url: 'https://jperm.net/algs/wv' },
-    jpoh: { title: 'J Perm: one-handed', url: 'https://jperm.net/oh' },
-    jpbld: { title: 'J Perm: how to solve blindfolded', url: 'https://jperm.net/bld' },
-    jpbld2: { title: 'J Perm: getting faster at blindfolded', url: 'https://jperm.net/bld/faster' },
-    csbeg: {
-      title: "CubeSkills: optimising the beginner's method",
-      url: 'https://www.cubeskills.com/tutorials/optimising-the-beginners-method'
-    },
-    csf2l: {
-      title: 'CubeSkills: advanced F2L',
-      url: 'https://www.cubeskills.com/tutorials/advanced-f2l'
-    },
-    csinter: {
-      title: 'CubeSkills: intermediate cross and F2L',
-      url: 'https://www.cubeskills.com/tutorials/intermediate-cross-and-f2l'
-    },
-    cssets: { title: 'CubeSkills: algorithm lessons', url: 'https://www.cubeskills.com/tutorials' },
-    csoh: {
-      title: 'CubeSkills: introduction to one-handed',
-      url: 'https://www.cubeskills.com/tutorials/introduction-to-one-handed-speedcubing'
-    },
-    wca: {
-      title: 'World Cube Association regulations',
-      url: 'https://www.worldcubeassociation.org/regulations/'
-    },
-    pllsight: {
-      title: 'CuberPal: PLL recognition',
-      url: 'https://www.cuberpal.com/blog/pll-recognition'
-    },
-    zbll: {
-      title: 'CuberPal: how to learn ZBLL',
-      url: 'https://www.cuberpal.com/guides/learn-zbll'
-    },
-    ohgrip: {
-      title: 'Ruwix: one-handed solving',
-      url: 'https://ruwix.com/the-rubiks-cube/one-handed/'
-    },
-    ohturn: {
-      title: 'Speedcubing.com: Chris Hardwick on one-handed',
-      url: 'https://www.speedcubing.com/chris/3x3onehand.html'
-    },
-    ohtips: {
-      title: 'Cubelelo: from 3x3 to one-handed',
-      url: 'https://www.cubelelo.com/blogs/cubing/getting-from-3x3-to-oh-tips-and-tricks'
-    },
-    pseudo: {
-      title: 'J Perm: pseudoslotting, which explains edge direction',
-      url: 'https://www.youtube.com/watch?v=49Izh9ZnBog'
-    },
-    csll: {
-      title: 'CubeSkills: intermediate last layer',
-      url: 'https://www.cubeskills.com/tutorials/intermediate-last-layer'
-    },
-    ja: {
-      title: 'Japanese Wikipedia: ルービックキューブ',
-      url: 'https://ja.wikipedia.org/wiki/%E3%83%AB%E3%83%BC%E3%83%93%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%96'
-    }
-  },
+  sources: cubeSources,
   skills: [
     {
       id: 'pieces',
@@ -205,7 +140,7 @@ export const cube: Hobby = {
       ],
       needs: { 'twist-corners': 'jpbeg', 'face-turns': 'own' },
       levels: [['jpcfop', 'Next steps']],
-      read: ['jpft'],
+      read: ['jpft', 'fingers', 'faster'],
       tutorial: fingerTricks([20, 30]),
       practice: coach('browse/guides/home-grip', 'Home grip')
     },
@@ -244,8 +179,8 @@ export const cube: Hobby = {
       stage: 3,
       what: 'F with a thumb or index finger, D with a ring finger, M with ring or middle finger.',
       steps: [
-        'F: push with a thumb instead of moving your whole hand.',
-        "D and D': use a ring finger.",
+        'F: flick with an index finger or push with a thumb. Your hands stay where they are.',
+        "D: left ring finger. D': right ring finger.",
         "M': flick upwards at the back with a ring finger.",
         'M2: ring finger, then middle finger.'
       ],
@@ -257,7 +192,7 @@ export const cube: Hobby = {
       ],
       needs: { 'finger-basics': 'tutorial' },
       levels: [],
-      read: ['jpft'],
+      read: ['jpft', 'fingers', 'faster'],
       tutorial: fingerTricks([64, 76]),
       practice: coach('sheets/triggers', 'Triggers')
     },
@@ -637,7 +572,7 @@ export const cube: Hobby = {
         'White down, edge on top: look at its sticker facing up.',
         'Front or back colour up there means good: U, R and L turns can insert it.',
         'Left or right colour means bad: most often you have to rotate.',
-        'Three good top edges in the last slot? Then the last pair is good too.'
+        'Last pair: count the bad yellow edges, the one in the slot too. An odd number means yours is bad.'
       ],
       wrong: [['The answer changes after y', 'Judge again after every cube rotation.']],
       needs: { 'back-slot': 'own' },
@@ -772,7 +707,8 @@ export const cube: Hobby = {
       steps: [
         'Count the yellow corners facing up: none, one or two.',
         'Sune: one up at front left, yellow facing you at front right.',
-        "Do R U R' U R U2 R'. The other one-corner case: R U2 R' U' R U' R'.",
+        "Do R U R' U R U2 R'.",
+        "Antisune: one up at back right, yellow facing you at front left. Do R U2 R' U' R U' R'.",
         'Then learn the two cases with none up and the three with two.'
       ],
       wrong: [
@@ -820,7 +756,7 @@ export const cube: Hobby = {
         'One side solved: hold that bar at the back.',
         "Ua: M2 U M U2 M' U M2. Ub: M2 U' M U2 M' U' M2.",
         'No side solved and edges go straight across: M2 U M2 U2 M2 U M2.',
-        'No side solved and neighbours swap: learn the Z perm.'
+        "Neighbours swap: hold it so the front edge belongs left. Z perm: M' U M2 U M2 U M' U2 M2."
       ],
       wrong: [['The edges go round the wrong way', 'It was the other U perm. Do it once more.']],
       needs: { 'pll-corners': 'jpll' },
@@ -886,7 +822,7 @@ export const cube: Hobby = {
       wrong: [
         [
           'It looks like a G perm',
-          'G also has headlights and a block. Compare where the block sits.'
+          'The block of an R perm touches the headlights. The block of a G perm never does.'
         ]
       ],
       needs: { 'pll-jft': 'own' },
@@ -907,8 +843,8 @@ export const cube: Hobby = {
       stage: 3,
       what: 'The four cases that look alike: headlights and one two-sticker block.',
       steps: [
-        'Find the headlights and the block.',
-        'Where the block sits and which colours it shows name the case.',
+        'Hold the headlights on the left and find the block.',
+        'Block on the front side: Ga. On the back side: Gc. On the right side: Gd near you, Gb far from you.',
         'Learn the four algorithms one at a time.',
         'Note which top turn each one ends with.'
       ],
@@ -934,9 +870,9 @@ export const cube: Hobby = {
       steps: [
         'No side with two matching corners means a diagonal swap.',
         'No blocks at all: E. Blocks on all four sides: an N perm.',
-        'Blocks on two sides: Y or V. Compare where they sit.'
+        'Blocks on two sides: V if both share one corner, Y if they sit apart.'
       ],
-      wrong: [['You do Y for a V', 'Look at two sides before you pick.']],
+      wrong: [['You do Y for a V', 'Look for the shared corner before you pick.']],
       needs: { 'pll-a': 'own' },
       levels: [['jpll', 'Full PLL, sub-45']],
       read: ['jpll', 'pllsight'],
@@ -950,9 +886,9 @@ export const cube: Hobby = {
       stage: 4,
       what: 'The eight cases with no yellow edge facing up.',
       steps: [
-        'Only the centre shows yellow on top, or a corner or two.',
+        'No yellow edge on top. None, one, two or all four corners may be yellow.',
         'Read the yellow bars round the sides to tell them apart.',
-        'Learn them in mirror pairs, built from parts you know.'
+        'Only the two with one yellow corner mirror each other. Build the rest from parts you know.'
       ],
       wrong: [
         ['You still use two looks on dots', 'Drill them first on their own, then mix them in.']
@@ -1003,9 +939,11 @@ export const cube: Hobby = {
       stage: 4,
       what: 'The fish and knight-move shapes, eight cases.',
       steps: [
-        'Fish: two yellow edges side by side and the corner across from them.',
-        "Hold the fish's two-sticker bar at the back.",
-        'The front yellow corner tells you right or left version.'
+        'Fish: two yellow edges side by side and the yellow corner across from them.',
+        'One two-sticker bar on the sides: hold it at the back.',
+        'The corner sticker facing you then picks it: on the right the right-hand version, on the left the left.',
+        'Two bars or none: these are the two fish with a whole yellow square. Learn them on their own.',
+        'Knight move: a yellow line and one yellow corner. The four are two mirror pairs.'
       ],
       wrong: [
         ['The left version feels clumsy', 'Use the listed right-handed one from the other angle.']
@@ -1030,7 +968,7 @@ export const cube: Hobby = {
       steps: [
         'Sort by side view first: headlights, and two or three in a row.',
         'Point the headlights left or right as each case asks.',
-        'Learn one mirror pair per session.'
+        'The six L cases are three mirror pairs. Learn one pair per session. The four lines have no partner.'
       ],
       wrong: [['Six L cases blur together', 'Say the two side clues before you turn.']],
       needs: { 'oll-corners': 'jpll' },
@@ -1051,8 +989,9 @@ export const cube: Hobby = {
       stage: 4,
       what: 'Three more shape families, eight cases.',
       steps: [
-        'W: hold it so the top reads like an M, the pair on one side.',
+        'W: hold the yellow steps away from you. The two-sticker side bar is then on the right or on the left.',
         'C with three in a row on the side: keep that bar on the right.',
+        "P with three in a row on the side: bar on the left, then f R U R' U' f'. Mirror it for the other.",
         'Follow where one pair goes instead of reciting letters.',
         'Drill one family before you add the next.'
       ],
@@ -1078,9 +1017,9 @@ export const cube: Hobby = {
       what: 'The last eight shapes, which finish all 57 cases.',
       steps: [
         'Awkward shape: a small bolt plus one yellow corner. First look for headlights.',
-        'Headlights: hold them at the back. None: hold the small bolt at the back.',
-        'Yellow corner front right: right-hand version. Front left: left-hand version.',
-        'The headlights case is a Sune, then the T shape you know.'
+        "Headlights: hold them at the back. Yellow edge left: R U R' U R U2 R' F R U R' U' F'. Right: mirror it.",
+        'No headlights: small bolt at the back. Loose corner front right: right-hand version, front left: left.',
+        "T shape, yellow corners right. Headlights: F R U R' U' F'. None: R U R' U' R' F R F'."
       ],
       wrong: [
         [
@@ -1130,7 +1069,7 @@ export const cube: Hobby = {
       what: 'Insert the last pair and turn the whole top yellow in one algorithm.',
       steps: [
         "Needs the yellow cross done and a pair that R U' R' would insert.",
-        'Start with the easy one, all other corners yellow up: U2, insert the pair, U2 back.',
+        "Start with the easy one, all other corners yellow up: U2 L' U2 R U' R' U2 L.",
         'Add only cases you spot at once, then go straight to PLL.'
       ],
       wrong: [
@@ -1208,7 +1147,7 @@ export const cube: Hobby = {
       what: 'Read the front and right stickers only and name the case.',
       steps: [
         'Find blocks, bars and headlights on the two sides you see.',
-        'Two colours in turn over five stickers: an R perm. Over four: a G perm.',
+        'Headlights on one side, no bar: two colours in turn over five stickers is R, over four Ga or Gc.',
         'Already in the OLL, see if the corners need no swap, a neighbour swap or a diagonal one.',
         'Name the case and the top turn it needs together.'
       ],
@@ -1359,7 +1298,7 @@ export const cube: Hobby = {
       steps: [
         'A perm: the block of four does not move. Its colour in front is the one you end with.',
         'R perm with the bar on the left: read the sticker between the headlights.',
-        'That colour tells you the last turn before you start. Learn it for one PLL at a time.'
+        'Headlights in front: that colour ends up at the back. Learn this for one PLL at a time.'
       ],
       wrong: [['You stop, look, then turn', 'Decide during recognition, not after the last move.']],
       needs: { 'pll-two-sides': 'own' },
@@ -1404,7 +1343,7 @@ export const cube: Hobby = {
       what: 'Hold and turn with one hand, most often the left, where R and U turns come easiest.',
       steps: [
         'Thumb in front, middle and ring finger behind.',
-        'Turn the right side with your little finger, the top with your index finger.',
+        'Turn the right side with your little or ring finger, the top with your index finger.',
         "Learn just R, R', U and U' first. For other sides, turn the whole cube.",
         'Inspect with two hands, then solve with one only.'
       ],
@@ -1491,8 +1430,8 @@ export const cube: Hobby = {
       what: 'The same idea for corners, plus one fix when the letter count is odd.',
       steps: [
         'Buffer: top back left. Bring the target to bottom front right with D, F or R only.',
-        'Swap with the corner swap, then undo the setup.',
-        'Odd number of letters: do the parity algorithm after the edges.'
+        "Swap with R U' R' U' R U R' F' R U R' U' R' F R, then undo the setup.",
+        "Odd number of letters? After the edges do R U' R' U' R U R D R' U' R D' R' U2 R' U'."
       ],
       wrong: [['A corner ends up twisted', 'You aimed at the wrong sticker of that piece.']],
       needs: { 'bld-edges': 'jpbld' },
@@ -1551,7 +1490,7 @@ export const cube: Hobby = {
       ],
       needs: { 'bld-solve': 'jpbld' },
       levels: [],
-      read: ['jpbld2'],
+      read: ['jpbld2', 'm2page'],
       tutorial: jp('JTkSQxWk_u8', "Rubik's Cube Blindfolded: M2 Method Tutorial", 874, [203, 213])
     },
     {
@@ -1592,7 +1531,7 @@ export const cube: Hobby = {
       steps: [
         'You get 60 minutes, paper, a pen and up to three of your own cubes.',
         'Write your name first. Then look for a short solution in any way you like.',
-        'Write wide turns as Rw. A small r, or M, S or E, disqualifies it.',
+        'Write wide turns as Rw. A small r counts as a plain R. M, S and E are not allowed.',
         'Keep five minutes to copy it out and check it. The sheet holds 80 moves.'
       ],
       wrong: [
