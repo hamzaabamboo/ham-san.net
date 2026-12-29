@@ -1,18 +1,18 @@
 {
   "loading": "Loading event stats",
   "loading-attendance": "Loading artist attendance",
-  "attendance-loaded": "Artist attendance is ready.",
-  "manual-reload": "Reload in a moment to see the full report.",
+  "attendance-loaded": "Artist attendance loaded.",
+  "manual-reload": "Reload in a minute to see the full report.",
   "busiest-months": "Busiest months",
-  "attendance-unavailable": "Artist attendance data is unavailable. Try again shortly.",
-  "attendance-retry": "Incomplete data is retried on later visits",
+  "attendance-unavailable": "Couldn't load artist attendance. Try again in a minute.",
+  "attendance-retry": "Missing data will load on a later visit",
   "show-all": "Show all ({n})",
   "aria-sections": "Report sections",
   "aria-year-filter": "Year filter",
   "aria-heatmap": "Calendar of days attended, one cell per day, shaded by how many events that day.",
   "highest-rate": "Highest attendance rate",
   "highest-rate-sub": "{rate} attended ({went}/{total}), artists with {min}+ events only",
-  "heatmap-summary": "{days} active days and {events} events between {range}.",
+  "heatmap-summary": "{range}: {events} events on {days} days.",
   "heatmap-peak": "Busiest day: {date}, {n} events.",
   "months-window": "Last {n} months",
   "showing-of": "{n} of {total}",
@@ -30,5 +30,5 @@
   "artist-share": "Events attended, and share of all {n} artist appearances",
   "venue-share": "Visits, and share of all {n} events",
   "attendance-none": "No events by these artists in this period.",
-  "year-error": "That year didn't load. Please try again."
+  "year-error": "That year didn't load. Try again."
 }
