@@ -12,7 +12,7 @@ export const juggling: Hobby = {
   ja: 'ジャグリング',
   tracks: [
     { id: 'cross', name: 'Crossing' },
-    { id: 'columns', name: 'Columns', ja: 'コラム' },
+    { id: 'columns', name: 'Columns' },
     { id: 'shower', name: 'Showers' },
     { id: 'arms', name: 'Arms' },
     { id: 'numbers', name: 'Siteswaps' },
@@ -273,6 +273,7 @@ export const juggling: Hobby = {
     {
       id: 'columns',
       name: 'Columns',
+      ja: 'コラム',
       track: 'columns',
       stage: 2,
       what: 'The outer two go up together, then the middle one alone.',
