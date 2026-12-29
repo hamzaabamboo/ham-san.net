@@ -40,8 +40,7 @@ export const IconArt = ({ hobby, skill, state, size, number, fresh, back }: Art)
         <text
           y={size < 30 ? 16 : 13}
           textAnchor="middle"
-          fontFamily="var(--font-body)"
-          fontWeight="800"
+          style={{ fontFamily: 'var(--font-body)', fontWeight: 'var(--weight-display, 800)' }}
           fontSize={size < 30 ? 46 : 38}
           letterSpacing="-1.5"
           fill={state === 'learned' || state === 'learning' ? STAMP : INK}
