@@ -1,0 +1,76 @@
+name: Release check
+
+# Builds the release, the same release with one changed picture sheet, and what is live, and tries them in WebKit.
+# No deployment, no secrets. Only on its own branch or by hand.
+on:
+  push:
+    branches:
+      - release-check
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  check:
+    name: Check in the browser
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      PUBLIC_API_URL: https://api.ham-san.net
+      PUBLIC_SKILLS_ACCOUNT_URL: http://localhost:5191/en/hobbies/skills/
+      PUBLIC_SKILLS_ACCOUNT_SERVER: http://localhost:3302
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/composite-actions/setup
+      - name: Build
+        run: |
+          bun run codegen:prod
+          cd apps/astro
+          bunx panda codegen > /dev/null
+          bunx astro build --outDir dist-next > "$RUNNER_TEMP/next.log" 2>&1 || { tail -30 "$RUNNER_TEMP/next.log"; exit 1; }
+          icons=public/images/skills/icons
+          old=$(ls $icons | grep '^darts\.')
+          other=$(ls $icons | grep '^cube\.')
+          new="darts.$(shasum -a 256 $icons/$other | cut -c1-8).webp"
+          cp $icons/$other $icons/$new && rm $icons/$old
+          sed -i '' "s/$old/$new/" src/skills/icon/sheets.json
+          bunx astro build --outDir dist-b > "$RUNNER_TEMP/b.log" 2>&1
+          git checkout -- . && git clean -fdq public/images
+      - name: Build what is live
+        run: |
+          git worktree add -q "$RUNNER_TEMP/live" origin/main
+          cd "$RUNNER_TEMP/live" && bun install --frozen-lockfile > /dev/null 2>&1
+          bun run codegen:prod
+          cd apps/astro && bunx panda codegen > /dev/null
+          bunx astro build > "$RUNNER_TEMP/live.log" 2>&1 || { tail -30 "$RUNNER_TEMP/live.log"; exit 1; }
+          mv dist "$GITHUB_WORKSPACE/apps/astro/dist-live"
+      - name: Keep the build
+        run: tar -czf "$RUNNER_TEMP/dist-next.tar.gz" -C apps/astro dist-next
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dist-next
+          path: ${{ runner.temp }}/dist-next.tar.gz
+          retention-days: 1
+      - name: Browser
+        run: |
+          mkdir "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null && npm i --silent playwright-core@1.66.1
+          npx playwright-core install webkit
+      - name: Try everything
+        env:
+          APP: ${{ github.workspace }}/apps/astro
+          OUT: ${{ runner.temp }}/out
+          PLAYWRIGHT: ${{ runner.temp }}/pw/
+        run: bash tools/release-check/run.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: result
+          path: ${{ runner.temp }}/out
+          retention-days: 1
