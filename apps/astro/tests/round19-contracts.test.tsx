@@ -87,7 +87,7 @@ test('project grouping labels describe activity, not featured state', () => {
   const en = useTranslations('en');
   const th = useTranslations('th');
   expect(en('project.inactive')).toBe('Inactive');
-  expect(th('project.inactive')).toBe('ไม่ได้ใช้งาน');
+  expect(th('project.inactive')).toBe('ไม่ได้ทำต่อแล้ว');
 });
 
 test('RSS omits publication dates when the source is undated', async () => {
