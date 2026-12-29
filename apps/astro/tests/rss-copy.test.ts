@@ -7,5 +7,5 @@ test('RSS chrome and untitled fallback are localized', () => {
 
   expect(ja('note.rss-title')).toBe('ハムのノート');
   expect(ja('note.untitled')).toBe('無題');
-  expect(th('note.rss-description')).toBe('บันทึกสาธารณะของ Ham');
+  expect(th('note.rss-description')).toBe('บันทึกของ Ham');
 });
