@@ -141,6 +141,8 @@ export const names: Record<string, Record<string, string>> = {
     quad: 'yonju tobi'
   },
   juggling: {
+    columns: '1アップ2アップ',
+    'rainbow-cross': 'アンブレラ スイッチ',
     cascade: '3 ball 333',
     fountain: '4 ball 4444',
     'five-cascade': '55555',

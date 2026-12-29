@@ -181,7 +181,7 @@ export const cube: Hobby = {
       steps: [
         'F: flick with an index finger or push with a thumb. Your hands stay where they are.',
         "D: left ring finger. D': right ring finger.",
-        "M': flick upwards at the back with a ring finger.",
+        "M': flick downwards at the back with a ring finger.",
         'M2: ring finger, then middle finger.'
       ],
       wrong: [
