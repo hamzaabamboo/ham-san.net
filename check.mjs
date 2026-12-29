@@ -26,10 +26,10 @@ const server = createServer((request, response) => {
   }
   const ours = path.startsWith('/theme/') ? join(here, 'theme/ham/login/resources', path.slice(7)) : join(here, out, path);
   const file = extname(ours) === '.js' && !existsSync(ours) ? join(here, 'pages/js', basename(ours)) : ours;
-  if (path.startsWith('/none/')) { response.setHeader('content-type', 'text/javascript'); response.end(); return; }
+  if (path.startsWith('/none/') || /\/(webauthn|passkeys|base64url)[^/]*\.js$/.test(path)) { response.setHeader('content-type', 'text/javascript'); response.end(); return; }
   if (!existsSync(file) || !extname(file)) { response.statusCode = 404; response.end(); return; }
   let body = readFileSync(file);
-  if (!autofocus && extname(file) === '.html') body = Buffer.from(body.toString().replace(/\sautofocus(?=[\s/>])/g, ''));
+  if (!autofocus && extname(file) === '.html') body = Buffer.from(body.toString().replace(/\sautofocus(="[^"]*")?(?=[\s/>])/g, ''));
   const kind = kinds[extname(file)];
   const send = () => {
     response.setHeader('content-type', kind);
@@ -155,7 +155,7 @@ if (parts.has('keys')) {
           if (!element || element === document.body) return null;
           const shown = element.classList.contains('pf-c-tile__input') ? element.nextElementSibling : element;
           const style = getComputedStyle(shown), box = shown.getBoundingClientRect();
-          return { name: (element.id || element.getAttribute('aria-label') || element.textContent.trim()).slice(0, 24), says: element.getAttribute('aria-label') || element.labels?.[0]?.textContent.trim() || element.textContent.trim() || element.value, ring: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth), mask: style.maskImage !== 'none', seen: box.bottom > 24 && box.top < innerHeight - 24, y: Math.round(box.top + scrollY) };
+          return { name: (element.id || element.getAttribute('aria-label') || element.textContent.trim()).slice(0, 24), says: element.getAttribute('aria-label') || element.labels?.[0]?.textContent.trim() || element.textContent.trim() || element.value, ring: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth), mask: style.maskImage !== 'none', seen: Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) >= Math.min(24, box.height - 1), y: Math.round(box.top + scrollY) };
         });
         if (!stop) break;
         order.push(stop); stops++;

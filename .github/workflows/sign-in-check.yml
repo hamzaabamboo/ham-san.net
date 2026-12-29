@@ -17,14 +17,18 @@ env:
 
 jobs:
   check:
-    name: ${{ matrix.part }} ${{ matrix.version }}
+    name: ${{ matrix.part }} ${{ matrix.version }} ${{ matrix.check }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, keycloak]
+        part: [pages]
         version: ['21', '26']
+        check: [look, colour, keys, 'modes,weight', slow]
+        include:
+          - { part: keycloak, version: '21' }
+          - { part: keycloak, version: '26' }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,6 +40,8 @@ jobs:
           npx playwright install --with-deps ${{ matrix.part == 'pages' && 'chromium webkit' || 'chromium' }} > /dev/null
       - name: Made-up pages
         if: matrix.part == 'pages'
+        env:
+          PARTS: ${{ matrix.check }}
         run: node check.mjs ${{ matrix.version }}
       - name: Real Keycloak
         if: matrix.part == 'keycloak'
@@ -43,6 +49,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: ${{ matrix.part }}-${{ matrix.version }}
+          name: ${{ matrix.part }}-${{ matrix.version }}-${{ strategy.job-index }}
           path: results-${{ matrix.part }}-${{ matrix.version }}
           retention-days: 3
