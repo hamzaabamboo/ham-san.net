@@ -1,9 +1,9 @@
 import { recentEntry, withFreshLastGoodState, within, withinLastGood } from './cms-cache';
+import { fetchEventernoteCalendar, type EventernoteCalendar } from './eventernote-calendar';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
   fetchFavoriteArtistEvents,
-  parseEventernoteEvents,
   parseEventernoteProfile
 } from './eventernote-source';
 import {
@@ -51,7 +51,11 @@ let nextReportAttempt = 0;
 const recount = (report: EventernoteReport, now: number) => {
   if (now >= report.countedAt && now < report.nextChange) return report;
   const { events, profile, fetchedAt } = report;
-  return { ...buildEventernoteReport(profile, events, now), fetchedAt };
+  return {
+    ...buildEventernoteReport(profile, events, now),
+    fetchedAt,
+    calendarIncomplete: report.calendarIncomplete
+  };
 };
 
 export async function getEventernoteReport() {
@@ -80,18 +84,20 @@ export const reportDeadline = (report: EventernoteReport, now = Date.now()) => {
   const stale = now >= tomorrow(Date.parse(report.fetchedAt));
   return Math.min(
     report.nextChange,
-    now + (stale || report.attendanceIncomplete ? retryDelay : 3_600_000)
+    now +
+      (stale || report.attendanceIncomplete || report.calendarIncomplete ? retryDelay : 3_600_000)
   );
 };
 
 const calendarKey = 'events:calendar';
 let nextCalendarAttempt = 0;
+let savedCalendar: EventernoteCalendar | undefined;
 const readCalendar = async () => {
   const fetchedAt = Date.now();
   if (fetchedAt < nextCalendarAttempt) throw new Error('Eventernote calendar unavailable');
   try {
-    const html = await fetchEventernoteHtml(`${EVENTERNOTE_PROFILE_URL}/events?limit=10000`);
-    return { events: parseEventernoteEvents(html), fetchedAt };
+    savedCalendar = await fetchEventernoteCalendar(savedCalendar);
+    return { ...savedCalendar, fetchedAt };
   } catch (error) {
     nextCalendarAttempt = Date.now() + 5 * 60_000;
     throw error;
@@ -100,7 +106,11 @@ const readCalendar = async () => {
 
 const calendar = () => {
   const now = Date.now();
-  return withFreshLastGoodState(calendarKey, readCalendar, now - startOfDay(now) + 1);
+  return withFreshLastGoodState(
+    calendarKey,
+    readCalendar,
+    savedCalendar?.complete === false ? retryDelay : now - startOfDay(now) + 1
+  );
 };
 
 let previous:
@@ -172,6 +182,7 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   if (!saved && missing.length) {
     initialReport = buildEventernoteReport(profile, events);
     initialReport.fetchedAt = new Date(fetchedAt).toISOString();
+    initialReport.calendarIncomplete = !history.value.complete;
   }
   const favoriteArtistEvents = await fetchFavoriteArtistEvents(missing);
   const hydratedProfile = {
@@ -184,15 +195,19 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   const now = Date.now();
   const report = buildEventernoteReport(hydratedProfile, events, now);
   report.fetchedAt = new Date(fetchedAt).toISOString();
+  report.calendarIncomplete = !history.value.complete;
   const midnight = tomorrow(fetchedAt);
-  nextReportAttempt = report.attendanceIncomplete ? Math.min(midnight, now + retryDelay) : midnight;
+  nextReportAttempt =
+    report.attendanceIncomplete || report.calendarIncomplete
+      ? Math.min(midnight, now + retryDelay)
+      : midnight;
   cachedReport = report;
   return report;
 }
 
 function summarize(events: EventernoteEvent[], now: number) {
   const today = toJstDateKey(now);
-  const calendar = events.map((event) => ({
+  const calendar = [...new Map(events.map((event) => [event.id, event])).values()].map((event) => ({
     event,
     until: event.nextUntil ?? Date.parse(`${event.dateKey}T00:00:00+09:00`) + 86_400_000
   }));
