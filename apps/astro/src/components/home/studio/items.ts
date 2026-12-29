@@ -29,26 +29,12 @@ export const furniture: Placement[] = [
 ];
 
 export const softThings: Placement[] = [
-  plush('peach', [0.64, 0.766, -1.6], 0.25, 0.12),
-  plush('purple-suit', [0.82, 0.766, -1.58], 0.19, -0.05),
-  plush('pink-bear', [0.955, 0.766, -1.56], 0.2, -0.12),
-  plush('blonde', [0.31, 0.402, 1.6], 0.21, Math.PI - 0.1),
-  plush('tealeye', [0.985, 0.766, -1.71], 0.25, -0.15),
-  plush('ginger', [0.605, 0.426, -1.62], 0.145, 0.1),
-  plush('sleepy', [0.81, 0.426, -1.63], 0.19, -0.04),
-  plush('raven', [1.0, 0.426, -1.6], 0.22, -0.16),
   {
     ...plush('white-round', [2.42, 0.125, -1.62], 0.25),
     spin: [-0.3, -0.12, 0]
   },
   { ...plush('striped-dog', [2.27, 0.114, -1.46], 0.24, 0.2), target: 'dog' },
-  plush('chick', [2.57, 0.114, -1.45], 0.21, -0.25),
   plush('cat', [0.4, 0.122, 1.59], 0.2, Math.PI + 0.15),
-  plush('twintail', [3.09, 1.748, 0.49], 0.125, left - 0.12),
-  plush('twintail', [3.08, 1.748, 0.6], 0.15, left + 0.18),
-  plush('twintail', [3.19, 1.806, 0.52], 0.16, left - 0.05),
-  plush('twintail', [3.2, 1.806, 0.625], 0.15, left + 0.25),
-  plush('twintail', [3.08, 1.748, -0.345], 0.15, left - 0.2),
   { id: 'lucky-cat', at: [2.95, 1.451, -0.645], height: 0.062, turn: left + 0.2 },
   {
     id: 'cap',

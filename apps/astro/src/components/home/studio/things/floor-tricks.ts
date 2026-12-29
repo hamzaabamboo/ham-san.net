@@ -132,9 +132,11 @@ export const jumpRope = (room: THREE.Object3D, red: THREE.Material) => {
     const lift = smootherstep(share, 0.14, 0.24) * (1 - smootherstep(share, 0.82, 0.92));
     const spun = during(share, 0.2, 0.84) * turns;
     draw(lift, Math.PI + spun * Math.PI * 2);
-    const chick = room.getObjectByName('Item plush-chick');
-    if (!chick) return;
-    jumper ??= member(chick);
+    if (!jumper) {
+      const cat = room.getObjectByName('White cat plush');
+      if (!cat) return;
+      jumper = member(cat);
+    }
     if (!share) return jumper.rest();
     const { home: at } = jumper;
     const there = during(share, 0, 0.17) - during(share, 0.87, 1);
