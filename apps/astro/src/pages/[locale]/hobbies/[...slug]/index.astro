@@ -65,17 +65,25 @@ const documentId = childId ?? rootId;
 const reads = createDetailReader();
 const fetchHobbyDocument = (collectionId: string, id: string) =>
   outlineClient.POST('/documents.info', { body: { collectionId, id } });
-const loadHobbyDocument = (id: string) =>
-  reads.load(
-    `hobby:${settings!['hobbies-collection']}:${id}`,
+const loadHobbyDocument = (id: string) => {
+  const collectionId = settings!['hobbies-collection'];
+  return reads.load(
+    `hobby:${collectionId}:${id}`,
     async () => {
-      const request = await fetchHobbyDocument(settings!['hobbies-collection'], id);
+      const request = await fetchHobbyDocument(collectionId, id);
       if (isMissingHobby(request.response.status)) return request;
-      requireDocument(requireOutlineOk(request, 'documents.info').data?.data);
-      return request;
+      const hobby = requireDocument(requireOutlineOk(request, 'documents.info').data?.data);
+      const current =
+        hobby.collectionId === collectionId &&
+        hobby.publishedAt &&
+        !hobby.archivedAt &&
+        !hobby.deletedAt;
+      if (current) return request;
+      return { data: undefined, response: new Response(null, { status: 404 }) };
     },
     (request) => request.response.ok
   );
+};
 let data: NonNullable<Awaited<ReturnType<typeof fetchHobbyDocument>>['data']>['data'] | undefined;
 let documentStatus: number | undefined;
 

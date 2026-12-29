@@ -183,10 +183,10 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
   const serve = async (request: Request, render: Render, retry = true): Promise<Response> => {
     const url = new URL(request.url);
     const { pathname, search } = url;
-    if (!['GET', 'HEAD'].includes(request.method)) return render();
     if (request.signal.aborted) return busy(request);
     if (attachment.test(pathname)) return attachments(request, render);
     if (feed.test(pathname)) return feeds(request, render);
+    if (!['GET', 'HEAD'].includes(request.method)) return separate(request, render);
     const base = galleryAddress(url);
     if ((search && !base) || request.headers.has('authorization') || request.headers.has('cookie'))
       return separate(request, render);

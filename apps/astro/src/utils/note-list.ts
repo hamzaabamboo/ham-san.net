@@ -23,6 +23,7 @@ type Share = Dated & {
   documentTitle?: string;
   collectionName?: string;
   documentSummary?: string;
+  includeChildDocuments?: boolean;
 };
 
 const validDate = (value?: string) =>

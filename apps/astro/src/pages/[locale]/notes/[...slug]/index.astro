@@ -65,8 +65,13 @@ let noteUnavailable = false;
 
 if (!noteMissing) {
   try {
-    note = await fetchShareDocument(maybeDocId);
-    noteMissing = !note;
+    const [root, page] = await Promise.all([
+      fetchShareDocument(),
+      maybeDocId ? fetchShareDocument(maybeDocId) : null
+    ]);
+    if (root && root.id === page?.id) return Astro.redirect(`/${locale}/notes/${shareId}`);
+    note = maybeDocId ? page : root;
+    noteMissing = !root || !note;
   } catch {
     noteUnavailable = true;
   }
@@ -124,7 +129,17 @@ const readChildren = (parentDocumentId: string) =>
       return [];
     });
 
-const [parentNote, related, collectionName, collectionTree, directory] = await Promise.all([
+const directoryRequest =
+  note && (linksToShares || !isChildDocument) ? reads.optional(fetchNoteList()) : null;
+const readShare = async () =>
+  (await directoryRequest)?.notes.find(({ id, urlId }) => id === shareId || urlId === shareId);
+const readRelated = async () => {
+  if (!siblingsParentId) return [];
+  if (!isChildDocument && !(await readShare())?.includeChildDocuments) return [];
+  return readChildren(siblingsParentId);
+};
+
+const [parentNote, related, collectionName, collectionTree, directory, share] = await Promise.all([
   parentId
     ? reads.optional(
         Promise.all([fetchShareDocument(), fetchShareDocument(parentId)]).then(([root, parent]) =>
@@ -140,7 +155,7 @@ const [parentNote, related, collectionName, collectionTree, directory] = await P
         )
       )
     : null,
-  siblingsParentId ? readChildren(siblingsParentId) : [],
+  readRelated(),
   collectionId
     ? reads.optional(
         reads.load(`note-collection:${collectionId}`, async () => {
@@ -164,7 +179,8 @@ const [parentNote, related, collectionName, collectionTree, directory] = await P
         })
         .catch(() => null)
     : null,
-  note && (linksToShares || !isChildDocument) ? reads.optional(fetchNoteList()) : null
+  directoryRequest,
+  readShare()
 ]);
 const allNotes = directory?.notes;
 const entry = note ? collectionTree?.get(note.id) : undefined;
@@ -181,7 +197,12 @@ if (siblingsUnavailable) {
   Astro.response.status = 503;
 }
 const cache = reads.cache(
-  !noteMissing && !noteUnavailable && !siblingsUnavailable && !incompleteTree && !directory?.stale
+  !noteMissing &&
+    !noteUnavailable &&
+    !siblingsUnavailable &&
+    !incompleteTree &&
+    !directory?.stale &&
+    (isChildDocument || !!share)
 );
 Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
 Astro.response.headers.set('Cache-Control', cache.page);
