@@ -188,12 +188,13 @@ export const createLens = (
       }
       const programs = new Set<Program>();
       for (const material of asked) {
-        const { currentProgram } = renderer.properties.get(material) as { currentProgram?: Program };
+        const { currentProgram } = renderer.properties.get(material) as {
+          currentProgram?: Program;
+        };
         if (currentProgram && !met.has(currentProgram)) programs.add(currentProgram);
       }
       if (!programs.size) return;
-      for (const program of programs)
-        while (!disposed && !program.isReady()) await rest(6);
+      for (const program of programs) while (!disposed && !program.isReady()) await rest(6);
       if (disposed) return;
       await drained();
       if (disposed) return;
