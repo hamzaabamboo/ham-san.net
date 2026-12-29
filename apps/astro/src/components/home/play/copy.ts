@@ -114,7 +114,7 @@ export const playCopy = {
     },
     piano: {
       intro:
-        'Click or tap the keys, drag for a glissando. Keyboard: Z–M row is C3, Q–U row is C4, black keys on S D G H J and 2 3 5 6 7. Hold Space for sustain, ← → shift octave. The chord buttons play full chords.',
+        'Click or tap a key, or drag for a glissando. On a keyboard, Z–M plays from C3 and Q–U from C4, with the black keys on S D G H J and 2 3 5 6 7. Hold Space to sustain, press ← or → to change octave. The chord buttons play full chords.',
       touchIntro: 'Tap the keys or slide across them. The chord buttons play full chords.',
       chord: 'Chord',
       octave: 'Octave',
