@@ -58,7 +58,7 @@ const getTargetDefinition = (id: TargetId) => targetDefinitions.find((target) =>
 export const bindContent = (ui: Bindings, onClose: () => void) => {
   const { root, locale, copy, signal, frame, panel, panelTabs, panelTitle, panelStatus, fullPage } =
     ui;
-  let frameFocusTimer = 0;
+  let frameDeadline = 0;
   let contentRequest = 0;
   const destinationLabels = new Map(
     Array.from(root.querySelectorAll<HTMLElement>('[data-room-destination]')).map((element) => [
@@ -276,13 +276,13 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
       `;
       frameDocument.head.append(frameShellStyle);
       const closeFromFrame = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
+        if (frameDocument.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) return;
         event.preventDefault();
         event.stopPropagation();
         closePanel();
       };
-      frameDocument.addEventListener('keydown', closeFromFrame, true);
-      frameWindow.addEventListener('keydown', closeFromFrame, true);
+      frameWindow.addEventListener('keydown', closeFromFrame);
       const onFrameClick = (event: MouseEvent) => {
         const eventTarget = event.target as {
           closest?: (selector: string) => HTMLAnchorElement | null;
@@ -297,14 +297,12 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
         event.preventDefault();
         const nextUrl = new URL(href, window.location.href);
         nextUrl.searchParams.set('roomEmbed', '1');
-        panelStatus.hidden = false;
-        panelStatus.textContent = copy.loadingDescription;
+        loading();
         frameWindow.location.href = nextUrl.href;
       };
       frameDocument.addEventListener('click', onFrameClick, true);
       cleanupFrameDocument = () => {
-        frameDocument.removeEventListener('keydown', closeFromFrame, true);
-        frameWindow.removeEventListener('keydown', closeFromFrame, true);
+        frameWindow.removeEventListener('keydown', closeFromFrame);
         frameDocument.removeEventListener('click', onFrameClick, true);
         frameShellStyle?.remove();
         frameShellStyle = undefined;
@@ -315,30 +313,45 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
     }
   };
 
+  const loading = () => {
+    window.clearTimeout(frameDeadline);
+    panelStatus.hidden = false;
+    panelStatus.textContent = copy.loadingDescription;
+    frameDeadline = window.setTimeout(() => {
+      panelStatus.textContent = copy.playFailed;
+    }, 15000);
+  };
   const loadContent = async (id: ContentId, page?: string) => {
     if (page) chosenPaths.set(id, page);
     const request = ++contentRequest;
-    if (id === 'hobbies' || isHobbyTarget(id) || isMusicChild(id))
-      await (hobbyRoutesReady ??= loadHobbyRoutes());
-    if (signal.aborted || request !== contentRequest) return;
     panelTitle.textContent = labelFor(id);
     fullPage.href = toUrl(pathFor(id));
+    loading();
+    if (!panel.open) {
+      panel.showModal();
+      panel.querySelector<HTMLButtonElement>('[data-room-close]')?.focus();
+    }
+    if (id === 'hobbies' || isHobbyTarget(id) || isMusicChild(id)) {
+      let timer = 0;
+      await Promise.race([
+        (hobbyRoutesReady ??= loadHobbyRoutes()),
+        new Promise<void>((resolve) => (timer = window.setTimeout(resolve, 4000)))
+      ]);
+      window.clearTimeout(timer);
+    }
+    if (signal.aborted || request !== contentRequest || !panel.open) return;
+    fullPage.href = toUrl(pathFor(id));
+    const selectedTab = panelTabs.contains(document.activeElement);
     renderTabs(id);
+    if (selectedTab) panelTabs.querySelector<HTMLButtonElement>('[aria-current]')?.focus();
     frame.hidden = false;
-    panelStatus.hidden = false;
-    panelStatus.textContent = copy.loadingDescription;
     frame.src = toFrameUrl(pathFor(id));
-    if (!panel.open) panel.showModal();
-    if (frameFocusTimer) window.clearTimeout(frameFocusTimer);
-    frameFocusTimer = window.setTimeout(() => {
-      if (!signal.aborted) panel.querySelector<HTMLButtonElement>('[data-room-close]')?.focus();
-    }, 0);
   };
 
   const closePanel = () => {
     contentRequest += 1;
     cleanupFrameDocument();
-    if (frameFocusTimer) window.clearTimeout(frameFocusTimer);
+    window.clearTimeout(frameDeadline);
     if (panel.open) panel.close();
     frame.hidden = true;
     frame.removeAttribute('src');
@@ -347,7 +360,8 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
   };
 
   const onFrameLoad = () => {
-    if (signal.aborted || frame.hidden) return;
+    if (signal.aborted || frame.hidden || !panel.open || !frame.hasAttribute('src')) return;
+    window.clearTimeout(frameDeadline);
     syncFrameNavigation();
     let hasMain = true;
     try {
@@ -367,7 +381,6 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
     }
     panelStatus.hidden = hasMain;
     if (!hasMain) panelStatus.textContent = copy.playFailed;
-    if (panel.open) frame.focus();
   };
 
   panel.querySelector('[data-room-close]')?.addEventListener('click', closePanel, { signal });
@@ -389,7 +402,7 @@ export const bindContent = (ui: Bindings, onClose: () => void) => {
   frame.addEventListener('load', onFrameLoad, { signal });
   signal.addEventListener('abort', () => {
     cleanupFrameDocument();
-    window.clearTimeout(frameFocusTimer);
+    window.clearTimeout(frameDeadline);
     if (panel.open) panel.close();
   });
 

@@ -51,8 +51,10 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
   let room: Explore | undefined;
   let diorama: Diorama | undefined;
   let turning: Spin | undefined;
+  let startWhenReady = false;
   const fail = () => {
     if (signal.aborted) return;
+    startWhenReady = false;
     status.dataset.roomStatusError = '';
     status.textContent = copy.failed;
     tour.failed();
@@ -124,7 +126,6 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
   if (!mobile) window.addEventListener('pointermove', onPointer, { signal });
   let opened = false;
   let ready = false;
-  let startWhenReady = false;
   let completeRoom = () => {};
   let explored = false;
   let source: HTMLElement | null = null;
@@ -340,7 +341,9 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
       turning?.table.call();
       tour.visit(stop);
     };
-    const walked = explore(ui, world, camera, renderer, controls, touchStop, redraw, () => soft);
+    const walked = explore(ui, world, camera, renderer, controls, touchStop, redraw, () =>
+      furnish()
+    );
     room = walked;
     const spinning = spin({
       root,
@@ -376,10 +379,17 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
       }
     };
     const built = world.assemble(fitOut, stages);
-    const soft = Promise.all([built, tour.feed.soft]).then(() =>
-      signal.aborted ? undefined : world.bringSoftThings(stages)
-    );
-    void soft.catch((error: unknown) => {
+    let soft: Promise<void> | undefined;
+    const furnish = () => {
+      soft ??= Promise.all([built, tour.feed.soft])
+        .then(() => (signal.aborted ? undefined : world.bringSoftThings(stages)))
+        .catch((error: unknown) => {
+          soft = undefined;
+          throw error;
+        });
+      return soft;
+    };
+    void furnish().catch((error: unknown) => {
       if (!signal.aborted) console.error('Soft items did not load', error);
     });
     await built;

@@ -117,3 +117,163 @@ export const inversionVideo = (show: [number, number]): Tutorial => ({
   seconds: 519,
   show
 });
+
+const pianoVideos = {
+  posture: { id: 'E8Do4oxTJ1k', title: 'Proper Posture At The Piano', by: 'Pianote', seconds: 130 },
+  keyboard: {
+    id: 'QBH6IpRkVDs',
+    title: 'How To Play Piano for Beginners, Lesson 1 || The Piano Keyboard',
+    by: 'Bill Hilton',
+    seconds: 699
+  },
+  fingers: {
+    id: '4d8rlEwqEVI',
+    title: "Don't Look! How To Play Piano Without Looking At Your Hands",
+    by: 'Pianote',
+    seconds: 213
+  },
+  steps: {
+    id: 'lzs2JLtvh54',
+    title: 'What is a half step and whole step on the piano? (Semitones and tones)',
+    by: 'Piano From Scratch',
+    seconds: 210
+  },
+  accidentals: {
+    id: 'Bh4YYNI-bT0',
+    title: 'How To Read Accidentals (Sharps, Flats, Naturals)',
+    by: 'Pianote',
+    seconds: 237
+  },
+  intervals: {
+    id: 'Hi9bUcnHLBo',
+    title: 'Understanding Intervals On The Piano',
+    by: 'Pianote',
+    seconds: 286
+  },
+  major: {
+    id: 'f9JI_5y0K68',
+    title: 'How To Play Piano for Beginners, Lesson 4 || The Left Hand And The Scale Of C Major',
+    by: 'Bill Hilton',
+    seconds: 987
+  },
+  minor: {
+    id: 'BhVlf6mdXJk',
+    title: 'Why Are There 3 Different Minor Scales? (Piano Lesson)',
+    by: 'Pianote',
+    seconds: 208
+  },
+  pulse: {
+    id: 'iC38mrNpYKM',
+    title: 'Counting Quarter Notes - Piano Theory Lessons',
+    by: 'Pianote',
+    seconds: 81
+  },
+  staff: {
+    id: 'PyOKefHURsg',
+    title: 'How to Read Notes The EASY Way You Weren’t Taught',
+    by: 'Pianote',
+    seconds: 483
+  },
+  bassChords: {
+    id: 'suriVc4lBTo',
+    title: 'Left Hand Accompaniment 101 (Beginner Piano Lesson)',
+    by: 'Pianote',
+    seconds: 474
+  },
+  legato: {
+    id: '8HfIKzYcC_s',
+    title: '3 Tips To Make Your Scales More Exciting - Piano Lesson (Pianote)',
+    by: 'Pianote',
+    seconds: 212
+  },
+  diatonic: {
+    id: 'm1wiXZ7Zn28',
+    title: 'Every Player Needs To Learn The Diatonic Chords of A Key (Easy Theory)',
+    by: 'Piano From Scratch',
+    seconds: 780
+  },
+  eighths: {
+    id: 'FMwZWaH25T0',
+    title: 'How to play Eighth Note Rhythms (DAILY PIANO EXERCISE) - Piano Lessons for Beginners',
+    by: 'Digital Piano School',
+    seconds: 210
+  },
+  harmonize: {
+    id: 'O2HL_CLbIwM',
+    title: 'Harmony for Beginners: The EASIEST Method Ever',
+    by: 'MangoldProject',
+    seconds: 860
+  },
+  openVoicing: {
+    id: 'NL2FUEPcST0',
+    title: 'Make Simple Piano Chords Sound Beautiful (Open Chord Voicings)',
+    by: 'Pianote',
+    seconds: 277
+  },
+  twoFiveOne: {
+    id: 'RnvtFTbsiYU',
+    title: '7 "Voice Leading" Examples On II V I',
+    by: 'Stijn Wauters',
+    seconds: 384
+  },
+  brokenChords: {
+    id: 'EO0hIW44-98',
+    title: 'The #1 Exercise to MASTER 7th Chords',
+    by: 'The Keys Coach',
+    seconds: 657
+  },
+  add9: {
+    id: '8eNAYtQ1y54',
+    title: 'How to Play a C Add 9 (Cadd9) Chord on Piano',
+    by: 'MahaloPiano',
+    seconds: 65
+  },
+  slash: { id: 'J0Qnl4aY5zQ', title: 'Piano Chords: SLASH CHORDS', by: 'PianoPig', seconds: 224 },
+  sixths: {
+    id: 'xLM03rfKGmE',
+    title: 'Learn To Play C6 Chord On Piano: Easy Tutorial For Beginners | Music Simply Understood',
+    by: 'Music Simply Understood',
+    seconds: 39
+  },
+  sustain: {
+    id: 'koJVelJdnZE',
+    title: 'How To Use A Sustain Pedal - Piano Lesson (Pianote)',
+    by: 'Pianote',
+    seconds: 132
+  },
+  sus: {
+    id: 'VOS9jIFKpuM',
+    title: 'How To Play C Suspended Chords On Piano - Csus2 & Csus4',
+    by: 'Easy Musicality',
+    seconds: 34
+  },
+  dropTwo: {
+    id: 'zjawHoVpkBM',
+    title: 'How to Play Drop 2s | Piano Tutorial',
+    by: 'Dion Todman',
+    seconds: 482
+  },
+  pedalPoint: {
+    id: 'yb71jhiJms8',
+    title: 'How To Use Easy Pedal Tones To Create Amazing Piano Chords',
+    by: 'Bill Hilton',
+    seconds: 1200
+  },
+  pentatonic: {
+    id: 'Vj-BOmKgdE4',
+    title: 'The EASIEST Way To Memorize Pentatonic Scales & Blues Scales (Major & Minor) On Piano',
+    by: 'Piano From Scratch',
+    seconds: 790
+  },
+  polyrhythm: {
+    id: 'OXZsZIEWlbA',
+    title: 'Try This Polyrhythm Challenge (3 Against 2 Made Easy) | Coordination Exercise',
+    by: 'Learn Piano with Jazer Lee',
+    seconds: 326
+  }
+};
+
+export const pianoVideo = (key: keyof typeof pianoVideos, show: [number, number]): Tutorial => {
+  const { id, ...video } = pianoVideos[key];
+  return { ...video, url: `https://www.youtube.com/watch?v=${id}`, show };
+};

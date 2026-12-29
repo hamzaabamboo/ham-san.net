@@ -1,0 +1,153 @@
+.room-header {
+  flex-wrap: wrap;
+}
+
+:is(.room-list, .room-failure) button {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.room-list {
+  inline-size: min(40rem, 94vw);
+  max-block-size: 88dvh;
+  margin: auto;
+  padding: 0 1rem 1rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--atelier-fg);
+  background: var(--grain) var(--atelier-paper);
+  border: 0;
+}
+
+.room-list::backdrop {
+  background: color-mix(in srgb, var(--atelier-surface-lowest) 62%, transparent);
+}
+
+.room-list header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 1rem;
+}
+
+.room-list h2 {
+  font: var(--weight-display) 1.375rem/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.room-list [data-room-choices] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.5rem;
+  padding-block-start: 1rem;
+}
+
+.room-list [data-room-choice] {
+  min-block-size: 44px;
+  padding: 0.5rem;
+  font-weight: 700;
+  text-align: start;
+  scroll-margin-block: 1rem;
+}
+
+.room-list [data-room-choice]:lang(ja) {
+  word-break: keep-all;
+}
+
+.room-list [aria-pressed]::after {
+  content: '';
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-start: 0.5em;
+  border: 2px solid currentColor;
+}
+
+.room-list [aria-pressed='true']::after {
+  background: var(--atelier-tangerine);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.room-tour > .room-pages,
+button[data-room-enter][hidden] {
+  display: none;
+}
+
+@media (scripting: none) {
+  body:has(.home-experience) .room-tour > .room-pages {
+    display: block;
+    padding: calc(var(--bar) + 1rem) var(--gutter) 1rem;
+  }
+}
+
+.room-pages {
+  margin-block-start: 1rem;
+}
+
+.room-failure {
+  position: relative;
+  z-index: 65;
+  width: min(24rem, calc(100vw - 2 * var(--gutter)));
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  color: var(--atelier-fg);
+  background: var(--grain) var(--atelier-surface-low);
+  font-size: 1rem;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+
+.room-tour > .room-failure {
+  position: fixed;
+  inset: calc(var(--bar) + 1rem) var(--gutter) auto auto;
+  max-height: calc(100dvh - var(--bar) - 2rem);
+}
+
+.room-failure button {
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  max-inline-size: calc(100% - 0.5rem);
+}
+
+:is(.room-pages, .room-failure) nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+:is(.room-pages, .room-failure) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .room-list [data-room-choice]:hover {
+    text-decoration: underline var(--atelier-blue) 0.15em;
+    text-underline-offset: 0.25em;
+  }
+}
+
+:is(.room-header, .room-play, .room-controls, .room-target-labels) :focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--atelier-paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--atelier-ink);
+}
+
+@media (max-width: 700px) {
+  .room-header {
+    column-gap: 0.4rem;
+    row-gap: 0;
+    padding-inline: 0.6rem;
+  }
+  .room-things {
+    order: 1;
+    margin-inline-start: auto;
+    padding-inline: 0.8rem;
+  }
+}

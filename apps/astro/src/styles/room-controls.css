@@ -92,13 +92,13 @@
   background: var(--atelier-surface-highest);
 }
 
-.room-home:has(.room-panel[open]) .room-controls,
+.room-home:has(.room-panel[open], .room-list[open]) .room-controls,
 .room-home[data-room-play] :is(.room-controls, .room-reticle, .room-hint) {
   visibility: hidden;
   opacity: 0;
 }
 
-.room-home:has(.room-panel[open]) .room-stage {
+.room-home:has(.room-panel[open], .room-list[open]) .room-stage {
   filter: var(--atelier-image-dimmed);
 }
 
@@ -266,11 +266,6 @@
   background: var(--atelier-bg);
   border: 1px solid var(--atelier-accent);
   pointer-events: none;
-}
-
-.room-target-labels .room-target-label:focus-visible {
-  outline: 2px solid var(--atelier-accent);
-  outline-offset: 2px;
 }
 
 .room-hint {

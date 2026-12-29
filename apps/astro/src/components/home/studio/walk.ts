@@ -123,7 +123,8 @@ export const bindWalk = (
     target instanceof Element &&
     ((key === 'Enter' && target.closest('a, button')) || (key === ' ' && target.closest('button')));
   const onKey = (event: KeyboardEvent, down: boolean) => {
-    if (!root.hasAttribute('data-room-entered')) return;
+    if (!root.hasAttribute('data-room-entered') || event.defaultPrevented) return;
+    if (root.querySelector('dialog[open]')) return;
     if (event.key === 'Escape' && down) {
       event.preventDefault();
       if (!event.repeat) actions.escape();

@@ -169,6 +169,7 @@ export const dog = (context: PlayContext): PlaySession => {
   };
   const reachFor = (dt: number) => {
     if (patting > 0) {
+      if (raised < 1) return;
       const sweep = Math.sin((1 - patting) * Math.PI * 4);
       const face = new THREE.Vector3(...body.middle).add(new THREE.Vector3(sweep * 0.05, 0.13, 0));
       const seen = face.project(camera);

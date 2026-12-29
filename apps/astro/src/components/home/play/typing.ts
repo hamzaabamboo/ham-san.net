@@ -113,6 +113,8 @@ export const typing = (context: PlayContext): PlaySession => {
   ];
   let passage = '';
   let typed = '';
+  const touch = coarse();
+  const field = touch ? document.createElement('input') : undefined;
   let phase: 'countdown' | 'racing' | 'done' = 'countdown';
   let countdown = 3;
   let startedAt = 0;
@@ -140,6 +142,7 @@ export const typing = (context: PlayContext): PlaySession => {
     while (next === passage) next = passages[Math.floor(Math.random() * passages.length)];
     passage = next;
     typed = '';
+    if (field) field.value = '';
     phase = 'countdown';
     countdown = 3;
     keystrokes = 0;
@@ -255,7 +258,6 @@ export const typing = (context: PlayContext): PlaySession => {
   const center = screen
     ? new THREE.Box3().setFromObject(screen).getCenter(new THREE.Vector3())
     : new THREE.Vector3(-1.66, 1.15, -0.84);
-  const touch = coarse();
   const framing = createFraming(context, {
     center: touch ? center : center.clone().add(new THREE.Vector3(0.1, -0.13, 0)),
     direction: new THREE.Vector3(-0.98, touch ? -0.08 : -0.32, 0),
@@ -289,22 +291,32 @@ export const typing = (context: PlayContext): PlaySession => {
     else draw();
     return true;
   };
-  const field = touch ? document.createElement('input') : undefined;
+  const placeField = () => {
+    const viewport = window.visualViewport;
+    if (!field || !viewport) return;
+    field.style.top = `${viewport.offsetTop + viewport.height - field.offsetHeight - 12}px`;
+  };
   if (field) {
     field.className = 'room-game-field';
-    field.value = ' ';
-    field.setAttribute('aria-label', copy.typing.intro);
+    field.setAttribute('aria-label', copy.typing.touchIntro);
     field.setAttribute('autocapitalize', 'off');
     field.setAttribute('autocorrect', 'off');
     field.setAttribute('autocomplete', 'off');
     field.spellcheck = false;
+    field.addEventListener('focus', placeField);
+    window.visualViewport?.addEventListener('resize', placeField);
+    window.visualViewport?.addEventListener('scroll', placeField, { passive: true });
     field.addEventListener('input', () => {
-      if (!field.value) strike('Backspace', 'Backspace');
-      field.value
-        .slice(1)
-        .split('')
-        .forEach((letter) => strike(letter, ''));
-      field.value = ' ';
+      const value = field.value;
+      if (typed.startsWith(value)) {
+        const removed = typed.length - value.length;
+        for (let i = 0; i < removed; i++) strike('Backspace', 'Backspace');
+      } else if (value.startsWith(typed)) {
+        for (const letter of value.slice(typed.length)) strike(letter, '');
+      }
+      field.value = typed;
+      field.setSelectionRange(typed.length, typed.length);
+      field.scrollLeft = field.scrollWidth;
     });
     roomRoot(stats).append(field);
   }
@@ -356,7 +368,11 @@ export const typing = (context: PlayContext): PlaySession => {
     pointerUp: () => {},
     keyDown: (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return false;
-      return strike(event.key, event.code);
+      if (field && event.target === field && (event.key.length === 1 || event.key === 'Backspace'))
+        return false;
+      const handled = strike(event.key, event.code);
+      if (field) field.value = typed;
+      return handled;
     },
     keyUp: (event) => {
       const key = keycapFor(event.code);
@@ -368,6 +384,8 @@ export const typing = (context: PlayContext): PlaySession => {
     dispose: () => {
       framing.dispose();
       stage?.removeEventListener('click', openKeyboard);
+      window.visualViewport?.removeEventListener('resize', placeField);
+      window.visualViewport?.removeEventListener('scroll', placeField);
       field?.remove();
       keycaps.forEach((key) => {
         key.node.position.copy(key.rest);
