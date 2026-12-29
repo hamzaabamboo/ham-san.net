@@ -1,3 +1,4 @@
+import { translate } from './translate';
 import type { Hobby } from './types';
 
 /** One hobby at a time, so that a page only loads its own. */
@@ -17,5 +18,5 @@ const files: Record<string, () => Promise<Hobby>> = {
   photography: () => import('./photography').then(({ photography }) => photography)
 };
 
-export const loadHobby = (id: string) => files[id]();
+export const loadHobby = async (id: string, lang: string) => translate(await files[id](), lang);
 export const hobbyIds = Object.keys(files);

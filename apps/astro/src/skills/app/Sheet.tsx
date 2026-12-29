@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { css, cx } from 'styled-system/css';
+import { textsOf } from '../data/texts';
 import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
 import { place, t } from './place';
@@ -13,7 +14,7 @@ import { examsOf } from '../exams';
 import { dayOf, useLog } from '../log/log';
 import { triesOn } from '../log/read';
 import { isWide as isBeside } from '../tree/theme';
-import { Words } from './Words';
+import { stop, Words } from './Words';
 
 const panel = css({
   display: 'flex',
@@ -46,8 +47,10 @@ const scroll = css({
   flex: '1',
   px: '20px',
   pb: '16px',
+  textWrap: 'pretty',
   overscrollBehavior: 'contain',
-  overflowY: 'auto'
+  overflowY: 'auto',
+  '& :lang(ja)': { wordBreak: 'auto-phrase' }
 });
 const title = css({
   fontFamily: 'var(--display)',
@@ -136,6 +139,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
   const [moment, setMoment] = useState<[number, number]>();
   const entry = useLog(hobby.id).skills[skill.id];
   const mark = marks[skill.id];
+  const texts = textsOf(skill);
   const inExams = examsOf(hobby.id).flatMap((exam) =>
     exam.grades
       .filter((grade) => grade.tasks.some((task) => task.skill === skill.id))
@@ -288,14 +292,15 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
               {figure}
             </div>
           )}
-          <p lang="en" className={css({ mt: '14px', fontSize: '16px' })}>
-            <Words>{skill.what}</Words>
+          <p lang={texts.lang} className={css({ mt: '14px', fontSize: '16px' })}>
+            <Words>{texts.what}</Words>
           </p>
           <h2 className={heading}>{t('skills.wrong')}</h2>
-          {skill.wrong.map(([problem, fix]) => (
-            <p key={problem} lang="en" className={css({ mb: '6px', fontSize: '15px' })}>
+          {texts.wrong.map(([problem, fix]) => (
+            <p key={problem} lang={texts.lang} className={css({ mb: '6px', fontSize: '15px' })}>
               <b>
-                <Words>{problem}</Words>.
+                <Words>{problem}</Words>
+                {stop(texts.lang)}
               </b>{' '}
               <Words>{fix}</Words>
             </p>
@@ -425,7 +430,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
               )}
             </>
           )}
-          {place.words.english && (
+          {place.words.english && texts.lang !== place.lang && (
             <p className={css({ mt: '14px', color: 'var(--dim)', fontSize: '14px' })}>
               {t('skills.english')}
             </p>
@@ -468,9 +473,9 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
               </Words>
             </p>
             {!skill.levels.length && <p>{t('skills.level-own')}</p>}
-            {skill.goal && (
+            {texts.goal && (
               <p>
-                <Words>{t('skills.pass-mark', { mark: skill.goal[0] })}</Words>
+                <Words>{t('skills.pass-mark', { mark: texts.goal })}</Words>
               </p>
             )}
             {skill.levels.map(([source, place]) => (

@@ -11,6 +11,7 @@ import '~/styles/room-controls.css';
 import '~/styles/room-dialog.css';
 import '~/styles/room-games.css';
 import '~/styles/room-photo.css';
+import '~/styles/room-access.css';
 
 const { locale } = Astro.props as { locale: 'en' | 'ja' | 'th' };
 const t = useTranslations(locale);
@@ -30,6 +31,11 @@ const destinations = [
   { id: 'namecard', label: copy.namecard, path: 'namecard/default' },
   { id: 'events', label: copy.events, path: 'events' },
   { id: 'photos', label: t('photos.title'), path: photosPath.slice(1) }
+];
+const pages = [
+  ...destinations,
+  { label: copy.about, path: 'about' },
+  { label: copy.contact, path: 'contact' }
 ];
 ---
 
@@ -81,6 +87,9 @@ const destinations = [
   <header class="room-header scene">
     <a class="room-brand" href={`/${locale}`} aria-label={t('common.name')}><BrandMark /></a>
     <button type="button" class="room-exit" data-room-exit hidden>{copy.exit}</button>
+    <button type="button" class="room-things" data-room-things aria-haspopup="dialog">
+      {copy.things}
+    </button>
     <p class="room-time" data-city-first={copy.tokyoFirst ? 'true' : undefined}>
       <span data-room-time></span>
       <span class="room-city">{copy.tokyo}</span>
@@ -163,8 +172,35 @@ const destinations = [
       </div>
     </div>
   </footer>
-  <section class="room-play scene" data-room-play hidden>
-    <p class="room-play-title" data-room-play-title></p>
+  <dialog class="room-list" data-room-list aria-labelledby="room-list-title">
+    <header>
+      <h2 id="room-list-title">{copy.things}</h2>
+      <button type="button" class="action action-quiet" data-room-list-close>{copy.close}</button>
+    </header>
+    <div class="perforation"></div>
+    <div data-room-choices></div>
+  </dialog>
+  <template data-room-failure>
+    <div class="room-failure perforation">
+      <p role="alert"></p>
+      <button type="button" class="action" data-room-retry>{copy.retry}</button>
+      <button type="button" class="action action-quiet" data-room-dismiss>{copy.dismiss}</button>
+    </div>
+  </template>
+  <div class="room-pages">
+    <p>{copy.needsRoom}</p>
+    <nav aria-label={copy.destinations}>
+      {
+        pages.map(({ label, path }) => (
+          <a class="text-link" href={`/${locale}/${path}`}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <section class="room-play scene" data-room-play hidden aria-labelledby="room-play-title">
+    <p class="room-play-title" id="room-play-title" data-room-play-title tabindex="-1"></p>
     <p class="room-play-intro" data-room-play-intro></p>
     <p class="room-play-stats" data-room-play-stats></p>
     <div class="room-play-controls" data-room-play-controls></div>

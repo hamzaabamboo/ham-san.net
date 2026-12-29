@@ -98,7 +98,7 @@ export const kendamaFreestyle: Skill[] = [
   {
     id: 'gunslinger',
     name: 'Gunslinger spike',
-    ja: 'ガンマン',
+    ja: '風車けん',
     track: 'flip',
     stage: 4,
     what: 'Roll the ken round your index finger, then spike.',
@@ -187,7 +187,7 @@ export const kendamaFreestyle: Skill[] = [
   {
     id: 'double-gunslinger',
     name: 'Double gunslinger',
-    ja: 'ダブルガンマン',
+    ja: '2回転風車けん',
     track: 'flip',
     stage: 5,
     what: 'Two rolls round the finger before the spike.',
@@ -252,6 +252,7 @@ export const kendamaFreestyle: Skill[] = [
   {
     id: 'juggle-bird',
     name: 'Juggle to bird',
+    ja: 'ジャグルうぐいす',
     track: 'flip',
     stage: 6,
     what: 'Juggle, but land the ball in bird instead of on the spike.',
@@ -341,6 +342,7 @@ export const kendamaFreestyle: Skill[] = [
   {
     id: 'gooncircle',
     name: 'Gooncircle',
+    ja: '円月はやてけん',
     track: 'release',
     stage: 6,
     what: 'Circle the kendama in front of you, let go, catch the ken and spike.',

@@ -234,7 +234,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                 <h2 id={`level-${stage}`} className={css({ flex: '1', fontSize: '18px' })}>
                   <a
                     {...link(href(hobby.id, 'level', stage + 1))}
-                    lang="en"
+                    lang={hobby.names ?? 'en'}
                     className={css({
                       display: 'inline-flex',
                       alignItems: 'center',

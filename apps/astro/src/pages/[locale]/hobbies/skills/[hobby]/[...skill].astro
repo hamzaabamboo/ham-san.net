@@ -8,6 +8,8 @@ import { PAGES } from '~/skills/app/route';
 import { nameIn } from '~/skills/app/place';
 import { pageName } from '~/skills/app/title';
 import { hobbyById } from '~/skills/data';
+import { textsOf } from '~/skills/data/texts';
+import { translate } from '~/skills/data/translate';
 
 export const prerender = false;
 
@@ -18,10 +20,13 @@ const hobby = hobbyById(id ?? '');
 const skill = hobby?.skills.find((entry) => entry.id === rest);
 const isPage = PAGES.some((page) => page === rest?.split('/')[0]);
 if (!hobby || (rest && !skill && !isPage)) return Astro.redirect(`/${locale}/404`);
+const translated = await translate(hobby, locale);
+const sheet = skill && translated.skills.find(({ id }) => id === skill.id);
+const texts = sheet && textsOf(sheet);
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 
 const t = useTranslations(locale);
-const page = pageName(hobby, (rest ?? '').split('/'), {
+const page = pageName(translated, (rest ?? '').split('/'), {
   progress: String(t('skills.progress')),
   mock: String(t('skills.mock'))
 });
@@ -30,7 +35,7 @@ const name = [page, nameIn(locale, hobby)].filter(Boolean).join(', ');
 
 <SkillLayout
   title={`${name} | ${t('common.name')}`}
-  description={skill?.what ?? String(t('skills.lede'))}
+  description={texts?.what ?? String(t('skills.lede'))}
 >
   <SkillTree
     client:idle
@@ -43,18 +48,18 @@ const name = [page, nameIn(locale, hobby)].filter(Boolean).join(', ');
   <noscript>
     <div class="page skills-head">
       <h1><ScriptText text={skill?.name ?? nameIn(locale, hobby)} /></h1>
-      <div lang="en">
+      <div lang={texts?.lang}>
         {
-          skill && (
+          texts && (
             <p>
-              <ScriptText text={skill.what} />
+              <ScriptText text={texts.what} />
             </p>
           )
         }
         {
-          skill && (
+          texts && (
             <ol>
-              {skill.steps.map((step) => (
+              {texts.steps.map((step) => (
                 <li>
                   <ScriptText text={step} />
                 </li>

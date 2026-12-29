@@ -622,7 +622,7 @@ export const kendama: Hobby = {
     {
       id: 'stuntplane',
       name: 'Stuntplane',
-      ja: 'スタントプレーン',
+      ja: 'すくいけん',
       track: 'plane',
       stage: 2,
       what: 'Pull the hanging ken up and push the ball down onto the spike.',
@@ -722,7 +722,7 @@ export const kendama: Hobby = {
     {
       id: 'stuntplane-fasthand',
       name: 'Stuntplane fasthand',
-      ja: 'スタントプレーンファストハンド',
+      ja: 'すくいけんファストハンド',
       track: 'plane',
       stage: 5,
       what: 'Drop the ball onto the rising ken and catch the ken instead.',

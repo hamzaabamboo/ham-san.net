@@ -15,7 +15,8 @@ export const floorplan: Navigation = {
     typing: { position: [-1.28, 0.738, -0.961], camera: [-0.4389, 1.1845, -0.4897] },
     piano: { position: [-1.48, 0.795, 0.58], camera: [-0.4367, 1.145, 0.3087] },
     projects: { position: [-1.66, 1.15, -0.84], camera: [-0.456, 1.377, -0.4549] },
-    nesoberi: { position: [0.64, 0.5798, -1.75], camera: [0.682, 0.95, -1.0825] },
+    nesoberi: { position: [2.99, 0.221, 0.955], camera: [2.41, 0.58, 1.25] },
+    fan: { position: [-1.64, 0.92, -0.35], camera: [-0.91, 1.15, -0.3] },
     chair: { position: [-0.62, 0.62, -0.78] },
     itabag: { position: [2.93, 0.3, -1.42] },
     photobag: { position: [-0.06, 0.3, 1.6] },
@@ -28,8 +29,8 @@ export const floorplan: Navigation = {
     penspinning: { position: [1.951, 0.3785, -0.44], camera: [1.3304, 0.95, -0.2126] },
     yoyo: { position: [1.8535, 0.3965, -0.3434], camera: [1.2503, 0.95, -0.1557] },
     namecard: { position: [-1.17, 0.731, -0.234], camera: [-0.94, 0.987, -0.143] },
-    light: { position: [-0.257, 1.17, 1.785] },
-    balcony: { position: [-0.45, 1.3, -1.93] }
+    light: { position: [-0.257, 1.17, 1.785], camera: [-0.28, 1.31, 1.03] },
+    balcony: { position: [-0.45, 1.3, -1.93], camera: [-0.08, 1.42, -0.83] }
   },
   colliders: [
     { id: 'balcony-window', minX: -1.95, maxX: -0.66, minZ: -2.06, maxZ: -1.7 },

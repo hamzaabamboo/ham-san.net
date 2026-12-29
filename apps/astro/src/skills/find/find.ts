@@ -59,7 +59,7 @@ export const plain = (text: string) =>
     .replace(/uu/g, 'u')
     .replace(/mb/g, 'nb');
 
-type Named = { id: string; name: string; ja?: string; what: string };
+type Named = { id: string; name: string; ja?: string; what: string; texts?: { what: string } };
 export type Found<T> = { item: T; rank: number };
 
 /** Best first: the name starts with it, a word of the name does, the name has it, the description has it. */
@@ -80,7 +80,8 @@ export const find = <T extends Named>(hobby: string, items: T[], query: string):
             ? 2
             : whole.some((title) => title.includes(wanted))
               ? 3
-              : wanted.length > 2 && plain(item.what).includes(wanted)
+              : wanted.length > (/[^ -~]/.test(wanted) ? 1 : 2) &&
+                  [item.what, item.texts?.what ?? ''].some((what) => plain(what).includes(wanted))
                 ? 4
                 : undefined;
       return rank === undefined ? [] : [{ item, rank }];

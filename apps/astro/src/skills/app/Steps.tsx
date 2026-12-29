@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css } from 'styled-system/css';
+import { textsOf } from '../data/texts';
 import type { Skill } from '../data/types';
 import { t } from './place';
 import { Words } from './Words';
@@ -15,14 +16,14 @@ const list = css({
 const line = css({ display: 'grid', gridTemplateColumns: '26px minmax(0, 1fr)' });
 
 type Group = { title?: ReactNode; from: number; moves: string[] };
-const Moves = ({ groups }: { groups: Group[] }) => (
+const Moves = ({ groups, lang }: { groups: Group[]; lang: string }) => (
   <div className={css({ display: 'grid', gap: '16px' })}>
     {groups.map(({ title, from, moves }) => (
       <div key={from}>
         {title && <h2 className={part}>{title}</h2>}
-        <ol lang="en" start={from + 1} className={list}>
+        <ol lang={lang} start={from + 1} className={list}>
           {moves.map((step, place) => (
-            <li key={step} className={line}>
+            <li key={place} className={line}>
               <b>{from + place + 1}</b>
               <span>
                 <Words>{step}</Words>
@@ -37,22 +38,28 @@ const Moves = ({ groups }: { groups: Group[] }) => (
 
 /** One move per line. A long trick shows its few phases, and every move on a tap. `onPhase` plays the moment of a phase. */
 export const Steps = ({
-  skill: { steps, phases },
+  skill,
   onPhase
 }: {
   skill: Skill;
   onPhase?: (show: [number, number]) => void;
 }) => {
-  if (phases) {
-    const groups = phases.map(({ text, through }, index) => {
+  const { lang, steps, phases: names } = textsOf(skill);
+  const { phases } = skill;
+  if (phases && names) {
+    const groups = phases.map(({ through }, index) => {
       const from = phases[index - 1]?.through ?? 0;
-      return { title: <span lang="en">{text}</span>, from, moves: steps.slice(from, through) };
+      return {
+        title: <span lang={lang}>{names[index]}</span>,
+        from,
+        moves: steps.slice(from, through)
+      };
     });
     return (
       <div className={css({ mt: '12px' })}>
-        <ol lang="en" className={list}>
-          {phases.map(({ text, show }, index) => (
-            <li key={text} className={line}>
+        <ol lang={lang} className={list}>
+          {phases.map(({ through, show }, index) => (
+            <li key={through} className={line}>
               <b>{index + 1}</b>
               {show && onPhase ? (
                 <button
@@ -64,10 +71,10 @@ export const Steps = ({
                     textUnderlineOffset: '4px'
                   })}
                 >
-                  {text}
+                  {names[index]}
                 </button>
               ) : (
-                <span>{text}</span>
+                <span>{names[index]}</span>
               )}
             </li>
           ))}
@@ -86,14 +93,14 @@ export const Steps = ({
           >
             {t('skills.every-move')}, {steps.length}
           </summary>
-          <Moves groups={groups} />
+          <Moves lang={lang} groups={groups} />
         </details>
       </div>
     );
   }
   return (
     <div className={css({ mt: '12px' })}>
-      <Moves groups={[{ from: 0, moves: steps }]} />
+      <Moves lang={lang} groups={[{ from: 0, moves: steps }]} />
     </div>
   );
 };

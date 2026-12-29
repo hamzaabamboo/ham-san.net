@@ -3,6 +3,10 @@ import { playCopy } from './play/copy';
 export const roomCopy = {
   en: {
     room: 'My room',
+    things: 'Things in the room',
+    needsRoom: 'You can play games and touch objects only in the 3D room.',
+    retry: 'Try again',
+    dismiss: 'Dismiss',
     scene: 'An interactive 3D room',
     intro:
       'Click the monitor for projects, the notebook on the low table for notes, or the shelf for hobbies.',
@@ -81,6 +85,10 @@ export const roomCopy = {
   },
   ja: {
     room: '私の部屋',
+    things: '部屋にあるもの',
+    needsRoom: 'ゲームで遊んだり、物に触れたりできるのは3Dの部屋だけです。',
+    retry: 'もう一度試す',
+    dismiss: '閉じる',
     scene: '操作できる3Dの部屋',
     intro: 'モニターからプロジェクト、ローテーブルの手帳からノート、棚から趣味のページを開けます。',
     loading: '部屋を準備しています…',
@@ -158,6 +166,10 @@ export const roomCopy = {
   },
   th: {
     room: 'ห้องของผม',
+    things: 'ของในห้อง',
+    needsRoom: 'เล่นเกมและแตะสิ่งของได้เฉพาะในห้อง 3 มิติเท่านั้น',
+    retry: 'ลองอีกครั้ง',
+    dismiss: 'ปิด',
     scene: 'ห้องสามมิติที่สำรวจได้',
     intro:
       'คลิกจอเพื่อดูโปรเจกต์ คลิกสมุดบนโต๊ะเตี้ยเพื่ออ่านบันทึก หรือคลิกชั้นวางเพื่อดูงานอดิเรก',

@@ -5,6 +5,7 @@ import type { World } from './world';
 import type { Switches } from './switches';
 import type { bindContent } from './content';
 import { createPokes } from './pokes';
+import { stopOf } from './turn';
 import { dressCards } from '../play/card-art';
 
 const getTargetDefinition = (id: TargetId) => targetDefinitions.find((target) => target.id === id);
@@ -21,6 +22,44 @@ const getRoomTarget = (object: THREE.Object3D): TargetId | undefined => {
 };
 
 const quiet = new Set<TargetId>(['dog', 'chair', 'itabag', 'photobag', 'cheerfan']);
+const stops: Partial<Record<TargetId, number>> = {
+  projects: stopOf.projects,
+  photos: stopOf.photos,
+  notes: stopOf.notes,
+  events: stopOf.events,
+  penlight: stopOf.events,
+  hobbies: stopOf.hobbies
+};
+
+export const tourTouch =
+  (
+    root: HTMLElement,
+    targets: ReturnType<typeof bindTargets>,
+    switches: Switches,
+    tour: ((stop: number) => void) | undefined,
+    enter: (source: null, id: TargetId) => void,
+    wakeDog: () => void,
+    redraw: () => void
+  ) =>
+  (event: PointerEvent, press: boolean) => {
+    const id = targets.targetFromPointer(event);
+    if (!id && !targets.pokable) return false;
+    if (root.dataset.homeFlow === 'menu') {
+      root.dispatchEvent(new CustomEvent('room-over', { detail: id ?? '' }));
+      targets.glow(id);
+    }
+    if (id === 'dog' && press) wakeDog();
+    if (!press) return true;
+    const stop = id && stops[id];
+    if (id === 'light') switches.light();
+    else if (id === 'fan') switches.toggleFan();
+    else if (!id || id === 'nesoberi' || id === 'chair') targets.poke();
+    else if (stop) tour?.(stop);
+    else enter(null, id);
+    redraw();
+    return true;
+  };
+
 const lifted = new Set<TargetId>(['dog', 'namecard', 'itabag', 'photobag', 'cheerfan']);
 
 const isShown = (object: THREE.Object3D | null): boolean =>
@@ -37,7 +76,7 @@ export const bindTargets = (
   renderer: THREE.WebGLRenderer,
   controls: Switches,
   content: ReturnType<typeof bindContent>,
-  focusTarget: (id: TargetId) => void,
+  focusTarget: (id: TargetId, from: HTMLElement) => void,
   enabled: () => boolean,
   free: () => boolean,
   redraw: () => void
@@ -76,7 +115,7 @@ export const bindTargets = (
     label.addEventListener('focus', () => setHint(target.id));
     label.addEventListener('blur', () => setHint());
     label.addEventListener('click', () => {
-      if (free()) focusTarget(target.id);
+      if (free()) focusTarget(target.id, label);
     });
     targetLabelsRoot.append(label);
     labelSizes.observe(label);
@@ -315,7 +354,7 @@ export const bindTargets = (
       highlightMaterial.opacity = target ? 0.42 : 0.095;
       setHighlightedTarget(target);
     },
-    poke: () => pokes.poke(lastHitObject),
+    poke: (object = lastHitObject) => pokes.poke(object),
     get pokable() {
       return Boolean(pokes.find(lastHitObject));
     },

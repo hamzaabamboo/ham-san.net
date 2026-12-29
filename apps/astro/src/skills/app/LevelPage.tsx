@@ -1,10 +1,11 @@
 import { css } from 'styled-system/css';
+import { textsOf } from '../data/texts';
 import type { Hobby } from '../data/types';
 import { BackToHobby, Page, press, Title, title } from './parts';
-import { t } from './place';
+import { nameIn, t } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
-import { Words } from './Words';
+import { stop, Words } from './Words';
 
 /** One whole level on a page, to look at while practising or to print. */
 export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => {
@@ -20,14 +21,13 @@ export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => 
             </button>
           }
         >
-          <h1 className={title} lang="en">
-            {hobby.name}: {hobby.stages[stage].name}
+          <h1 className={title} lang={hobby.names ?? 'en'}>
+            {hobby.names ? nameIn(hobby.names, hobby) : hobby.name}: {hobby.stages[stage].name}
           </h1>
         </Title>
       }
     >
       <div
-        lang="en"
         className={css({
           _wide: { columnGap: '32px', columnCount: 2 },
           '@media print': {
@@ -40,9 +40,11 @@ export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => 
       >
         {hobby.skills
           .filter((skill) => skill.stage === stage)
-          .map((skill) => (
+          .map((skill) => ({ skill, texts: textsOf(skill) }))
+          .map(({ skill, texts }) => (
             <section
               key={skill.id}
+              lang={texts.lang}
               className={css({
                 borderTop: '2px solid currentColor',
                 pt: '8px',
@@ -52,7 +54,7 @@ export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => 
               })}
             >
               <h2 className={css({ fontSize: '1.15em', fontWeight: 800, lineHeight: '1.25' })}>
-                <a {...link(href(hobby.id, skill.id))}>
+                <a lang="en" {...link(href(hobby.id, skill.id))}>
                   <Words>{skill.name}</Words>
                 </a>
                 {skill.ja && (
@@ -66,21 +68,22 @@ export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => 
                 {marks[skill.id] === 'learned' && ' ✓'}
               </h2>
               <ol className={css({ pl: '1.3em', fontSize: '.97em', listStyle: 'decimal' })}>
-                {skill.steps.map((step) => (
-                  <li key={step}>
+                {texts.steps.map((step, index) => (
+                  <li key={index}>
                     <Words>{step}</Words>
                   </li>
                 ))}
               </ol>
               <p className={css({ mt: '4px', fontSize: '.93em' })}>
                 <b>
-                  <Words>{skill.wrong[0][0]}</Words>.
+                  <Words>{texts.wrong[0][0]}</Words>
+                  {stop(texts.lang)}
                 </b>{' '}
-                <Words>{skill.wrong[0][1]}</Words>
+                <Words>{texts.wrong[0][1]}</Words>
               </p>
-              {skill.goal && (
+              {texts.goal && (
                 <p className={css({ fontSize: '.93em' })}>
-                  <Words>{t('skills.pass-mark', { mark: skill.goal[0] })}</Words>
+                  <Words>{t('skills.pass-mark', { mark: texts.goal })}</Words>
                 </p>
               )}
             </section>

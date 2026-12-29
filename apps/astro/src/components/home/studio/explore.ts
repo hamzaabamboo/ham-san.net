@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { isPlayable, startPlay, type PlayId, type PlaySession } from '../room-play';
 import { targetDefinitions, type Bindings, type TargetId } from './bindings';
-import { kennelOf, openKennel } from '../play/kennel';
+import { roomDog } from './room-dog';
+import { roomDirectory } from './directory';
 import { wakeSound } from '../play/tone';
 import { bindContent } from './content';
-import { bindTargets } from './targets';
+import { bindTargets, tourTouch } from './targets';
 import { bindWalk } from './walk';
 import { pageInert } from './page-inert';
 import { bindSeats } from './seats';
-import { stopOf } from './turn';
 import { effort, entrance, shot, mixShot, type Shot } from './shots';
 import type { Spot } from './ways';
 import type { World } from './world';
@@ -81,13 +81,13 @@ export const explore = (
     brisk: boolean;
     complete?: () => void;
   } | null = null;
-  const free = () => entered && !reading && !seats.lying && !play;
+  const free = () => entered && !reading && !seats.lying && !play && !dog.waiting;
   const enabled = () => free() && !transition;
   const content = bindContent(ui, () => {
     reading = false;
     fixed = undefined;
     delete root.dataset.roomExamine;
-    if (entered) move();
+    if (entered) move(directory.restore);
   });
   const targets = bindTargets(
     ui,
@@ -112,7 +112,8 @@ export const explore = (
       select,
       play: () => (play?.active ? play.session : undefined),
       escape: () => {
-        if (play) stopPlay();
+        if (dog.waiting) cancelDog();
+        else if (play) stopPlay();
         else if (reading || panel.open) content.closePanel();
         else if (seats.lying || seats.sitting) getUp();
         else exit();
@@ -133,6 +134,19 @@ export const explore = (
     redraw
   );
   const setPageInert = pageInert(root);
+  const dog = roomDog(world, targets, signal, furnished, () => {
+    renderer.shadowMap.needsUpdate = true;
+    redraw();
+  });
+  const directory = roomDirectory(
+    ui,
+    targets.nameOf,
+    () => {
+      walk.release();
+      if (dog.waiting) cancelDog();
+    },
+    choose
+  );
 
   const place = () => (entered ? (fixed ?? seats.lying ?? walk.view) : undefined);
   const move = (complete?: () => void, brisk = Boolean(fixed)) => {
@@ -171,7 +185,7 @@ export const explore = (
   const stopPlay = () => {
     clearPlay();
     fixed = undefined;
-    move(() => canvas.focus({ preventScroll: true }));
+    move(directory.restore);
   };
   const start = (id: PlayId) => {
     const { scene, room } = world;
@@ -193,8 +207,7 @@ export const explore = (
       console.error('Room interaction failed', id, error);
       playControls.replaceChildren();
       playStats.textContent = '';
-      hint.textContent = copy.playFailed;
-      hint.hidden = false;
+      directory.failed(id);
       return;
     }
     lendMonitor(id === 'typing');
@@ -203,6 +216,8 @@ export const explore = (
     play = { id, session, active: session.eager ?? false };
     root.dataset.roomPlay = id;
     playHud.hidden = false;
+    playHud.scrollTop = 0;
+    playTitle.focus({ preventScroll: true });
     canvas.style.cursor = 'none';
     fixed = playShot(session);
     renderer.shadowMap.needsUpdate = true;
@@ -218,16 +233,19 @@ export const explore = (
       const eye = target.camera ?? walk.view.eye.toArray();
       fixed = shot(eye, target.position, 55, 0, 0.48, -0.267);
     }
-    move(() => void content.loadContent(id, page));
+    move();
+    void content.loadContent(id, page);
   };
   const getUp = (toward?: Spot) => {
+    if (dog.waiting) cancelDog();
     seats.leave(toward);
     fixed = undefined;
-    move();
+    move(toward ? undefined : directory.restore);
   };
   const rest = () => {
     if (seats.lying) return getUp();
     if (!enabled()) return;
+    directory.remember(lieDownButton);
     seats.lieDown();
     fixed = undefined;
     move(undefined, true);
@@ -235,12 +253,14 @@ export const explore = (
   const sit = () => {
     if (seats.sitting) return getUp();
     seats.sit();
+    standButton.focus({ preventScroll: true });
     fixed = undefined;
     move(undefined, true);
   };
 
   const seen = new THREE.Vector3();
   const useCloset = () => {
+    if (dog.waiting) cancelDog();
     switches.toggleCloset();
     const { camera: eye, position } = world.navigation.targets.closet;
     if (!switches.closet || !eye || play || reading) return;
@@ -256,46 +276,58 @@ export const explore = (
     });
   };
 
-  const wakeDog = async () => {
-    await furnished();
-    signal.throwIfAborted();
-    const kennel = await openKennel(world.room);
-    targets.replace('dog', kennel.coat.mesh);
-    kennel.onMove(([x, y, z]) => {
-      world.navigation.targets.dog.position = [x, y + 0.2, z];
-    });
-    renderer.shadowMap.needsUpdate = true;
-    redraw();
-    return kennel;
+  const cancelDog = () => {
+    dog.cancel();
+    fixed = undefined;
+    move(directory.restore);
   };
-  let visit = 0;
-  const fetchDog = async () => {
-    if (kennelOf(world.room)) return start('dog');
-    const during = visit;
-    fixed = besideDog;
-    move();
-    const giveUp = () => {
-      if (fixed !== besideDog) return;
-      fixed = undefined;
-      move();
-    };
-    try {
-      await wakeDog();
-    } catch (error) {
-      console.error('The dog did not load', error);
-      if (signal.aborted) return;
-      giveUp();
-      if (!free()) return;
-      hint.textContent = copy.playFailed;
-      hint.hidden = false;
-      return;
-    }
-    if (signal.aborted || during !== visit || !free() || fixed !== besideDog) return;
-    start('dog');
-  };
+  const fetchDog = (): void =>
+    dog.fetch(
+      () => {
+        fixed = besideDog;
+        move();
+      },
+      () => start('dog'),
+      () => {
+        fixed = undefined;
+        move();
+        directory.failed('dog');
+      }
+    );
 
-  function select(id: TargetId) {
+  function choose(id: TargetId, from: HTMLButtonElement) {
+    if (!entered || reading) return;
+    dog.cancel();
+    walk.release();
+    clearPlay();
+    fixed = undefined;
+    if (seats.lying || (seats.sitting && id !== 'chair')) seats.leave();
+    if (
+      id === 'nesoberi' ||
+      id === 'fan' ||
+      id === 'closet' ||
+      id === 'light' ||
+      id === 'balcony'
+    ) {
+      const { camera: eye, position } = world.navigation.targets[id];
+      if (eye) walk.visit(eye, position);
+      if (id === 'nesoberi') {
+        directory.remember(from);
+        move(() => {
+          if (!targets.poke(world.room.getObjectByName('Taiko plush') ?? null))
+            directory.failed(id);
+        });
+        return;
+      }
+      move();
+    }
+    select(id, from);
+  }
+
+  function select(id: TargetId, from: HTMLElement | null = null) {
+    if (dog.waiting) cancelDog();
     if (!free()) return;
+    directory.remember(from);
     if (id === 'chair') return sit();
     walk.release();
     if (id === 'light') switches.light();
@@ -304,7 +336,7 @@ export const explore = (
       if (!walk.inDoorway()) switches.toggleBalcony();
     } else if (id === 'fan') switches.toggleFan();
     else if (id === 'nesoberi') targets.poke();
-    else if (id === 'dog') void fetchDog();
+    else if (id === 'dog') fetchDog();
     else if (isPlayable(id)) start(id);
     else inspect(id);
     redraw();
@@ -312,10 +344,9 @@ export const explore = (
 
   const enter = (from: HTMLElement | null, then?: TargetId) => {
     if (entered) return;
-    root.dispatchEvent(new Event('room-entering'));
+    root.dispatchEvent(new CustomEvent('room-entering', { detail: from }));
     wakeSound();
     entered = true;
-    visit += 1;
     source = from;
     walk.reset();
     content.preload();
@@ -331,42 +362,15 @@ export const explore = (
     canvas.style.cursor = 'grab';
     canvas.focus({ preventScroll: true });
     if (!then) walk.lock();
-    window.setTimeout(() => {
-      if (entered && !signal.aborted) void wakeDog().catch(() => undefined);
-    }, dogComes);
+    dog.soon(dogComes);
     if (then) select(then);
     if (!transition) move();
   };
-  const stops: Partial<Record<TargetId, number>> = {
-    projects: stopOf.projects,
-    photos: stopOf.photos,
-    notes: stopOf.notes,
-    events: stopOf.events,
-    penlight: stopOf.events,
-    hobbies: stopOf.hobbies
-  };
-  const touch = (event: PointerEvent, press: boolean) => {
-    const id = targets.targetFromPointer(event);
-    const poked = targets.pokable;
-    if (!id && !poked) return false;
-    if (root.dataset.homeFlow === 'menu') {
-      root.dispatchEvent(new CustomEvent('room-over', { detail: id ?? '' }));
-      targets.glow(id);
-    }
-    if (id === 'dog') void wakeDog().catch(() => undefined);
-    if (!press) return true;
-    const stop = id && stops[id];
-    if (id === 'light') switches.light();
-    else if (id === 'fan') switches.toggleFan();
-    else if (!id || id === 'nesoberi' || id === 'chair') targets.poke();
-    else if (stop) tour?.(stop);
-    else enter(null, id);
-    redraw();
-    return true;
-  };
+  const touch = tourTouch(root, targets, switches, tour, enter, dog.soon, redraw);
   const exit = () => {
     if (!entered) return;
     entered = false;
+    dog.leave();
     if (switches.balcony) switches.toggleBalcony();
     walk.release();
     clearPlay();
@@ -385,7 +389,7 @@ export const explore = (
     canvas.blur();
     setPageInert(false);
     move();
-    requestAnimationFrame(() => source?.focus({ preventScroll: true }));
+    directory.leave(source);
   };
   root.querySelectorAll<HTMLAnchorElement>('[data-room-destination]').forEach((link) => {
     link.addEventListener(
@@ -396,20 +400,15 @@ export const explore = (
         event.preventDefault();
         if (play || reading) return;
         if (seats.lying) seats.leave();
-        if (id === 'photos') inspect(id);
-        else select(id);
+        if (id === 'photos') {
+          dog.cancel();
+          directory.remember(link);
+          inspect(id);
+        } else select(id, link);
       },
       { signal }
     );
   });
-  playHud.addEventListener(
-    'click',
-    ({ detail }) => {
-      if (detail && play && document.activeElement instanceof HTMLButtonElement)
-        canvas.focus({ preventScroll: true });
-    },
-    { signal }
-  );
   root.addEventListener(
     'room-look',
     (event) => targets.glow(((event as CustomEvent<string>).detail || undefined) as TargetId),
