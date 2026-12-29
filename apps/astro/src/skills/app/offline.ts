@@ -5,8 +5,8 @@ import { place } from './place';
 const WAIT = 4000;
 /** The pictures of every hobby, also of those whose map was not opened yet. */
 const pictures = () =>
-  Object.values(sprites).map(
-    ({ file }) => new URL(`${place.assets}icons/${file}`, location.origin).pathname
+  ['grain.png', ...Object.values(sprites).map(({ file }) => file)].map(
+    (file) => new URL(`${place.assets}icons/${file}`, location.origin).pathname
   );
 const saves = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 

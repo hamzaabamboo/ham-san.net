@@ -2,6 +2,9 @@ const CACHE = 'skill-tree-1';
 const SLOW = 4000;
 const PAGES = /^\/(en|ja|th)\/hobbies\/skills(\/|$)/;
 const FILES = /^\/(_astro|images\/skills)\//;
+/** The name changes with the content: a saved copy is always right. Any other file is asked for again after a visit. */
+const LASTING = /^\/_astro\/|\.[0-9a-f]{8}\.webp$/;
+const OURS = /^\/(_astro|images\/skills\/icons)\//;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
@@ -70,10 +73,11 @@ const refresh = async ({ keep: loaded, pages, all }) => {
       files.add(name);
     fetched.set(path, response);
   }
-  for (const name of files) {
-    if (known.has(name)) continue;
-    const response = await fetch(name).catch(() => undefined);
-    if (!response || !(await keep(name, response))) whole = false;
+  const older = [...known].filter((name) => FILES.test(name) && !OURS.test(name));
+  for (const name of new Set([...files, ...older])) {
+    if (known.has(name) && LASTING.test(name)) continue;
+    const response = await fetch(name, { cache: 'no-cache' }).catch(() => undefined);
+    if ((!response || !(await keep(name, response))) && !known.has(name)) whole = false;
   }
   // The files come first: a page must never be kept without the files it asks for.
   if (!whole) return;
@@ -81,7 +85,7 @@ const refresh = async ({ keep: loaded, pages, all }) => {
   if (!whole || !all) return;
   // Everything of this version is here, so what belongs to an older one goes, pages included.
   for (const path of known)
-    if (path.startsWith('/_astro/') ? !files.has(path) : PAGES.test(path) && !fetched.has(path))
+    if (OURS.test(path) ? !files.has(path) : PAGES.test(path) && !fetched.has(path))
       await cache.delete(path);
 };
 

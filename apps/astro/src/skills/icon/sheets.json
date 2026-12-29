@@ -1,6 +1,6 @@
 {
   "balisong": {
-    "file": "balisong.webp",
+    "file": "balisong.3076656e.webp",
     "columns": 4,
     "cells": [
       "basic-open",
@@ -19,7 +19,7 @@
     ]
   },
   "cardistry": {
-    "file": "cardistry.webp",
+    "file": "cardistry.3edf882c.webp",
     "columns": 4,
     "cells": [
       "angel",
@@ -41,7 +41,7 @@
     ]
   },
   "cube": {
-    "file": "cube.webp",
+    "file": "cube.a888e214.webp",
     "columns": 7,
     "cells": [
       "back-slot",
@@ -90,7 +90,7 @@
     ]
   },
   "darts": {
-    "file": "darts.webp",
+    "file": "darts.b54b973a.webp",
     "columns": 6,
     "cells": [
       "big-fish",
@@ -129,7 +129,7 @@
     ]
   },
   "juggling": {
-    "file": "juggling.webp",
+    "file": "juggling.f836df07.webp",
     "columns": 4,
     "cells": [
       "423",
@@ -146,7 +146,7 @@
     ]
   },
   "jump-rope": {
-    "file": "jump-rope.webp",
+    "file": "jump-rope.6cc0dcee.webp",
     "columns": 4,
     "cells": [
       "aya",
@@ -167,7 +167,7 @@
     ]
   },
   "kendama": {
-    "file": "kendama.webp",
+    "file": "kendama.80d63a1e.webp",
     "columns": 8,
     "cells": [
       "airplane",
@@ -237,7 +237,7 @@
     ]
   },
   "pen-spinning": {
-    "file": "pen-spinning.webp",
+    "file": "pen-spinning.b329f1aa.webp",
     "columns": 3,
     "cells": [
       "charge",
@@ -252,7 +252,7 @@
     ]
   },
   "photography": {
-    "file": "photography.webp",
+    "file": "photography.1572cb15.webp",
     "columns": 4,
     "cells": [
       "af-c",
@@ -271,7 +271,7 @@
     ]
   },
   "piano": {
-    "file": "piano.webp",
+    "file": "piano.aee8cdff.webp",
     "columns": 7,
     "cells": [
       "accidentals",
@@ -314,7 +314,7 @@
     ]
   },
   "shogi": {
-    "file": "shogi.webp",
+    "file": "shogi.98103f1e.webp",
     "columns": 6,
     "cells": [
       "anaguma",
@@ -356,7 +356,7 @@
     ]
   },
   "typing": {
-    "file": "typing.webp",
+    "file": "typing.ad411328.webp",
     "columns": 6,
     "cells": [
       "alphabet",
@@ -392,7 +392,7 @@
     ]
   },
   "yoyo": {
-    "file": "yoyo.webp",
+    "file": "yoyo.b867ea5f.webp",
     "columns": 5,
     "cells": [
       "around-the-world",
