@@ -5,6 +5,7 @@ import {
   nxVideo,
   photoPage as page,
   photoSources,
+  photoVideo,
   pointVideo
 } from './photography-sources';
 
@@ -54,7 +55,8 @@ export const photography: Hobby = {
       wrong: [['The camera wobbles', 'Support its weight from below rather than over the lens.']],
       needs: {},
       levels: [['hold', 'Nikon article: Beginner']],
-      tutorial: page('hold')
+      tutorial: photoVideo('hold', [44, 74]),
+      read: ['hold']
     },
     {
       id: 'release',
@@ -73,9 +75,10 @@ export const photography: Hobby = {
           'Keep the grip still and press with a gentle finger movement.'
         ]
       ],
-      needs: { hold: 'tutorial' },
+      needs: { hold: 'own' },
       levels: [],
-      tutorial: page('hold')
+      tutorial: photoVideo('release', [47, 101]),
+      read: ['hold', 'focus']
     },
     {
       id: 'exposure',
@@ -93,7 +96,8 @@ export const photography: Hobby = {
       ],
       needs: { release: 'own' },
       levels: [],
-      tutorial: page('exposure')
+      tutorial: exposureVideo([26, 32]),
+      read: ['exposure']
     },
     {
       id: 'aperture',
@@ -177,7 +181,8 @@ export const photography: Hobby = {
       ],
       needs: { release: 'own' },
       levels: [],
-      tutorial: page('focus')
+      tutorial: photoVideo('focus', [98, 158]),
+      read: ['focus']
     },
     {
       id: 'af-c',
@@ -193,7 +198,8 @@ export const photography: Hobby = {
       wrong: [['Focus stops before the moment', 'Keep the focus control active while tracking.']],
       needs: { 'af-s': 'own' },
       levels: [],
-      tutorial: page('focus')
+      tutorial: photoVideo('focus', [168, 201]),
+      read: ['focus']
     },
     {
       id: 'manual-focus',
@@ -214,7 +220,8 @@ export const photography: Hobby = {
       ],
       needs: { 'af-s': 'own' },
       levels: [],
-      tutorial: page('focus')
+      tutorial: photoVideo('manual', [137, 151]),
+      read: ['focus']
     },
     {
       id: 'aperture-priority',
@@ -235,7 +242,8 @@ export const photography: Hobby = {
       ],
       needs: { aperture: 'own', iso: 'own' },
       levels: [],
-      tutorial: page('autoiso')
+      tutorial: photoVideo('priority', [62, 94]),
+      read: ['autoiso']
     },
     {
       id: 'shutter-priority',
@@ -253,7 +261,8 @@ export const photography: Hobby = {
       ],
       needs: { shutter: 'own', iso: 'own' },
       levels: [],
-      tutorial: page('autoiso')
+      tutorial: photoVideo('priority', [119, 165]),
+      read: ['autoiso']
     },
     {
       id: 'focal-length',
@@ -274,7 +283,8 @@ export const photography: Hobby = {
       ],
       needs: { release: 'own' },
       levels: [['focal', 'Nikon article: Beginner']],
-      tutorial: page('focal')
+      tutorial: photoVideo('focal', [149, 176]),
+      read: ['focal']
     },
     {
       id: 'raw-jpeg',
@@ -295,7 +305,8 @@ export const photography: Hobby = {
       ],
       needs: { exposure: 'own' },
       levels: [['raw', 'Nikon article: Beginner']],
-      tutorial: page('raw')
+      tutorial: photoVideo('rawJpeg', [16, 46]),
+      read: ['raw']
     },
     {
       id: 'white-balance',
@@ -317,7 +328,8 @@ export const photography: Hobby = {
       ],
       needs: { 'raw-jpeg': 'own' },
       levels: [['whitebalance', 'Nikon article: Beginner']],
-      tutorial: page('whitebalance')
+      tutorial: photoVideo('whiteBalance', [95, 190]),
+      read: ['whitebalance']
     },
     {
       id: 'auto-iso',
@@ -338,7 +350,8 @@ export const photography: Hobby = {
       ],
       needs: { iso: 'own', 'aperture-priority': 'own' },
       levels: [['autoiso', 'Nikon article: Beginner']],
-      tutorial: page('autoiso')
+      tutorial: photoVideo('autoIso', [100, 211]),
+      read: ['autoiso']
     },
     {
       id: 'compensation',
@@ -360,8 +373,8 @@ export const photography: Hobby = {
       ],
       needs: { 'aperture-priority': 'own' },
       levels: [],
-      tutorial: page('dark'),
-      read: ['portrait']
+      tutorial: photoVideo('compensation', [234, 285]),
+      read: ['dark', 'portrait']
     },
     {
       id: 'thirds',
@@ -379,7 +392,8 @@ export const photography: Hobby = {
       ],
       needs: { 'focal-length': 'own' },
       levels: [['composition', 'Nikon article: Beginner']],
-      tutorial: page('composition')
+      tutorial: photoVideo('thirds', [14, 83]),
+      read: ['composition']
     },
     {
       id: 'horizon',
@@ -395,7 +409,8 @@ export const photography: Hobby = {
       wrong: [['An accidental tilt distracts', 'Level the frame before releasing.']],
       needs: { thirds: 'own' },
       levels: [],
-      tutorial: page('composition')
+      tutorial: photoVideo('horizon', [58, 162]),
+      read: ['composition']
     },
     {
       id: 'leading-lines',
@@ -411,7 +426,8 @@ export const photography: Hobby = {
       wrong: [['The strongest line leads away', 'Reframe so its direction supports the subject.']],
       needs: { thirds: 'own' },
       levels: [],
-      tutorial: page('composition')
+      tutorial: photoVideo('leadingLines', [10, 46]),
+      read: ['composition']
     },
     {
       id: 'look-room',
@@ -429,7 +445,8 @@ export const photography: Hobby = {
       ],
       needs: { thirds: 'own' },
       levels: [],
-      tutorial: page('composition')
+      tutorial: photoVideo('thirds', [75, 94]),
+      read: ['composition']
     },
     {
       id: 'background',
@@ -447,7 +464,8 @@ export const photography: Hobby = {
       ],
       needs: { 'focal-length': 'own' },
       levels: [],
-      tutorial: page('portrait')
+      tutorial: photoVideo('background', [24, 94]),
+      read: ['portrait']
     },
     {
       id: 'portrait-crop',
@@ -465,7 +483,8 @@ export const photography: Hobby = {
       ],
       needs: { background: 'own' },
       levels: [],
-      tutorial: page('portrait')
+      tutorial: photoVideo('portraitCrop', [129, 196]),
+      read: ['portrait']
     },
     {
       id: 'depth-of-field',
@@ -500,7 +519,8 @@ export const photography: Hobby = {
       wrong: [['M is assumed to mean fixed brightness', 'Auto ISO can still change the exposure.']],
       needs: { 'shutter-priority': 'own', 'aperture-priority': 'own', 'auto-iso': 'own' },
       levels: [],
-      tutorial: page('autoiso')
+      tutorial: photoVideo('manualExposure', [29, 91]),
+      read: ['autoiso']
     },
     {
       id: 'eyes',
@@ -521,7 +541,8 @@ export const photography: Hobby = {
       ],
       needs: { 'depth-of-field': 'own', 'af-s': 'own' },
       levels: [],
-      tutorial: page('natural')
+      tutorial: photoVideo('eyes', [48, 144]),
+      read: ['natural']
     },
     {
       id: 'posing',
@@ -542,7 +563,8 @@ export const photography: Hobby = {
       ],
       needs: { 'portrait-crop': 'own', eyes: 'own' },
       levels: [],
-      tutorial: page('portrait')
+      tutorial: photoVideo('posing', [101, 119]),
+      read: ['portrait']
     },
     {
       id: 'rapport',
@@ -563,7 +585,8 @@ export const photography: Hobby = {
       ],
       needs: { posing: 'own' },
       levels: [],
-      tutorial: page('natural')
+      tutorial: photoVideo('rapport', [24, 85]),
+      read: ['natural']
     },
     {
       id: 'natural-light',
@@ -579,7 +602,8 @@ export const photography: Hobby = {
       wrong: [['Eye sockets become dark', 'Change the subject’s position relative to the light.']],
       needs: { 'white-balance': 'own', eyes: 'own' },
       levels: [],
-      tutorial: page('natural')
+      tutorial: photoVideo('naturalLight', [210, 270]),
+      read: ['natural']
     },
     {
       id: 'cheki-distance',
@@ -620,8 +644,8 @@ export const photography: Hobby = {
       ],
       needs: { 'cheki-distance': 'own' },
       levels: [],
-      tutorial: page('cheki'),
-      read: ['instax']
+      tutorial: photoVideo('chekiParallax', [172, 201]),
+      read: ['cheki', 'instax']
     },
     {
       id: 'cheki-flash',
@@ -656,7 +680,8 @@ export const photography: Hobby = {
       wrong: [['Unused frames become white', 'Opening the back exposes the remaining film.']],
       needs: { 'cheki-flash': 'own' },
       levels: [],
-      tutorial: page('instax')
+      tutorial: photoVideo('chekiParallax', [218, 242]),
+      read: ['instax']
     },
     {
       id: 'back-button',
@@ -677,7 +702,8 @@ export const photography: Hobby = {
       ],
       needs: { 'af-c': 'own', 'manual-focus': 'own' },
       levels: [],
-      tutorial: page('backbutton')
+      tutorial: photoVideo('backButton', [103, 167]),
+      read: ['backbutton']
     },
     {
       id: 'freeze-motion',
@@ -717,7 +743,8 @@ export const photography: Hobby = {
       ],
       needs: { 'freeze-motion': 'own', hold: 'own' },
       levels: [['panning', 'Nikon article: Intermediate']],
-      tutorial: page('panning')
+      tutorial: photoVideo('panning', [229, 262]),
+      read: ['panning']
     },
     {
       id: 'burst',
@@ -735,8 +762,8 @@ export const photography: Hobby = {
       ],
       needs: { 'freeze-motion': 'own', 'raw-jpeg': 'own' },
       levels: [],
-      tutorial: page('event'),
-      read: ['raw']
+      tutorial: photoVideo('burst', [9, 29]),
+      read: ['event', 'raw']
     },
     {
       id: 'stage-light',
@@ -757,8 +784,8 @@ export const photography: Hobby = {
       ],
       needs: { 'manual-exposure': 'own', compensation: 'own', 'freeze-motion': 'own' },
       levels: [['concert', 'Nikon article: Intermediate']],
-      tutorial: page('concert'),
-      read: ['event']
+      tutorial: photoVideo('manualExposure', [53, 101]),
+      read: ['concert', 'event']
     },
     {
       id: 'anticipation',
@@ -797,7 +824,8 @@ export const photography: Hobby = {
       ],
       needs: { 'focal-length': 'own', anticipation: 'own', 'look-room': 'own' },
       levels: [],
-      tutorial: page('concert')
+      tutorial: photoVideo('eventCoverage', [390, 443]),
+      read: ['concert']
     },
     {
       id: 'spot-metering',
@@ -818,8 +846,8 @@ export const photography: Hobby = {
       ],
       needs: { compensation: 'own', 'stage-light': 'own' },
       levels: [],
-      tutorial: page('concert'),
-      read: ['dark']
+      tutorial: photoVideo('spotMetering', [233, 301]),
+      read: ['concert', 'dark']
     },
     {
       id: 'ttl-flash',
@@ -840,8 +868,8 @@ export const photography: Hobby = {
       ],
       needs: { 'natural-light': 'own', compensation: 'own' },
       levels: [['bounce', 'Nikon article: Beginner']],
-      tutorial: page('bounce'),
-      read: ['flash']
+      tutorial: photoVideo('ttlFlash', [242, 309]),
+      read: ['bounce', 'flash']
     },
     {
       id: 'bounce',
@@ -907,7 +935,8 @@ export const photography: Hobby = {
       ],
       needs: { 'flash-ambient': 'own' },
       levels: [],
-      tutorial: page('flash')
+      tutorial: photoVideo('manualFlash', [373, 413]),
+      read: ['flash']
     },
     {
       id: 'two-lights',
@@ -968,7 +997,8 @@ export const photography: Hobby = {
       ],
       needs: { 'raw-workflow': 'workflow' },
       levels: [],
-      tutorial: page('rating')
+      tutorial: photoVideo('culling', [38, 99]),
+      read: ['rating']
     },
     {
       id: 'wb-edit',
@@ -1010,7 +1040,8 @@ export const photography: Hobby = {
       ],
       needs: { 'raw-workflow': 'own', exposure: 'own' },
       levels: [],
-      tutorial: page('curves')
+      tutorial: photoVideo('histogram', [181, 267]),
+      read: ['curves']
     },
     {
       id: 'tone-curve',
@@ -1130,7 +1161,8 @@ export const photography: Hobby = {
       wrong: [['A large brush smears nearby texture', 'Undo and work on a smaller area.']],
       needs: { sharpening: 'own' },
       levels: [],
-      tutorial: page('retouch')
+      tutorial: photoVideo('retouch', [25, 88]),
+      read: ['retouch']
     },
     {
       id: 'local-colour',
@@ -1194,7 +1226,8 @@ export const photography: Hobby = {
       ],
       needs: { 'lens-corrections': 'own', retouch: 'own', culling: 'own' },
       levels: [],
-      tutorial: page('batch')
+      tutorial: photoVideo('batchEditing', [80, 202]),
+      read: ['batch']
     },
     {
       id: 'export',
