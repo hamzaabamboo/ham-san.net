@@ -101,7 +101,8 @@ export const title = css({
   fontWeight: 800,
   letterSpacing: '-.045em',
   lineHeight: '1.05',
-  '&:lang(ja), &:lang(th)': { textWrap: 'balance', letterSpacing: 0 }
+  '&:lang(ja), &:lang(th)': { textWrap: 'balance', letterSpacing: 0 },
+  '&:lang(ja)': { wordBreak: 'keep-all', overflowWrap: 'anywhere' }
 });
 export const heading = css({
   mt: '28px',

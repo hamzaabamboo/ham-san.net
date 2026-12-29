@@ -18,7 +18,7 @@ import {
   Title,
   title
 } from './parts';
-import { place, t, taskName } from './place';
+import { examShort, gradeName, gradeOf, place, t, taskName } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { Said, Words } from './Words';
@@ -174,10 +174,10 @@ export const ExamPage = ({ hobby, exam }: { hobby: Hobby; exam: Exam }) => {
         return (
           <a key={grade.id} {...link(href(hobby.id, 'exam', exam.id, grade.id))} className={row}>
             <span>
-              <b lang="ja" className={css({ fontSize: '19px' })}>
-                {grade.name}
+              <b lang={place.lang === 'th' ? 'en' : 'ja'} className={css({ fontSize: '19px' })}>
+                {gradeName(grade)}
               </b>
-              {grade.en && place.lang !== 'ja' && (
+              {grade.en && place.lang === 'en' && (
                 <span lang="en" className={cx(dim, css({ ml: '8px' }))}>
                   <Words>{grade.en}</Words>
                 </span>
@@ -210,7 +210,7 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
         <Title
           back={
             <Back to={href(hobby.id, 'exam', exam.id)}>
-              <Words>{exam.short}</Words>
+              <Words>{examShort(exam)}</Words>
             </Back>
           }
           tool={
@@ -220,10 +220,7 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
           }
         >
           <h1 className={title}>
-            <span lang="en">
-              <Words>{exam.short}</Words>
-            </span>{' '}
-            <span lang="ja">{grade.name}</span>
+            <Words>{gradeOf(exam, grade)}</Words>
           </h1>
           <p>
             {t('skills.covers', { done: covered, all })}

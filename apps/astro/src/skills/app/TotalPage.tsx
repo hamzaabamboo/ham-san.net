@@ -18,7 +18,8 @@ import {
   Title,
   title
 } from './parts';
-import { nameIn, place, t } from './place';
+import { gradeOf, nameIn, place, t } from './place';
+import { Words } from './Words';
 import { useAllMarks } from './progress';
 import { href } from './route';
 import { drawTotal, share } from './share';
@@ -168,10 +169,7 @@ export const TotalPage = ({ hobbies }: { hobbies: Hobby[] }) => {
               >
                 <span>
                   <b>
-                    <HobbyName hobby={hobby} />,{' '}
-                    <span lang="ja">
-                      {exam.short} {grade.name}
-                    </span>
+                    <HobbyName hobby={hobby} />, <Words>{gradeOf(exam, grade)}</Words>
                   </b>
                   <br />
                   {t('skills.covers', { done: covered, all: tasks })}

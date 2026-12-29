@@ -22,7 +22,7 @@ import {
   press,
   SearchField
 } from './parts';
-import { nameIn, place, t } from './place';
+import { gradeOf, nameIn, place, t } from './place';
 import { nextSkills, setMarks, useAllMarks, type Marks } from './progress';
 import { href } from './route';
 import { SkillRow } from './Row';
@@ -107,7 +107,7 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
               {cover && grade && (
                 <>
                   <br />
-                  <Words>{`${exam.short} ${grade.name}, ${cover.covered}/${cover.all}`}</Words>
+                  <Words>{`${gradeOf(exam, grade)}, ${cover.covered}/${cover.all}`}</Words>
                 </>
               )}
             </span>
