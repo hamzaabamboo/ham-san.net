@@ -15,7 +15,7 @@ for (const l of ['ja', 'th', 'en']) {
   say(`online: ${l}`, (await steps(p, l, 'kendama/spike')) === l)
   for (let i = 0; i < 45 && (await kept()).filter((n) => n.startsWith(`/${l}/hobbies/skills`)).length < 15; i++) await wait(400); await wait(1500)
 }
-const names = (await kept()).filter((n) => /kendama\.(ja|th)\./.test(n)); say('both translations are saved after the third language', names.length === 2, names.join(' '))
+const names = (await kept()).filter((n) => /kendama\.(ja|th)\./.test(n)); say('sheets and exam texts of both languages are saved after the third language', ['ja', 'th'].every((l) => names.filter((n) => n.includes(`kendama.${l}.`)).length === 2), names.join(' '))
 s.kill(); await wait(400)
 for (const l of ['ja', 'th', 'en']) say(`offline: ${l}`, (await steps(p, l, 'kendama/lighthouse')) === l)
 for (const l of ['ja', 'th']) { say(`offline: a hobby without a translation, ${l}`, (await steps(p, l, 'balisong/' + process.env.PLAIN)) === 'en'); await p.goto(`${base}/${l}/hobbies/skills/kendama`); await p.waitForSelector('[data-stamp]', { timeout: 9000 }).catch(() => {}); say(`offline: level names, ${l}`, (await head(p)) === l) }
