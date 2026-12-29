@@ -6,6 +6,7 @@ import { measureOf, type Measure } from '../log/measures';
 import { bestOf, lastDone, shift, triesOn } from '../log/read';
 import { dayName, inked, pair, press } from './parts';
 import { place, t } from './place';
+import { Words } from './Words';
 
 const number = (value: number) => value.toLocaleString(place.lang, { maximumFractionDigits: 2 });
 export const amount = (value: number, measure: Measure) =>
@@ -153,7 +154,7 @@ export const LogPanel = ({
       </p>
       {skill.goal && (
         <p lang="en" className={css({ mb: '12px', fontSize: '15px' })}>
-          {t('skills.pass-mark', { mark: skill.goal[0] })}
+          <Words>{t('skills.pass-mark', { mark: skill.goal[0] })}</Words>
         </p>
       )}
       <div className={pair}>

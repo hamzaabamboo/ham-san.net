@@ -13,6 +13,7 @@ import { examsOf } from '../exams';
 import { dayOf, useLog } from '../log/log';
 import { triesOn } from '../log/read';
 import { isWide as isBeside } from '../tree/theme';
+import { Words } from './Words';
 
 const panel = css({
   display: 'flex',
@@ -72,7 +73,9 @@ const small = css({ color: 'var(--dim)', fontSize: '14px' });
 
 const SourceName = ({ title: name, url, bare }: Source) =>
   bare ? (
-    <span lang="en">{name}</span>
+    <span lang="en">
+      <Words>{name}</Words>
+    </span>
   ) : (
     <a
       href={url}
@@ -81,7 +84,7 @@ const SourceName = ({ title: name, url, bare }: Source) =>
       rel="noreferrer"
       className={css({ textDecoration: 'underline' })}
     >
-      {name}
+      <Words>{name}</Words>
     </a>
   );
 
@@ -221,9 +224,9 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             flexWrap: 'wrap'
           })}
         >
-          <h2 ref={head} tabIndex={-1} lang="en" className={title}>
-            {skill.name}
-          </h2>
+          <h1 ref={head} tabIndex={-1} lang="en" className={title}>
+            <Words>{skill.name}</Words>
+          </h1>
           {skill.ja && (
             <p lang="ja" className={small}>
               {skill.ja}
@@ -286,12 +289,15 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             </div>
           )}
           <p lang="en" className={css({ mt: '14px', fontSize: '16px' })}>
-            {skill.what}
+            <Words>{skill.what}</Words>
           </p>
-          <h3 className={heading}>{t('skills.wrong')}</h3>
+          <h2 className={heading}>{t('skills.wrong')}</h2>
           {skill.wrong.map(([problem, fix]) => (
             <p key={problem} lang="en" className={css({ mb: '6px', fontSize: '15px' })}>
-              <b>{problem}.</b> {fix}
+              <b>
+                <Words>{problem}</Words>.
+              </b>{' '}
+              <Words>{fix}</Words>
             </p>
           ))}
           {!video && (
@@ -323,9 +329,11 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
                     fontWeight: 500
                   })}
                 >
-                  {skill.tutorial.lang === 'ja'
-                    ? t('skills.in-japanese', { by: skill.tutorial.by })
-                    : skill.tutorial.by}
+                  <Words>
+                    {skill.tutorial.lang === 'ja'
+                      ? t('skills.in-japanese', { by: skill.tutorial.by })
+                      : skill.tutorial.by}
+                  </Words>
                 </span>
               </span>
             </a>
@@ -373,10 +381,12 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           )}
           {Object.keys(skill.needs).length > 0 && (
             <>
-              <h3 className={heading}>{t('skills.learn-first')}</h3>
+              <h2 className={heading}>{t('skills.learn-first')}</h2>
               {Object.keys(skill.needs).map((id) => (
                 <a key={id} {...link(href(hobby.id, id))} className={jump}>
-                  <span lang="en">{name(id).name}</span>
+                  <span lang="en">
+                    <Words>{name(id).name}</Words>
+                  </span>
                   {marks[id] === 'learned' && ' ✓'}
                 </a>
               ))}
@@ -384,7 +394,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           )}
           {inExams.length > 0 && (
             <>
-              <h3 className={heading}>{t('skills.for-grade')}</h3>
+              <h2 className={heading}>{t('skills.for-grade')}</h2>
               {inExams.map(({ exam, grade }) => (
                 <a
                   key={exam.id + grade.id}
@@ -399,10 +409,10 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           )}
           {opens.length > 0 && (
             <>
-              <h3 className={heading}>{t('skills.opens')}</h3>
+              <h2 className={heading}>{t('skills.opens')}</h2>
               {listed.map((entry) => (
                 <a key={entry.id} {...link(href(hobby.id, entry.id))} lang="en" className={jump}>
-                  {entry.name}
+                  <Words>{entry.name}</Words>
                 </a>
               ))}
               {listed.length < opens.length && (
@@ -450,29 +460,37 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
               </svg>
             </summary>
             <p>
-              {t('skills.level-basis', {
-                level: hobby.stages[skill.stage].name,
-                basis: hobby.stages[skill.stage].basis
-              })}
+              <Words>
+                {t('skills.level-basis', {
+                  level: hobby.stages[skill.stage].name,
+                  basis: hobby.stages[skill.stage].basis
+                })}
+              </Words>
             </p>
             {!skill.levels.length && <p>{t('skills.level-own')}</p>}
-            {skill.goal && <p>{t('skills.pass-mark', { mark: skill.goal[0] })}</p>}
+            {skill.goal && (
+              <p>
+                <Words>{t('skills.pass-mark', { mark: skill.goal[0] })}</Words>
+              </p>
+            )}
             {skill.levels.map(([source, place]) => (
               <p key={source}>
-                <SourceName {...hobby.sources[source]} />: {place}
+                <SourceName {...hobby.sources[source]} />: <Words>{place}</Words>
               </p>
             ))}
             {Object.entries(skill.needs).map(([need, origin]) => (
               <p key={need}>
-                {t('skills.before', {
-                  skill: name(need).name,
-                  why:
-                    origin === 'own'
-                      ? t('skills.own')
-                      : origin === 'tutorial'
-                        ? t('skills.tutorial-says')
-                        : hobby.sources[origin].title
-                })}
+                <Words>
+                  {t('skills.before', {
+                    skill: name(need).name,
+                    why:
+                      origin === 'own'
+                        ? t('skills.own')
+                        : origin === 'tutorial'
+                          ? t('skills.tutorial-says')
+                          : hobby.sources[origin].title
+                  })}
+                </Words>
               </p>
             ))}
             {!!skill.read?.length && (

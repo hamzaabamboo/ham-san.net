@@ -24,6 +24,13 @@ export const theme = css({
     outlineOffset: '3px',
     boxShadow: '0 0 0 3px var(--cream)'
   },
+  /* Beside an open sheet the page moves aside, as far as there is room. */
+  '&:is([data-beside], [data-open])': {
+    _wide: {
+      '--column': 'clamp(420px, 100vw - 460px, 760px)',
+      '--aside': 'clamp(0px, (100vw - var(--column)) / 2 - 15px, 220px)'
+    }
+  },
   '--display': 'var(--font-body)',
   '--text': 'var(--font-body)'
 });

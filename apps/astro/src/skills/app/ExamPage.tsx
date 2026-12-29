@@ -21,6 +21,7 @@ import {
 import { place, t } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
+import { Words } from './Words';
 
 const row = css({
   display: 'grid',
@@ -78,7 +79,9 @@ export const Rules = ({ exam }: { exam: Exam }) => (
     <h2 className={heading}>{t('skills.rules')}</h2>
     <ul lang="en" className={css({ display: 'grid', gap: '4px', pl: '1.2em', listStyle: 'disc' })}>
       {exam.rules.map((rule) => (
-        <li key={rule}>{rule}</li>
+        <li key={rule}>
+          <Words>{rule}</Words>
+        </li>
       ))}
     </ul>
   </>
@@ -95,7 +98,9 @@ const Closed = ({ closed }: { closed: Exam['closed'] }) =>
       })}
     >
       {isClosed(closed) && `${t('skills.closed')}. `}
-      <span lang="en">{closed.text}</span>{' '}
+      <span lang="en">
+        <Words>{closed.text}</Words>
+      </span>{' '}
       <a
         href={closed.url}
         target="_blank"
@@ -110,7 +115,9 @@ const Closed = ({ closed }: { closed: Exam['closed'] }) =>
 const Take = ({ exam }: { exam: Exam }) => (
   <>
     <h2 className={heading}>{t('skills.take-it')}</h2>
-    <p lang="en">{exam.take.text}</p>
+    <p lang="en">
+      <Words>{exam.take.text}</Words>
+    </p>
     <a href={exam.take.url} target="_blank" rel="noreferrer" className={inked}>
       {t('skills.official')}
     </a>
@@ -131,7 +138,7 @@ const Take = ({ exam }: { exam: Exam }) => (
               textDecoration: 'underline'
             })}
           >
-            {name}
+            <Words>{name}</Words>
           </a>
         </span>
       ))}
@@ -174,7 +181,7 @@ export const ExamPage = ({ hobby, exam }: { hobby: Hobby; exam: Exam }) => {
               </b>
               {grade.en && (
                 <span lang="en" className={cx(dim, css({ ml: '8px' }))}>
-                  {grade.en}
+                  <Words>{grade.en}</Words>
                 </span>
               )}
               <br />
@@ -283,7 +290,7 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
                     <p>{wanted(task, !!grade.misses)}</p>
                     {task.note && (
                       <p lang="en" className={dim}>
-                        {task.note}
+                        <Words>{task.note}</Words>
                       </p>
                     )}
                     {task.kind === 'run' && (
@@ -401,7 +408,9 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
       {(grade.fee || grade.notes) && (
         <div className={css({ mt: '10px' })} lang="en">
           {grade.notes?.map((note) => (
-            <p key={note}>{note}</p>
+            <p key={note}>
+              <Words>{note}</Words>
+            </p>
           ))}
           {grade.fee && <p>{t('skills.fee', { fee: grade.fee })}</p>}
         </div>

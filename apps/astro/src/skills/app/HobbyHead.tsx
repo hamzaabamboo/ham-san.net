@@ -9,7 +9,7 @@ import { levelOf, percentOf, standsOf } from '../log/level';
 import { band, grain, HobbyName, press, tile } from './parts';
 import { nameIn, place, t } from './place';
 import type { Marks } from './progress';
-import { href, link } from './route';
+import { href, link, useRoute } from './route';
 import { setView, ViewSwitch, type View } from './view';
 
 /** The search is part of the list. The keyboard of a phone only comes when the field gets the focus within the touch. */
@@ -31,6 +31,8 @@ export const HobbyHead = ({
   /** One more button beside the views. */ tool?: ReactNode;
 }) => {
   const log = useLog(hobby.id).skills;
+  /** An open skill is what the page is about, so its name is the first heading then. */
+  const Name = useRoute().skill ? 'p' : 'h1';
   const level = levelOf(standsOf(hobby, marks));
   const next = examsOf(hobby.id).flatMap((exam) => {
     const grade = nextGrade(exam, marks, log);
@@ -54,7 +56,7 @@ export const HobbyHead = ({
           >
             <LevelBadge hobby={hobby.id} level={level} of={hobby.stages.length} size={74} />
             <span className={css({ minWidth: 0 })}>
-              <h1
+              <Name
                 className={css({
                   fontFamily: 'var(--display)',
                   fontSize: '29px',
@@ -67,7 +69,7 @@ export const HobbyHead = ({
                 data-long={nameIn(place.lang, hobby).length > 8 || undefined}
               >
                 <HobbyName hobby={hobby} />
-              </h1>
+              </Name>
               <span
                 className={css({
                   display: 'block',
@@ -122,9 +124,11 @@ export const HobbyHead = ({
         <div
           className={css({
             display: 'flex',
+            position: 'relative',
+            right: 'var(--aside, 0px)',
             gap: '4px',
             alignItems: 'center',
-            maxWidth: '760px',
+            maxWidth: 'var(--column, 760px)',
             mx: 'auto',
             py: '6px',
             pl: '6px',

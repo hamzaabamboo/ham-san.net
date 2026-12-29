@@ -25,7 +25,9 @@ const page = css({
   '@media print': { color: 'black', bg: 'white' }
 });
 const inner = css({
-  maxWidth: '760px',
+  position: 'relative',
+  right: 'var(--aside, 0px)',
+  maxWidth: 'var(--column, 760px)',
   mx: 'auto',
   px: '20px',
   pt: '18px',
@@ -37,20 +39,33 @@ export const band = css({
   bg: 'var(--band)',
   borderImage: 'var(--dots) 8 16 round',
   '--ticket': 'var(--cream)',
-  '& > *': { maxWidth: '760px', mx: 'auto', px: '20px' },
+  '& > *': {
+    position: 'relative',
+    right: 'var(--aside, 0px)',
+    maxWidth: 'var(--column, 760px)',
+    mx: 'auto',
+    px: '20px'
+  },
   '@media print': { bg: 'white' }
 });
 /** A sheet of paper with a printed head. */
 export const Page = ({
   head,
   top,
+  beside,
   children
 }: {
   head?: ReactNode;
   /** In place of the head, when it brings its own ground. */ top?: ReactNode;
+  /** A sheet stands beside it on wide screens. */ beside?: boolean;
   children: ReactNode;
 }) => (
-  <div data-field className={cx(theme, page, grain)} style={grainOf()}>
+  <div
+    data-field
+    data-beside={beside || undefined}
+    className={cx(theme, page, grain)}
+    style={grainOf()}
+  >
     {top}
     {head && <header className={cx(band, grain)}>{head}</header>}
     <div className={inner}>{children}</div>

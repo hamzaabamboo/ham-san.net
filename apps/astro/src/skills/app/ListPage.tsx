@@ -43,7 +43,7 @@ export const ListPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const found = query.trim() ? find(hobby.id, shown, query).map(({ item }) => item) : undefined;
   const skill = hobby.skills.find((entry) => entry.id === open);
   return (
-    <Page top={<HobbyHead hobby={hobby} marks={marks} view="list" />}>
+    <Page beside={!!open} top={<HobbyHead hobby={hobby} marks={marks} view="list" />}>
       <div className={css({ mt: '10px' })}>
         <SearchField value={query} onChange={setQuery} label={t('skills.find')} />
       </div>

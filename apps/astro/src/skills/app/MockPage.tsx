@@ -10,6 +10,7 @@ import { parseAmount } from './LogPanel';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
 import { t } from './place';
 import { href, link } from './route';
+import { Words } from './Words';
 
 const big = css({ minHeight: '112px!', fontSize: '24px!' });
 type Run = { landed: boolean; seconds?: number; late?: { seconds: number; limit: number } };
@@ -226,7 +227,12 @@ export const MockPage = (props: { hobby: Hobby; exam: Exam; grade: Grade }) => {
                       {task.ja}
                     </span>
                     <br />
-                    {wanted(task, true)} {task.note && <span lang="en">{task.note}</span>}
+                    {wanted(task, true)}{' '}
+                    {task.note && (
+                      <span lang="en">
+                        <Words>{task.note}</Words>
+                      </span>
+                    )}
                   </span>
                 </label>
               </li>
@@ -492,7 +498,7 @@ const Mock = ({
       <p className={css({ mt: '6px', fontSize: '17px' })}>{wanted(task, !!grade.misses)}</p>
       {task.note && (
         <p lang="en" className={dim}>
-          {task.note}
+          <Words>{task.note}</Words>
         </p>
       )}
       {task.kind === 'tries' && !grade.misses && (

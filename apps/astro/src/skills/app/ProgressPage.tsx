@@ -9,6 +9,7 @@ import { t } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { SkillRow } from './Row';
+import { Words } from './Words';
 
 const row = css({
   display: 'grid',
@@ -85,7 +86,7 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
               <br />
               {grade ? (
                 <>
-                  {t('skills.next-grade', { grade: `${exam.short} ${grade.name}` })},{' '}
+                  <Words>{t('skills.next-grade', { grade: `${exam.short} ${grade.name}` })}</Words>,{' '}
                   {t('skills.covers', { done: covered, all })}
                 </>
               ) : (

@@ -12,6 +12,7 @@ import { isReady, nextSkills, useMarks } from './progress';
 import { go, href, link } from './route';
 import { Sheet } from './Sheet';
 import { spoken } from './spoken';
+import { Words } from './Words';
 
 const KEY = 'skill-tree:stamps';
 /** So many names of what a trick opens fit on the panel. */
@@ -25,7 +26,12 @@ const level = css({
   borderImage: 'var(--dots) 8 16 round',
   _even: { '--ground': 'var(--pale)' },
   _odd: { '--ground': 'var(--cream)' },
-  '& > *': { maxWidth: '760px', mx: 'auto' }
+  '& > *': {
+    position: 'relative',
+    right: 'var(--aside, 0px)',
+    maxWidth: 'var(--column, 760px)',
+    mx: 'auto'
+  }
 });
 
 /** The lines stop at the words. */
@@ -96,7 +102,7 @@ const Stamp = ({
         })}
         data-back={quiet || undefined}
       >
-        {skill.name}
+        <Words>{skill.name}</Words>
       </span>
     )}
   </a>
@@ -183,6 +189,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   return (
     <div
       data-field
+      data-beside={open ? '' : undefined}
       className={cx(
         theme,
         css({
@@ -334,7 +341,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   lineHeight: '1.15'
                 })}
               >
-                {picked.name}
+                <Words>{picked.name}</Words>
               </b>
               {needs.length > 0 && (
                 <span className={css({ display: 'block' })}>

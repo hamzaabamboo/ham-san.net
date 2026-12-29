@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { css } from 'styled-system/css';
 import type { Skill } from '../data/types';
 import { t } from './place';
+import { Words } from './Words';
 
 const part = css({ mb: '6px', fontSize: '15px', fontWeight: 800 });
 const list = css({
@@ -18,12 +19,14 @@ const Moves = ({ groups }: { groups: Group[] }) => (
   <div className={css({ display: 'grid', gap: '16px' })}>
     {groups.map(({ title, from, moves }) => (
       <div key={from}>
-        {title && <h3 className={part}>{title}</h3>}
+        {title && <h2 className={part}>{title}</h2>}
         <ol lang="en" start={from + 1} className={list}>
           {moves.map((step, place) => (
             <li key={step} className={line}>
               <b>{from + place + 1}</b>
-              <span>{step}</span>
+              <span>
+                <Words>{step}</Words>
+              </span>
             </li>
           ))}
         </ol>

@@ -5,6 +5,7 @@ import { Icon, stateOf } from '../icon/Icon';
 import { t } from './place';
 import type { Mark } from './progress';
 import { href, link } from './route';
+import { Words } from './Words';
 
 const row = css({
   display: 'grid',
@@ -47,7 +48,9 @@ export const SkillRow = ({
             lineHeight: '1.25'
           })}
         >
-          <span lang="en">{skill.name}</span>
+          <span lang="en">
+            <Words>{skill.name}</Words>
+          </span>
           {skill.ja && (
             <span
               lang="ja"
@@ -62,7 +65,7 @@ export const SkillRow = ({
             lang="en"
             className={css({ display: 'block', mt: '1px', fontSize: '14.5px', lineHeight: '1.35' })}
           >
-            {skill.what}
+            <Words>{skill.what}</Words>
           </span>
         )}
       </span>
