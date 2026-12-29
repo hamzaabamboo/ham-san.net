@@ -26,7 +26,7 @@ const server = createServer((request, response) => {
   }
   const ours = path.startsWith('/theme/') ? join(here, 'theme/ham/login/resources', path.slice(7)) : join(here, out, path);
   const file = extname(ours) === '.js' && !existsSync(ours) ? join(here, 'pages/js', basename(ours)) : ours;
-  if (path.startsWith('/none/') || /\/(webauthn|passkeys|base64url)[^/]*\.js$/.test(path)) { response.setHeader('content-type', 'text/javascript'); response.end(); return; }
+  if (path.startsWith('/none/') || /\/(webauthn|passkeys|base64url)[^/]*\.js$/.test(path)) { response.setHeader('content-type', 'text/javascript'); response.end(/webauthn|passkeys/.test(path) ? 'export const authenticateByWebAuthn = () => {}, registerByWebAuthn = () => {}, initAuthenticate = () => {};' : ''); return; }
   if (!existsSync(file) || !extname(file)) { response.statusCode = 404; response.end(); return; }
   let body = readFileSync(file);
   if (!autofocus && extname(file) === '.html') body = Buffer.from(body.toString().replace(/\sautofocus(="[^"]*")?(?=[\s/>])/g, ''));
