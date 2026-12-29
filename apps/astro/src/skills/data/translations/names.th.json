@@ -110,7 +110,17 @@
       "คุมแสง",
       "แต่งไฟล์",
       "เก็บงานและส่ง"
-    ]
+    ],
+    "skills": {
+      "aperture": "รูรับแสง",
+      "shutter": "ความเร็วชัตเตอร์",
+      "manual-focus": "แมนวลโฟกัส",
+      "white-balance": "ไวต์บาลานซ์",
+      "compensation": "ชดเชยแสง",
+      "thirds": "กฎสามส่วน",
+      "leading-lines": "เส้นนำสายตา",
+      "spot-metering": "วัดแสงเฉพาะจุด"
+    }
   },
   "cardistry": {
     "tracks": {

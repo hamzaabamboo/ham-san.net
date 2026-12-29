@@ -83,6 +83,7 @@ export const photography: Hobby = {
     {
       id: 'exposure',
       name: 'Exposure triangle',
+      ja: '露出',
       track: 'camera',
       stage: 0,
       what: 'Balance aperture, shutter duration and ISO to get the brightness and motion you want.',
@@ -214,6 +215,7 @@ export const photography: Hobby = {
     {
       id: 'manual-focus',
       name: 'Manual focus',
+      ja: 'マニュアルフォーカス',
       track: 'motion',
       stage: 1,
       what: 'Set focus yourself when autofocus cannot choose the right detail.',
@@ -277,6 +279,7 @@ export const photography: Hobby = {
     {
       id: 'focal-length',
       name: 'Focal length & framing',
+      ja: '焦点距離',
       track: 'frame',
       stage: 1,
       what: 'Choose a wider view or a tighter crop with the lens.',
@@ -349,6 +352,7 @@ export const photography: Hobby = {
     {
       id: 'auto-iso',
       name: 'Auto ISO',
+      ja: '感度自動制御',
       track: 'camera',
       stage: 2,
       what: 'Let ISO respond to changing light within limits you choose.',
@@ -395,6 +399,7 @@ export const photography: Hobby = {
     {
       id: 'thirds',
       name: 'Rule of thirds',
+      ja: '三分割法',
       track: 'frame',
       stage: 2,
       what: 'Use a three-by-three division to compare off-centre compositions.',
@@ -431,6 +436,7 @@ export const photography: Hobby = {
     {
       id: 'leading-lines',
       name: 'Leading lines',
+      ja: 'リーディングライン',
       track: 'frame',
       stage: 2,
       what: 'Use lines and curves to guide attention through a picture.',
@@ -505,6 +511,7 @@ export const photography: Hobby = {
     {
       id: 'depth-of-field',
       name: 'Depth of field',
+      ja: '被写界深度',
       track: 'people',
       stage: 2,
       what: 'Choose how much distance around the focus point appears sharp.',
@@ -623,6 +630,7 @@ export const photography: Hobby = {
     {
       id: 'natural-light',
       name: 'Soft natural light',
+      ja: '自然光',
       track: 'light',
       stage: 3,
       what: 'Use diffused daylight for gentle portrait shadows.',
@@ -771,6 +779,7 @@ export const photography: Hobby = {
     {
       id: 'panning',
       name: 'Panning',
+      ja: '流し撮り',
       track: 'motion',
       stage: 3,
       what: 'Follow a moving subject to blur the background while retaining a sharp reference.',
@@ -790,6 +799,7 @@ export const photography: Hobby = {
     {
       id: 'burst',
       name: 'Short action bursts',
+      ja: '連写',
       track: 'motion',
       stage: 3,
       what: 'Use continuous release around a specific moment rather than holding it indefinitely.',
@@ -879,6 +889,7 @@ export const photography: Hobby = {
     {
       id: 'spot-metering',
       name: 'Spot metering',
+      ja: 'スポット測光',
       track: 'light',
       stage: 4,
       what: 'Base an exposure reading on a small, deliberate part of the scene.',
@@ -902,6 +913,7 @@ export const photography: Hobby = {
     {
       id: 'ttl-flash',
       name: 'i-TTL flash',
+      ja: 'i-TTL調光',
       track: 'light',
       stage: 4,
       what: 'Use through-the-lens (i-TTL) flash metering to set the added light on a portrait.',
@@ -1084,6 +1096,7 @@ export const photography: Hobby = {
     {
       id: 'histogram',
       name: 'Reading a histogram',
+      ja: 'ヒストグラム',
       track: 'edit',
       stage: 5,
       what: 'Read how an image’s tones are distributed from dark to bright.',
@@ -1106,6 +1119,7 @@ export const photography: Hobby = {
     {
       id: 'tone-curve',
       name: 'Tone curves',
+      ja: 'トーンカーブ',
       track: 'edit',
       stage: 5,
       what: 'Change selected brightness ranges while keeping other tones under control.',
@@ -1126,6 +1140,7 @@ export const photography: Hobby = {
     {
       id: 'crop',
       name: 'Cropping',
+      ja: 'トリミング',
       track: 'edit',
       stage: 5,
       what: 'Refine composition and aspect ratio without forgetting the final image size.',
@@ -1149,6 +1164,7 @@ export const photography: Hobby = {
     {
       id: 'straighten',
       name: 'Straightening',
+      ja: '傾き補正',
       track: 'edit',
       stage: 5,
       what: 'Align a horizontal or vertical reference while accounting for the resulting crop.',
@@ -1167,6 +1183,7 @@ export const photography: Hobby = {
     {
       id: 'noise-reduction',
       name: 'Noise reduction',
+      ja: 'ノイズリダクション',
       track: 'edit',
       stage: 5,
       what: 'Reduce noise while retaining real texture and detail.',
@@ -1189,6 +1206,7 @@ export const photography: Hobby = {
     {
       id: 'sharpening',
       name: 'Sharpening',
+      ja: 'シャープ調整',
       track: 'edit',
       stage: 5,
       what: 'Increase edge contrast without adding obvious halos.',
@@ -1211,6 +1229,7 @@ export const photography: Hobby = {
     {
       id: 'retouch',
       name: 'Dust & spot retouching',
+      ja: 'レタッチブラシ',
       track: 'edit',
       stage: 6,
       what: 'Remove small image defects without damaging neighbouring detail.',
@@ -1228,6 +1247,7 @@ export const photography: Hobby = {
     {
       id: 'local-colour',
       name: 'Colour control points',
+      ja: 'カラーコントロールポイント',
       track: 'edit',
       stage: 6,
       what: 'Adjust similar colours near a chosen point instead of changing the whole image.',
