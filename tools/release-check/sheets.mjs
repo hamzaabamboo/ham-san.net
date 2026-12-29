@@ -18,5 +18,5 @@ for (const l of ['ja', 'th', 'en']) {
 const names = (await kept()).filter((n) => /kendama\.(ja|th)\./.test(n)); say('both translations are saved after the third language', names.length === 2, names.join(' '))
 s.kill(); await wait(400)
 for (const l of ['ja', 'th', 'en']) say(`offline: ${l}`, (await steps(p, l, 'kendama/lighthouse')) === l)
-for (const l of ['ja', 'th']) { say(`offline: a hobby without a translation, ${l}`, (await steps(p, l, 'typing/' + process.env.PLAIN)) === 'en'); await p.goto(`${base}/${l}/hobbies/skills/kendama`); await p.waitForSelector('[data-stamp]', { timeout: 9000 }).catch(() => {}); say(`offline: level names, ${l}`, (await head(p)) === l) }
+for (const l of ['ja', 'th']) { say(`offline: a hobby without a translation, ${l}`, (await steps(p, l, 'balisong/' + process.env.PLAIN)) === 'en'); await p.goto(`${base}/${l}/hobbies/skills/kendama`); await p.waitForSelector('[data-stamp]', { timeout: 9000 }).catch(() => {}); say(`offline: level names, ${l}`, (await head(p)) === l) }
 say('no page errors', !errors.length, errors.join(' | ')); await b.close(); console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0)

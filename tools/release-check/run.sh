@@ -6,7 +6,7 @@ check() { name=$1; shift; echo "== $name"; "$@" 2>&1 | grep -v 'asked:' | cut -c
 check from-live node from-live.mjs dist-live dist-next 5201
 check new-version node pair.mjs dist-next dist-b 5202
 check worker node worker.mjs dist-next 5203
-PLAIN=posture check sheets node sheets.mjs dist-next 5204
+PLAIN=parts check sheets node sheets.mjs dist-next 5204
 serve; check offline node offline.mjs "$server"; kill "$server" 2>/dev/null
 serve; export SITE=1 BASE=http://localhost:5191/en/hobbies/skills
 check visit node check-visit.mjs

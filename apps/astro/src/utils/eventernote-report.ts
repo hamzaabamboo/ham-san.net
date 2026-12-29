@@ -4,6 +4,7 @@ import {
   fetchEventernoteCalendar,
   type EventernoteCalendar
 } from './eventernote-calendar';
+import { readSavedEvents } from './eventernote-saved';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
@@ -47,7 +48,12 @@ const startOfDay = (time: number) => Date.parse(`${toJstDateKey(time)}T00:00:00+
 const tomorrow = (time: number) => startOfDay(time) + 86_400_000;
 const retryDelay = 60_000;
 
-let cachedReport: EventernoteReport | undefined;
+const fromBuild = readSavedEvents();
+let cachedReport: EventernoteReport | undefined = fromBuild && {
+  ...buildEventernoteReport(fromBuild.profile, fromBuild.calendar.events),
+  fetchedAt: new Date(fromBuild.savedAt).toISOString(),
+  calendarRetryDelay: retryDelay
+};
 let initialReport: EventernoteReport | undefined;
 let pendingReport: Promise<EventernoteReport> | undefined;
 let nextReportAttempt = 0;
@@ -98,7 +104,7 @@ export const reportDeadline = (report: EventernoteReport, now = Date.now()) => {
 
 const calendarKey = 'events:calendar';
 let nextCalendarAttempt = 0;
-let savedCalendar: EventernoteCalendar | undefined;
+let savedCalendar: EventernoteCalendar | undefined = fromBuild?.calendar;
 let incompleteCalendarReads = 0;
 const readCalendar = async () => {
   const fetchedAt = Date.now();
@@ -131,12 +137,13 @@ let previous:
   | undefined;
 
 export async function getEventernoteSummary() {
-  const { events } = await withinLastGood(
-    calendarKey,
-    calendar().then(({ value }) => value),
-    13000
-  );
-  return calendarSummary(events);
+  const read = calendar().then(({ value }) => value);
+  const known = !recentEntry(calendarKey, Infinity) && savedCalendar;
+  if (known) {
+    read.catch(() => undefined);
+    return calendarSummary((await within(read, 50).catch(() => known)).events);
+  }
+  return calendarSummary((await withinLastGood(calendarKey, read, 13000)).events);
 }
 
 function calendarSummary(events: EventernoteEvent[]) {
