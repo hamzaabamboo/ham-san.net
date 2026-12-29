@@ -29,11 +29,76 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Setup Dependencies
         uses: ./.github/composite-actions/setup
       - name: codegen
         run: bun run codegen:prod
+      - name: Verify candidate formatting with a readable diff
+        if: github.ref == 'refs/heads/audit/eventernote-printed-2026-12-29'
+        working-directory: apps/astro
+        run: |
+          bunx prettier --write src/utils/eventernote-calendar.ts src/utils/eventernote-report.ts tests/eventernote-calendar.test.ts
+          git diff --exit-code -- src/utils/eventernote-calendar.ts src/utils/eventernote-report.ts tests/eventernote-calendar.test.ts
       - name: Run Lint All
         run: bun run check
       - name: Run Tests
         run: bun test --max-concurrency=2
+      - name: Build original isolated Eventernote verification runtime
+        if: github.ref == 'refs/heads/audit/eventernote-printed-2026-12-29'
+        run: |
+          cp apps/astro/src/utils/eventernote-report.ts "$RUNNER_TEMP/eventernote-report.ts"
+          git show 8fe623e72b14142a3735bd30eca3eaa3361fcc39:apps/astro/src/utils/eventernote-report.ts > apps/astro/src/utils/eventernote-report.ts
+          env -i PATH="$PATH" HOME="$HOME" DO_NOT_TRACK=1 ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=4096 UV_THREADPOOL_SIZE=2 PUBLIC_API_URL=http://127.0.0.1:9 PUBLIC_URL=http://127.0.0.1:4321 PUBLIC_OUTLINE_URL=http://127.0.0.1:9 bun run build
+          mkdir -p qa-runtime
+          mv apps/astro/dist qa-runtime/before
+          cp "$RUNNER_TEMP/eventernote-report.ts" apps/astro/src/utils/eventernote-report.ts
+          git diff --exit-code -- apps/astro/src/utils/eventernote-report.ts
+      - name: Build isolated Eventernote verification runtime
+        if: github.ref == 'refs/heads/audit/eventernote-printed-2026-12-29'
+        run: >-
+          env -i PATH="$PATH" HOME="$HOME"
+          DO_NOT_TRACK=1 ASTRO_TELEMETRY_DISABLED=1
+          NODE_OPTIONS=--max-old-space-size=4096 UV_THREADPOOL_SIZE=2
+          PUBLIC_API_URL=http://127.0.0.1:9
+          PUBLIC_URL=http://127.0.0.1:4321
+          PUBLIC_OUTLINE_URL=http://127.0.0.1:9
+          bun run build
+      - name: Collect candidate runtime
+        if: github.ref == 'refs/heads/audit/eventernote-printed-2026-12-29'
+        run: mv apps/astro/dist qa-runtime/after
+      - name: Save isolated Eventernote verification runtime
+        if: github.ref == 'refs/heads/audit/eventernote-printed-2026-12-29'
+        uses: actions/upload-artifact@v7
+        with:
+          name: eventernote-verification-runtime
+          path: qa-runtime
+          retention-days: 1
+  eventernote-browser:
+    if: github.ref == 'refs/heads/audit/eventernote-printed-2026-12-29'
+    needs: check
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: eventernote-verification-runtime
+          path: qa-runtime
+      - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
+      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install webkit chromium
+      - run: node tools/qa/eventernote-runtime.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eventernote-browser-evidence
+          path: qa-results
+          retention-days: 1
