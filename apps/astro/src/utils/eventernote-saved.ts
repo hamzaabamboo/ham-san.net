@@ -30,7 +30,9 @@ const isComplete = ({ format, savedAt, calendar, profile }: SavedEvents) =>
       Boolean(id && title) && /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Array.isArray(artists)
   ) &&
   Boolean(profile.username) &&
-  profile.favoriteArtists.every(({ name, eventDates }) => name && Array.isArray(eventDates));
+  profile.favoriteArtists.every(
+    ({ name, href, eventDates }) => name && (!href || Array.isArray(eventDates))
+  );
 
 export const readSavedEvents = (path = process.env.EVENTS_FILE): SavedEvents | undefined => {
   if (!path) return;

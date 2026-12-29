@@ -230,9 +230,9 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   const report = buildEventernoteReport(hydratedProfile, events, now);
   report.fetchedAt = new Date(fetchedAt).toISOString();
   report.calendarIncomplete = !history.value.complete;
-  report.calendarRetryDelay = history.value.complete
-    ? undefined
-    : calendarRetryDelay(incompleteCalendarReads);
+  if (outdated.size) report.calendarRetryDelay = retryDelay;
+  else if (!history.value.complete)
+    report.calendarRetryDelay = calendarRetryDelay(incompleteCalendarReads);
   const midnight = tomorrow(now);
   nextReportAttempt =
     report.attendanceIncomplete || report.calendarIncomplete || outdated.size

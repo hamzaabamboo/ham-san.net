@@ -79,7 +79,7 @@ const start = async (path: string, answers: Answers) => {
     const until = pages[0].history && reportDeadline(pages[0].history) - Date.now();
     await new Promise((resolve) => setTimeout(resolve, 1300));
     const later = await getEventernoteReport().catch(() => undefined);
-    console.log(JSON.stringify({ pages: pages.map(({ history, pending }) => ({ ...seen(history), pending })), summary: summary?.events.length, until, later: seen(later) }));
+    console.log(JSON.stringify({ pages: pages.map(({ history, pending }) => ({ ...seen(history), pending })), summary: summary?.events.length, until, later: seen(later), again: later && reportDeadline(later) - Date.now() }));
     process.exit(0);`;
   const run = Bun.spawn([process.execPath, '-e', code], {
     cwd: join(import.meta.dir, '..'),
@@ -96,6 +96,7 @@ const start = async (path: string, answers: Answers) => {
     pages: (Partial<Seen> & { pending: boolean })[];
     summary?: number;
     until?: number;
+    again?: number;
     later?: Seen;
   };
 };
@@ -160,6 +161,15 @@ describe('the calendar from the build', () => {
     expect(pages[0]).toMatchObject({ past: 1, coming: 1 });
   });
 
+  test('is used with an artist that has no address', async () => {
+    const favoriteArtists = [...file.profile.favoriteArtists, { name: 'No address', count: 1 }];
+    const path = await save('address.json', {
+      ...file,
+      profile: { ...file.profile, favoriteArtists }
+    });
+    expect((await start(path, {})).pages[0].ids).toEqual(['1', '2', '3', '4']);
+  });
+
   test('stays with its own date while Eventernote is down, even after three weeks', async () => {
     const savedAt = Date.now() - 21 * day;
     const path = await save('old.json', { ...file, savedAt });
@@ -180,9 +190,10 @@ describe('the calendar from the build', () => {
     expect(later).toMatchObject({ artists: [['Another artist', null]], notice: true });
   });
 
-  test('keeps the dates of an artist whose answer fails', async () => {
-    const { later } = await start(good, { ...complete, artist: undefined });
+  test('keeps the dates of an artist whose answer fails and asks again soon', async () => {
+    const { later, again } = await start(good, { ...complete, artist: undefined });
     expect(later).toMatchObject({ artists: [['Example artist', 1]], notice: false });
+    expect(again).toBeLessThanOrEqual(60_000);
   });
 
   test.each([
@@ -194,7 +205,10 @@ describe('the calendar from the build', () => {
       'without the dates of an artist',
       {
         ...file,
-        profile: { ...file.profile, favoriteArtists: [{ name: 'Example artist', count: 1 }] }
+        profile: {
+          ...file.profile,
+          favoriteArtists: [{ name: 'Example artist', count: 1, href: '/actors/a/1' }]
+        }
       }
     ]
   ])('counts as none when it is %s', async (name, content) => {

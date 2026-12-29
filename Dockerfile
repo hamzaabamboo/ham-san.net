@@ -19,7 +19,7 @@ WORKDIR /usr/src/app/apps/astro
 RUN bun run codegen:prod && bun run codegen:panda && bun run astro build
 # Only a release names itself here. A new name also keeps Docker from reusing an older calendar.
 ARG RELEASE
-RUN if [ -n "$RELEASE" ]; then timeout 150 bun scripts/save-events.ts dist/events.json || echo "Release $RELEASE starts without a saved calendar."; fi
+RUN if [ -n "$RELEASE" ]; then timeout 120 bun scripts/save-events.ts dist/events.json || echo "Release $RELEASE starts without a saved calendar."; fi
 
 FROM base AS build-api
 RUN bun install --frozen-lockfile --ignore-scripts --filter api
