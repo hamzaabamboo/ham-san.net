@@ -411,6 +411,7 @@ export const penSpinningTricks: Skill[] = [
   {
     id: 'neosonic',
     name: 'Neo Sonic',
+    ja: 'ネオソニック',
     track: 'around',
     stage: 3,
     what: 'Half a turn over the index finger, from 12 to thumb and index. Despite the name, not a Sonic.',
@@ -717,6 +718,7 @@ export const penSpinningTricks: Skill[] = [
   {
     id: 'hai-tua',
     name: 'Hai Tua',
+    ja: 'ハイツア',
     track: 'around',
     stage: 6,
     what: 'The pen travels round the whole hand: an extended ThumbAround, over the back, over the thumb.',
