@@ -305,7 +305,7 @@ export const typing = (context: PlayContext): PlaySession => {
     field.spellcheck = false;
     field.addEventListener('focus', placeField);
     window.visualViewport?.addEventListener('resize', placeField);
-    window.visualViewport?.addEventListener('scroll', placeField);
+    window.visualViewport?.addEventListener('scroll', placeField, { passive: true });
     field.addEventListener('input', () => {
       const value = field.value;
       if (typed.startsWith(value)) {
