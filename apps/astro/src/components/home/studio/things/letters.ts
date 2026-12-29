@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { pause } from '../parts';
 import type { Model } from '../turn';
+import { unify } from '../unify';
 import { letterSpots, phoneDesk, phoneShift } from './letter-spots';
 import { face, ink as dark, sheet, sky, steady } from './paper';
 import { inside, traceWords } from './trace';
@@ -159,6 +160,7 @@ export const letters = (
         curveSegments: 4
       });
       const mesh = new THREE.Mesh(geometry, spot.flat ? [top, side] : [ink, edge]);
+      unify(mesh);
       mesh.scale.setScalar(scale);
       mesh.castShadow = mesh.receiveShadow = true;
       holder.add(mesh);

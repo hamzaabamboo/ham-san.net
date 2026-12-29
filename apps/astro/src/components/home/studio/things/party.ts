@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { member, type Member } from './crew';
-import { hopping, pressed, type Hop, type Hopping } from './hops';
+import { member, type Member, type Pose } from './crew';
+import { hopping, nearestTurn, pressed, type Hop, type Hopping } from './hops';
 import type { Letters } from './letters';
 
-const { clamp, damp } = THREE.MathUtils;
+const { clamp, damp, lerp, smootherstep } = THREE.MathUtils;
 const beatTime = 0.5;
 const together = 2;
 const program = [
@@ -28,7 +28,6 @@ const toLetters: [number, number][] = [
   [-1.42, 1.28]
 ];
 const toBeanbag: [number, number][] = [
-  [0.92, -1.02],
   [1.26, -0.72],
   [1.42, -0.28],
   [1.36, 0.16]
@@ -44,12 +43,13 @@ type Guest = {
   who: Member;
   offset: number;
   style: number;
+  shelf?: 'upper' | 'lower' | 'lying';
   act?: number;
   route?: () => Hop[];
   late: number;
   called?: number;
-  out?: { trip: Hopping; from: number };
-  back?: { from: THREE.Vector3; yaw: number; t: number };
+  out?: { trip: Hopping; from: number; pose?: Pose };
+  back?: { from: Pose; t: number };
   cheered: number;
   joy: number;
   view: number;
@@ -85,10 +85,12 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     return spot(x, (hit?.point.y ?? 0.45) - 0.02, z);
   };
 
-  const ringLetters = (home: THREE.Vector3): Hop[] => {
+  const ringLetters = ({ who: { home }, shelf }: Guest): Hop[] => {
     const out = title.perches(0.24).reverse();
     const again = title.perches(0.72);
     if (out.length < 2) return [];
+    const [x, z] = toLetters[0];
+    const landing = spot(shelf === 'lower' ? home.x : x, 0.012, z);
     const ring = [...out, ...again].map(({ glyph, at }) => ({
       to: at,
       high: 0.17,
@@ -96,15 +98,17 @@ export const party = (room: THREE.Object3D, title: Letters) => {
       landed: () => title.press(glyph, 0.85)
     }));
     return [
-      { to: spot(toLetters[0][0], 0.012, toLetters[0][1]), high: 0.14, beats: 1.5 },
+      { to: landing, high: 0.14, beats: 1.5 },
       ...floor(toLetters.slice(1)),
       ...ring,
-      ...floor(reversed(toLetters)),
+      ...floor(reversed(toLetters.slice(1))),
+      { to: landing, high: 0.13 },
       { to: home, high: 0.3, beats: 1.5 }
     ];
   };
   const bounceOn = (home: THREE.Vector3): Hop[] => {
     const top = bagTop(1.97, 0.55);
+    const landing = spot(home.x, 0.012, -1.02);
     const land = () => (bounced = 0);
     const jumps = Array.from({ length: 6 }, (_, i) => ({
       to: top,
@@ -114,12 +118,13 @@ export const party = (room: THREE.Object3D, title: Letters) => {
       landed: land
     }));
     return [
-      { to: spot(toBeanbag[0][0], 0.012, toBeanbag[0][1]), high: 0.12, beats: 1 },
-      ...floor(toBeanbag.slice(1)),
+      { to: landing, high: 0.24 },
+      ...floor(toBeanbag),
       { to: top, high: 0.3, beats: 1, landed: land },
       ...jumps,
       ...floor(reversed(toBeanbag), 0.15),
-      { to: home, high: 0.24, beats: 1 }
+      { to: landing, high: 0.15 },
+      { to: home, high: 0.24 }
     ];
   };
   const playPiano = (home: THREE.Vector3): Hop[] => {
@@ -162,11 +167,15 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     if (!beanbag || !found('plush-cat') || !found('plush-raven')) return;
     bag = member(beanbag);
     const walkers = ['peach', 'pink-bear', 'raven'].map((name, i) => {
-      const guest = named(`plush-${name}`, { act: 0, late: i * 2 });
-      if (guest) guest.route = () => ringLetters(guest.who.home);
+      const guest = named(`plush-${name}`, {
+        act: 0,
+        late: i * 2,
+        shelf: name === 'raven' ? 'lower' : 'upper'
+      });
+      if (guest) guest.route = () => ringLetters(guest);
       return guest;
     });
-    const jumper = named('plush-sleepy', { act: 1 });
+    const jumper = named('plush-sleepy', { act: 1, shelf: 'lying' });
     if (jumper) jumper.route = () => bounceOn(jumper.who.home);
     const pianist = named('plush-cat', { act: 2 });
     if (pianist) pianist.route = () => playPiano(pianist.who.home);
@@ -209,6 +218,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     looks: number
   ) => {
     const { who, offset, style } = guest;
+    const longBody = guest.shelf === 'lying';
     const count = breathed / beatTime + offset;
     const share = count - Math.floor(count);
     const down = pressed(Math.min(share, 1 - share) * 0.5);
@@ -218,24 +228,39 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     const lean = Math.sin(count * Math.PI) * (style % 2 ? 0.055 : 0.03);
     const near = Math.atan2(Math.sin(view - who.yaw), Math.cos(view - who.yaw));
     const goal = Math.abs(near) < 1.9 ? clamp(near, -0.5, 0.5) + looks * 0.3 : 0;
-    guest.view = damp(guest.view, goal, 2, delta);
+    guest.view = damp(guest.view, longBody ? clamp(goal, -0.06, 0.06) : goal, 2, delta);
     const cheer = clamp(guest.cheered, 0, 1);
     const glad = Math.sin(cheer * Math.PI) * guest.joy;
-    const spin = guest.joy < 1 ? 0 : (cheer * cheer * (3 - 2 * cheer)) % 1;
+    const spin = longBody || guest.joy < 1 ? 0 : (cheer * cheer * (3 - 2 * cheer)) % 1;
     guest.cheered += delta / 0.55;
     who.sway(
       1 - 0.045 * down + 0.08 * glad,
       lean * (1 - glad),
       guest.view + spin * Math.PI * 2,
-      jump + glad * 0.13
+      longBody ? Math.max(jump, glad * 0.08) : jump + glad * 0.13
     );
+  };
+
+  const place = ({ who, shelf }: Guest, pose: Pose) => {
+    if (shelf) {
+      const ahead = pose.at.z - who.home.z;
+      const clear = smootherstep(ahead, 0.34, 0.58);
+      const pass = shelf === 'lower' ? smootherstep(ahead, 0, 0.09) : 0;
+      const low = who.home.y + pass * 0.05;
+      const high = who.home.y + (shelf === 'lying' ? 0.1 : 0.07);
+      pose.at.x = lerp(who.home.x - pass * 0.014, pose.at.x, clear);
+      pose.at.y = lerp(clamp(pose.at.y, low, high), pose.at.y, clear);
+      pose.yaw = lerp(nearestTurn(pose.yaw, who.yaw), pose.yaw, clear);
+      pose.squash = lerp(1, pose.squash ?? 1, clear);
+    }
+    who.place(pose);
   };
 
   const bring = (guest: Guest) => {
     if (!guest.out) return;
-    const { at, yaw } = guest.out.trip.pose(beat - guest.out.from, guest.view);
+    const { pose } = guest.out;
     guest.out = undefined;
-    guest.back = at.x < edge ? undefined : { from: at.clone(), yaw, t: 0 };
+    guest.back = pose && pose.at.x >= edge ? { from: pose, t: 0 } : undefined;
     guest.who.rest();
   };
   const reset = () => {
@@ -297,10 +322,17 @@ export const party = (room: THREE.Object3D, title: Letters) => {
         if (guest.out && !welcome) bring(guest);
         if (guest.back) {
           const { back } = guest;
-          back.t = Math.min(1, back.t + delta / hurryTime);
-          const t = THREE.MathUtils.smootherstep(back.t, 0, 1);
-          seat.lerpVectors(back.from, who.home, t).y += Math.sin(Math.PI * t) * 0.2;
-          who.place({ at: seat, yaw: back.yaw + (who.yaw - back.yaw) * t });
+          const duration = guest.shelf === 'lying' ? 0.28 : hurryTime;
+          back.t = Math.min(1, back.t + delta / duration);
+          const t = smootherstep(back.t, 0, 1);
+          const { from } = back;
+          seat.lerpVectors(from.at, who.home, t).y += Math.sin(Math.PI * t) * 0.2;
+          place(guest, {
+            at: seat,
+            yaw: lerp(from.yaw, nearestTurn(from.yaw, who.yaw), t),
+            flip: nearestTurn(0, from.flip ?? 0) * (1 - t),
+            squash: lerp(from.squash ?? 1, 1, t)
+          });
           if (back.t === 1) guest.back = undefined;
           continue;
         }
@@ -313,7 +345,9 @@ export const party = (room: THREE.Object3D, title: Letters) => {
         }
         if (guest.out && beat >= guest.out.from) {
           const { trip, from } = guest.out;
-          who.place(trip.pose(beat - from, scene.view));
+          const pose = trip.pose(beat - from, scene.view);
+          guest.out.pose = pose;
+          place(guest, { ...pose, at: seat.copy(pose.at) });
           if (beat - from < trip.long) continue;
           guest.out = undefined;
           guest.view = 0;

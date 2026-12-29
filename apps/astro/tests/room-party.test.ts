@@ -35,6 +35,23 @@ describe('a plushie out of its place', () => {
     expect(trip.pose(trip.long, 0).at.distanceTo(home)).toBeLessThan(1e-6);
   });
 
+  test('keeps facing the viewer between bounces and turns back the short way', () => {
+    const home = spot(0, 0, 0);
+    const bag = spot(1, 0.4, 0);
+    const trip = hopping(home, 0, [
+      { to: bag, high: 0.2 },
+      { to: bag, high: 0.5 },
+      { to: bag, high: 0.5 },
+      { to: home, high: 0.2 }
+    ]);
+    const view = Math.PI - 0.1;
+    expect(trip.pose(1.9, view).yaw).toBeCloseTo(view);
+    expect(trip.pose(2, view).yaw).toBeCloseTo(view);
+    expect(trip.pose(2.9, -view).yaw).toBeCloseTo(Math.PI + 0.1);
+    expect(trip.pose(3, -view).yaw).toBeCloseTo(Math.PI + 0.1);
+    expect(trip.pose(4, -view).yaw).toBeCloseTo(1.5 * Math.PI);
+  });
+
   test('stands at the given spot and goes back exactly', () => {
     const holder = plush();
     const before = boxOf(holder);

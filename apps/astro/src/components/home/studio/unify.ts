@@ -69,20 +69,21 @@ export const firstPaints = () =>
   samples([
     new THREE.MeshStandardMaterial(),
     new THREE.MeshStandardMaterial({ transparent: true }),
-    new THREE.MeshDepthMaterial({
-      depthPacking: THREE.RGBADepthPacking,
-      map: white,
-      side: THREE.BackSide
-    })
+    new THREE.MeshDepthMaterial({ map: white, side: THREE.BackSide })
   ]);
-export const laterPaints = () =>
-  samples([
+export const laterPaints = () => {
+  const group = samples([
     new THREE.MeshStandardMaterial({ emissiveMap: white }),
     new THREE.MeshPhysicalMaterial({ iridescence: 1 }),
     new THREE.MeshPhysicalMaterial({ iridescence: 1, transparent: true }),
+    new THREE.MeshDepthMaterial({ map: white, side: THREE.DoubleSide, alphaTest: 0.5 }),
     new THREE.MeshStandardMaterial({
       alphaTest: 0.5,
       alphaToCoverage: true,
       side: THREE.DoubleSide
     })
   ]);
+  const tickets = new THREE.MeshDepthMaterial({ map: white, side: THREE.DoubleSide });
+  group.add(new THREE.InstancedMesh(swatch, tickets, 1));
+  return group;
+};

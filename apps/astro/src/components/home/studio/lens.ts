@@ -131,7 +131,7 @@ export const createLens = (
     depthWrite: false
   });
   const quad = new FullScreenQuad(post);
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).deleteAttribute('normal'), post);
   const plateCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const uploaded = new WeakSet<THREE.Texture>();
   let disposed = false;
@@ -169,8 +169,13 @@ export const createLens = (
       const asked = new Set<THREE.Material>();
       const ask = (part: THREE.Object3D, from: THREE.Camera, into?: THREE.Scene) =>
         renderer.compile(part, from, into).forEach((material) => asked.add(material));
-      if (!prepared) ask(plate, plateCamera);
-      prepared = true;
+      if (!prepared) {
+        prepared = true;
+        ask(plate, plateCamera);
+        renderer.setRenderTarget(target);
+        ask(scene, camera);
+        renderer.setRenderTarget(null);
+      }
       if (unseen) ask(dust.air, camera);
       const batch = new THREE.Group();
       for (let i = 0; i < drawn.length; i += 60) {
