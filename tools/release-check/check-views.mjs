@@ -8,15 +8,17 @@ let bad = 0, seen = 0, exams = 0
 const look = (...what) => { bad++; console.log('FAIL', ...what) }
 
 const oneLetterLines = () => [...document.querySelectorAll('[data-stamp]')].flatMap((stamp) => {
-  const name = [...stamp.querySelectorAll('span[lang]')].find((e) => !e.parentElement.closest('span[lang]') && e.textContent.trim()), rows = new Map()
+  const name = [...stamp.querySelectorAll('span[lang]')].find((e) => !e.parentElement.closest('span[lang]') && e.textContent.trim()), lines = []
   if (!name) return []
+  let end = Infinity
   const range = document.createRange(), walk = document.createTreeWalker(name, NodeFilter.SHOW_TEXT)
   for (let text; (text = walk.nextNode());) for (let i = 0; i < text.length; i++) {
     range.setStart(text, i); range.setEnd(text, i + 1)
-    const box = range.getBoundingClientRect(), top = Math.round(box.bottom / 6)
-    if (box.width) rows.set(top, (rows.get(top) ?? '') + text.data[i])
+    const { left, right, width } = range.getBoundingClientRect()
+    if (!width) continue
+    if (left < end - 4) lines.push('')
+    lines[lines.length - 1] += text.data[i]; end = right
   }
-  const lines = [...rows.values()]
   return name.closest('[lang]').lang === 'ja' && lines.length > 1 && lines.some((line) => line.trim().length === 1) ? [lines.join('/')] : []
 })
 const collisions = () => {
