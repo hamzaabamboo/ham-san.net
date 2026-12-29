@@ -20,12 +20,12 @@
   "empty-title": "Notes unavailable",
   "empty-description": "Couldn't load the notes. Try again in a minute.",
   "not-found-title": "Note not found",
-  "not-found-description": "This note does not exist or is no longer shared.",
+  "not-found-description": "This note doesn't exist or is no longer shared.",
   "empty-none-title": "No notes yet",
   "empty-none-description": "Notes will appear here once they're published.",
   "opens-new-tab": "(opens in a new tab)",
   "pages-in-note": "Pages in this note",
-  "siblings-unavailable": "Other pages in this note could not be loaded. Reload to try again.",
+  "siblings-unavailable": "The other pages of this note didn't load. Reload to try again.",
   "reload": "Reload page",
   "empty-page": "This page has no text yet.",
   "detail-unavailable-title": "Note unavailable",
@@ -44,5 +44,5 @@
   "copy-code": "Copy code",
   "copy-link": "Copy link to this section",
   "copied": "Copied",
-  "copy-failed": "Could not copy"
+  "copy-failed": "Couldn't copy"
 }

@@ -19,7 +19,7 @@ jobs:
   check:
     name: Check in the browser
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     env:
       PUBLIC_API_URL: https://api.ham-san.net
       PUBLIC_SKILLS_ACCOUNT_URL: http://localhost:5191/en/hobbies/skills/

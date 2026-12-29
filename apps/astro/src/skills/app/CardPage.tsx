@@ -9,7 +9,7 @@ import { box } from '../log/box';
 import { HobbyHead } from './HobbyHead';
 import { Links } from './Links';
 import { grain, grainOf, press } from './parts';
-import { t } from './place';
+import { joint, t } from './place';
 import { isReady, nextSkills, useMarks } from './progress';
 import { go, href, link } from './route';
 import { Sheet } from './Sheet';
@@ -155,13 +155,13 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
       const { name, called } = hobby.skills.find((entry) => entry.id === id)!;
       return (
         <span key={id}>
-          {index > 0 && ', '}
+          {index > 0 && joint(',')}
           <span lang={called ?? 'en'}>{name}</span>
         </span>
       );
     });
   const spokenNames = (ids: string[]) =>
-    ids.map((id) => hobby.skills.find((entry) => entry.id === id)!.name).join(', ');
+    ids.map((id) => hobby.skills.find((entry) => entry.id === id)!.name).join(joint(','));
   const next = nextSkills(hobby, marks)[0];
   const skill = hobby.skills.find(({ id }) => id === open);
   const resize = (to: boolean) => {
@@ -305,11 +305,11 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
         {picked &&
           [
             spoken(hobby, picked, marks),
-            needs.length > 0 && `${t('skills.needs')}: ${spokenNames(needs)}`,
-            opens.length > 0 && `${t('skills.opens')}: ${spokenNames(opens)}`
+            needs.length > 0 && `${t('skills.needs')}${joint(':')}${spokenNames(needs)}`,
+            opens.length > 0 && `${t('skills.opens')}${joint(':')}${spokenNames(opens)}`
           ]
             .filter(Boolean)
-            .join('. ')}
+            .join(joint('.'))}
       </p>
       {picked && (
         <a

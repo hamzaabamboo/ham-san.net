@@ -7,7 +7,7 @@ import { parseAmount } from '../log/amount';
 import { measureOf, type Measure } from '../log/measures';
 import { bestOf, lastDone, shift, triesOn } from '../log/read';
 import { dayName, inked, pair, press } from './parts';
-import { place, t } from './place';
+import { joint, place, t } from './place';
 import { Words } from './Words';
 
 const number = (value: number) => value.toLocaleString(place.lang, { maximumFractionDigits: 2 });
@@ -282,9 +282,11 @@ export const LogPanel = ({
               .slice(0, 6)
               .map(([id, [result, day]]) => (
                 <li key={id} className={css({ display: 'inline-flex', alignItems: 'center' })}>
-                  {amount(result, measure)}, {dayName(day)}
+                  {amount(result, measure)}
+                  {joint(',')}
+                  {dayName(day)}
                   <button
-                    aria-label={`${t('skills.take-back')}: ${amount(result, measure)}`}
+                    aria-label={`${t('skills.take-back')}${joint(':')}${amount(result, measure)}`}
                     onClick={() => dropResult(hobby.id, skill.id, id)}
                     type="button"
                     className={css({
@@ -345,7 +347,7 @@ export const LogPanel = ({
           last && last !== entry?.learned && t('skills.last-done', { day: dayName(last) })
         ]
           .filter(Boolean)
-          .join('. ')}
+          .join(joint('.'))}
       </p>
       <button className={cx(inked, css({ alignSelf: 'flex-start', mt: '4px' }))} onClick={onBack}>
         {t('skills.back-to-trick')}

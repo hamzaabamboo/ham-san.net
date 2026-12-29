@@ -11,16 +11,20 @@ export const GET: APIRoute = async ({ url }) => {
 
   const outlineBaseUrl = outlineServerUrl.replace(/\/api$/, '');
   const upstreamUrl = `${outlineBaseUrl}/api/attachments.redirect?${url.searchParams.toString()}`;
+  const waiting = new AbortController();
+  const timeout = setTimeout(() => waiting.abort(), 8000);
   let upstreamResponse: Response;
   try {
     upstreamResponse = await fetch(upstreamUrl, {
       headers: {
         Authorization: `Bearer ${outlineApiToken}`
       },
-      signal: AbortSignal.timeout(8000)
+      signal: waiting.signal
     });
   } catch {
     return new Response('Asset upstream unavailable', { status: 504 });
+  } finally {
+    clearTimeout(timeout);
   }
 
   const headers = new Headers();

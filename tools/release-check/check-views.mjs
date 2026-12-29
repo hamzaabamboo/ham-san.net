@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'
 const { webkit, devices } = createRequire(process.env.PLAYWRIGHT)('playwright-core')
 const base = process.argv[2], out = process.env.OUT
-const sheets = { shogi: 53, kendama: 63, yoyo: 59, 'pen-spinning': 55, 'jump-rope': 58, juggling: 50, cube: 63, darts: 49, typing: 48, cardistry: 50, piano: 58, photography: 59 }
+const sheets = { shogi: 53, kendama: 63, yoyo: 59, 'pen-spinning': 55, 'jump-rope': 58, juggling: 50, cube: 63, darts: 49, typing: 48, cardistry: 50, piano: 58, photography: 59, balisong: 34 }
 const todo = ['ja', 'th'].flatMap((lang) => Object.keys(sheets).map((hobby) => [lang, hobby])), errors = []
 let bad = 0, seen = 0, exams = 0
 const look = (...what) => { bad++; console.log('FAIL', ...what) }
@@ -51,7 +51,7 @@ await Promise.all([1, 2, 3].map(async () => {
       }
       await page.goto(`${home}/progress`); await page.waitForSelector('[data-field] h1')
       const addresses = await page.$$eval('[data-field] a[href*="/exam/"]', (all) => [...new Set(all.map((e) => e.pathname.split('/').slice(0, 7).join('/')))])
-      if (!addresses.length && hobby !== 'cardistry') look(lang, hobby, 'no exam on the progress page')
+      if (!addresses.length && !['cardistry', 'balisong'].includes(hobby)) look(lang, hobby, 'no exam on the progress page')
       for (const address of addresses) for (const grade of [false, true]) {
         if (grade) await page.locator(`[data-field] a[href^="${address}/"]`).first().click(); else await page.goto(base + address)
         await page.waitForSelector('[data-field] ul li > span[lang]'); await page.waitForTimeout(200)

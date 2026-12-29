@@ -3,7 +3,7 @@ import { css, cx } from 'styled-system/css';
 import { textsOf } from '../data/texts';
 import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
-import { alsoOf, gradeOf, place, t } from './place';
+import { alsoOf, gradeOf, joint, place, t } from './place';
 import { grain, press } from './parts';
 import { LogPanel } from './LogPanel';
 import { Player, speed, videoOf } from './Player';
@@ -505,10 +505,11 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             ))}
             {!!skill.read?.length && (
               <p>
-                {t('skills.also-read')}:{' '}
+                {t('skills.also-read')}
+                {joint(':')}
                 {skill.read.map((source, index) => (
                   <span key={source}>
-                    {index > 0 && ', '}
+                    {index > 0 && joint(',')}
                     <SourceName {...hobby.sources[source]} />
                   </span>
                 ))}

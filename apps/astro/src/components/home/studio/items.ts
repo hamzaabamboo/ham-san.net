@@ -7,6 +7,7 @@ import type { Point } from './parts';
 
 type Placement = {
   id: string;
+  model?: string;
   at: Point;
   height: number;
   turn: number;
@@ -29,14 +30,14 @@ export const furniture: Placement[] = [
 ];
 
 export const softThings: Placement[] = [
-  plush('peach', [0.64, 0.766, -1.6], 0.25, 0.12),
+  plush('peach', [0.623, 0.7637, -1.621], 0.17, 0.065),
   plush('purple-suit', [0.82, 0.766, -1.58], 0.19, -0.05),
   plush('pink-bear', [0.955, 0.766, -1.56], 0.2, -0.12),
   plush('blonde', [0.31, 0.402, 1.6], 0.21, Math.PI - 0.1),
-  plush('tealeye', [0.985, 0.766, -1.71], 0.25, -0.15),
-  plush('ginger', [0.605, 0.426, -1.62], 0.145, 0.1),
-  plush('sleepy', [0.81, 0.426, -1.63], 0.19, -0.04),
-  plush('raven', [1.0, 0.426, -1.6], 0.22, -0.16),
+  plush('tealeye', [1.033, 0.7637, -1.71], 0.16, -0.15),
+  plush('ginger', [0.585, 0.426, -1.651], 0.145, 0.015),
+  plush('sleepy', [0.805, 0.4237, -1.622], 0.4, 0),
+  plush('raven', [1.011, 0.426, -1.626], 0.22, -0.05),
   {
     ...plush('white-round', [2.42, 0.125, -1.62], 0.25),
     spin: [-0.3, -0.12, 0]
@@ -48,7 +49,7 @@ export const softThings: Placement[] = [
   plush('twintail', [3.08, 1.748, 0.6], 0.15, left + 0.18),
   plush('twintail', [3.19, 1.806, 0.52], 0.16, left - 0.05),
   plush('twintail', [3.2, 1.806, 0.625], 0.15, left + 0.25),
-  plush('twintail', [3.08, 1.748, -0.345], 0.15, left - 0.2),
+  { ...plush('twintail', [3.06, 1.746, -0.346], 0.16, -1.6), model: 'plush-lemon' },
   { id: 'lucky-cat', at: [2.95, 1.451, -0.645], height: 0.062, turn: left + 0.2 },
   {
     id: 'cap',
@@ -71,9 +72,9 @@ export const furnish = async (room: THREE.Object3D, file: string, placements: Pl
     if (image instanceof HTMLImageElement) pictures.add(image);
   });
   await Promise.all([...pictures].map((image) => image.decode().catch(() => undefined)));
-  for (const { id, at, height, turn, spin, target } of placements) {
-    const source = collection.getObjectByName(id);
-    if (!source) throw new Error(`Room item is missing: ${id}`);
+  for (const { id, model = id, at, height, turn, spin, target } of placements) {
+    const source = collection.getObjectByName(model);
+    if (!source) throw new Error(`Room item is missing: ${model}`);
     const holder = new THREE.Group();
     const item = source.clone(true);
     holder.name = `Item ${id}`;

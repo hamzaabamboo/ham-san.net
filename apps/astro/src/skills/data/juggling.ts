@@ -488,8 +488,8 @@ export const juggling: Hobby = {
         'Catch the ball with the left hand that threw it. Practise both sides.',
         'Add a third ball with two in the lower left hand and one in the upper right.',
         'Throw left, orbit the right arm over and under, then throw the second left ball up. Catch and stop.',
-        'To continue, throw from the lower right hand before catching the centre ball there.',
-        'Orbit your upper left arm over and under, then catch that incoming centre ball with your right.',
+        'Before catching the centre ball in your now lower right hand, throw its held ball straight up.',
+        'As you do, orbit the upper left arm over and under; catch the incoming centre ball with your right.',
         'Repeat the mirrored cycle, alternating which arm makes the orbit.'
       ],
       wrong: [['There is no time for the circle', 'Throw the middle ball higher.']],
@@ -529,7 +529,7 @@ export const juggling: Hobby = {
       steps: [
         'Hold two balls in your left hand across your body on the right, with your bent right arm above it.',
         'Throw one left-hand ball back towards your left while swinging the right hand up and over towards centre.',
-        'Keep the thrown ball outside your carrying right hand, then dip that hand underneath it.',
+        'Let the ball pass to the left of your carrying right hand, then dip that hand underneath it.',
         'Bring your right hand down to its usual cascade position, completing an S-shaped carry.',
         'Move your left hand back left, then throw its second ball across to your right.',
         'Catch the first ball a little high with your left hand, then keep raising that hand.',
@@ -554,9 +554,9 @@ export const juggling: Hobby = {
         'Practise the same exchange with a later pass, just before the high ball reaches your left hand.',
         'Next, throw high, pass right, throw the passed ball high, catch left, pass right and catch left.',
         'Add the third ball with two in your right hand and one in your left.',
-        'Throw both right-hand balls high in succession. As the second leaves, pass the left ball right.',
-        'Catch the first high ball with your left, throw the passed ball high and pass again before the next catch.',
-        'Keep the high throws right to left and the flat passes left to right. Practise the other direction too.'
+        'Throw both right-hand balls high in succession; as the second leaves, pass left to your empty right hand.',
+        'Catch the first high ball left, throw the received ball high from your right and pass left to right again.',
+        'Catch every pass right and throw it high to the left. Mirror all hands to practise the other direction.'
       ],
       wrong: [
         ['The pass turns into a throw', 'Keep it flat, like in 441.'],
@@ -620,10 +620,10 @@ export const juggling: Hobby = {
       stage: 4,
       what: 'Arms cross and uncross while the balls flow from side to side.',
       steps: [
-        'With one ball, cross your right arm over your left and throw right to left.',
-        'Uncross and cross the other way, left arm on top, to catch with your left. Practise both sides.',
+        'With one ball, cross your right arm over your left and throw it from there towards your right side.',
+        'Uncross and cross the other way, left arm on top, so your left hand catches it there. Practise both sides.',
         'With one ball in each hand, throw the first from the upper right hand as you uncross.',
-        'When your arms are level, throw the left-hand ball in the same direction.',
+        'When your arms are level, throw the left-hand ball towards the same side.',
         'Recross with your left arm on top. Catch the first ball left and the second right underneath it.',
         'Add a third ball with two in your right hand, then repeat those first two throws.',
         'Throw the last right-hand ball under your left arm before catching the second ball in your right.',
@@ -667,8 +667,8 @@ export const juggling: Hobby = {
       what: 'A Mills Mess with a windmill in it: one ball is carried from the middle to the outside.',
       steps: [
         'Run Mills Mess and identify the third ball in one three-throw cycle.',
-        'For a cycle ending in your right hand, throw that third ball over the top instead.',
-        'Grab the middle ball with your now empty right hand.',
+        'Take a cycle whose third ball lies in your right hand and throw that ball over the top instead.',
+        "With the empty right hand, catch the cycle's second ball in the middle and carry it to the outside.",
         'Throw the left-hand ball under your right arm, following the same path as the first overthrow.',
         'Throw the ball held in your right hand over the top, completing over, under, over.',
         'Practise the opposite side, then join the cycles. Keep each ball in the same role as the hands reverse.'
@@ -714,7 +714,7 @@ export const juggling: Hobby = {
         'Practise from both sides, then join the two-ball exchanges.',
         'Add a third ball with two in your right hand and one in your left. Throw one right-hand ball straight up.',
         'Just before it lands, throw the left ball up while passing your remaining right ball left.',
-        'Catch the first ball right. Before the next catch, throw right up and pass the held ball back right.',
+        'Catch the first ball right. Before the next catch, throw right up and pass the left-held ball back right.',
         'Keep alternating the vertical throw and the simultaneous pass beneath it.'
       ],
       wrong: [
@@ -767,7 +767,7 @@ export const juggling: Hobby = {
         'Catch the first ball from above with your right, then catch the second with your left.',
         'Finish with your right arm on top. Practise the whole flourish from both sides.',
         'Add a third ball with two in your lower right hand and one in your upper left. Throw one right ball high up.',
-        'While that ball is in the air, make the same circular carry with both hands.',
+        'With the remaining balls, circle as in steps 2–3, starting right below and finishing with right above.',
         'Throw the left-hand ball across, then catch the high vertical ball with that now empty left hand.',
         'Throw the right-hand ball behind the first flourish throw.',
         'Claw catch the first flourish throw with your right hand.',

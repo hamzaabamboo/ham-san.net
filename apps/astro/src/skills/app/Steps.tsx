@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { css } from 'styled-system/css';
 import { textsOf } from '../data/texts';
 import type { Skill } from '../data/types';
-import { t } from './place';
+import { joint, t } from './place';
 import { Words } from './Words';
 
 const part = css({ mb: '6px', fontSize: '15px', fontWeight: 800 });
@@ -91,7 +91,9 @@ export const Steps = ({
               textUnderlineOffset: '4px'
             })}
           >
-            {t('skills.every-move')}, {steps.length}
+            {t('skills.every-move')}
+            {joint(',')}
+            {steps.length}
           </summary>
           <Moves lang={lang} groups={groups} />
         </details>

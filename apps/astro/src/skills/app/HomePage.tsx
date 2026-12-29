@@ -22,7 +22,7 @@ import {
   press,
   SearchField
 } from './parts';
-import { gradeOf, nameIn, place, t } from './place';
+import { gradeOf, joint, nameIn, place, t } from './place';
 import { nextSkills, setMarks, useAllMarks, type Marks } from './progress';
 import { href } from './route';
 import { SkillRow } from './Row';
@@ -107,7 +107,7 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
               {cover && grade && (
                 <>
                   <br />
-                  <Words>{`${gradeOf(exam, grade)}, ${cover.covered}/${cover.all}`}</Words>
+                  <Words>{`${gradeOf(exam, grade)}${joint(',')}${cover.covered}/${cover.all}`}</Words>
                 </>
               )}
             </span>
@@ -345,7 +345,7 @@ export const HomePage = ({ hobbies: untranslated }: { hobbies: Hobby[] }) => {
                 >
                   <span className={dim}>
                     {(week.tries > 0 || week.learned > 0) &&
-                      `${t('skills.this-week')}: ${t('skills.tries', { count: week.tries })}, ${t('skills.newly-learned', { count: week.learned })}`}
+                      `${t('skills.this-week')}${joint(':')}${t('skills.tries', { count: week.tries })}${joint(',')}${t('skills.newly-learned', { count: week.learned })}`}
                   </span>
                   <a href={href('me')} className={press({ main: true })}>
                     {t('skills.progress')}

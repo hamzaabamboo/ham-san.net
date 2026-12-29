@@ -170,7 +170,7 @@ const basic: Exam = {
           is('two-handed-loops'),
           '5 or more, taking turns.'
         ),
-        trick('Switchback', 'スイッチバック', {}, '4 hits or more.'),
+        trick('Switchback', 'スイッチバック', {}, '4 hits or more, twice there and back.'),
         trick('Velvet mount', 'ベルベットマウント', {}, 'Mount, then undo it the same way back.'),
         trick('Forward pass mount', 'フォワードパスマウント'),
         trick(

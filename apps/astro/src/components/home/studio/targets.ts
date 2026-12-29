@@ -81,7 +81,8 @@ export const bindTargets = (
   free: () => boolean,
   redraw: () => void
 ) => {
-  const { root, targetLabelsRoot, reticle, copy, hint, signal } = ui;
+  const { root, targetLabelsRoot, reticle, copy, hint, help, signal } = ui;
+  const header = ui.exitButton.closest('header');
   const { room, scene } = world;
   const { labelFor, isHobbyTarget } = content;
   const nameOf = (id: TargetId) => (id === 'photos' ? copy.play.photos.title : labelFor(id));
@@ -101,6 +102,9 @@ export const bindTargets = (
     });
     redraw();
   });
+  const controlSizes = new ResizeObserver(redraw);
+  if (header) controlSizes.observe(header);
+  if (help.parentElement) controlSizes.observe(help.parentElement);
   targetDefinitions.forEach((target) => {
     if (target.label === false) return;
     const label = document.createElement('button');
@@ -178,6 +182,9 @@ export const bindTargets = (
     const canvasRect = renderer.domElement.getBoundingClientRect();
     const rootRect = targetLabelsRoot.getBoundingClientRect();
     if (!canvasRect.width || !canvasRect.height) return;
+    const top = Math.max(88, (header?.getBoundingClientRect().bottom ?? 0) - canvasRect.top + 24);
+    const helpTop = help.getBoundingClientRect().top - canvasRect.top;
+    const bottom = Math.min(canvasRect.height - 120, helpTop - 30);
     const checkVisibility =
       now - lastLabelVisibilityCheck >= 150 &&
       (!camera.position.equals(labelCameraPosition) ||
@@ -213,7 +220,7 @@ export const bindTargets = (
         labelVisibility.set(id, !blocker || getRoomTarget(blocker.object) === id);
       }
       const screenY = ((1 - projected.y) / 2) * canvasRect.height;
-      const underHud = screenY < 88 || screenY > canvasRect.height - 120;
+      const underHud = screenY < top || screenY > bottom;
       label.hidden = !onScreen || underHud || labelVisibility.get(id) === false;
       if (label.hidden) return;
       label.toggleAttribute(
@@ -337,6 +344,7 @@ export const bindTargets = (
 
   signal.addEventListener('abort', () => {
     labelSizes.disconnect();
+    controlSizes.disconnect();
     targetLabelsRoot.replaceChildren();
     pokes.dispose();
     highlightMaterial.dispose();

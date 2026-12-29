@@ -158,7 +158,7 @@ export const kendamaBalances: Skill[] = [
     stage: 4,
     what: 'From lighthouse, flip the ken once and land it standing again.',
     steps: [
-      'Lighthouse, big cup facing you, cups in line.',
+      'Lighthouse, big cup facing you: let the ken hang that way round before you pull. Cups in line.',
       'Bend your knees, then rise and push the base cup upward to flip the ken towards you.',
       'Watch the base cup come round and sink with it.'
     ],

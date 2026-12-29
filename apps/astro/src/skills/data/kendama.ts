@@ -554,12 +554,15 @@ export const kendama: Hobby = {
       stage: 5,
       what: 'Downspike, but let go of the ken at the last moment and hold the ball.',
       steps: [
-        'Do a downspike with a full turn of the ball.',
+        'Do a downspike and make sure that the ball turns until its hole faces up.',
         'Wait until the spike is just inside the hole.',
         'Switch your hand to the ball in the same movement.'
       ],
       wrong: [
-        ['You spike it, then change hands', 'That is two tricks. Wait longer, then move faster.']
+        [
+          'You spike it, then change hands',
+          'That is two tricks. Let go of the ken as soon as the spike is just inside the hole.'
+        ]
       ],
       needs: { downspike: 'tutorial' },
       levels: [
@@ -584,6 +587,10 @@ export const kendama: Hobby = {
       ],
       wrong: [
         ['You throw the ken', 'Just let go. The swing does the work.'],
+        [
+          'The spike comes at your face',
+          'Hold the ball at chest height and tug towards your chest, never towards your head.'
+        ],
         ['You miss the hole', 'Pretend to pinch the spike with your two fingers.']
       ],
       needs: { spike: 'jka', grips: 'tutorial' },

@@ -209,6 +209,7 @@ export const balisong: Hobby = {
     {
       id: 'quickdraw',
       name: 'Quickdraw',
+      ja: 'クイックドロー',
       track: 'open',
       stage: 0,
       what: 'A quick opening: drop the free handle and change your grip while it swings.',
@@ -536,6 +537,7 @@ export const balisong: Hobby = {
     {
       id: 'chaplin',
       name: 'Chaplin',
+      ja: 'チャップリン',
       track: 'chap',
       stage: 1,
       what: 'The trainer spins round one finger that sits between the spine and the safe handle.',

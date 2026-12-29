@@ -187,7 +187,7 @@ export const cube: Hobby = {
       wrong: [
         [
           'A new flick falls apart in solves',
-          'Scramble by hand for a while and use that flick as often as you can.'
+          'Follow a normal scramble by hand and use that flick wherever it fits.'
         ]
       ],
       needs: { 'finger-basics': 'tutorial' },
@@ -305,9 +305,9 @@ export const cube: Hobby = {
       name: 'Shorter crosses',
       track: 'cross',
       stage: 3,
-      what: 'Deal with bad edges early and save moves and cube turns.',
+      what: 'Deal early with bad edges, those on top with white facing sideways, and save moves and cube turns.',
       steps: [
-        'Sit a bad edge on a good one and insert both together.',
+        "Put a bad edge right above a good one in the middle layer: F inserts the good one, R' the bad one.",
         'Leave the one-move edge for last.',
         'A wrong edge in the cross: insert the right one over it.',
         'Of two equal solutions, take the one that flows better.'
@@ -436,13 +436,16 @@ export const cube: Hobby = {
       what: 'Pair a corner with its edge on top and insert both, without memorised cases.',
       steps: [
         'Get both pieces into the top layer and keep the cross.',
-        'White on a side: park the corner over its slot, white in view.',
-        'Move the slot away, place the edge, bring the slot back.',
-        'Insert with one of the four basic inserts.'
+        'White on a side: turn the top until the corner sits beside its empty slot, not above it.',
+        'Turn that side so the corner goes down. Set the edge by turning the top, then turn the side back.',
+        'Insert with one of the four basic inserts. None fits? Try the other side, or send the edge down instead.'
       ],
       wrong: [
         ['You break a finished slot', 'Lift only slots that are still empty.'],
-        ['White faces up', 'Match the edge to a centre, turn it away, and drop the corner on top.']
+        [
+          'White faces up',
+          'Match the edge to its centre, turn that side so the edge goes down, set the corner above it, turn back.'
+        ]
       ],
       needs: { 'f2l-inserts': 'tutorial', 'bottom-cross': 'own' },
       levels: [['jpf2l', 'Intuitive F2L: any level']],
@@ -486,8 +489,8 @@ export const cube: Hobby = {
       stage: 4,
       what: 'When one half of a slot is done, borrow another empty slot to place the other half.',
       steps: [
-        'Edge home: turn the bottom so its open corner spot sits at another empty slot.',
-        'Corner home: turn another empty corner spot into its place.',
+        'Edge home, corner missing: turn the bottom until its open corner spot lies under another empty slot.',
+        "Corner home, edge missing: turn the bottom until another open corner spot lies under the edge's place.",
         'Insert the loose piece there, then turn the bottom back.'
       ],
       wrong: [['A finished slot comes undone', 'Borrow only slots that are still empty.']],
@@ -913,7 +916,7 @@ export const cube: Hobby = {
       steps: [
         'Name the shape on top first: small bolt, big bolt or square.',
         'Small bolt with two side bars: keep the bolt on the left.',
-        'Learn mirror pairs: several are known algorithms with wide first and last turns.'
+        'Learn mirror pairs. Several, not all, are known algorithms with a wide first and last turn.'
       ],
       wrong: [
         [
@@ -941,7 +944,7 @@ export const cube: Hobby = {
       steps: [
         'Fish: two yellow edges side by side and the yellow corner across from them.',
         'One two-sticker bar on the sides: hold it at the back.',
-        'The corner sticker facing you then picks it: on the right the right-hand version, on the left the left.',
+        'The yellow corner sticker facing you picks it: on the right the right-hand version, on the left the left.',
         'Two bars or none: these are the two fish with a whole yellow square. Learn them on their own.',
         'Knight move: a yellow line and one yellow corner. The four are two mirror pairs.'
       ],
@@ -992,11 +995,14 @@ export const cube: Hobby = {
         'W: hold the yellow steps away from you. The two-sticker side bar is then on the right or on the left.',
         'C with three in a row on the side: keep that bar on the right.',
         "P with three in a row on the side: bar on the left, then f R U R' U' f'. Mirror it for the other.",
-        'Follow where one pair goes instead of reciting letters.',
+        'Watch where one F2L pair goes during the algorithm instead of reciting letters.',
         'Drill one family before you add the next.'
       ],
       wrong: [
-        ['You mix up the mirror cases', 'The side that holds the two-sticker bar picks the hand.']
+        [
+          'You mix up the mirror cases',
+          'W: the hand on the side of the two-sticker bar does the turns. P with three in a row: the other hand.'
+        ]
       ],
       needs: { 'oll-corners': 'jpll' },
       levels: [['jpll', 'Full OLL, sub-25']],
@@ -1248,7 +1254,7 @@ export const cube: Hobby = {
         'Start once at least one back slot is solved.',
         'Check the places you can see for the piece.',
         'If it is in none of them, it is in the hidden one.',
-        'Read one colour pair and go.'
+        'Go straight to that pair. Do not turn the cube to check.'
       ],
       wrong: [['You still peek to be sure', 'Practise on the last slot until you trust it.']],
       needs: { 'look-ahead': 'own' },

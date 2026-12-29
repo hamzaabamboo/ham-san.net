@@ -18,7 +18,7 @@ import {
   Title,
   title
 } from './parts';
-import { gradeOf, t, taskName } from './place';
+import { gradeOf, joint, t, taskName } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { SkillRow } from './Row';
@@ -107,7 +107,8 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
               <br />
               {grade ? (
                 <>
-                  <Words>{t('skills.next-grade', { grade: gradeOf(exam, grade) })}</Words>,{' '}
+                  <Words>{t('skills.next-grade', { grade: gradeOf(exam, grade) })}</Words>
+                  {joint(',')}
                   {t('skills.covers', { done: covered, all })}
                 </>
               ) : (

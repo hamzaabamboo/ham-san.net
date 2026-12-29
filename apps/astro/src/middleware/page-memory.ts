@@ -12,6 +12,8 @@ const longest = 300;
 const patience = 15_000;
 const grace = 600_000;
 const attachment = /^\/(?:(?:en|th|ja)\/)?api\/outline-asset\/?$/;
+const tracking = /^(?:utm_\w+|fbclid|gclid|igsh(?:id)?|mc_[ce]id|msclkid|yclid)$/;
+const embedded = '?roomEmbed=1';
 const feed = /^\/(en|th|ja)\/(finder\.json|room-things\/[^/]+\.json|(rss|sitemap)\.xml)$/;
 
 type Kept = {
@@ -29,6 +31,15 @@ type Shared = Kept | 'separate' | undefined;
 type Render = (address?: URL) => Promise<Response>;
 
 const html = (response: Response) => response.headers.get('content-type')?.startsWith('text/html');
+
+const sharedAddress = (url: URL) => {
+  const gallery = galleryAddress(url);
+  if (gallery) return gallery;
+  const address = new URL(url);
+  const extra = [...url.searchParams.keys()].filter((key) => tracking.test(key));
+  extra.forEach((key) => address.searchParams.delete(key));
+  if (!address.search || address.search === embedded) return address;
+};
 
 const uncached = (bytes: ArrayBuffer, response: Response) => {
   const result = new Response(bytes, response);
@@ -129,17 +140,17 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
       return uncached(await response.arrayBuffer(), response);
     });
 
-  const renderOnce = async (path: string, request: Request, render: Render) => {
+  const renderOnce = async (address: URL, request: Request, render: Render) => {
+    const path = address.pathname + address.search;
     const { promise, resolve } = Promise.withResolvers<Shared>();
     const mine = { since: now(), page: promise };
     rendering.set(path, mine);
     let result: Shared;
     try {
       return await queue(request, async () => {
-        const source = new URL(request.url);
-        const base = galleryAddress(source);
+        const base = galleryAddress(address);
         const revision = base && photoCatalogRevision();
-        const response = await render(base && base.href !== source.href ? base : undefined);
+        const response = await render(address.href !== request.url ? address : undefined);
         const current = () => rendering.get(path) === mine;
         const content = html(response) && response.body;
         const time = content ? lifetime(response) : 0;
@@ -182,16 +193,16 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
 
   const serve = async (request: Request, render: Render, retry = true): Promise<Response> => {
     const url = new URL(request.url);
-    const { pathname, search } = url;
-    if (!['GET', 'HEAD'].includes(request.method)) return render();
+    const { pathname } = url;
     if (request.signal.aborted) return busy(request);
     if (attachment.test(pathname)) return attachments(request, render);
     if (feed.test(pathname)) return feeds(request, render);
-    const base = galleryAddress(url);
-    if ((search && !base) || request.headers.has('authorization') || request.headers.has('cookie'))
+    if (!['GET', 'HEAD'].includes(request.method)) return separate(request, render);
+    const address = sharedAddress(url);
+    if (!address || request.headers.has('authorization') || request.headers.has('cookie'))
       return separate(request, render);
 
-    const path = base ? base.pathname + base.search : pathname;
+    const path = address.pathname + address.search;
     const kept = pages.get(path);
     const ready = kept && usable(kept) ? kept : undefined;
     const pending = rendering.get(path);
@@ -199,7 +210,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
     if (ready && ready.until > now()) return answer(ready, request, now);
     if (ready && ready.until + grace > now()) {
       if (request.method === 'GET' && left <= 0 && ready.retry <= now())
-        void renderOnce(path, request, render).catch((error) =>
+        void renderOnce(address, request, render).catch((error) =>
           console.warn('A page could not be refreshed', error)
         );
       return answer(ready, request, now, true);
@@ -214,7 +225,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
       return retry ? serve(request, render, false) : busy(request);
     }
     if (request.method === 'HEAD') return separate(request, render);
-    return renderOnce(path, request, render);
+    return renderOnce(address, request, render);
   };
   return serve;
 };

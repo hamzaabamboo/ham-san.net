@@ -18,7 +18,7 @@ import {
   Title,
   title
 } from './parts';
-import { examShort, gradeName, gradeOf, place, t, taskName } from './place';
+import { examShort, gradeName, gradeOf, joint, place, t, taskName } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { Said, Words } from './Words';
@@ -57,9 +57,9 @@ export const wanted = (
       task.tries > 1 && !shared && t('skills.runs', { count: task.tries })
     ]
       .filter(Boolean)
-      .join(', ');
+      .join(joint(','));
   if (task.kind === 'clock')
-    return `${t('skills.within', { n: task.seconds })}, ${t('skills.runs', { count: task.tries })}`;
+    return `${t('skills.within', { n: task.seconds })}${joint(',')}${t('skills.runs', { count: task.tries })}`;
   if (task.kind === 'run') return t('skills.in-a-row');
   if (task.kind === 'score') {
     const limit = {
@@ -97,7 +97,7 @@ const Closed = ({ closed }: { closed: Exam['closed'] }) =>
         fontWeight: 800
       })}
     >
-      {isClosed(closed) && `${t('skills.closed')}. `}
+      {isClosed(closed) && `${t('skills.closed')}${joint('.')}`}
       <Said>{closed.text}</Said>{' '}
       <a
         href={closed.url}
@@ -184,7 +184,7 @@ export const ExamPage = ({ hobby, exam }: { hobby: Hobby; exam: Exam }) => {
               )}
               <br />
               {t('skills.covers', { done: covered, all })}
-              {day && `, ${t('skills.mock-passed')}, ${fullDay(day)}`}
+              {day && `${joint(',')}${t('skills.mock-passed')}${joint(',')}${fullDay(day)}`}
             </span>
             <Percent value={Math.floor((covered / all) * 100)} />
           </a>
@@ -224,7 +224,7 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
           </h1>
           <p>
             {t('skills.covers', { done: covered, all })}
-            {!missing.length && `. ${t('skills.grade-covered')}`}
+            {!missing.length && `${joint('.')}${t('skills.grade-covered')}`}
           </p>
         </Title>
       }
@@ -398,7 +398,7 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
                   {mock.passed ? t('skills.mock-passed') : t('skills.mock-failed')}
                   {!mock.passed &&
                     mock.at !== undefined &&
-                    `. ${t('skills.mock-ended', { task: taskName(grade.tasks[mock.at]).name })}`}
+                    `${joint('.')}${t('skills.mock-ended', { task: taskName(grade.tasks[mock.at]).name })}`}
                 </span>
                 <span>{fullDay(mock.day)}</span>
               </li>

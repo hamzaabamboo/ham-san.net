@@ -703,7 +703,7 @@ export const shogi: Hobby = {
       stage: 1,
       what: 'Three moves and your king is out of the way. Quick, a little thin.',
       steps: [
-        'King diagonally up to 6h, away from the rook.',
+        'King diagonally up to 6h, away from your own rook.',
         'King one more step left, to 7h.',
         'Right gold diagonally up to 5h.'
       ],
@@ -730,7 +730,10 @@ export const shogi: Hobby = {
       ],
       wrong: [
         ['Mate from the edge', 'Push the edge pawn once, so the king can breathe.'],
-        ['A knight on the king’s diagonal', 'Watch the pawn on 3g. It is the sore spot.']
+        [
+          'A knight dropped on 3f gives check',
+          'A bishop on the king’s diagonal pins the pawn on 3g, so it cannot take. Guard that line.'
+        ]
       ],
       needs: { boat: 'own' },
       levels: [['ranks', '10級 to 5級, one castle']],
@@ -849,7 +852,7 @@ export const shogi: Hobby = {
       steps: [
         'Put your bishop on the diagonal to their king on 8b, for example on 5e.',
         'Drop a knight on 7d: check. The pawn on 7c is pinned and cannot take it.',
-        'The king runs to 7a or 9b.',
+        'The king runs to 7a or 9b. With their edge pawn on 9d it also has 9c, and this mate fails.',
         'Drop a gold on 8b, the square it left. The knight protects it: mate.'
       ],
       wrong: [
@@ -918,7 +921,7 @@ export const shogi: Hobby = {
         'Open the bishop’s line.',
         'Push the pawn in front of the rook, or swing the rook left.',
         'Bring up a silver.',
-        'Take the king away from the rook.'
+        'Move the king to the other side, away from your own rook.'
       ],
       wrong: [
         ['Your bishop is taken for free', 'When the line is open, keep the bishop protected.']
@@ -1035,7 +1038,7 @@ export const shogi: Hobby = {
       what: 'The silver sits in front of the centre pawn. The classic line is the Kimura joseki.',
       steps: [
         'From the Bishop Exchange, bring the right silver over 4g to 5f.',
-        'Castle fully first.',
+        'Castle fully first: king on 8h, silver on 7g, golds on 7h and 5h.',
         'Give up pawns one after another. The first, on 4e, opens the knight’s road.'
       ],
       wrong: [

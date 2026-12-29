@@ -1,6 +1,6 @@
 {
   "github": "GitHub",
-  "twitter": "Twitter",
+  "twitter": "X",
   "linkedin": "LinkedIn",
   "hero-title": "Contact me",
   "copy-address": "Copy address",
@@ -15,7 +15,7 @@
   "sent-body": "Your message should be open there, ready to send. Nothing has been sent yet.",
   "copy-message": "Copy the message",
   "facebook": "Facebook",
-  "intro": "Send a note, view a namecard, or use one of the links below.",
+  "intro": "Write to me here or use one of the links below. My namecards are on this page too.",
   "social-connectors": "Social links",
   "direct": "Email",
   "namecard-sheet": "Front and back of every card",
@@ -27,7 +27,7 @@
   "field-message": "Message",
   "placeholder-name": "Your name…",
   "placeholder-email": "you@example.com",
-  "placeholder-message": "Tell me about your project…",
+  "placeholder-message": "Write your message…",
   "subject-project": "Project inquiry",
   "subject-collaboration": "Collaboration",
   "subject-technical": "Technical question",
@@ -35,7 +35,7 @@
   "execute-transmission": "Open in mail app",
   "security-brief-body": "This opens your mail app with the message filled in. You send it from there.",
   "tokyo-time": "Tokyo time",
-  "office-hours-body": "Usually replies within a couple of days. No need to follow up if it takes a while.",
+  "office-hours-body": "I usually reply within a couple of days. If it takes longer, there's no need to write again.",
   "mail-fallback-prefix": "If nothing opened, email ",
   "mail-fallback-suffix": ""
 }

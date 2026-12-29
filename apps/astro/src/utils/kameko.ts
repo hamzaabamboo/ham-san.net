@@ -88,6 +88,7 @@ const shotDate = (line: string, postedAt: string) => {
   const parsed = Date.parse(
     `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T00:00:00+09:00`
   );
+  if (Number.isNaN(parsed)) return postedJst.toISOString().slice(0, 10);
   const posted = Date.parse(postedAt);
   const postedYear = postedJst.getUTCFullYear();
   const shifted = Date.parse(

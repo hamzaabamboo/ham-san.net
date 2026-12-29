@@ -11,7 +11,7 @@ export const kendamaFreestyle: Skill[] = [
     what: 'Flip the ken once in your hand while the ball is in the air.',
     steps: [
       'Hold the ball still in the other hand and practise only the flip.',
-      'Open your fingers, push down with the thumb, grab again.',
+      'Hold the ken low, thumb just above the base cup. Open your fingers, push the thumb down, grab again.',
       'Then pull the ball up and flip at the same time.',
       'Catch it in the big cup.'
     ],
@@ -104,7 +104,7 @@ export const kendamaFreestyle: Skill[] = [
     what: 'Roll the ken round your index finger, then spike.',
     steps: [
       'Index finger under the small cup, carrying the weight.',
-      'Pull up and roll the ken round that finger.',
+      'Pull up and roll the ken round that finger, base cup going forwards and up.',
       'Move the other fingers out of the way.',
       'Catch and spike.'
     ],
@@ -141,13 +141,13 @@ export const kendamaFreestyle: Skill[] = [
     stage: 4,
     what: 'One juggle, straight to the spike.',
     steps: [
-      'Pull up like an inward swing spike, so the hole comes up towards you.',
+      'Pull up like a swing spike, but let the ball rise close to your body, so the hole comes up towards you.',
       'Kenflip, then let the ball rest briefly in that palm, hole up and away.',
       'Tilt your palm back towards you and lift the ball into a slow half turn.',
       'Catch the ken and let the hole fall onto its spike.'
     ],
     wrong: [['The hole is anywhere', 'Keep the ball in the palm slightly longer and steer it.']],
-    needs: { juggle: 'tutorial', spike: 'own' },
+    needs: { juggle: 'tutorial', 'swing-spike': 'tutorial' },
     levels: [
       ['kwc', 'Level 4'],
       ['batb', 'AM, after swing spike']
@@ -263,7 +263,7 @@ export const kendamaFreestyle: Skill[] = [
       ['The turn is different every time', 'Do spike, juggle, spike in a row until it repeats.'],
       ['It slides off the bird', 'Bend your knees much more at the catch.']
     ],
-    needs: { 'juggle-spike': 'tutorial', bird: 'own' },
+    needs: { 'juggle-spike': 'tutorial', bird: 'own', 'earth-turn': 'tutorial' },
     levels: [
       ['batb', 'Pro, bird to juggle bird to spike'],
       ['kwc', 'Level 7, airplane 1.5 swap juggle bird to 1-turn spike']

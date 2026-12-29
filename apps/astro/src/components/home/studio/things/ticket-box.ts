@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { RoomEvents, RoomTicket } from '~/utils/room-things';
 import { Parts, pause } from '../parts';
 import type { Finishes } from '../surfaces';
+import { unify } from '../unify';
 import {
   atlas,
   clamp,
@@ -195,6 +196,7 @@ export const ticketBox = async (
   const readable = Array.from({ length: 7 }, () => {
     const map = sheet(fineWide, fineTall, () => {});
     const mesh = new THREE.Mesh(leaf, plain(map));
+    unify(mesh);
     mesh.matrixAutoUpdate = false;
     mesh.frustumCulled = false;
     mesh.receiveShadow = true;

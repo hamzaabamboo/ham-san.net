@@ -37,7 +37,7 @@
   "Land on the outermost string only.": "ลงบนเชือกเส้นนอกสุดเส้นเดียว",
   "3 or more, thrown and caught together.": "โยนพร้อมกันและรับพร้อมกัน 3 ครั้งขึ้นไป",
   "5 or more, taking turns.": "สลับมือกัน 5 ครั้งขึ้นไป",
-  "4 hits or more.": "โดน 4 ครั้งขึ้นไป",
+  "4 hits or more, twice there and back.": "4 hit ขึ้นไป คือไปกลับสองรอบ",
   "Mount, then undo it the same way back.": "ขึ้น mount แล้วย้อนทางเดิมกลับออกมา",
   "Throw the ring and catch it on the same string, twice or more.": "โยนห่วงขึ้นแล้วรับบนเชือกเส้นเดิม สองครั้งขึ้นไป",
   "Once there and back or more.": "ไปกลับหนึ่งรอบขึ้นไป",
