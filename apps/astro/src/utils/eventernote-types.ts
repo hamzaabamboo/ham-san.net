@@ -131,6 +131,8 @@ export type EventernoteReport = {
   };
   favoriteArtistAttendance: FavoriteArtistAttendanceItem[];
   attendanceIncomplete: boolean;
+  calendarIncomplete?: boolean;
+  calendarRetryDelay?: number;
   weekendEvents: number;
   weekdayEvents: number;
   busiestMonth?: MonthlyItem;
