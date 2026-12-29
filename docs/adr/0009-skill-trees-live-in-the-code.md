@@ -6,4 +6,4 @@ Hobby notes stay in Outline. A note whose title names a hobby with a tree links 
 
 The instructions are English in all three languages, with the Japanese name of a trick beside it. Controls and headings are translated. A translation of the instructions is added per skill once a person has checked it; until then the pages say that they are in English.
 
-Marks stay in the visitor's browser. For the owner they are kept in the account on personal.ham-san.net, through `src/skills/personal-sync`, a copy of the shared client. It is off until `PUBLIC_SKILLS_ACCOUNT_URL` is set.
+Marks stay in the visitor's browser. For the owner they are kept in the account on personal.ham-san.net, through `src/skills/personal-sync`, a copy of the shared client. It is off unless `PUBLIC_SKILLS_ACCOUNT_URL` is set at build time. The production build sets it in `.github/workflows/deploy.yml`.
