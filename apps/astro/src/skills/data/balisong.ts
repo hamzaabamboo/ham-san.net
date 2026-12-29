@@ -138,12 +138,13 @@ export const balisong: Hobby = {
       name: 'Parts of the trainer',
       track: 'open',
       stage: 0,
-      what: 'Two handles swing around a comb or blunt blade. Learn which is the safe handle and which is the bite handle.',
+      what: 'Two handles pivot around a comb or blunt blank, with a safe handle on the spine side and a bite handle on the edge side.',
       steps: [
-        'The pivots are the two pins the handles turn on. The tang is the end of the comb between them.',
-        'The safe handle closes on the spine, the smooth back. The bite handle closes on the edge side.',
+        'Use a comb or blunt trainer. Its pivots are the joints the handles rotate around.',
+        'The tang is the end of the comb or blunt blank between those two pivots.',
+        'The safe handle closes on the smooth spine. The bite handle closes on the edge side.',
         'On a comb, count the teeth as the edge: the handle they close into is the bite handle.',
-        'A latch holds the handles shut and is usually on the bite handle. Check yours, then mark that handle.'
+        'A latch is usually on the bite handle. Confirm which handle faces the teeth or marked edge, then mark it.'
       ],
       wrong: [
         [
@@ -162,12 +163,12 @@ export const balisong: Hobby = {
       name: 'Grips and slots',
       track: 'open',
       stage: 0,
-      what: 'Standard grip, icepick grip, the pen pinch for rolls, and the finger gaps that the handles travel through.',
+      what: 'Learn the standard, icepick and pen grips, plus the finger gaps that the trainer travels through.',
       steps: [
-        'Standard grip: safe handle in your hand, comb coming out of the top of your fist.',
-        'Icepick grip: the same hold turned over, comb coming out of the bottom.',
-        'Pen grip: pinch one handle between thumb and index finger, a little below the pivot.',
-        'A slot is the gap between two fingers, such as index and middle. Notice which slot the handle sits in.'
+        'In standard grip, hold the safe handle so the comb comes out above your fist.',
+        'In icepick grip, turn that hold over so the comb comes out below your fist.',
+        'Pinch one handle between thumb and index just below its pivot for the pen grip.',
+        'A slot is the gap between two fingers. Check which slot holds the handle.'
       ],
       wrong: [
         ['Your fist is clenched tight', 'Hold only firmly enough that the free handle can swing.']
@@ -182,12 +183,14 @@ export const balisong: Hobby = {
       name: 'Basic open and close',
       track: 'open',
       stage: 0,
-      what: 'Two swings and a flip take it from closed to open. The same moves close it again.',
+      what: 'Open the trainer with two swings and a flip, then use the same movements to close it.',
       steps: [
-        'Thumb on the safe handle. Free your four fingers and swing the bite handle out to your knuckles.',
-        'Turn your hand over it and drop your hand a little, so the comb swings to the front.',
-        'Keep your thumb out of the way and flick the bite handle up into your fingers.',
-        'To close, hold the safe handle again and do the same swings.'
+        'With the trainer closed, hold the safe handle in your right hand with your thumb on it.',
+        'Open your four fingers and gently flick the bite handle toward the back of your hand.',
+        'Loosen your grip enough for the free end to fall, then turn your hand over the held handle.',
+        'Scoop your hand down as the free end swings to the front, clearing your knuckles.',
+        "Move your thumb out of the bite handle's path and flick that handle up into your fingers.",
+        'To close, keep holding the safe handle and repeat the same swings.'
       ],
       wrong: [
         [
@@ -208,12 +211,14 @@ export const balisong: Hobby = {
       name: 'Quickdraw',
       track: 'open',
       stage: 0,
-      what: 'The fastest open: drop the free handle and change your grip while it swings.',
+      what: 'A quick opening: drop the free handle and change your grip while it swings.',
       steps: [
-        'Hold the safe handle as for the basic open and free your four fingers.',
-        'Swing your hand up so the bite handle keeps travelling.',
-        'While it is in the air, wrap your fingers under the safe handle and lift your thumb away.',
-        'Catch the bite handle. Close it the same way.'
+        'Hold the closed trainer by its safe handle, with your thumb on that handle.',
+        'Open your four fingers and let the bite handle swing down.',
+        'Swing your hand upwards so the free handle keeps travelling.',
+        'During that swing, wrap your fingers under the held safe handle and lift your thumb clear.',
+        'Catch the bite handle beside the safe handle to finish open.',
+        'To close, hold the safe handle and make the same swing and grip change.'
       ],
       wrong: [
         ['Your hand is in the way of the handle', 'Change grip during the swing, not after it.']
@@ -231,7 +236,7 @@ export const balisong: Hobby = {
       name: 'Icepick opening',
       track: 'open',
       stage: 1,
-      what: 'A basic open that turns over at the end, so you catch it in icepick grip.',
+      what: 'Turn a basic opening over at the end and catch the trainer in icepick grip.',
       steps: [
         'Start as for the basic open.',
         'As it swings back, turn your wrist over so the trainer rests on your palm.',
@@ -285,9 +290,10 @@ export const balisong: Hobby = {
       stage: 1,
       what: 'Turn your wrist away instead of stopping the swing, so the edge side never lands on your fingers.',
       steps: [
-        'Do a thumb rollover from the safe handle, so that you end up catching the bite handle.',
-        'Do not stop the swing there: dip your hand and turn your wrist over.',
-        'The comb passes under your hand and swings back, where you catch it.'
+        'On a comb or blunt trainer, roll from the safe handle around your thumb and catch the bite handle.',
+        'Keep that handle in your fingers as you dip your hand and turn your wrist palm down.',
+        'Let the free safe handle and comb swing beneath your hand without stopping on your fingers.',
+        'Keep your thumb clear and catch the safe handle beside the bite handle to finish open.'
       ],
       wrong: [
         [
@@ -335,9 +341,9 @@ export const balisong: Hobby = {
       name: 'Y2K',
       track: 'roll',
       stage: 2,
-      what: 'The thumb rollover held upright, from the bite handle.',
+      what: 'Roll the upright trainer around your thumb, starting from the bite handle.',
       steps: [
-        'Pinch the bite handle like a pen, trainer upright.',
+        'Pinch the bite handle like a pen, with the trainer upright.',
         'Throw the safe handle down with your wrist, so it swings up round your thumb.',
         'Just before it hits, let go with the other fingers. Only the thumb stays in.',
         'Catch the safe handle, clear your thumb and flip it open.'
@@ -348,7 +354,7 @@ export const balisong: Hobby = {
           'Low is fine at first. Raise it as the catch gets reliable.'
         ]
       ],
-      needs: { 'thumb-roll': 'wired' },
+      needs: { 'thumb-roll': 'own' },
       levels: [
         ['wired', 'Level 2'],
         ['flipsB', '#14']
@@ -368,10 +374,12 @@ export const balisong: Hobby = {
       stage: 2,
       what: 'A thumb rollover from the safe handle, so it has to finish with a wrist pass.',
       steps: [
-        'Pinch the safe handle like a pen. Learn it flat first; upright is much harder.',
-        'Fling the bite handle out round your thumb and let go of the safe handle.',
-        'Catch the bite handle.',
-        'Turn your palm down and dip, so the comb passes under your hand.'
+        'Hold the trainer sideways in your right hand, with the pivots pointing left.',
+        'Pinch only the safe handle: thumb on the face toward you, index on the back, just below the pivot.',
+        'Tilt it so the bite handle falls, then swing that handle around toward your thumbnail.',
+        'Release your index as the trainer reaches your thumb, and let it roll around the thumb.',
+        'Catch the bite handle and immediately dip your hand, turning your palm down for the wrist pass.',
+        'Move your thumb clear and catch the safe handle beside the bite handle to finish open.'
       ],
       wrong: [
         [
@@ -410,7 +418,7 @@ export const balisong: Hobby = {
           'Release and pull in one motion, holding near the pivot.'
         ]
       ],
-      needs: { 'thumb-roll': 'tutorial' },
+      needs: { 'thumb-roll': 'own' },
       levels: [
         ['squid', 'Beginner'],
         ['flipsB', '#14.5']
@@ -427,7 +435,7 @@ export const balisong: Hobby = {
       name: 'Reverse thumb roll',
       track: 'roll',
       stage: 2,
-      what: 'The thumb rollover going the other way round, also called the orbit.',
+      what: 'Roll the trainer around your thumb in the reverse direction, also called the orbit.',
       steps: [
         'Pinch the bite handle, as for the thumb rollover.',
         'Swing forward, so the safe handle goes over your thumb the other way.',
@@ -453,10 +461,12 @@ export const balisong: Hobby = {
       stage: 2,
       what: 'An index rollover whipped round straight into a thumb rollover.',
       steps: [
-        'Flick the bite handle out and roll it over your index finger.',
-        'Catch the bite handle between thumb and index, middle finger just supporting it.',
-        'Whip the rest up with your wrist and twist it over.',
-        'Go straight into a thumb rollover.'
+        'Hold the safe handle, flick the bite handle out, and extend your index with the other fingers curled away.',
+        'Release the safe handle and let the trainer roll around your index.',
+        'Catch the bite handle between index and thumb, with your middle finger supporting it.',
+        'Lift the free end with your wrist, turning the held handle from upright into the thumb-roll pen grip.',
+        'Let that swing carry the safe handle around your thumb, releasing your index as it rolls.',
+        'Catch the safe handle, dip, then move your thumb clear and swing the bite handle up to finish open.'
       ],
       wrong: [
         [
@@ -464,7 +474,7 @@ export const balisong: Hobby = {
           'Stop after the first, then whip. Shorten the pause each time.'
         ]
       ],
-      needs: { 'index-roll': 'tutorial', 'thumb-roll': 'tutorial' },
+      needs: { 'index-roll': 'own', 'thumb-roll': 'tutorial' },
       levels: [['squid', 'Beginner']],
       tutorial: squid(
         'rlMw2xrHSfw',
@@ -478,12 +488,13 @@ export const balisong: Hobby = {
       name: 'Helix',
       track: 'roll',
       stage: 3,
-      what: 'Behind the 8 ball with rolls instead of chaplins: round your index under the hand, then your thumb.',
+      what: 'Roll around your index beneath your hand, then around your thumb, finishing with a wrist pass.',
       steps: [
-        'From the safe handle flick out twice, then put your index on the outside of the safe handle.',
-        'Let it roll round your index, under your hand.',
-        'Make a ring with thumb and index, so it passes straight onto your thumb.',
-        'Finish with a thumb rollover and a wrist pass.'
+        'Hold the safe handle, flick the free end out and back, and clear your index from its path.',
+        'Put your index on the outside of the safe handle and roll the trainer around it beneath your hand.',
+        'Make a ring with thumb and index tips to guide the rotation straight onto your thumb.',
+        'Continue into a thumb rollover and catch the bite handle.',
+        'Dip and turn your wrist palm down, letting the safe handle swing around and join it to finish open.'
       ],
       wrong: [
         [
@@ -491,7 +502,7 @@ export const balisong: Hobby = {
           'Practise the index part and the thumb part alone, then join them.'
         ]
       ],
-      needs: { bt8b: 'wired', 'wrist-pass': 'tutorial' },
+      needs: { bt8b: 'own', 'wrist-pass': 'tutorial' },
       levels: [
         ['squid', 'Beginner'],
         ['wired', 'Level 7'],
@@ -504,7 +515,7 @@ export const balisong: Hobby = {
       name: 'Reverse helix',
       track: 'roll',
       stage: 5,
-      what: 'A reverse thumb roll that runs straight into an index roll under your hand.',
+      what: 'Join a reverse thumb roll to an index roll beneath your hand.',
       steps: [
         'From the safe handle do one full reverse thumb roll.',
         'Stop the safe handle with your little finger and the edge of your palm.',
@@ -529,10 +540,12 @@ export const balisong: Hobby = {
       stage: 1,
       what: 'The trainer spins round one finger that sits between the spine and the safe handle.',
       steps: [
-        'Flick out as for the basic open, spine resting on your index, safe handle towards you.',
-        'Make big circles with your arm: push out, then pull back towards your body.',
-        'Add one turn at a time, then make the circles tighter.',
-        'Stop it with your thumb or middle finger and grab the safe handle.'
+        'Hold the safe handle and flick the bite handle out as for the basic opening.',
+        'Rest the spine across the middle segment of your index, with the safe handle toward you.',
+        'Make wide circles with your arm, pushing out and then pulling back toward your body.',
+        'Add one rotation at a time, then speed up while making the circles smaller.',
+        'Stop the safe handle with your thumb or middle finger and grip it with your whole hand.',
+        'Swing the bite handle up beside it to finish open.'
       ],
       wrong: [
         ['It turns the wrong way', 'Push out and pull in. That sets the direction.'],
@@ -556,11 +569,11 @@ export const balisong: Hobby = {
       name: 'Other-finger chaplins',
       track: 'chap',
       stage: 3,
-      what: 'The same chaplin on your middle, ring or little finger.',
+      what: 'Keep the trainer circling around your middle, ring or little finger instead of your index.',
       steps: [
         'Set the spine and safe handle over the new finger.',
         'Use the same push out and pull in as on your index.',
-        'Find where the other fingers need to go; it differs for each one.',
+        'Find where the other fingers need to go. It differs for each one.',
         'Start with big circles, flat or upright.'
       ],
       wrong: [['A weak finger stalls it', 'Start with single turns and add one at a time.']],
@@ -578,12 +591,15 @@ export const balisong: Hobby = {
       name: 'Behind the 8 ball',
       track: 'chap',
       stage: 3,
-      what: 'A turn round the index, one round the thumb, then a thumb rollover.',
+      what: 'Do one index chaplin and one thumb chaplin, then a thumb rollover and wrist pass.',
       steps: [
-        'From the safe handle flick out flat and put your index on the inside of the safe handle.',
-        'One turn under your hand round the index, ring with thumb and index, and land it on the thumb.',
-        'One turn round the thumb, catch the safe handle and turn your wrist over.',
-        'Thumb rollover, then a wrist pass to finish.'
+        'Hold the safe handle and flick the bite handle and comb out horizontally, clearing thumb and index.',
+        'Put your index on the inside of the safe handle, with your other fingers still gripping it.',
+        'Swing the free end around your index once, curling that finger slightly as you release the other fingers.',
+        'Touch thumb and index tips into a ring, guiding the rotation off the index and onto the thumb.',
+        'Do one thumb chaplin, then pinch the safe handle against the middle of your thumb and palm.',
+        'Turn your wrist so the side of the safe handle meets your thumb, then do a thumb rollover.',
+        'Catch the bite handle and use a wrist pass to bring the safe handle beside it, finishing open.'
       ],
       wrong: [
         [
@@ -604,7 +620,7 @@ export const balisong: Hobby = {
       name: 'Reverse 8 ball',
       track: 'chap',
       stage: 5,
-      what: 'Behind the 8 ball the other way round: a reverse turn on the thumb, then one on the index.',
+      what: 'Run Behind the 8 Ball backwards, circling the thumb and then the index.',
       steps: [
         'From the safe handle flick out, turn your hand over and do one reverse turn on the thumb.',
         'Stop it with your hand, then make a ring with thumb and index.',
@@ -628,7 +644,7 @@ export const balisong: Hobby = {
       name: 'Basic twirl',
       track: 'twirl',
       stage: 1,
-      what: 'Over your index finger, thumb slips behind the safe handle, and flick it open.',
+      what: 'Swing the trainer over your index, slip your thumb behind the safe handle, then flick it open.',
       steps: [
         'From the safe handle flick out, with your index out of the way.',
         'Put your index inside the safe handle and swing the rest over it.',
@@ -655,12 +671,14 @@ export const balisong: Hobby = {
       name: 'Backhand twirl',
       track: 'twirl',
       stage: 2,
-      what: 'Out over the index and back, then the hand turns round the handle and throws it up.',
+      what: 'Swing over your index and back, turn your hand around the held handle, then swing it open.',
       steps: [
-        'Swing out from the safe handle and put your index between the safe handle and the spine.',
-        'Swing back the other way and hold the safe handle between index and middle finger.',
-        'Put your thumb on that handle below them and twist your hand round, middle finger away.',
-        'Take it between index and thumb and throw it up.'
+        'Hold the safe handle, swing the bite handle out, and put your index between the safe handle and spine.',
+        'Swing the free end back over your index and grip the safe handle between index and middle.',
+        "Put your thumb on the middle finger's side of that handle, below both fingers.",
+        'Turn your hand around the held handle, lifting your middle finger away as you turn.',
+        'Keep the handle between index and thumb, shifting your index onto its side and clear of the gap.',
+        'Swing the bite handle up beside the safe handle and catch both open.'
       ],
       wrong: [
         ['Your middle finger is in the way', 'Lift it out while your hand is still turning.']
@@ -681,10 +699,13 @@ export const balisong: Hobby = {
       stage: 2,
       what: 'One handle walks from the index and middle slot to the middle and ring slot, and back.',
       steps: [
-        'Swing it out, rest it on your index, middle finger on the other side of the safe handle.',
-        'Pull the index towards you, put your ring finger in place and take the index out.',
-        'Pull your middle finger towards you and throw the bite handle up over it.',
-        'Go back the same way to your index, then swing it open.'
+        'Hold the safe handle and flick the free end out and back so the spine rests on your index.',
+        'Tuck your other fingers away, then put your middle finger opposite your index on the safe handle.',
+        "Pull your index toward you until the handle's slot faces you.",
+        'Put your ring finger into that position and release your index.',
+        'Pull your middle finger toward you to swing the bite handle up over it.',
+        'Push your middle finger away, replace your ring finger with your index, and swing back over the index.',
+        'Grip the safe handle and swing the bite handle up beside it to finish open.'
       ],
       wrong: [
         ['You drop it between fingers', 'Have the new finger in place before the old one leaves.']
@@ -707,19 +728,26 @@ export const balisong: Hobby = {
       name: 'Murnax ladder',
       track: 'twirl',
       stage: 4,
-      what: 'One handle climbs from your little finger up through every finger to your thumb.',
+      what: 'Keep one handle gripped as it climbs from the ring-and-little-finger slot up to thumb and index.',
       steps: [
-        'Flick out, then grip near the end of the handle with thumb and middle finger.',
-        'Swing it down, take the handle with your little finger and carry the swing up.',
-        'Walk it up: middle finger takes over from little, then index from ring.',
-        'Take it with thumb and index, stop it over the index and open.'
+        "Hold the safe handle, flick the bite handle out, and pinch near the held handle's butt with thumb and middle.",
+        'Swing the trainer down and curl your little finger in to grip that same butt between ring and little.',
+        'Release thumb and middle, then carry the swing upwards with the handle still between ring and little.',
+        'Add your middle finger on the other side of the handle and release your little finger.',
+        'Continue the swing, add your index and release your ring finger, leaving the handle between index and middle.',
+        'On the next swing, take the handle between thumb and index and release your middle finger.',
+        'Bring your middle finger in to steady the handle and stop the free end over your index.',
+        'Swing the free end down and back up, then catch both handles together to finish open.'
       ],
       wrong: [
         [
           'It slides out of your fingers',
           'Stay on the very ends of the handles. Textured ends help.'
         ],
-        ['The little finger gives out', 'Drill the first three rungs alone until they work.']
+        [
+          'The little finger gives out',
+          'Practise twirling into and out of the ring/little slot, then drill the first three ladder moves.'
+        ]
       ],
       needs: { 'full-twirl': 'tutorial' },
       levels: [
@@ -731,7 +759,7 @@ export const balisong: Hobby = {
         'xIOAKq3eU-4',
         'How to do the Murnax Ladder | Intermediate Balisong/Butterfly Knife Tutorial',
         414,
-        [9, 27]
+        [227, 247]
       )
     },
     {
@@ -739,12 +767,24 @@ export const balisong: Hobby = {
       name: 'Kiss goodbye',
       track: 'twirl',
       stage: 5,
-      what: 'A long twirl in five parts that works the little finger and ends in a stretched index roll.',
+      what: 'Sweep from index to little finger and back through a reverse middle chaplin, then pinch the trainer closed.',
       steps: [
-        'Throw it over your lower fingers and back over the index, thumb behind, and twist it down.',
-        'Twist it over with your middle finger and catch a short chaplin with the ring finger.',
-        'Ring finger throws it round to the little finger, which flips it back over the middle.',
-        'Snake your index under the safe handle and roll it round to catch the bite handle.'
+        'Hold the safe handle, flick forward, and put your index on the inside of that handle.',
+        'Flick the free end back so the spine bounces over your index.',
+        'Push with your middle finger to bring your thumb behind the safe handle, as in the basic twirl.',
+        'Let the bite handle drop and bounce off your thumb.',
+        'As it bounces, uncurl your middle finger, grip the safe handle with it, and release your index.',
+        'Let the spine bounce off your middle finger, then replace your thumb with your index.',
+        'Continue that momentum so the bite handle swings over your index.',
+        'Push down with your middle finger and let the free end drop.',
+        'Bring your ring finger in, release your index, and swing the free end over your middle finger.',
+        'Push with your ring finger, then stop the inside of the safe handle with your little finger.',
+        'Push the safe handle down so the bite handle drops and the safe handle comes up.',
+        'Take the safe handle with your middle finger, clear your little finger, and keep the swing moving.',
+        'Keep your middle finger between safe handle and spine for one reverse chaplin, following that swing.',
+        'Guide the swing into an index rollover, then stop the safe handle.',
+        'Flick the bite handle over and pinch its sides between your index and middle fingers.',
+        'Let the blunt blank and safe handle swing together into a closed finish.'
       ],
       wrong: [
         [
@@ -752,7 +792,14 @@ export const balisong: Hobby = {
           'Learn the five parts one by one and join them afterwards.'
         ]
       ],
-      needs: { 'full-twirl': 'bigKiss', 'index-roll': 'bigKiss' },
+      phases: [
+        { text: 'Enter as for the basic twirl and bounce off your thumb.', through: 4 },
+        { text: 'Replace index with middle, then thumb with index.', through: 7 },
+        { text: 'Carry the swing through ring and little fingers.', through: 10 },
+        { text: 'Return to your middle finger for one reverse chaplin.', through: 13 },
+        { text: 'Roll around your index and pinch it closed.', through: 16 }
+      ],
+      needs: { 'full-twirl': 'own', 'index-roll': 'bigKiss', 'basic-twirl': 'tutorial' },
       levels: [
         ['squid', 'Intermediate'],
         ['flipsA', '#19']
@@ -773,10 +820,12 @@ export const balisong: Hobby = {
       stage: 1,
       what: 'Hold one handle very loosely and keep everything else spinning round it.',
       steps: [
-        'Hold the safe handle, flick the bite handle out. Index near the top, lower fingers curled.',
-        'Start the swing with your wrist, or twist the safe handle with thumb and index.',
-        'The bite handle swings up towards your face and down again. Bob your hand with its weight.',
-        'To stop, slow down and dip, so the spine settles on your fingers.'
+        'Hold the safe handle loosely and flick the bite handle out into a T shape.',
+        'Keep your index near the top, your middle finger supporting the middle, and ring and little fingers low.',
+        'Start with your wrist, or twist the held handle between thumb and index like a screwdriver.',
+        'Let the bite handle swing up toward your face and down again, bobbing your hand with its weight.',
+        'To stop, slow down and dip until the spine settles across your fingers.',
+        'Swing the bite handle up beside the safe handle and catch both open.'
       ],
       wrong: [
         ['It jams after one turn', 'Loosen your grip so the safe handle can turn in your fingers.']
@@ -794,11 +843,12 @@ export const balisong: Hobby = {
       name: 'Reverse fan',
       track: 'fan',
       stage: 1,
-      what: 'The fan spinning the other way, with the bite handle going away from you.',
+      what: 'Fan in the reverse direction, with the bite handle rotating away from your face.',
       steps: [
-        'Set up as for the fan: safe handle, flicked out into a T shape.',
-        'Pull back a little on a slant, so the bite handle turns away from your face.',
-        'Bob your hand up and down to keep it going. Slow down to stop.'
+        'Hold the safe handle loosely in the fan grip and flick the free end out into a T shape.',
+        'Pull back slightly on a diagonal so the bite handle rotates away from your face.',
+        'Bob your hand up and down with the weight of the free end to keep it spinning.',
+        'To stop, slow down and let the spine fall across your fingers, then swing the bite handle up and catch it.'
       ],
       wrong: [
         [
@@ -806,7 +856,7 @@ export const balisong: Hobby = {
           'Put your thumb on the edge of the safe handle and twist it like a screwdriver.'
         ]
       ],
-      needs: { fan: 'tutorial' },
+      needs: { fan: 'own' },
       levels: [
         ['squid', 'Beginner, with the fan'],
         ['flipsB', '#20']
@@ -820,10 +870,12 @@ export const balisong: Hobby = {
       stage: 3,
       what: 'Pass it to your other hand in the middle of a fan.',
       steps: [
-        'Fan from the safe handle and slow it down.',
-        'Reach over the top with your other hand and take the bite handle.',
-        'Push the safe handle up with your first hand, so it fans in the new one.',
-        'Keep that hand open and let the safe handle come back into your palm.'
+        'Fan from the safe handle in your right hand, then slow the fan down.',
+        'Reach over the top with your left hand and take the bite handle.',
+        'Use your right hand to push the safe handle up so the free end fans around the bite handle in your left.',
+        'Open your right hand after that push and let the safe handle swing back into its palm.',
+        'Keep your right grip loose and use your left hand to push the bite handle into a forward palm fan.',
+        'Release your left hand and let it fan in your right, then clear your fingers and catch the bite handle open.'
       ],
       wrong: [
         [
@@ -869,13 +921,18 @@ export const balisong: Hobby = {
       name: 'Icepick aerial',
       track: 'air',
       stage: 2,
-      what: 'An aerial with an extra half turn, caught in icepick grip.',
+      what: 'Toss the trainer and catch both handles with the comb pointing down in icepick grip.',
       steps: [
         'Hold the safe handle and let the bite handle swing.',
-        'Swing it up; as it nears your thumb, let go and pull your hand back.',
+        'Swing the bite handle up. As it nears your thumb, let go and pull your hand back.',
         'With the handles up and comb down, reach forward and take both between thumb and fingers.'
       ],
-      wrong: [['You grab too early', 'Wait. A late catch only meets the handles.']],
+      wrong: [
+        [
+          'You grab too early',
+          'Wait until the handles are up and the comb points down, then reach forward for both handles.'
+        ]
+      ],
       needs: { 'basic-aerial': 'own' },
       levels: [
         ['wired', 'Level 9'],
@@ -893,7 +950,7 @@ export const balisong: Hobby = {
       name: 'Double aerial',
       track: 'air',
       stage: 3,
-      what: 'The same toss with two turns or more before the catch.',
+      what: 'Make the trainer turn twice or more in the air before you catch it.',
       steps: [
         'Get one clean turn every time first.',
         'Flick the spin harder, without throwing much higher.',
@@ -912,14 +969,19 @@ export const balisong: Hobby = {
       stage: 3,
       what: 'Toss it and catch it between index and middle fingers, which snap together like scissors.',
       steps: [
-        'From the safe handle flick out until the spine lies on your knuckles.',
-        'Throw it like a basic aerial, straight up, and let it turn a little longer.',
-        'At once bend your middle finger and hold your index straight, right under it.',
-        'The safe handle hits your middle finger. Clamp with your index.'
+        'Hold the safe handle and flick out and around until the spine rests on your knuckles.',
+        'Swing and toss it straight up as for the basic aerial, allowing a little more rotation.',
+        'Immediately bend your middle finger down and keep your index straight beneath the trainer.',
+        'Let the safe handle meet your middle finger, then clamp it with your index.',
+        'Push the safe handle forward with your index and take it in your whole hand.',
+        'Swing the bite handle up beside it to finish open.'
       ],
       wrong: [
         ['You have to chase it', 'Use the swing and throw straight, so your hand stays under it.'],
-        ['The catch is wild', 'Aim just behind the pins near the pivot.']
+        [
+          'The catch is wild',
+          'Aim a little behind the zen pin, below the pivots, rather than right beside the joints.'
+        ]
       ],
       needs: { 'basic-aerial': 'tutorial' },
       levels: [
@@ -939,12 +1001,13 @@ export const balisong: Hobby = {
       name: 'Shortstop',
       track: 'air',
       stage: 4,
-      what: 'A finisher: reverse thumb roll, ladder it over, and your thumb stops it in icepick grip.',
+      what: 'Finish a reverse thumb roll with a finger transfer and a thumb stop in icepick grip.',
       steps: [
-        'From the bite handle, reverse thumb roll and take it between ring and middle fingers.',
-        'At once push the ring finger out, pull the middle one back and tilt your wrist.',
-        'Let the comb pass and stop the bite handle with your thumb, near the end.',
-        'Squeeze the handles together into icepick grip.'
+        'Hold the bite handle and do a reverse thumb roll. The video demonstrates it left-handed.',
+        'Catch the safe handle between ring and middle fingers, ready for a reverse middle chaplin.',
+        'Immediately push your ring finger forward, pull your middle finger back, and tilt your wrist backwards.',
+        'As the free end swings up, let the comb pass your thumb, then stop the bite handle near its butt.',
+        'Spread thumb and middle finger wide so the handles meet, finishing open in icepick grip.'
       ],
       wrong: [
         [
@@ -970,7 +1033,7 @@ export const balisong: Hobby = {
       name: 'Double scissor',
       track: 'air',
       stage: 6,
-      what: 'A scissor, then a flick into one more turn and the same catch.',
+      what: 'Catch a scissor, flick it into another turn, and make the same catch again.',
       steps: [
         'Throw a scissor straight, at a speed you are comfortable with.',
         'Catch it near the pivot and fling it up again at about the same speed.',
@@ -1000,11 +1063,12 @@ export const balisong: Hobby = {
       name: 'Gunslinger',
       track: 'air',
       stage: 6,
-      what: 'A scissor thrown behind your back to the other hand, and back again.',
+      what: 'Throw a scissor behind your back to the other hand, then throw it back for another scissor.',
       steps: [
-        'Hold the safe handle and step forward on the side that will catch.',
-        'Throw a scissor and catch it behind your back with your other hand.',
-        'Throw it from behind your back to the first hand and scissor it again.'
+        'First practise a scissor transfer: toss from one hand and catch between the other index and middle fingers.',
+        'Hold the safe handle and step forward on the side whose hand will catch behind your back.',
+        'Throw a scissor, move your other hand behind your back, and catch between that index and middle finger.',
+        'From behind your back, throw it back to the first hand and catch another scissor.'
       ],
       wrong: [
         [

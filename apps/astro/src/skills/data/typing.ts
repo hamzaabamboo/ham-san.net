@@ -615,7 +615,7 @@ export const typing: Hobby = {
       steps: [
         'Look at the next word while you finish this one.',
         'Tap space with whichever thumb feels natural.',
-        'If a sentence goes wrong, fix it calmly and carry on.'
+        'After a mistake in a sentence, fix it calmly and carry on.'
       ],
       wrong: [['You stop to be annoyed', 'That costs more than the mistake did.']],
       needs: { 'no-look': 'tutorial' },
@@ -654,11 +654,11 @@ export const typing: Hobby = {
       name: 'Letter pairs',
       track: 'technique',
       stage: 2,
-      what: 'Roll through th, he, in, er, an and re without a gap in the middle.',
+      what: 'Type th, he, in, er, an and re without a pause between the two letters.',
       steps: [
         'Practise the six pairs on their own.',
         'th, he and an use both hands. Start the second key as the first finger finishes.',
-        'in, er and re stay in one hand. Lift cleanly from the first key, without a pause.',
+        'in, er and re stay in one hand. Let the first key come up, then press the second at once.',
         'If you need to pause, pause after the pair.'
       ],
       wrong: [['A stop between every letter', 'It caps your speed. Roll through the pair.']],
@@ -738,7 +738,12 @@ export const typing: Hobby = {
         'Type a three minute passage at that pace.',
         'Halfway, check your shoulders and drop them.'
       ],
-      wrong: [['A fast start and a tired finish', 'A steady middle always scores better.']],
+      wrong: [
+        [
+          'A fast start and a tired finish',
+          'Start at the pace you can still hold in the last line.'
+        ]
+      ],
       needs: { rhythm: 'typingo' },
       levels: [['typingo', 'Day 29 of 30']],
       tutorial: typingo(
@@ -1017,7 +1022,7 @@ export const typing: Hobby = {
         'For っ, double the next consonant: kitte.',
         'For a small letter alone, start with l or x: ltu.'
       ],
-      wrong: [['ttu typed for every っ', 'Double the consonant that follows.']],
+      wrong: [['You type ltu for every っ', 'Double the consonant that follows.']],
       needs: { romaji: 'own' },
       levels: [],
       read: ['applekana'],
@@ -1065,10 +1070,10 @@ export const typing: Hobby = {
       stage: 2,
       what: 'Turn what you typed straight into katakana or Latin letters.',
       steps: [
-        'Before you confirm: Control-K for katakana, Control-J for hiragana. Or F7 and F6.',
-        'F10 turns it into plain letters. Control-L or F9 makes wide ones.',
+        'Before you confirm: F7 for katakana, F6 for hiragana. On a Mac also Control-K and Control-J.',
+        'F10 turns it into plain letters, F9 into wide ones. On a Mac Control-L does the same as F9.',
         'On a Mac an F key may need Fn held down with it.',
-        'F8 is half width katakana on Windows. On a Mac only if that mode is on in settings, else plain letters.'
+        'F8 makes half width katakana on Windows. On a Mac it does so only with that mode on in settings.'
       ],
       wrong: [
         [
@@ -1272,7 +1277,7 @@ export const typing: Hobby = {
         ['You go by last year’s page', 'The rules can change. Read the current ones.'],
         [
           'You expect level S to be enough',
-          'In 2026 the last romaji places went at 935 and 848 points.'
+          'In 2026 the last romaji place took 935 points in the first round and 848 in the second.'
         ]
       ],
       needs: { 'etyping-s': 'own' },
