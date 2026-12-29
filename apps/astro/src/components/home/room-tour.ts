@@ -134,9 +134,17 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       if (waiting) button.setAttribute('aria-disabled', 'true');
       else button.removeAttribute('aria-disabled');
     });
+  const backgroundDeadline = () => {
+    deadline = window.setTimeout(() => {
+      if (life.signal.aborted || broken || waiting) return;
+      delayed = true;
+      arrive(true);
+    }, loadDeadline);
+  };
   const wait = (on: boolean) => {
     waiting = on;
     window.clearTimeout(deadline);
+    status.textContent = on ? (root.dataset.roomLoading ?? '') : '';
     if (on)
       deadline = window.setTimeout(() => {
         failed();
@@ -164,7 +172,6 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     delete root.dataset.roomLeaping;
     root.toggleAttribute('data-room-refused', asked);
     arrive(true);
-    status.textContent = '';
     if (!asked) return;
     failure.show(root.dataset.roomError ?? '', inside ? null : anchor, next, () => {
       history.replaceState(history.state, '', location.pathname + location.search + '#room');
@@ -193,13 +200,10 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const start = async () => {
     if (runtime || starting || broken) return;
     starting = true;
-    status.textContent = root.dataset.roomLoading ?? '';
-    if (!waiting)
-      deadline = window.setTimeout(() => {
-        if (life.signal.aborted || broken || waiting) return;
-        delayed = true;
-        arrive(true);
-      }, loadDeadline);
+    if (!waiting) {
+      status.textContent = root.dataset.roomLoading ?? '';
+      backgroundDeadline();
+    }
     try {
       const context = document.createElement('canvas').getContext('webgl2', {
         alpha: true,
@@ -240,11 +244,9 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
           arrive(true);
         },
         ready() {
-          window.clearTimeout(deadline);
           delayed = false;
-          status.textContent = '';
-          if (!broken && root.hasAttribute('data-room-still')) arrive(true);
           wait(false);
+          if (!broken && root.hasAttribute('data-room-still')) arrive(true);
         }
       });
       if (waiting) runtime.enter(enterFrom);
@@ -273,6 +275,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const cancelEntry = () => {
     if (!waiting) return;
     wait(false);
+    if (!delayed) backgroundDeadline();
     runtime?.leave();
     delete root.dataset.roomFlying;
   };
@@ -416,9 +419,9 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     depart() {
       window.clearTimeout(idle);
       failure.clear();
-      if (waiting) wait(false);
       delete root.dataset.roomRefused;
-      runtime?.leave();
+      if (waiting) cancelEntry();
+      else runtime?.leave();
       if (!runtime || broken || !leaves) return;
       takeOff();
       const from = seen();

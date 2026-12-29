@@ -25,6 +25,19 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
   let curtains: boolean | undefined;
   let closet = false;
   let fan = true;
+  const door = balconyDoor(world.room);
+  const updateChoices = () => {
+    const states = {
+      light: lightToggle.getAttribute('aria-pressed') === 'true',
+      fan,
+      closet,
+      balcony: door.open
+    };
+    for (const [id, pressed] of Object.entries(states))
+      root
+        .querySelector(`[data-room-choice="${id}"]`)
+        ?.setAttribute('aria-pressed', String(pressed));
+  };
   const update = () => {
     const time = tokyoTime();
     if (timeElement) timeElement.textContent = time;
@@ -36,6 +49,7 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
     lightLeft.setAttribute('aria-pressed', String(a));
     lightRight.setAttribute('aria-pressed', String(b));
     lightToggle.setAttribute('aria-pressed', String(a || b));
+    updateChoices();
     lightAuto.hidden = manualPhase === undefined && left === undefined && right === undefined;
     curtainButton.setAttribute('aria-pressed', String(open));
     curtainAuto.hidden = curtains === undefined;
@@ -56,13 +70,14 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
     closet = !closet;
     root.dataset.roomCloset = closet ? 'open' : 'closed';
     closetButton.setAttribute('aria-pressed', String(closet));
+    updateChoices();
     hint.hidden = false;
     hint.textContent = `${copy.closet} · ${closet ? copy.closetClose : copy.closetOpen}`;
     redraw();
   };
-  const door = balconyDoor(world.room);
   const toggleBalcony = () => {
     door.toggle();
+    updateChoices();
     root.dataset.roomBalcony = door.open ? 'open' : 'closed';
     hint.hidden = false;
     hint.textContent = `${copy.balcony} · ${door.open ? copy.balconyClose : copy.balconyOpen}`;
@@ -124,6 +139,7 @@ export const switches = (ui: Bindings, world: World, redraw: () => void) => {
     },
     toggleFan() {
       fan = !fan;
+      updateChoices();
       redraw();
     }
   };

@@ -4,7 +4,7 @@ export const roomCopy = {
   en: {
     room: 'My room',
     things: 'Things in the room',
-    needsRoom: 'Enter the 3D room to play games and touch the objects.',
+    needsRoom: 'You can play games and touch objects only in the 3D room.',
     retry: 'Try again',
     dismiss: 'Dismiss',
     scene: 'An interactive 3D room',
@@ -86,7 +86,7 @@ export const roomCopy = {
   ja: {
     room: '私の部屋',
     things: '部屋にあるもの',
-    needsRoom: 'ゲームをしたり、ものに触れたりするには、3Dの部屋に入ってください。',
+    needsRoom: 'ゲームで遊んだり、物に触れたりできるのは3Dの部屋だけです。',
     retry: 'もう一度試す',
     dismiss: '閉じる',
     scene: '操作できる3Dの部屋',
@@ -167,7 +167,7 @@ export const roomCopy = {
   th: {
     room: 'ห้องของผม',
     things: 'ของในห้อง',
-    needsRoom: 'เข้าไปในห้อง 3 มิติเพื่อเล่นเกมและสัมผัสสิ่งของในห้อง',
+    needsRoom: 'เล่นเกมและแตะสิ่งของได้เฉพาะในห้อง 3 มิติเท่านั้น',
     retry: 'ลองอีกครั้ง',
     dismiss: 'ปิด',
     scene: 'ห้องสามมิติที่สำรวจได้',
