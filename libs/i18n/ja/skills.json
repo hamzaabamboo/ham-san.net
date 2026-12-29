@@ -166,5 +166,6 @@
   "locked": "未解放、先に必要：{skills}",
   "pause": "一時停止",
   "play": "再生",
-  "found-count": "{count}件見つかりました"
+  "found-count": "{count}件見つかりました",
+  "to-hobbies": "趣味一覧へ"
 }

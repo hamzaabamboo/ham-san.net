@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { css } from 'styled-system/css';
+import { box } from '../log/box';
 import { chip } from './parts';
 import { t } from './place';
 
@@ -7,9 +8,9 @@ const KEY = 'skill-tree:view';
 export type View = 'card' | 'map' | 'list';
 const views: View[] = ['card', 'map', 'list'];
 const listeners = new Set<() => void>();
-const read = (): View => views.find((view) => view === localStorage.getItem(KEY)) ?? 'card';
+const read = (): View => views.find((view) => view === box.get(KEY)) ?? 'card';
 export const setView = (view: View) => {
-  localStorage.setItem(KEY, view);
+  box.set(KEY, view);
   listeners.forEach((listener) => listener());
 };
 /** Card, map or list, remembered for every hobby on this device. */

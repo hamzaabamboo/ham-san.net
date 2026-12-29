@@ -7,7 +7,17 @@ import { levelOf, standsOf } from '../log/level';
 import { dayOf, useAllLogs } from '../log/log';
 import { shift } from '../log/read';
 import { LevelBadge } from '../icon/Icon';
-import { dayName, heading, HobbyName, Page, Percent, press, Title, title } from './parts';
+import {
+  BackToAll,
+  dayName,
+  heading,
+  HobbyName,
+  Page,
+  Percent,
+  press,
+  Title,
+  title
+} from './parts';
 import { nameIn, place, t } from './place';
 import { useAllMarks } from './progress';
 import { href } from './route';
@@ -67,7 +77,7 @@ export const TotalPage = ({ hobbies }: { hobbies: Hobby[] }) => {
   return (
     <Page
       head={
-        <Title>
+        <Title back={<BackToAll />}>
           <h1 className={cx(title, css({ fontSize: '34px!' }))}>{headline}</h1>
         </Title>
       }

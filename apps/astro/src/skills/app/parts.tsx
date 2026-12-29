@@ -228,8 +228,16 @@ export const HobbyName = ({ hobby, parts }: { hobby: Hobby; parts?: boolean }) =
   );
 };
 
-export const Back = ({ to, children }: { to: string; children: ReactNode }) => (
-  <a {...link(to)} className={cx(inked, css({ gap: '6px' }))}>
+export const Back = ({
+  to,
+  plain,
+  children
+}: {
+  to: string;
+  /** A real page change. */ plain?: boolean;
+  children: ReactNode;
+}) => (
+  <a {...(plain ? { href: to } : link(to))} className={cx(inked, css({ gap: '6px' }))}>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
       <path
         d="M10 2L4 8l6 6"
@@ -242,6 +250,12 @@ export const Back = ({ to, children }: { to: string; children: ReactNode }) => (
     </svg>
     {children}
   </a>
+);
+/** From a hobby to all of them. */
+export const BackToAll = () => (
+  <Back plain to={place.base || '/'}>
+    {t('skills.title')}
+  </Back>
 );
 export const BackToHobby = ({ hobby }: { hobby: Hobby }) => (
   <Back to={href(hobby.id, 'progress')}>

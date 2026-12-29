@@ -9,7 +9,7 @@ import { dayOf, setSeen, useAllLogs, type Log } from '../log/log';
 import { lastDone, mayHaveFaded } from '../log/read';
 import { LevelBadge, Picture } from '../icon/Icon';
 import { lately } from './LogPanel';
-import { band, dim, grain, heading, HobbyName, inked, press, SearchField } from './parts';
+import { Back, band, dim, grain, heading, HobbyName, inked, press, SearchField } from './parts';
 import { nameIn, place, t } from './place';
 import { nextSkills, setMarks, useAllMarks, type Marks } from './progress';
 import { href } from './route';
@@ -110,9 +110,12 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
           {started ? (
             t('skills.percent', { n: percentOf(hobby.skills, marks) })
           ) : (
-            <span aria-label={t('skills.skills', { all: hobby.skills.length })}>
-              {hobby.skills.length}
-            </span>
+            <>
+              <span aria-hidden>{hobby.skills.length}</span>
+              <span className={css({ srOnly: true })}>
+                {t('skills.skills', { all: hobby.skills.length })}
+              </span>
+            </>
           )}
         </b>
       </span>
@@ -176,7 +179,14 @@ export const HomePage = ({ hobbies }: { hobbies: Hobby[] }) => {
   return (
     <>
       <div className={cx(band, grain)}>
-        <div className={css({ pt: '10px', pb: '18px' })}>
+        <div className={css({ pt: '4px', pb: '18px' })}>
+          {place.base.endsWith('/skills') && (
+            <div className={css({ mb: '6px' })}>
+              <Back plain to={place.base.slice(0, -'/skills'.length)}>
+                {t('skills.to-hobbies')}
+              </Back>
+            </div>
+          )}
           <h1
             className={css({
               mb: '18px',

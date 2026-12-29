@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Hobby, Skill } from '../data/types';
+import { box } from '../log/box';
 import { setLearned } from '../log/log';
 
 export type Mark = 'learning' | 'learned';
@@ -10,13 +11,13 @@ const listeners = new Set<() => void>();
 
 const read = (): Store => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return JSON.parse(box.get(KEY) ?? '{}');
   } catch {
     return {};
   }
 };
 
-let store = typeof localStorage === 'undefined' ? {} : read();
+let store = read();
 const emit = () => listeners.forEach((listener) => listener());
 
 if (typeof window !== 'undefined')
@@ -40,7 +41,7 @@ export const setMarks = (hobby: string, changes: Record<string, Mark | undefined
     else delete marks[id];
   }
   store = { ...store, [hobby]: marks };
-  localStorage.setItem(KEY, JSON.stringify(store));
+  box.set(KEY, JSON.stringify(store));
   emit();
   report();
   for (const [id, mark] of Object.entries(changes)) setLearned(hobby, id, mark === 'learned');

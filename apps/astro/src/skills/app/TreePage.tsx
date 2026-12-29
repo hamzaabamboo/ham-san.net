@@ -25,8 +25,8 @@ const page = css({
   overflow: 'hidden',
   '--side': '0px',
   '--right': '0px',
-  '--head': '150px',
-  '--top': '194px',
+  '--head': '180px',
+  '--top': '224px',
   '--foot': '84px',
   '&[data-whole]': { '--side': '6px', '--right': '6px' }
 });

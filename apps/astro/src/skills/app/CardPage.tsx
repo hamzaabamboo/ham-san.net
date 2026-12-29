@@ -5,6 +5,7 @@ import { Icon, stateOf } from '../icon/Icon';
 import { numberOf, onCard } from '../icon/number';
 import { isDrawn } from '../icon/objects';
 import { theme } from '../tree/theme';
+import { box } from '../log/box';
 import { HobbyHead } from './HobbyHead';
 import { Links } from './Links';
 import { grain, grainOf, press } from './parts';
@@ -123,7 +124,7 @@ const Stamp = ({
 export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const marks = useMarks(hobby.id);
   const drawn = isDrawn(hobby.id, hobby.skills);
-  const [wanted, setWanted] = useState(() => localStorage.getItem(KEY) === 'large');
+  const [wanted, setWanted] = useState(() => box.get(KEY) === 'large');
   const large = wanted || !drawn;
   const [touched, setTouched] = useState<string>();
   const last = useRef<string>(undefined);
@@ -153,7 +154,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const next = nextSkills(hobby, marks)[0];
   const skill = hobby.skills.find(({ id }) => id === open);
   const resize = (to: boolean) => {
-    localStorage.setItem(KEY, to ? 'large' : 'small');
+    box.set(KEY, to ? 'large' : 'small');
     setWanted(to);
   };
   const touch = (entry: Skill) => {

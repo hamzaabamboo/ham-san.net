@@ -7,6 +7,7 @@ const world = (net: Record<string, Reply>, start: Record<string, string> = {}, f
   const answer = (text: string, ok = true) => {
     const make = (): any => ({
       ok,
+      status: ok ? 200 : 502,
       type: 'basic',
       redirected: false,
       text: async () => text,
@@ -158,4 +159,24 @@ test('the name of every sheet fits what is in it', async () => {
         .digest('hex')
         .slice(0, 8)
     );
+});
+test('a second language keeps the first one as long as both are of this version', async () => {
+  const ja = '/ja/hobbies/skills';
+  const w = world(
+    { [base]: { text: page('now') }, '/_astro/now.js': { text: 'now' } },
+    {
+      [ja]: page('now') + '<link href="/_astro/ja.css">',
+      [ja + '/kendama']: page('old'),
+      '/_astro/now.js': 'now',
+      '/_astro/ja.css': 'ja',
+      '/_astro/old.js': 'old'
+    }
+  );
+  await w.tell({ keep: [], pages: [base], all: true });
+  expect([...w.kept.keys()].sort()).toEqual(['/_astro/ja.css', '/_astro/now.js', base, ja]);
+});
+test('a server in trouble: the saved page, or its own answer when nothing is saved', async () => {
+  const net = { [base]: { ok: false, text: 'bad gateway' } };
+  expect(await world(net, { [base]: 'saved' }).get(base)).toBe('saved');
+  expect(await world(net).get(base)).toBe('bad gateway');
 });

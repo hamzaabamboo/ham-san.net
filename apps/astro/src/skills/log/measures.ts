@@ -47,7 +47,7 @@ const measures: Record<string, Record<string, Measure>> = {
     quad: { unit: 'jumps' }
   },
   juggling: each(
-    'cascade two-in-one half-shower reverse-cascade 441 shower 531 mills-mess windmill box fountain sync-fountain reverse-fountain 552 534 four-shower four-mills-mess five-cascade five-half-shower five-reverse five-shower six-fountain',
+    'cascade tennis backcrosses two-in-one half-shower reverse-cascade 441 shower 531 mills-mess windmill box fountain sync-fountain reverse-fountain 552 534 four-shower four-mills-mess five-cascade five-half-shower five-reverse five-shower six-fountain',
     { unit: 'catches' }
   ),
   cube: {

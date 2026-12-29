@@ -6,7 +6,7 @@ import { taskId } from '../exams';
 import type { Exam, Grade, Task } from '../exams/types';
 import { addMock, addResult, addTry, dayOf, dropMock, dropResult } from '../log/log';
 import { wanted } from './ExamPage';
-import { parseAmount } from './LogPanel';
+import { parseAmount } from '../log/amount';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
 import { t } from './place';
 import { href, link } from './route';
@@ -132,7 +132,7 @@ const Score = ({
   onDone: (value: number) => void;
 }) => {
   const [text, setText] = useState('');
-  const value = parseAmount(text);
+  const value = parseAmount(text, task.unit === 'seconds');
   return (
     <form
       onSubmit={(event) => {

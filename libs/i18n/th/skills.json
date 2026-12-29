@@ -166,5 +166,6 @@
   "locked": "ยังไม่ปลดล็อก ต้องได้ {skills} ก่อน",
   "pause": "หยุดชั่วคราว",
   "play": "เล่น",
-  "found-count": "พบ {count} ท่า"
+  "found-count": "พบ {count} ท่า",
+  "to-hobbies": "กลับไปหน้างานอดิเรก"
 }

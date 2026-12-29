@@ -6,7 +6,7 @@ import { coverOf, examsOf, nextGrade } from '../exams';
 import { LevelBadge } from '../icon/Icon';
 import { useLog } from '../log/log';
 import { levelOf, percentOf, standsOf } from '../log/level';
-import { band, grain, HobbyName, press, tile } from './parts';
+import { BackToAll, band, grain, HobbyName, press, tile } from './parts';
 import { nameIn, place, t } from './place';
 import type { Marks } from './progress';
 import { href, link, useRoute } from './route';
@@ -41,8 +41,17 @@ export const HobbyHead = ({
   return (
     <header>
       <div className={cx(band, grain, css({ borderBottom: 'none!' }))}>
+        <div className={css({ height: '34px', '& > a': { mt: '-2px' } })}>
+          <BackToAll />
+        </div>
         <div
-          className={css({ display: 'flex', gap: '12px', alignItems: 'center', height: '90px' })}
+          className={css({
+            display: 'flex',
+            gap: '12px',
+            alignItems: 'center',
+            height: '86px',
+            pb: '4px'
+          })}
         >
           <a
             {...link(href(hobby.id, 'progress'))}

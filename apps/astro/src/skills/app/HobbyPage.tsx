@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { Hobby } from '../data/types';
 import { examsOf } from '../exams';
 import { CardPage } from './CardPage';
@@ -9,7 +9,7 @@ import { ListPage } from './ListPage';
 import { MockPage } from './MockPage';
 import { ProgressPage } from './ProgressPage';
 import { useMarks } from './progress';
-import { useRoute } from './route';
+import { cameBy, leftAt, useRoute } from './route';
 import { TreePage } from './TreePage';
 import { useView } from './view';
 
@@ -35,6 +35,19 @@ export const HobbyPage = ({ hobby }: { hobby: Hobby }) => {
   const view = useView();
   const marks = useMarks(hobby.id);
   const open = hobby.skills.find((entry) => entry.id === skill)?.id;
+  // Card, map and list stay under an open sheet, so that is one page.
+  const at = page ? [page, ...rest].join('/') : '';
+  const before = useRef(at);
+  useLayoutEffect(() => {
+    if (before.current === at) return;
+    before.current = at;
+    scrollTo({ top: cameBy() === 'back' ? leftAt() : 0, behavior: 'instant' });
+    const heading = open ? undefined : document.querySelector<HTMLElement>('[data-field] h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }, [at, open]);
   return (
     <>
       {pageOf(hobby, page, rest) ??

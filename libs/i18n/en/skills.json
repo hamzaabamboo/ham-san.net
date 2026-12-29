@@ -166,5 +166,6 @@
   "locked": "locked, needs {skills}",
   "pause": "Pause",
   "play": "Play",
-  "found-count": "{count} tricks found"
+  "found-count": "{count} tricks found",
+  "to-hobbies": "Back to hobbies"
 }

@@ -15,9 +15,15 @@
 .skills-head > div {
   box-sizing: border-box;
   max-width: 760px;
-  min-height: 148px;
+  min-height: 196px;
   margin-inline: auto;
-  padding: 10px 20px 86px;
+  padding: 4px 20px 86px;
+}
+
+.skills-head .back-link {
+  margin-bottom: 6px;
+  color: var(--atelier-fg);
+  font-weight: 800;
 }
 
 .skills-head h1 {
@@ -67,6 +73,15 @@
 
 .skills-list b {
   font-size: 38px;
+}
+
+.skills-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skills-lede {

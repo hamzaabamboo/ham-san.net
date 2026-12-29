@@ -29,7 +29,12 @@ const t = useTranslations(locale);
     assets="/images/skills/"
     words={ui[locale].skills}
   >
-    <header class="skills-head"><div><h1>{t('skills.title')}</h1></div></header>
+    <header class="skills-head">
+      <div>
+        <a class="back-link" href={`/${locale}/hobbies`}>{t('skills.to-hobbies')}</a>
+        <h1>{t('skills.title')}</h1>
+      </div>
+    </header>
     <ul class="skills-list" role="list">
       {
         hobbies.map((hobby) => (
@@ -39,13 +44,11 @@ const t = useTranslations(locale);
               <strong lang={nameIn(locale, hobby) === hobby.name ? 'en' : undefined}>
                 {nameIn(locale, hobby)}
               </strong>
-              <b
-                aria-label={String(t('skills.skills')).replace(
-                  '{all}',
-                  String(hobby.skills.length)
-                )}
-              >
-                {hobby.skills.length}
+              <b>
+                <span aria-hidden="true">{hobby.skills.length}</span>
+                <span class="skills-spoken">
+                  {String(t('skills.skills')).replace('{all}', String(hobby.skills.length))}
+                </span>
               </b>
             </a>
           </li>

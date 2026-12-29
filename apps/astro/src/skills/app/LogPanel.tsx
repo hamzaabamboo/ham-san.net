@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { css, cx } from 'styled-system/css';
 import type { Hobby, Skill } from '../data/types';
 import { addResult, addTry, dayOf, dropResult, setNote, useLog, type Entry } from '../log/log';
+import { parseAmount } from '../log/amount';
 import { measureOf, type Measure } from '../log/measures';
 import { bestOf, lastDone, shift, triesOn } from '../log/read';
 import { dayName, inked, pair, press } from './parts';
@@ -30,13 +31,6 @@ export const lately = (hobby: string, skill: string, entry: Entry | undefined, t
   if (!last) return undefined;
   const [then, tries] = triesOn(entry, last);
   return t('skills.on-day', { landed: then, all: tries, day: dayName(last) });
-};
-
-/** "1:23.4" and "83.4" are the same time. */
-export const parseAmount = (text: string) => {
-  const parts = text.trim().replace(',', '.').split(':').map(Number);
-  const value = parts.reduce((sum, part) => sum * 60 + part, 0);
-  return text.trim() && Number.isFinite(value) && value > 0 && parts.length < 3 ? value : undefined;
 };
 
 const Week = ({ entry, today }: { entry?: Entry; today: string }) => {
@@ -111,10 +105,25 @@ export const LogPanel = ({
   const [draft, setDraft] = useState<string>();
   const measure = measureOf(hobby.id, skill.id);
   const best = measure && bestOf(entry, measure.less);
-  const value = parseAmount(text);
+  const value = parseAmount(text, measure?.unit === 'seconds');
   const last = lastDone(entry);
   const top = useRef<HTMLParagraphElement>(null);
   useEffect(() => top.current!.focus({ preventScroll: true }), []);
+  const unsaved = useRef<string>(undefined);
+  const saveNote = () => {
+    if (unsaved.current !== undefined) setNote(hobby.id, skill.id, unsaved.current);
+    unsaved.current = undefined;
+  };
+  // The sheet can close and the page can go without the field losing the focus first.
+  useEffect(() => {
+    addEventListener('pagehide', saveNote);
+    document.addEventListener('visibilitychange', saveNote);
+    return () => {
+      removeEventListener('pagehide', saveNote);
+      document.removeEventListener('visibilitychange', saveNote);
+      saveNote();
+    };
+  }, []);
   const add = (yes: boolean) => {
     addTry(hobby.id, skill.id, yes);
     setRecent([...recent, yes]);
@@ -187,7 +196,7 @@ export const LogPanel = ({
           onSubmit={(event) => {
             event.preventDefault();
             if (value === undefined) return;
-            const time = parseAmount(took);
+            const time = parseAmount(took, true);
             addResult(hobby.id, skill.id, value, time && (value / time) * 60);
             setText('');
             setTook('');
@@ -304,9 +313,12 @@ export const LogPanel = ({
         <textarea
           value={draft ?? entry?.note ?? ''}
           rows={2}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            unsaved.current = event.target.value;
+          }}
           onBlur={() => {
-            if (draft !== undefined) setNote(hobby.id, skill.id, draft);
+            saveNote();
             setDraft(undefined);
           }}
           className={css({

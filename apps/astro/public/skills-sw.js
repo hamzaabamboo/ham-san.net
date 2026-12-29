@@ -35,7 +35,10 @@ const page = async (request, pathname) => {
   });
   if (!copy) return fresh;
   const late = new Promise((resolve) => setTimeout(resolve, SLOW, copy));
-  return Promise.race([fresh.catch(() => copy), late]);
+  return Promise.race([
+    fresh.then((response) => (response.status >= 500 ? copy : response)).catch(() => copy),
+    late
+  ]);
 };
 const file = async (request, pathname) => {
   const copy = await saved(pathname);
@@ -60,6 +63,10 @@ const refresh = async ({ keep: loaded, pages, all }) => {
   const known = new Set((await cache.keys()).map(({ url }) => new URL(url).pathname));
   const files = new Set(loaded);
   const fetched = new Map();
+  const named = async (response) =>
+    [...(await response.clone().text()).matchAll(/\/_astro\/[\w.@~-]+\.(?:js|css|woff2)/g)].map(
+      ([name]) => name
+    );
   let whole = true;
   for (const path of pages) {
     const response = await fetch(path).catch(() => undefined);
@@ -67,10 +74,7 @@ const refresh = async ({ keep: loaded, pages, all }) => {
       whole = false;
       continue;
     }
-    for (const [name] of (await response.clone().text()).matchAll(
-      /\/_astro\/[\w.@~-]+\.(?:js|css|woff2)/g
-    ))
-      files.add(name);
+    for (const name of await named(response)) files.add(name);
     fetched.set(path, response);
   }
   const older = [...known].filter((name) => FILES.test(name) && !OURS.test(name));
@@ -83,9 +87,23 @@ const refresh = async ({ keep: loaded, pages, all }) => {
   if (!whole) return;
   for (const [path, response] of fetched) whole = (await keep(path, response)) && whole;
   if (!whole || !all) return;
+  // Pages in another language stay as long as they run on the scripts of this version.
+  const others = new Set();
+  for (const path of known) {
+    const response = PAGES.test(path) && !fetched.has(path) && (await saved(path));
+    if (!response) continue;
+    const names = await named(response);
+    if (!names.filter((name) => name.endsWith('.js')).every((name) => files.has(name))) continue;
+    others.add(path);
+    names.forEach((name) => files.add(name));
+  }
   // Everything of this version is here, so what belongs to an older one goes, pages included.
   for (const path of known)
-    if (OURS.test(path) ? !files.has(path) : PAGES.test(path) && !fetched.has(path))
+    if (
+      OURS.test(path)
+        ? !files.has(path)
+        : PAGES.test(path) && !fetched.has(path) && !others.has(path)
+    )
       await cache.delete(path);
 };
 

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { box } from './box';
 
 /** What somebody did, beside the marks. The marks stay in their own entry, so that older versions of the app keep reading them. */
 export type Entry = {
@@ -34,7 +35,7 @@ const empty: Log = { skills: {} };
 const cache = new Map<string, { text: string | null; log: Log }>();
 
 export const readLog = (hobby: string): Log => {
-  const text = localStorage.getItem(logKey(hobby));
+  const text = box.get(logKey(hobby));
   const known = cache.get(hobby);
   if (known && known.text === text) return known.log;
   let log = empty;
@@ -59,16 +60,16 @@ export const reportLog = (to: (key: string) => void) => {
 };
 
 const write = (hobby: string, log: Log) => {
-  localStorage.setItem(logKey(hobby), JSON.stringify(log));
+  box.set(logKey(hobby), JSON.stringify(log));
   emit();
   report(logKey(hobby));
 };
 
 const device = () => {
-  const known = localStorage.getItem(DEVICE);
+  const known = box.get(DEVICE);
   if (known) return known;
   const fresh = Math.random().toString(36).slice(2, 8);
-  localStorage.setItem(DEVICE, fresh);
+  box.set(DEVICE, fresh);
   return fresh;
 };
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;

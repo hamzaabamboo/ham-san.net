@@ -3,7 +3,15 @@ import { place } from './place';
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
-if (typeof window !== 'undefined') window.addEventListener('popstate', emit);
+/** How the present address was reached. A page that was left keeps its place on the way back. */
+let way: 'open' | 'on' | 'back' = 'open';
+export const cameBy = () => way;
+export const leftAt = () => (history.state as { left?: number } | null)?.left ?? 0;
+if (typeof window !== 'undefined')
+  window.addEventListener('popstate', () => {
+    way = 'back';
+    emit();
+  });
 
 const current = () => location.pathname.slice(place.base.length);
 const subscribe = (listener: () => void) => {
@@ -16,6 +24,8 @@ export const href = (...parts: (string | number)[]) =>
 
 export const go = (to: string, replace = false) => {
   if (to === location.pathname + location.search) return;
+  if (!replace) history.replaceState({ ...history.state, left: scrollY }, '');
+  way = 'on';
   history[replace ? 'replaceState' : 'pushState'](null, '', to);
   emit();
 };
