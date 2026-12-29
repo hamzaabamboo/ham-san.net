@@ -71,6 +71,7 @@ export const TreeNode = memo(
         </svg>
         {label && (
           <span
+            lang={node.skill.called ?? 'en'}
             className={cx(name, needed && needs, open && opened)}
             style={{ top: r * 2 + gap, fontSize: label.size, lineHeight: leading }}
           >

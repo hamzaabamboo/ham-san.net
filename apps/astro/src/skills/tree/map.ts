@@ -81,17 +81,34 @@ export const whole = (column: number): Sizes =>
         pad: 7
       };
 
+/** The parts of a name that stay on one line, and what stands before each on the same line. Japanese and Thai have no spaces between words. */
+export const partsOf = (text: string, lang?: string) =>
+  lang
+    ? [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(text)].reduce<
+        { part: string; glue: string }[]
+      >((parts, { segment, isWordLike }) => {
+        const last = parts.at(-1);
+        if (last && !isWordLike) last.part += segment;
+        else parts.push({ part: segment, glue: '' });
+        return parts;
+      }, [])
+    : text.split(' ').map((part, index) => ({ part, glue: index ? ' ' : '' }));
+
 /** Breaks a name into the fewest lines that fit, as even as possible. A long word may break at a hyphen or before an inner capital. */
-const wrap = (text: string, size: number, room: number, measure: Measure): Label => {
-  const words = text
-    .split(' ')
-    .flatMap((word, index) =>
-      (measure(word, size) > room ? word.split(/(?<=-)|(?<=[a-z])(?=[A-Z])/) : [word]).map(
-        (part, slot) => ({ part, glue: index && !slot ? ' ' : '' })
-      )
-    );
+const wrap = (
+  { name: text, called }: { name: string; called?: string },
+  size: number,
+  room: number,
+  measure: Measure
+): Label => {
+  const words = partsOf(text, called).flatMap(({ part: word, glue }) =>
+    (measure(word, size) > room ? word.split(/(?<=-)|(?<=[a-z])(?=[A-Z])/) : [word]).map(
+      (part, slot) => ({ part, glue: slot ? '' : glue })
+    )
+  );
   const longest = Math.max(...words.map(({ part }) => measure(part, size)));
-  if (longest > room) return wrap(text, (size * room) / longest - 0.05, room, measure);
+  if (longest > room)
+    return wrap({ name: text, called }, (size * room) / longest - 0.05, room, measure);
   const fill = (width: number) =>
     words.reduce<string[]>((lines, { part, glue }) => {
       const last = lines.at(-1);
@@ -142,7 +159,7 @@ export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => 
       x: space * (index + 0.5),
       y: pad + title + main,
       r: main,
-      label: named ? wrap(skill.name, font, space - clear, measure) : undefined
+      label: named ? wrap(skill, font, space - clear, measure) : undefined
     })
   );
   nodes.push(...start);
@@ -183,13 +200,13 @@ export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => 
       );
       const ranked = [...skills].sort((a, b) => opens(b) - opens(a));
       const fits = (skill: Skill) => {
-        const label = wrap(skill.name, font, column - clear, measure);
+        const label = wrap(skill, font, column - clear, measure);
         return label.size === font && label.lines.length < 3;
       };
       const lead = ranked.find(fits) ?? ranked[0];
       return {
         lead,
-        label: lead && named ? wrap(lead.name, font, column - clear, measure) : undefined,
+        label: lead && named ? wrap(lead, font, column - clear, measure) : undefined,
         rest: skills.filter((skill) => skill !== lead)
       };
     });
@@ -202,7 +219,7 @@ export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => 
           rest
             .slice(row * 2, row * 2 + 2)
             .map((skill) =>
-              sideNames ? wrap(skill.name, font, column / 2 - clear * 0.64, measure) : undefined
+              sideNames ? wrap(skill, font, column / 2 - clear * 0.64, measure) : undefined
             )
         )
     );

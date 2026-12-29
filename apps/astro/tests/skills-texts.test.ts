@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { hobbyById } from '../src/skills/data/index';
+import { named, names } from '../src/skills/data/names';
 import { inLanguage, textsOf, type Translation } from '../src/skills/data/texts';
 import { find } from '../src/skills/find/find';
 
@@ -49,4 +50,23 @@ test('the search reads the translation and the English text', () => {
   });
   expect(find('jump-rope', skills, '三つの形').map(({ item }) => item.id)).toContain('tj');
   expect(find('jump-rope', skills, 'side swing, toad').map(({ item }) => item.id)).toContain('tj');
+});
+
+test('the name that players use comes first, the English one beside it, and the search finds both', () => {
+  const spikeIn = (lang: string) =>
+    named(hobbyById('kendama')!, lang).skills.find(({ id }) => id === 'spike')!;
+  expect(spikeIn('ja')).toMatchObject({ name: 'とめけん', also: 'Spike', called: 'ja' });
+  expect(spikeIn('en').name).toBe('Spike');
+  const japanese = named(named(hobbyById('kendama')!, 'ja'), 'ja');
+  for (const asked of ['spike', 'とめけん', 'tomeken'])
+    expect(find('kendama', japanese.skills, asked)[0].item.id).toBe('spike');
+});
+test('names in another language belong to real skills', () => {
+  for (const all of Object.values(names))
+    for (const [id, { skills }] of Object.entries(all))
+      for (const key of Object.keys(skills ?? {}))
+        expect(
+          hobbyById(id)!.skills.some((entry) => entry.id === key),
+          `${id}/${key}`
+        ).toBe(true);
 });

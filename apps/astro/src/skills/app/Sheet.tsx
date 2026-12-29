@@ -3,7 +3,7 @@ import { css, cx } from 'styled-system/css';
 import { textsOf } from '../data/texts';
 import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
-import { place, t } from './place';
+import { alsoOf, place, t } from './place';
 import { grain, press } from './parts';
 import { LogPanel } from './LogPanel';
 import { Player, speed, videoOf } from './Player';
@@ -140,6 +140,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
   const entry = useLog(hobby.id).skills[skill.id];
   const mark = marks[skill.id];
   const texts = textsOf(skill);
+  const also = alsoOf(skill);
   const inExams = examsOf(hobby.id).flatMap((exam) =>
     exam.grades
       .filter((grade) => grade.tasks.some((task) => task.skill === skill.id))
@@ -228,12 +229,12 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             flexWrap: 'wrap'
           })}
         >
-          <h1 ref={head} tabIndex={-1} lang="en" className={title}>
+          <h1 ref={head} tabIndex={-1} lang={skill.called ?? 'en'} className={title}>
             <Words>{skill.name}</Words>
           </h1>
-          {skill.ja && (
-            <p lang="ja" className={small}>
-              {skill.ja}
+          {also && (
+            <p lang={also.lang} className={small}>
+              {also.text}
             </p>
           )}
         </div>
@@ -389,7 +390,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
               <h2 className={heading}>{t('skills.learn-first')}</h2>
               {Object.keys(skill.needs).map((id) => (
                 <a key={id} {...link(href(hobby.id, id))} className={jump}>
-                  <span lang="en">
+                  <span lang={name(id).called ?? 'en'}>
                     <Words>{name(id).name}</Words>
                   </span>
                   {marks[id] === 'learned' && ' ✓'}
@@ -416,7 +417,12 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             <>
               <h2 className={heading}>{t('skills.opens')}</h2>
               {listed.map((entry) => (
-                <a key={entry.id} {...link(href(hobby.id, entry.id))} lang="en" className={jump}>
+                <a
+                  key={entry.id}
+                  {...link(href(hobby.id, entry.id))}
+                  lang={entry.called ?? 'en'}
+                  className={jump}
+                >
                   <Words>{entry.name}</Words>
                 </a>
               ))}

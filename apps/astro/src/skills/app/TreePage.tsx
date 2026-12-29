@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject }
 import { flushSync } from 'react-dom';
 import { css, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
-import { mapOf, near, whole as wholeSizes, type Measure } from '../tree/map';
+import { mapOf, partsOf, near, whole as wholeSizes, type Measure } from '../tree/map';
 import { face, isWide, theme } from '../tree/theme';
 import { TreeNode } from '../tree/TreeNode';
 import { usePanZoom } from '../tree/usePanZoom';
@@ -132,14 +132,6 @@ const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
 /** Width the sheet takes from the map on wide screens. */
 const SHEET = 420;
 
-/** The parts of a name that stay on one line. Japanese and Thai have no spaces between them. */
-const wordsOf = (name: string, lang?: string) =>
-  lang
-    ? [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(name)].map(
-        ({ segment }) => segment
-      )
-    : name.split(' ');
-
 export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const marks = useMarks(hobby.id);
   const root = useRef<HTMLDivElement>(null);
@@ -242,7 +234,9 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     return Math.min(
       14,
       ...map.columns.flatMap(({ track }) =>
-        wordsOf(track.name, hobby.names).map((word) => (sizes.column - 3) / measure(word, 1))
+        partsOf(track.name, hobby.names).map(
+          ({ part: word }) => (sizes.column - 3) / measure(word, 1)
+        )
       )
     );
   }, [map, sizes.column]);
@@ -501,7 +495,10 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   ? t('skills.keep-at')
                   : t('skills.next')}
             </span>
-            <span lang="en" className={css({ textOverflow: 'ellipsis', overflow: 'hidden' })}>
+            <span
+              lang={shown.called ?? 'en'}
+              className={css({ textOverflow: 'ellipsis', overflow: 'hidden' })}
+            >
               {shown.name}
             </span>
           </a>

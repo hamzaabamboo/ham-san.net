@@ -8,7 +8,7 @@ import { addMock, addResult, addTry, dayOf, dropMock, dropResult } from '../log/
 import { wanted } from './ExamPage';
 import { parseAmount } from '../log/amount';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
-import { t } from './place';
+import { t, taskName } from './place';
 import { href, link } from './route';
 import { Words } from './Words';
 
@@ -222,9 +222,9 @@ export const MockPage = (props: { hobby: Hobby; exam: Exam; grade: Grade }) => {
                     className={css({ width: '24px', height: '24px', accentColor: 'var(--ink)' })}
                   />
                   <span>
-                    <b lang="en">{task.name}</b>{' '}
-                    <span lang="ja" className={dim}>
-                      {task.ja}
+                    <b lang={taskName(task).lang}>{taskName(task).name}</b>{' '}
+                    <span lang={taskName(task).alsoLang} className={dim}>
+                      {taskName(task).also}
                     </span>
                     <br />
                     {wanted(task, true)}{' '}
@@ -389,7 +389,7 @@ const Mock = ({
         {state.result === 'failed' && (
           <p>
             {over && `${t('skills.time-up')} `}
-            {t('skills.mock-ended', { task: task.name })}
+            {t('skills.mock-ended', { task: taskName(task).name })}
           </p>
         )}
         {slow}
@@ -407,7 +407,7 @@ const Mock = ({
                     py: '8px'
                   })}
                 >
-                  <b lang="en">{entry.name}</b>
+                  <b lang={taskName(entry).lang}>{taskName(entry).name}</b>
                   <span>
                     {entry.kind === 'tries'
                       ? t('skills.needed', { landed: state.per[index], need: entry.need })
@@ -436,8 +436,8 @@ const Mock = ({
           </a>
         </div>
         {state.result === 'failed' && task.skill && (
-          <a {...link(href(hobby.id, task.skill))} lang="en" className={inked}>
-            {task.name}
+          <a {...link(href(hobby.id, task.skill))} lang={taskName(task).lang} className={inked}>
+            {taskName(task).name}
           </a>
         )}
       </Page>
@@ -485,11 +485,11 @@ const Mock = ({
               </span>
             )}
           </p>
-          <h1 className={cx(title, css({ fontSize: '38px!' }))} lang="en">
-            {task.name}
+          <h1 className={cx(title, css({ fontSize: '38px!' }))} lang={taskName(task).lang}>
+            {taskName(task).name}
           </h1>
-          <p lang="ja" className={css({ fontSize: '19px' })}>
-            {task.ja}
+          <p lang={taskName(task).alsoLang} className={css({ fontSize: '19px' })}>
+            {taskName(task).also}
           </p>
         </Title>
       }

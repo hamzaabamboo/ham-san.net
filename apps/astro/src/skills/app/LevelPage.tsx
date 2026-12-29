@@ -2,7 +2,7 @@ import { css } from 'styled-system/css';
 import { textsOf } from '../data/texts';
 import type { Hobby } from '../data/types';
 import { BackToHobby, Page, press, Title, title } from './parts';
-import { nameIn, t } from './place';
+import { alsoOf, nameIn, t } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { stop, Words } from './Words';
@@ -40,8 +40,8 @@ export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => 
       >
         {hobby.skills
           .filter((skill) => skill.stage === stage)
-          .map((skill) => ({ skill, texts: textsOf(skill) }))
-          .map(({ skill, texts }) => (
+          .map((skill) => ({ skill, texts: textsOf(skill), also: alsoOf(skill) }))
+          .map(({ skill, texts, also }) => (
             <section
               key={skill.id}
               lang={texts.lang}
@@ -54,15 +54,15 @@ export const LevelPage = ({ hobby, stage }: { hobby: Hobby; stage: number }) => 
               })}
             >
               <h2 className={css({ fontSize: '1.15em', fontWeight: 800, lineHeight: '1.25' })}>
-                <a lang="en" {...link(href(hobby.id, skill.id))}>
+                <a lang={skill.called ?? 'en'} {...link(href(hobby.id, skill.id))}>
                   <Words>{skill.name}</Words>
                 </a>
-                {skill.ja && (
+                {also && (
                   <span
-                    lang="ja"
+                    lang={also.lang}
                     className={css({ ml: '8px', fontSize: '.85em', fontWeight: 500 })}
                   >
-                    {skill.ja}
+                    {also.text}
                   </span>
                 )}
                 {marks[skill.id] === 'learned' && ' ✓'}

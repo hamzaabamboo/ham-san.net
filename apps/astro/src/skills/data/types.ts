@@ -31,6 +31,10 @@ export type Skill = {
   id: string;
   name: string;
   ja?: string;
+  /** Language of `name`, once the players' own name in the language of the page took its place. */
+  called?: 'ja' | 'th';
+  /** The English name then, small beside the other. */
+  also?: string;
   track: string;
   stage: number;
   /** One sentence: what it is. */

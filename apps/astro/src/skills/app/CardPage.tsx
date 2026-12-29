@@ -102,7 +102,7 @@ const Stamp = ({
     </span>
     {names && (
       <span
-        lang="en"
+        lang={skill.called ?? 'en'}
         className={css({
           mt: '6px',
           fontSize: '13.5px',
@@ -150,6 +150,16 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const size = large ? 74 : 45;
   const picked = !open && hobby.skills.find(({ id }) => id === touched);
   const named = (ids: string[]) =>
+    ids.map((id, index) => {
+      const { name, called } = hobby.skills.find((entry) => entry.id === id)!;
+      return (
+        <span key={id}>
+          {index > 0 && ', '}
+          <span lang={called ?? 'en'}>{name}</span>
+        </span>
+      );
+    });
+  const spokenNames = (ids: string[]) =>
     ids.map((id) => hobby.skills.find((entry) => entry.id === id)!.name).join(', ');
   const next = nextSkills(hobby, marks)[0];
   const skill = hobby.skills.find(({ id }) => id === open);
@@ -294,8 +304,8 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
         {picked &&
           [
             spoken(hobby, picked, marks),
-            needs.length > 0 && `${t('skills.needs')}: ${named(needs)}`,
-            opens.length > 0 && `${t('skills.opens')}: ${named(opens)}`
+            needs.length > 0 && `${t('skills.needs')}: ${spokenNames(needs)}`,
+            opens.length > 0 && `${t('skills.opens')}: ${spokenNames(opens)}`
           ]
             .filter(Boolean)
             .join('. ')}
@@ -342,7 +352,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             />
             <span className={css({ fontSize: '15px', lineHeight: '1.35' })}>
               <b
-                lang="en"
+                lang={picked.called ?? 'en'}
                 className={css({
                   display: 'block',
                   mb: '3px',
@@ -356,12 +366,12 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
               </b>
               {needs.length > 0 && (
                 <span className={css({ display: 'block' })}>
-                  <b>{t('skills.needs')}</b> <span lang="en">{named(needs)}</span>
+                  <b>{t('skills.needs')}</b> {named(needs)}
                 </span>
               )}
               {opens.length > 0 && (
                 <span className={css({ display: 'block' })}>
-                  <b>{t('skills.opens')}</b> <span lang="en">{named(opens.slice(0, NAMED))}</span>{' '}
+                  <b>{t('skills.opens')}</b> {named(opens.slice(0, NAMED))}{' '}
                   {opens.length > NAMED && t('skills.and-more', { count: opens.length - NAMED })}
                 </span>
               )}
@@ -416,7 +426,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
               >
                 <span>{marks[next.id] ? t('skills.keep-at') : t('skills.next')}</span>
                 <b
-                  lang="en"
+                  lang={next.called ?? 'en'}
                   className={css({
                     textOverflow: 'ellipsis',
                     overflow: 'hidden',
