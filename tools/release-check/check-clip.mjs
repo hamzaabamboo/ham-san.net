@@ -4,8 +4,8 @@ const { webkit, devices } = createRequire(process.env.PLAYWRIGHT)('playwright-co
 const base = process.argv[2], clips = [['thumb-roll', 109, 125], ['wrist-pass', 207, 228]]
 let bad = 0; const say = (name, ok, more = '') => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, more) }
 
-/** Loads for `loads` seconds, then plays from `at`. It talks for `talks` seconds and obeys pause and speed without a word when `deaf`. */
-const standIn = ({ at, to, loads = 0, talks = 1e6, mute = false, deaf = false }) => `<script>
+/** Loads for `loads` seconds, then plays from `at`. It talks for `talks` seconds and ignores pause and speed when `deaf`, and answers Play `late` seconds later. */
+const standIn = ({ at, to, loads = 0, talks = 1e6, mute = false, deaf = false, late = 0 }) => `<script>
   let time = 0, end = ${to}, state = 3, rate = 1, start = ${at}, ready = Date.now() + ${loads * 1000}, heard = 0
   window.log = []
   const tell = (info) => !${mute} && heard && Date.now() - heard < ${talks * 1000} && parent.postMessage(JSON.stringify({ event: 'infoDelivery', info }), '*')
@@ -18,7 +18,7 @@ const standIn = ({ at, to, loads = 0, talks = 1e6, mute = false, deaf = false })
     if (func === 'seekTo') { time = args[0]; end = 1e6 }
     if (func === 'setPlaybackRate' && !${deaf}) rate = args[0]
     if (func === 'pauseVideo' && !${deaf}) be(2)
-    if (func === 'playVideo' && state === 2) be(1) })
+    if (func === 'playVideo' && state === 2) setTimeout(() => be(1), ${late * 1000}) })
   setInterval(() => {
     if (state === 3 && Date.now() >= ready) { time = start; be(1) }
     if (state === 1) { time += .1 * rate; if (time >= end) be(0) }
@@ -50,6 +50,7 @@ await Promise.all(clips.flatMap(([id, from, to]) => {
     async () => { const a = await open({ at: from, talks: 1.5 }); await wait(2500); say(`${id}: still there when the silence begins`, await a.there()); await wait(4500); say(`${id}: closes when YouTube falls silent`, !(await a.there())); await a.done() },
     async () => { const a = await open({ at: from, talks: 1.5, deaf: true }); await wait(1000); await a.press('Pause'); await wait(6500); say(`${id}: a pause without an answer closes it`, !(await a.there())); await a.done() },
     async () => { const a = await open({ at: from, talks: 1.5, deaf: true }); await wait(1000); await a.press('Half speed'); await wait(6500); say(`${id}: half speed without an answer closes it`, !(await a.there())); await a.done() },
+    async () => { const a = await open({ at: from, late: 3 }); await wait(1000); await a.press('Pause'); await wait(33000); say(`${id}: a long pause stays`, await a.there()); await a.press('Play'); await wait(1500); say(`${id}: Play after it waits for the answer`, await a.there()); await wait(3500); say(`${id}: and plays on`, (await a.there()) && (await a.inside().evaluate(() => state)) === 1); await a.done() },
     async () => { const a = await open({ at: from, deaf: true }); await wait(1000); await a.press('Half speed'); await wait(8000); say(`${id}: half speed while YouTube talks stays`, await a.there()); await a.done() }
   ].map((run) => run().catch((error) => say(`${id}: ran`, false, String(error).slice(0, 160))))
 }))
