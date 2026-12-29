@@ -4,7 +4,8 @@ import {
   chordVideo,
   inversionVideo,
   pianoPage as page,
-  pianoSources as sources
+  pianoSources as sources,
+  pianoVideo
 } from './piano-sources';
 
 export const piano: Hobby = {
@@ -56,7 +57,8 @@ export const piano: Hobby = {
       wrong: [['Shoulders creep up', 'Lower them and reset your distance before playing.']],
       needs: {},
       levels: [],
-      tutorial: page('start')
+      tutorial: pianoVideo('posture', [31, 73]),
+      read: ['start']
     },
     {
       id: 'keyboard',
@@ -77,7 +79,8 @@ export const piano: Hobby = {
       ],
       needs: { posture: 'own' },
       levels: [],
-      tutorial: page('notes')
+      tutorial: pianoVideo('keyboard', [141, 183]),
+      read: ['notes']
     },
     {
       id: 'five-finger',
@@ -92,9 +95,10 @@ export const piano: Hobby = {
         'Play C to G and back, one hand at a time.'
       ],
       wrong: [['Two fingers strike together', 'Slow down until each note sounds alone.']],
-      needs: { keyboard: 'tutorial' },
+      needs: { keyboard: 'own' },
       levels: [],
-      tutorial: page('start')
+      tutorial: pianoVideo('fingers', [61, 85]),
+      read: ['start']
     },
     {
       id: 'hands-together',
@@ -108,9 +112,10 @@ export const piano: Hobby = {
         'Descend G to C: right 5-4-3-2-1, left 1-2-3-4-5.'
       ],
       wrong: [['One hand leads', 'Practise each hand’s part separately before combining them.']],
-      needs: { 'five-finger': 'tutorial' },
+      needs: { 'five-finger': 'own' },
       levels: [],
-      tutorial: page('start')
+      tutorial: pianoVideo('fingers', [76, 95]),
+      read: ['start']
     },
     {
       id: 'half-steps',
@@ -126,7 +131,8 @@ export const piano: Hobby = {
       wrong: [['You count white keys only', 'Include every black key you pass.']],
       needs: { keyboard: 'own' },
       levels: [],
-      tutorial: page('notes')
+      tutorial: pianoVideo('steps', [76, 141]),
+      read: ['notes']
     },
     {
       id: 'accidentals',
@@ -142,7 +148,8 @@ export const piano: Hobby = {
       wrong: [['A sharp always means a black key', 'E sharp and B sharp land on white keys.']],
       needs: { 'half-steps': 'own' },
       levels: [],
-      tutorial: page('accidentals')
+      tutorial: pianoVideo('accidentals', [44, 193]),
+      read: ['accidentals']
     },
     {
       id: 'intervals',
@@ -160,7 +167,8 @@ export const piano: Hobby = {
       ],
       needs: { 'half-steps': 'own' },
       levels: [],
-      tutorial: page('intervals')
+      tutorial: pianoVideo('intervals', [224, 238]),
+      read: ['intervals']
     },
     {
       id: 'major-scale',
@@ -179,8 +187,8 @@ export const piano: Hobby = {
       ],
       needs: { accidentals: 'own', 'hands-together': 'own' },
       levels: [['ability', 'Pop: beginner, basic scales']],
-      tutorial: page('start'),
-      read: ['scales']
+      tutorial: pianoVideo('major', [610, 646]),
+      read: ['start', 'scales']
     },
     {
       id: 'natural-minor',
@@ -201,7 +209,8 @@ export const piano: Hobby = {
       ],
       needs: { 'major-scale': 'own' },
       levels: [],
-      tutorial: page('scales')
+      tutorial: pianoVideo('minor', [48, 61]),
+      read: ['scales']
     },
     {
       id: 'major-triad',
@@ -258,8 +267,8 @@ export const piano: Hobby = {
       ],
       needs: { 'major-scale': 'own' },
       levels: [],
-      tutorial: page('rhythm'),
-      read: ['technique']
+      tutorial: pianoVideo('pulse', [27, 60]),
+      read: ['rhythm', 'technique']
     },
     {
       id: 'grand-staff',
@@ -277,7 +286,8 @@ export const piano: Hobby = {
       ],
       needs: { keyboard: 'own' },
       levels: [],
-      tutorial: page('clefs')
+      tutorial: pianoVideo('staff', [25, 120]),
+      read: ['clefs']
     },
     {
       id: 'inversions',
@@ -358,7 +368,8 @@ export const piano: Hobby = {
       ],
       needs: { pulse: 'own' },
       levels: [],
-      tutorial: page('technique')
+      tutorial: pianoVideo('eighths', [137, 160]),
+      read: ['technique']
     },
     {
       id: 'eighths',
@@ -377,9 +388,10 @@ export const piano: Hobby = {
           'Slow the scale down and keep its notes aligned with the metronome.'
         ]
       ],
-      needs: { metronome: 'own', 'major-scale': 'tutorial' },
+      needs: { metronome: 'own', 'major-scale': 'rhythm' },
       levels: [],
-      tutorial: page('rhythm')
+      tutorial: pianoVideo('eighths', [22, 74]),
+      read: ['rhythm']
     },
     {
       id: 'legato',
@@ -395,8 +407,8 @@ export const piano: Hobby = {
       wrong: [['All the notes overlap', 'Release each old key as the next one sounds.']],
       needs: { 'five-finger': 'own' },
       levels: [],
-      tutorial: page('glossary'),
-      read: ['technique', 'start']
+      tutorial: pianoVideo('legato', [42, 49]),
+      read: ['glossary', 'technique', 'start']
     },
     {
       id: 'staccato',
@@ -414,8 +426,8 @@ export const piano: Hobby = {
       ],
       needs: { legato: 'own', pulse: 'own' },
       levels: [],
-      tutorial: page('glossary'),
-      read: ['start']
+      tutorial: pianoVideo('legato', [49, 64]),
+      read: ['glossary', 'start']
     },
     {
       id: 'dynamics',
@@ -451,9 +463,10 @@ export const piano: Hobby = {
           'Use only that scale’s notes before naming the chord quality.'
         ]
       ],
-      needs: { 'minor-triad': 'own', 'major-scale': 'tutorial' },
+      needs: { 'minor-triad': 'own', 'major-scale': 'theory' },
       levels: [],
-      tutorial: page('theory')
+      tutorial: pianoVideo('diatonic', [143, 274]),
+      read: ['theory']
     },
     {
       id: 'bass-chords',
@@ -471,8 +484,8 @@ export const piano: Hobby = {
       ],
       needs: { 'voice-leading': 'own', pulse: 'own' },
       levels: [],
-      tutorial: page('patterns'),
-      read: ['start']
+      tutorial: pianoVideo('bassChords', [48, 74]),
+      read: ['patterns', 'start']
     },
     {
       id: 'broken-chords',
@@ -490,8 +503,8 @@ export const piano: Hobby = {
       ],
       needs: { 'bass-chords': 'own', eighths: 'own' },
       levels: [],
-      tutorial: page('technique'),
-      read: ['start', 'patterns']
+      tutorial: pianoVideo('brokenChords', [90, 128]),
+      read: ['technique', 'start', 'patterns']
     },
     {
       id: 'sevenths',
@@ -530,8 +543,8 @@ export const piano: Hobby = {
       ],
       needs: { 'major-triad': 'own' },
       levels: [],
-      tutorial: page('csus'),
-      read: ['chords']
+      tutorial: pianoVideo('sus', [1, 29]),
+      read: ['csus', 'chords']
     },
     {
       id: 'add9',
@@ -547,8 +560,8 @@ export const piano: Hobby = {
       wrong: [['You read add9 as 9', 'A 9 chord implies a seventh; add9 alone does not.']],
       needs: { 'minor-triad': 'own', intervals: 'own' },
       levels: [],
-      tutorial: page('cadd'),
-      read: ['chords']
+      tutorial: pianoVideo('add9', [12, 25]),
+      read: ['cadd', 'chords']
     },
     {
       id: 'slash',
@@ -564,8 +577,8 @@ export const piano: Hobby = {
       wrong: [['You play two full chords', 'The right side of a slash chord names a bass note.']],
       needs: { 'bass-chords': 'own', inversions: 'own' },
       levels: [],
-      tutorial: page('inversions'),
-      read: ['triadfingers']
+      tutorial: pianoVideo('slash', [45, 99]),
+      read: ['inversions', 'triadfingers']
     },
     {
       id: 'arpeggios',
@@ -587,7 +600,8 @@ export const piano: Hobby = {
       ],
       needs: { 'broken-chords': 'own' },
       levels: [['ability', 'Pop: intermediate, arpeggios']],
-      tutorial: page('arpeggios')
+      tutorial: pianoVideo('brokenChords', [174, 214]),
+      read: ['arpeggios']
     },
     {
       id: 'octaves',
@@ -608,7 +622,8 @@ export const piano: Hobby = {
       ],
       needs: { keyboard: 'own' },
       levels: [],
-      tutorial: page('notes')
+      tutorial: pianoVideo('intervals', [31, 45]),
+      read: ['notes']
     },
     {
       id: 'triplets',
@@ -664,9 +679,10 @@ export const piano: Hobby = {
           'Release the pedal more often and practise the passage without it.'
         ]
       ],
-      needs: { 'bass-chords': 'own', legato: 'tutorial' },
+      needs: { 'bass-chords': 'own', legato: 'pedals' },
       levels: [],
-      tutorial: page('pedals')
+      tutorial: pianoVideo('sustain', [85, 116]),
+      read: ['pedals']
     },
     {
       id: 'independence',
@@ -684,8 +700,8 @@ export const piano: Hobby = {
       ],
       needs: { 'hands-together': 'own', staccato: 'own', legato: 'own' },
       levels: [],
-      tutorial: page('independence'),
-      read: ['start']
+      tutorial: pianoVideo('legato', [55, 75]),
+      read: ['independence', 'start']
     },
     {
       id: 'lead-sheet',
@@ -719,8 +735,8 @@ export const piano: Hobby = {
       wrong: [['The vi chord becomes major', 'Check its third against the key signature.']],
       needs: { diatonic: 'own', 'voice-leading': 'own' },
       levels: [['ability', 'Pop: beginner, common chord progressions']],
-      tutorial: page('patterns'),
-      read: ['theory']
+      tutorial: pianoVideo('bassChords', [23, 37]),
+      read: ['patterns', 'theory']
     },
     {
       id: 'royal-road',
@@ -760,7 +776,8 @@ export const piano: Hobby = {
       ],
       needs: { 'natural-minor': 'own', 'major-scale': 'own' },
       levels: [['ability', 'Pop: intermediate, pentatonic scales']],
-      tutorial: page('scales')
+      tutorial: pianoVideo('pentatonic', [43, 138]),
+      read: ['scales']
     },
     {
       id: 'open-voicing',
@@ -776,7 +793,8 @@ export const piano: Hobby = {
       wrong: [['The shape is too wide for one hand', 'Divide the notes between hands.']],
       needs: { inversions: 'own', octaves: 'own' },
       levels: [],
-      tutorial: page('voicings')
+      tutorial: pianoVideo('openVoicing', [67, 91]),
+      read: ['voicings']
     },
     {
       id: 'shell',
@@ -810,9 +828,10 @@ export const piano: Hobby = {
       wrong: [
         ['Every note gets a thick chord', 'Use fewer harmony notes where the line needs space.']
       ],
-      needs: { 'lead-sheet': 'own', inversions: 'tutorial' },
+      needs: { 'lead-sheet': 'own', inversions: 'harmony' },
       levels: [['ability', 'Pop: intermediate, melody harmonization']],
-      tutorial: page('harmony')
+      tutorial: pianoVideo('harmonize', [391, 462]),
+      read: ['harmony']
     },
     {
       id: 'melody-balance',
@@ -888,7 +907,8 @@ export const piano: Hobby = {
       ],
       needs: { sevenths: 'own', 'voice-leading': 'own', diatonic: 'own' },
       levels: [],
-      tutorial: page('jazz')
+      tutorial: pianoVideo('twoFiveOne', [50, 71]),
+      read: ['jazz']
     },
     {
       id: 'chords-by-ear',
@@ -947,8 +967,8 @@ export const piano: Hobby = {
       ],
       needs: { sevenths: 'own', intervals: 'own' },
       levels: [],
-      tutorial: page('chords'),
-      read: ['c6']
+      tutorial: pianoVideo('sixths', [11, 28]),
+      read: ['chords', 'c6']
     },
     {
       id: 'diminished',
@@ -1020,7 +1040,8 @@ export const piano: Hobby = {
       ],
       needs: { 'open-voicing': 'own', sevenths: 'own' },
       levels: [],
-      tutorial: page('voicings')
+      tutorial: pianoVideo('dropTwo', [145, 180]),
+      read: ['voicings']
     },
     {
       id: 'secondary-dominants',
@@ -1056,7 +1077,8 @@ export const piano: Hobby = {
       ],
       needs: { slash: 'own', 'open-voicing': 'own' },
       levels: [],
-      tutorial: page('arrange')
+      tutorial: pianoVideo('pedalPoint', [311, 338]),
+      read: ['arrange']
     },
     {
       id: 'transpose',
@@ -1074,7 +1096,8 @@ export const piano: Hobby = {
       ],
       needs: { 'key-signatures': 'own', diatonic: 'own', 'voice-leading': 'own' },
       levels: [['ability', 'Pop: advanced, transposition']],
-      tutorial: page('keys')
+      tutorial: pianoVideo('twoFiveOne', [50, 91]),
+      read: ['keys']
     },
     {
       id: 'modulation',
@@ -1111,7 +1134,8 @@ export const piano: Hobby = {
       wrong: [['You alternate the hands mechanically', 'Keep each hand’s own spacing even.']],
       needs: { triplets: 'own', independence: 'own' },
       levels: [],
-      tutorial: page('rhythm')
+      tutorial: pianoVideo('polyrhythm', [160, 212]),
+      read: ['rhythm']
     },
     {
       id: 'relative-substitution',
