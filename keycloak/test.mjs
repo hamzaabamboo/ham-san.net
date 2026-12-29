@@ -134,7 +134,7 @@ const acts = {
     await page.check('#rememberMe');
     await enter(page, 'plain');
     await page.waitForURL(HOME);
-    const cookie = (await page.context().cookies(HOST)).find(({ name }) => name.startsWith('KEYCLOAK_IDENTITY'));
+    const cookie = (await page.context().cookies()).find(({ name }) => name.startsWith('KEYCLOAK_IDENTITY'));
     note(cookie?.expires > 0, 'remember me is kept');
   },
   async 'Google button'() {
@@ -208,7 +208,7 @@ const pages = {
   newpass: (page) => signIn(page, 'newpass'),
   profile: async (page) => { await signIn(page, 'profile'); await page.fill('#lastName', ''); await page.click('#kc-form-buttons [type=submit]'); await page.waitForSelector('[id^=input-error]'); },
   totp: (page) => signIn(page, 'totp'),
-  key: (page) => signIn(page, 'key'),
+  key: (page) => signIn(page, 'key2'),
   mail: (page) => signIn(page, 'mail', 'open'),
   logout: async (page) => { await signIn(page, 'plain'); await page.goto(`${HOST}plain/protocol/openid-connect/logout`); },
   'signed-out': async (page) => { await pages.logout(page); await page.click('#kc-logout'); await page.waitForLoadState('load'); },

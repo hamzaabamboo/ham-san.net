@@ -11,7 +11,7 @@ const realm = (name, more = {}) => ({
   realm: name, displayName: 'Test', enabled: true, loginTheme: 'ham', sslRequired: 'none', rememberMe: true, loginWithEmailAllowed: true,
   clients: [client('app'), client('consent', { consentRequired: true })],
   identityProviders: [{ alias: 'google', providerId: 'google', enabled: true, config: { clientId: 'made-up', clientSecret: 'made-up' } }],
-  users: [user('plain'), user('newpass', 'UPDATE_PASSWORD'), user('profile', 'UPDATE_PROFILE'), user('totp', 'CONFIGURE_TOTP'), user('totp2', 'CONFIGURE_TOTP'), user('key', 'webauthn-register'), user('mail', 'VERIFY_EMAIL')],
+  users: [user('plain'), user('newpass', 'UPDATE_PASSWORD'), user('profile', 'UPDATE_PROFILE'), user('totp', 'CONFIGURE_TOTP'), user('totp2', 'CONFIGURE_TOTP'), user('key', 'webauthn-register'), user('key2', 'webauthn-register'), user('mail', 'VERIFY_EMAIL')],
   ...more,
 });
 

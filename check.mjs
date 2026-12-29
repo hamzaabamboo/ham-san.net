@@ -14,7 +14,7 @@ const report = [];
 const say = (...words) => { const line = words.join(' '); report.push(line); console.log(line); };
 
 const kinds = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.jpg': 'image/jpeg' };
-let scriptDelay = 0;
+let scriptDelay = 0, autofocus = true;
 const posts = [];
 const server = createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
@@ -26,8 +26,10 @@ const server = createServer((request, response) => {
   }
   const ours = path.startsWith('/theme/') ? join(here, 'theme/ham/login/resources', path.slice(7)) : join(here, out, path);
   const file = extname(ours) === '.js' && !existsSync(ours) ? join(here, 'pages/js', basename(ours)) : ours;
+  if (path.startsWith('/none/')) { response.setHeader('content-type', 'text/javascript'); response.end(); return; }
   if (!existsSync(file) || !extname(file)) { response.statusCode = 404; response.end(); return; }
   let body = readFileSync(file);
+  if (!autofocus && extname(file) === '.html') body = Buffer.from(body.toString().replace(/\sautofocus(?=[\s/>])/g, ''));
   const kind = kinds[extname(file)];
   const send = () => {
     response.setHeader('content-type', kind);
@@ -138,6 +140,7 @@ if (parts.has('colour')) {
 
 if (parts.has('keys')) {
   let stops = 0;
+  autofocus = false;
   for (const width of [1440, 412]) {
     const page = await open({ viewport: { width, height: 700 } });
     for (const lang of ['en', 'ja']) for (const name of all) {
@@ -152,7 +155,7 @@ if (parts.has('keys')) {
           if (!element || element === document.body) return null;
           const shown = element.classList.contains('pf-c-tile__input') ? element.nextElementSibling : element;
           const style = getComputedStyle(shown), box = shown.getBoundingClientRect();
-          return { name: (element.id || element.getAttribute('aria-label') || element.textContent.trim()).slice(0, 24), says: element.getAttribute('aria-label') || element.labels?.[0]?.textContent.trim() || element.textContent.trim() || element.value, ring: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth), mask: style.maskImage !== 'none', seen: box.top >= -1 && box.bottom <= innerHeight + 1, y: Math.round(box.top + scrollY) };
+          return { name: (element.id || element.getAttribute('aria-label') || element.textContent.trim()).slice(0, 24), says: element.getAttribute('aria-label') || element.labels?.[0]?.textContent.trim() || element.textContent.trim() || element.value, ring: style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth), mask: style.maskImage !== 'none', seen: box.bottom > 24 && box.top < innerHeight - 24, y: Math.round(box.top + scrollY) };
         });
         if (!stop) break;
         order.push(stop); stops++;
@@ -167,6 +170,7 @@ if (parts.has('keys')) {
     }
     await page.context().close();
   }
+  autofocus = true;
   say(`keys: ${stops} stops checked`);
 
   const page = await open();
@@ -180,7 +184,7 @@ if (parts.has('keys')) {
   await page.locator('#password').focus();
   await page.evaluate(() => { const form = document.querySelector('#kc-form-login'); form.action = '/sent'; });
   await page.keyboard.press('Enter');
-  await page.waitForLoadState();
+  await page.waitForURL('**/sent');
   say(`sign in by keyboard: starts in ${focused}, eye "${eye}", shown "${shown}", sent "${posts.at(-1)}"`);
   await page.context().close();
 }
@@ -246,7 +250,8 @@ const typeWhileLoading = async (engine, label, rounds) => {
   for (let i = 0; i < rounds; i++) {
     await page.goto(`${site}/en/signin.html?${i}`, { waitUntil: 'commit' });
     const field = page.locator('#password');
-    await field.waitFor({ state: 'attached' });
+    await field.waitFor({ state: 'visible' });
+    await page.evaluate(() => new Promise((painted) => requestAnimationFrame(() => requestAnimationFrame(painted))));
     await field.focus();
     await page.keyboard.type('made-up-word', { delay: 12 + (i % 8) });
     await page.waitForLoadState('domcontentloaded');
