@@ -1,0 +1,37 @@
+name: Room build and motion
+on:
+  push:
+    branches: [room-four-check]
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  ASTRO_TELEMETRY_DISABLED: '1'
+  STRAPI_TELEMETRY_DISABLED: 'true'
+  PUBLIC_URL: https://ham-san.net
+  PUBLIC_API_URL: https://api.ham-san.net
+  UV_THREADPOOL_SIZE: '2'
+  RAYON_NUM_THREADS: '2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/setup
+      - run: bun run codegen:prod
+      - run: bun run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-dist
+          path: apps/astro/dist
+          if-no-files-found: error
+          retention-days: 1
+      - name: Check the shelf, taps and interrupted jumps
+        if: success() || failure()
+        run: bun apps/astro/scripts/room-motion.mjs
