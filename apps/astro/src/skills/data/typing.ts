@@ -45,6 +45,26 @@ export const typing: Hobby = {
       title: 'TypingClub 7th grade typing handbook: lesson order and pass marks',
       url: 'https://static.typingclub.com/m/edclubdocs/media/pdf/Grade7_Typing_Handbook.pdf'
     },
+    osha: {
+      title: 'OSHA: good working positions at a computer',
+      url: 'https://www.osha.gov/etools/computer-workstations/positions'
+    },
+    hse: {
+      title: 'HSE: good posture when using display screen equipment',
+      url: 'https://www.hse.gov.uk/msd/dse/good-posture.htm'
+    },
+    fingers: {
+      title: 'RiteType: which finger types which key',
+      url: 'https://ritetype.com/learn/finger-placement/'
+    },
+    jis: {
+      title: 'CoreSpec: Japanese and US keyboards, sign by sign',
+      url: 'https://corespec-pc.com/en/jis-vs-us-keyboard-japan.html'
+    },
+    netwpm: {
+      title: 'TypeSpeedTest: how typing tests count speed and mistakes',
+      url: 'https://www.typespeedtest.com/blog/how-typing-tests-work/'
+    },
     aalto: {
       title: 'Aalto University: typing behaviour from 136 million keystrokes (CHI 2018)',
       url: 'https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf'
@@ -56,6 +76,10 @@ export const typing: Hobby = {
     nikkenJp: {
       title: '日本情報処理検定協会: 文章入力スピード認定試験 日本語',
       url: 'https://www.goukaku.ne.jp/test_pcspeed.html'
+    },
+    nikkenRules: {
+      title: '日本情報処理検定協会: 文章入力スピード認定試験 採点規則',
+      url: 'https://www.goukaku.ne.jp/image/dlfile/jisshiyoko/R08/saiten_BS.pdf'
     },
     keytouch: {
       title: '日本商工会議所: キータッチ2000テスト',
@@ -72,6 +96,10 @@ export const typing: Hobby = {
     },
     etyping: { title: 'e-typing: level table', url: 'https://www.e-typing.ne.jp/help/015.asp' },
     sushida: { title: '寿司打: official page', url: 'https://sushida.net/' },
+    sushidatips: {
+      title: 'pc-memo-kids: 寿司打 plates, times and bonus seconds',
+      url: 'https://www.pc-memo-kids.com/sushida'
+    },
     intersteno: {
       title: 'Intersteno: internet keyboarding contest rules 2026',
       url: 'https://www.intersteno.org/docs/2026/Rules_Internet_Contest_2026-EN.pdf'
@@ -80,10 +108,15 @@ export const typing: Hobby = {
       title: '東プレ: REALFORCE TYPING CHAMPIONSHIP 2025 release',
       url: 'https://www.realforce.co.jp/news/20250324/20250324_RTC2025_rls04.pdf'
     },
+    rtc26: {
+      title: 'ab-index: REALFORCE TYPING CHAMPIONSHIP 2026 qualifier results',
+      url: 'https://ab-index.com/realforce-typing-championship-2026-online-qualifying-result/'
+    },
     colemak: { title: 'Colemak: learn', url: 'https://colemak.com/Learn' },
+    colemakrow: { title: 'Typing Hero: Colemak', url: 'https://typingheroapp.com/colemak/' },
     dvorak: {
-      title: 'Dvorak keyboard typing: free tutorial',
-      url: 'http://dvorak-keyboards.com/Dvorak_keyboard_free_typing_tutorial.htm'
+      title: 'Learn Dvorak: five lessons with whole words',
+      url: 'https://learn.dvorak.nl/'
     },
     thaimap: {
       title: 'ThaiTyper: Thai keyboard layout and finger map',
@@ -100,6 +133,18 @@ export const typing: Hobby = {
     welame: {
       title: 'うぇるたいぷろぐ: what 最適化 covers',
       url: 'https://welame.hatenadiary.com/entry/2025/02/09/151158'
+    },
+    swaps: {
+      title: 'のんびり優先探索: five 最適化 for beginners',
+      url: 'https://scitan.net/entry/typing-adaptation-for-beginners'
+    },
+    romajitable: {
+      title: 'dynabook: ローマ字入力一覧表',
+      url: 'https://dynabook.com/assistpc/faq/pcdata/%E3%83%AD%E3%83%BC%E3%83%9E%E5%AD%97%E5%85%A5%E5%8A%9B%E4%B8%80%E8%A6%A7%E8%A1%A8.pdf'
+    },
+    noenter: {
+      title: '実タイ: questions about typing with conversion',
+      url: 'https://sanarome-typing.com/jitsutyping-qa/'
     },
     apple: {
       title: 'Apple: Mac keyboard shortcuts',
@@ -153,10 +198,13 @@ export const typing: Hobby = {
       title: 'typingo day 10: C and comma',
       url: 'https://www.youtube.com/watch?v=4Kj5_-9jYlY'
     },
+    day18: { title: 'Typingo day 18: letter pairs', url: 'https://typingo.net/day/18/' },
     day20: {
       title: 'typingo day 20: weak letters',
       url: 'https://www.youtube.com/watch?v=4zbu9vstQjE'
     },
+    day23: { title: 'Typingo day 23: numbers 6 to 0', url: 'https://typingo.net/day/23/' },
+    day24: { title: 'Typingo day 24: rhythm and speed bursts', url: 'https://typingo.net/day/24/' },
     day22: {
       title: 'typingo day 22: numbers 1 to 5',
       url: 'https://www.youtube.com/watch?v=rDfL9FchLCo'
@@ -172,16 +220,20 @@ export const typing: Hobby = {
       what: 'How to sit so that your arms, wrists and eyes can keep typing without strain.',
       steps: [
         'Sit upright with your back supported and your feet on the floor.',
-        'Set the keyboard so your elbows stay at your sides, bent about 90 to 110 degrees.',
-        'Screen an arm’s length away, its top at eye level.',
+        'Set the keyboard so your elbows stay at your sides, bent 90 to 120 degrees.',
+        'Keep your wrists straight, in line with your forearms.',
+        'Screen an arm’s length away, its top at eye level or a little lower.',
         'Get up and move often.'
       ],
       wrong: [
-        ['Your shoulders or back ache', 'Check the keyboard height first. Too high strains both.']
+        [
+          'Your shoulders or back ache',
+          'Lower the keyboard, or sit higher. Too high makes you lift your shoulders.'
+        ]
       ],
       needs: {},
       levels: [['keytips', 'Point 1 of 3']],
-      read: ['ratatype'],
+      read: ['osha', 'hse', 'ratatype'],
       tutorial: yt(
         'kY6H2bHHv5M',
         'TypingTraining.com',
@@ -251,16 +303,18 @@ export const typing: Hobby = {
       name: 'Which finger',
       track: 'keys',
       stage: 0,
-      what: 'Every key has a finger: each one covers its own slanted column.',
+      what: 'Every key has a finger. Each covers one slanted column, the index fingers two.',
       steps: [
         'Left index: F G R T V B 4 5. Left middle: D E C 3.',
         'Left ring: S W X 2. Left little: A Q Z 1 and Shift.',
-        'The right hand does the same on its side. Thumbs take the space bar.'
+        'Right index: J H U Y M N 6 7. Right middle: K I , 8.',
+        'Right ring: L O . 9. Right little: ; P / 0, the signs beside them, Enter and Shift.',
+        'Thumbs take the space bar.'
       ],
       wrong: [['You look down to choose a finger', 'Learn one finger’s column at a time.']],
       needs: { 'home-row': 'tutorial' },
       levels: [],
-      read: ['ratatype'],
+      read: ['fingers', 'ratatype'],
       tutorial: yt('vXsutlz0GIQ', 'Howcast', 'How to Type', 132, [45, 56])
     },
     {
@@ -316,10 +370,11 @@ export const typing: Hobby = {
       name: 'B and N',
       track: 'keys',
       stage: 1,
-      what: 'The two longest letter reaches, down and in with the index fingers.',
+      what: 'B is the longest reach to any letter. N is a short one. Index fingers take both.',
       steps: [
-        'B belongs to the left index finger.',
-        'N belongs to the right index finger.',
+        'Left index finger: B, down from F and well to the right.',
+        'Right index finger: N, down from J and a little left.',
+        'Bring the finger back to its bump before the next letter.',
         'Go slowly today. Correct matters more than fast.'
       ],
       wrong: [['The right hand takes B', 'Always use the left, before the habit sets.']],
@@ -328,6 +383,7 @@ export const typing: Hobby = {
         ['typingclub', 'Lessons 52 to 85, bottom row'],
         ['typingo', 'Day 12 of 30']
       ],
+      read: ['fingers'],
       tutorial: typingo(
         'kC51y-6GlwU',
         'Day 12: B and N - The Two Hardest Reaches on the Keyboard',
@@ -395,7 +451,8 @@ export const typing: Hobby = {
       steps: [
         'Right little finger: apostrophe beside ;, and the hyphen at the top right.',
         'Question mark: left Shift, then the slash key.',
-        'Exclamation mark: right Shift, then left little finger up to 1.'
+        'Exclamation mark: right Shift, then left little finger up to 1.',
+        'On a Japanese keyboard the apostrophe is Shift and 7.'
       ],
       wrong: [['Shift on the same side', 'Hold it with the other hand, as for capitals.']],
       needs: { shift: 'tutorial' },
@@ -403,6 +460,7 @@ export const typing: Hobby = {
         ['typingclub', 'Lessons 248 to 260, special keys'],
         ['typingo', 'Day 16 of 30']
       ],
+      read: ['jis'],
       tutorial: typingo(
         'tnNXdEmyThU',
         'Day 16: Apostrophe, Question Mark, Exclamation Mark and Hyphen',
@@ -419,6 +477,7 @@ export const typing: Hobby = {
       steps: [
         'Left: little 1, ring 2, middle 3, index 4 and 5.',
         'Right: index 6 and 7, middle 8, ring 9, little 0.',
+        'Some typists take 6 with the left index. Pick one finger and keep it.',
         'Check the screen, not your hands.'
       ],
       wrong: [
@@ -426,10 +485,10 @@ export const typing: Hobby = {
       ],
       needs: { alphabet: 'typingclub' },
       levels: [
-        ['typingclub', 'Lessons 298 to 310 and 350 to 362, numbers'],
+        ['typingclub', 'Lessons 298 to 310, 350 to 362 and 414 to 425, numbers'],
         ['typingo', 'Day 23 of 30']
       ],
-      read: ['day22'],
+      read: ['day22', 'day23', 'fingers'],
       tutorial: typingo(
         'ip_FLjp8gek',
         'Day 23: Numbers 6 to 0 - The Whole Number Row by Touch',
@@ -446,11 +505,13 @@ export const typing: Hobby = {
       steps: [
         'Hold Shift with the other hand first.',
         'Press the number key with the finger that owns that number.',
-        'Let go of both and go home.'
+        'Let go of both and go home.',
+        'Japanese keyboards carry other signs: Shift and 2 is ", not @, and ( is on 8, not 9.'
       ],
       wrong: [['You hunt for the sign', 'Think of the number it sits on, then use that finger.']],
       needs: { numbers: 'tutorial', shift: 'tutorial' },
       levels: [['typingclub', 'From lesson 555, number row symbols']],
+      read: ['jis'],
       tutorial: yt('-AAsBeZqsio', 'ultimatetyping', 'Learn How To Type Symbols', 46, [25, 34])
     },
     {
@@ -462,7 +523,7 @@ export const typing: Hobby = {
       steps: [
         'Index, middle and ring on 4 5 6. Feel for the bump on 5.',
         'Each finger moves up and down its own column and comes back.',
-        'Thumb takes 0, little finger takes Enter and +.',
+        'Thumb takes 0, ring finger the decimal point, little finger Enter and +.',
         'Keep your eyes on what you are copying.'
       ],
       wrong: [
@@ -596,7 +657,8 @@ export const typing: Hobby = {
       what: 'Roll through th, he, in, er, an and re without a gap in the middle.',
       steps: [
         'Practise the six pairs on their own.',
-        'Press the two letters as one rolling move.',
+        'th, he and an use both hands. Start the second key as the first finger finishes.',
+        'in, er and re stay in one hand. Lift cleanly from the first key, without a pause.',
         'If you need to pause, pause after the pair.'
       ],
       wrong: [['A stop between every letter', 'It caps your speed. Roll through the pair.']],
@@ -605,6 +667,7 @@ export const typing: Hobby = {
         ['typingclub', 'Lessons 285 to 297, common letter combinations'],
         ['typingo', 'Day 18 of 30']
       ],
+      read: ['day18'],
       tutorial: typingo(
         'U_9N9vkh7Rk',
         'Day 18: The Top 200 Words and the Letter Pairs Behind Them',
@@ -624,12 +687,15 @@ export const typing: Hobby = {
         'Keep hands relaxed and low, keystrokes evenly spaced.'
       ],
       wrong: [
-        ['Clawed fingers lifting high', 'That is slower and can hurt your wrists.'],
+        [
+          'You tense up during the burst',
+          'Shake out your hands in the rest. Relaxed fingers are fast.'
+        ],
         ['Accuracy slips', 'Slow the next burst down.']
       ],
       needs: { accuracy: 'tutorial' },
       levels: [['typingo', 'Day 24 of 30']],
-      read: ['ratatype'],
+      read: ['day24', 'ratatype'],
       tutorial: typingo(
         'CPFtn6tzoPw',
         'Day 24: Rhythm and Speed Bursts - Where Your WPM Jumps',
@@ -712,12 +778,13 @@ export const typing: Hobby = {
       steps: [
         'Take a one minute test on new text.',
         'Note words a minute and accuracy. A word counts as five characters.',
-        'Multiply the two: 80 words at 85% is really 68.'
+        'A simple way to join them is to multiply: 80 words at 85% makes 68.',
+        'Many tests instead take off one word for each mistake left in. Compare only results of the same test.'
       ],
       wrong: [['You quote the raw speed', 'Count accuracy in, or the number flatters you.']],
       needs: { alphabet: 'own' },
       levels: [],
-      read: ['aalto'],
+      read: ['aalto', 'netwpm'],
       tutorial: yt(
         'vz7K2a0SKsQ',
         'Anson Alexander',
@@ -736,7 +803,9 @@ export const typing: Hobby = {
       steps: [
         'Unclench: drop your shoulders and loosen your jaw.',
         'Type as if you had all afternoon.',
-        'Score ten minutes: keys typed minus two for each mistake.'
+        'Score ten minutes: keys typed minus two for each mistake.',
+        'A word with several wrong letters is one mistake. A word left out is three.',
+        'Type two spaces after a full stop. The rules ask for it.'
       ],
       wrong: [['You force the speed', 'Hold your accuracy. Speed arrives on its own.']],
       needs: { 'first-test': 'own' },
@@ -745,6 +814,7 @@ export const typing: Hobby = {
         ['typingo', 'Day 21 of 30']
       ],
       goal: ['1,200 net keystrokes in 10 minutes for 2級', 'nikkenEn'],
+      read: ['nikkenRules'],
       tutorial: typingo(
         '0tReyPAWTSc',
         'Day 21: Three-Week Checkpoint - How Far You Have Come',
@@ -895,7 +965,10 @@ export const typing: Hobby = {
         'You get one ten minute attempt in each language.'
       ],
       wrong: [
-        ['Fast but too many errors', 'Seniors may miss at most 0.50%, or they do not qualify.']
+        [
+          'Fast but too many errors',
+          'Seniors, everyone over 20, may miss at most 0.50%. Younger groups may miss 1%.'
+        ]
       ],
       needs: { 'speed-shodan': 'own' },
       levels: [['intersteno', 'Internet contest']],
@@ -967,7 +1040,7 @@ export const typing: Hobby = {
         'Mac: Live Conversion turns kana into kanji as you type. Its switch is in the Input menu.',
         'Space shows other choices, Return confirms. Without Live Conversion, Space converts.',
         'Shift with the left or right arrow changes how much is converted.',
-        'Before a word with several kanji, convert what you have.'
+        'Give a word its context: かぜがふく in one go finds 風が吹く, かぜ alone may give 風邪.'
       ],
       wrong: [
         ['You convert after every phrase', 'Take longer pieces.'],
@@ -975,7 +1048,7 @@ export const typing: Hobby = {
       ],
       needs: { romaji: 'own' },
       levels: [],
-      read: ['applejptext', 'applekeys', 'mynavi'],
+      read: ['applejptext', 'applekeys', 'mynavi', 'noenter'],
       tutorial: ja(
         'bYIZvWionDI',
         'けんぴのタイピング解説ch',
@@ -995,7 +1068,7 @@ export const typing: Hobby = {
         'Before you confirm: Control-K for katakana, Control-J for hiragana. Or F7 and F6.',
         'F10 turns it into plain letters. Control-L or F9 makes wide ones.',
         'On a Mac an F key may need Fn held down with it.',
-        'Only on Windows: F8 makes half width katakana. On a Mac it gives plain letters.'
+        'F8 is half width katakana on Windows. On a Mac only if that mode is on in settings, else plain letters.'
       ],
       wrong: [
         [
@@ -1071,12 +1144,14 @@ export const typing: Hobby = {
       steps: [
         'Learn the key positions exactly, marks included.',
         'Let the longest plates go if you cannot finish them.',
-        'Take the 380 yen plates, and type cleanly to earn time.'
+        'Take the 380 yen plates.',
+        'Type cleanly: about 28 keys in a row without a mistake add a second, longer runs add more.'
       ],
       wrong: [['You try to go fast', 'Mistakes cost more. Accuracy first, daily.']],
       needs: { 'sushida-3000': 'own' },
       levels: [],
       goal: ['Get your money’s worth: eat at least the 10,000 yen the course costs', 'sushida'],
+      read: ['sushidatips'],
       tutorial: ja(
         '9uunhjuihMM',
         'Yumiのタイピング教室',
@@ -1095,13 +1170,14 @@ export const typing: Hobby = {
       steps: [
         'Copy a past paper for ten minutes.',
         'Convert several phrases at once.',
-        'Watch for wrong kanji and extra commas. Each costs a character.'
+        'Watch for wrong kanji and extra commas. Each costs a character.',
+        'Copy kana as kana: 様々 for さまざま costs four characters.'
       ],
       wrong: [['Homonyms slip through', 'Read what the conversion gave before moving on.']],
       needs: { convert: 'own' },
       levels: [['nikkenJp', '1級']],
       goal: ['1,000 net characters in 10 minutes for 1級', 'nikkenJp'],
-      read: ['mynavi'],
+      read: ['nikkenRules', 'mynavi'],
       tutorial: ja(
         '5AeHaoNdveY',
         'パソ活',
@@ -1118,14 +1194,14 @@ export const typing: Hobby = {
       stage: 4,
       what: 'Break the standard fingering where one finger would have to press twice.',
       steps: [
-        'Type ん with one n, except before a vowel, な row or や row.',
+        'Type ん with one n before most consonants. Before a vowel, n or y, and at the end, type nn.',
         'For で, try D with the left index and E with the middle.',
         'Add one change at a time and drill words that use it.'
       ],
       wrong: [['Swaps before touch typing is solid', 'Learn the standard fingers first.']],
       needs: { 'no-look': 'tutorial', 'small-kana': 'own' },
       levels: [],
-      read: ['welame'],
+      read: ['welame', 'romajitable', 'swaps'],
       tutorial: ja(
         '_FXGAhTY0ds',
         'タイピングマスター ROKU CHANNEL',
@@ -1149,7 +1225,7 @@ export const typing: Hobby = {
       wrong: [['The same spelling everywhere', 'Choose by what comes before and after.']],
       needs: { optimise: 'own' },
       levels: [],
-      read: ['welame', 'applekana'],
+      read: ['welame', 'applekana', 'romajitable'],
       tutorial: {
         url: 'https://news.mynavi.jp/article/20180809-672162/',
         title: '5分で理解するタッチタイピングのスゴ技 - 3つの超絶テクニック',
@@ -1189,11 +1265,19 @@ export const typing: Hobby = {
       steps: [
         'Practise on e-typing’s level check, which the qualifier uses.',
         'Look up this year’s dates and entry rules.',
-        'Play within the qualifying window. In 2025 the top 8 went to a live final.'
+        'Play within the qualifying window: spring in 2025, 21 July to 3 August in 2026.',
+        'In 2025 six romaji typists and two kana typists reached the live final.'
       ],
-      wrong: [['You go by last year’s page', 'The rules can change. Read the current ones.']],
+      wrong: [
+        ['You go by last year’s page', 'The rules can change. Read the current ones.'],
+        [
+          'You expect level S to be enough',
+          'In 2026 the last romaji places went at 935 and 848 points.'
+        ]
+      ],
       needs: { 'etyping-s': 'own' },
       levels: [['rtc', 'National championship']],
+      read: ['rtc26'],
       tutorial: {
         url: 'https://www.realforce.co.jp/news/20250324/20250324_RTC2025_rls04.pdf',
         title: '東プレ、タイピング日本一を決める「REALFORCE TYPING CHAMPIONSHIP 2025」大会を開催',
@@ -1211,7 +1295,7 @@ export const typing: Hobby = {
       steps: [
         'Mac: Control-Space goes back to the last language, Control-Option-Space to the next.',
         'Hold Control and keep tapping Space to pick from the list.',
-        'iPad with a keyboard: hold Control, press Space. On the screen: hold the globe key.',
+        'iPad with a keyboard: hold Control, press Space. On the screen: hold the globe or emoji key.',
         'Windows: Windows key and Space.'
       ],
       wrong: [
@@ -1238,6 +1322,7 @@ export const typing: Hobby = {
       steps: [
         'Mac: add the layout called Thai, not Thai – Pattachote or Thai – QWERTY.',
         'Left little to index on ฟ ห ก ด. Right index to little on ่ า ส ว.',
+        'The index fingers also step inwards, to เ and ้. The right little finger also takes ง.',
         'Lost? Input menu, Show Keyboard Viewer draws the layout on the screen.',
         'Tap space with either thumb.'
       ],
@@ -1262,10 +1347,10 @@ export const typing: Hobby = {
       stage: 3,
       what: 'A layout with all the vowels under the left hand on the home row.',
       steps: [
-        'Switch the layout in your system settings.',
+        'Practise on a trainer that maps your keys, or switch the layout in your system settings.',
         'Keep a picture of it beside the screen.',
         'Start with A O E U and H T N S.',
-        'Work in half hour blocks with breaks.'
+        'Go on when a lesson of 100 words takes about 15 minutes.'
       ],
       wrong: [['You search the keys for letters', 'Learn from the picture, not from the keycaps.']],
       needs: { 'no-look': 'own' },
@@ -1286,10 +1371,11 @@ export const typing: Hobby = {
       stage: 3,
       what: 'Learn a newer layout without losing your QWERTY.',
       steps: [
+        'Home row: A R S T D H N E I O. The index fingers rest on T and N.',
         'Practise about ten minutes a day on a Colemak tutor.',
         'Repeat each lesson until it is steady before the next.',
         'Watch the screen or a layout picture, never the keys.',
-        'Keep typing some QWERTY every day.'
+        'Keep typing QWERTY for five to ten minutes every day.'
       ],
       wrong: [
         ['You move the keycaps around', 'It tempts you to look and moves the F and J bumps.']
@@ -1297,6 +1383,7 @@ export const typing: Hobby = {
       needs: { 'no-look': 'tutorial' },
       levels: [],
       goal: ['97% accuracy without hesitating before the next lesson', 'colemak'],
+      read: ['colemakrow'],
       tutorial: { url: 'https://colemak.com/Learn', title: 'Learn - Colemak', by: 'Colemak' }
     },
     {
@@ -1313,7 +1400,7 @@ export const typing: Hobby = {
       ],
       wrong: [
         ['Keys go missing from a chord', 'Your keyboard needs n-key rollover.'],
-        ['You expect quick gains', 'Matching your old speed takes months or more.']
+        ['You expect quick gains', 'Matching your old speed takes about six months to a year.']
       ],
       needs: { 'speed-1kyu': 'own' },
       levels: [['chording', 'Court reporters are certified at 225 words a minute']],

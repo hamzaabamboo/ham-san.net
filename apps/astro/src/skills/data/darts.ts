@@ -143,6 +143,23 @@ export const darts: Hobby = {
       title: 'Mission Darts: Darts Going Right? How To Stop It!',
       url: 'https://www.youtube.com/watch?v=FPh26rh2JQE'
     },
+    perfect: {
+      title: 'PERFECT: rules of the Japanese pro tour',
+      url: 'https://www.prodarts.jp/about/rule/'
+    },
+    switch: {
+      title: 'CleverDarts: treble 20 or treble 19',
+      url: 'https://cleverdarts.com/treble-20-vs-treble-19/'
+    },
+    technique: {
+      title: 'DartsPro Academy: how to throw a dart',
+      url: 'https://trydartspro.com/academy/technique/how-to-throw-a-dart'
+    },
+    second: {
+      title: 'Enjoy Darts: 01 or cricket at the choice',
+      url: 'https://enjoy-darts.com/2018/04/19/%E3%82%B3%E3%83%BC%E3%82%AF%E3%83%81%E3%83%A7%E3%82%A4%E3%82%B9%E3%81%A7%EF%BC%90%EF%BC%91%E3%82%92%E9%81%B8%E3%81%B6%E3%81%A8%E3%81%84%E3%81%86%E5%8B%87%E6%B0%97/'
+    },
+    manner: { title: 'DARTSLIVE: manners', url: 'https://search.dartslive.com/feature/manner_lp' },
     terms: {
       title: 'DARTSLIVE: where darts words come from',
       url: 'https://www.dartslive.com/jp/news/141123/'
@@ -160,7 +177,7 @@ export const darts: Hobby = {
         'Centre of the bull 1.73 m above the floor, with the 20 at the top.',
         'Steel tip: 2.37 m from the face of the board to the back of the line.',
         'Soft tip: 2.44 m to the front of the line.',
-        'Steel check: 2.93 m from the bull down to the line on the floor.'
+        'Check the slant from the bull to the line on the floor: 2.93 m for steel tip, 2.99 m for soft tip.'
       ],
       wrong: [
         [
@@ -197,7 +214,7 @@ export const darts: Hobby = {
       ],
       needs: { board: 'own' },
       levels: [['dlgrip', 'First page of the throwing guide']],
-      read: ['dlgrip', 'jdathrow'],
+      read: ['dlgrip', 'jdathrow', 'technique'],
       tutorial: yt(
         'kv0vZ0h0grQ',
         'Mission Darts',
@@ -247,7 +264,7 @@ export const darts: Hobby = {
         'Find your strong eye: close one and see whether the dart seems to jump.',
         'Bring the dart up in front of that eye.',
         'Dart about eye height, arm near a right angle.',
-        'Line up eye, dart and target before you draw back.'
+        'Keep both eyes open. Line up eye, dart and target before you draw back.'
       ],
       wrong: [['Your elbow wanders', 'Set it once and keep it at that height.']],
       needs: { stance: 'dlbeg' },
@@ -339,10 +356,11 @@ export const darts: Hobby = {
       ],
       wrong: [
         ['Darts keep going low', 'You let go late. Open the hand sooner.'],
-        ['Darts fly high', 'Let go a little later, or push a touch firmer.']
+        ['Darts fly high', 'You let go early. Hold on a touch longer, at the same speed.']
       ],
       needs: { 'follow-through': 'own' },
       levels: [],
+      read: ['technique'],
       tutorial: yt(
         '9BvOIFH90J8',
         'Club 501',
@@ -368,6 +386,7 @@ export const darts: Hobby = {
       ],
       needs: { 'follow-through': 'own' },
       levels: [],
+      read: ['technique'],
       tutorial: yt(
         'UTwama7G9mM',
         'Club 501',
@@ -408,7 +427,7 @@ export const darts: Hobby = {
       what: 'Read where the darts land and change the one thing that causes it.',
       steps: [
         'Watch a few visits before you change anything.',
-        'Low: check grip pressure, leaning, a late release and too light a dart.',
+        'Low: check grip pressure, leaning, a late release and the weight of the dart.',
         'To the right: check for a lifting shoulder or an elbow that kicks out.'
       ],
       wrong: [['You change everything at once', 'Change one thing, throw, then judge.']],
@@ -582,7 +601,7 @@ export const darts: Hobby = {
         'Say "treble 20" to yourself and look at that strip only.',
         'In practice, try covering everything around it with paper.',
         'Throw 15 darts, add the score, and do that ten times.',
-        'Drifting into 5 or 1: move your feet slightly to correct.'
+        'Drifting off to one side: move your feet slightly towards that side.'
       ],
       wrong: [
         ['You stare and tense up', 'Lock the target, then think about a smooth arm.'],
@@ -609,12 +628,13 @@ export const darts: Hobby = {
       steps: [
         'After each dart, check whether the next one can still reach the treble.',
         'If it cannot, switch rather than squeeze past.',
+        'Treble 19 is the usual switch: three points less, and a miss lands in 7 or 3, not in 1 or 5.',
         'Early in a leg, 17 can leave better numbers than 19.'
       ],
       wrong: [['You force it and hit 1 or 5', 'Switch before you throw, not after the miss.']],
       needs: { 'treble-20': 'own' },
       levels: [],
-      read: ['gdp'],
+      read: ['switch'],
       tutorial: yt('kioX21Dg0T8', 'Edgar TV Darts', '19s is not the ideal cover shot', 195)
     },
     {
@@ -776,14 +796,15 @@ export const darts: Hobby = {
         'A single is the number, a double twice it, a treble three times it.',
         'The outer bull is 25 and the bull is 50.',
         'Add the three darts, then subtract from your score.',
-        'A dart that bounces out or falls scores nothing.'
+        'Steel tip: a dart that bounces out or falls scores nothing.',
+        'Soft tip: a fallen dart counts if the machine registered it. You never throw it again.'
       ],
       wrong: [
         ['You pull the darts before the score is written', 'Leave them in until it is checked.']
       ],
       needs: { board: 'own' },
       levels: [],
-      read: ['jdaboard'],
+      read: ['jdaboard', 'wdf', 'japan', 'perfect'],
       tutorial: yt(
         '6M2EQmu_5fM',
         'Straight to the point darts.',
@@ -802,7 +823,7 @@ export const darts: Hobby = {
       steps: [
         'Take each visit off 301. In soft-tip open out, any bed can finish.',
         'Going below zero is a bust: you are back where the visit began.',
-        'Near the end, try to leave a multiple of 8, such as 48, 32 or 16.'
+        'Near the end, leave 48, 32 or 16. The treble, the double or the single 16 finishes them.'
       ],
       wrong: [['You go bust on the last number', 'Check what is left before every dart.']],
       needs: { counting: 'own', 'count-up': 'dlbeg' },
@@ -869,6 +890,7 @@ export const darts: Hobby = {
       what: 'The soft-tip match rule: finish on a double, a treble or the bull.',
       steps: [
         'Up to 70, set up the bull. 70: single 20, bull.',
+        'Unless the game says separate bull, the outer bull counts 50 and finishes too.',
         'Below 50, a good number to leave is 32. 32: double 16.',
         'Trebles finish too. 57: treble 19. 33: treble 11.',
         'A single to finish is a bust, and so is being left with 1.'
@@ -881,7 +903,7 @@ export const darts: Hobby = {
       ],
       needs: { 'game-301': 'own' },
       levels: [],
-      read: ['japan'],
+      read: ['japan', 'perfect'],
       tutorial: ja(
         '1NISFZd7HRo',
         'TEN4',
@@ -994,6 +1016,7 @@ export const darts: Hobby = {
       steps: [
         'Learn the two-dart finishes below 100 first.',
         'Over 100, hit a treble and finish what is left in two.',
+        '99 needs three darts as well. 101, 104, 107 and 110 can go in two.',
         '120: treble 20, single 20, double 20.',
         '141: treble 20, treble 19, double 12.'
       ],
@@ -1158,7 +1181,7 @@ export const darts: Hobby = {
       wrong: [['You celebrate in the throwing area', 'Step back behind the line first.']],
       needs: { board: 'own' },
       levels: [],
-      read: ['jdarule'],
+      read: ['jdarule', 'manner'],
       tutorial: ja(
         'aogZSVje-4M',
         'MOYA / モヤ',
@@ -1337,14 +1360,15 @@ export const darts: Hobby = {
       what: 'Win the throw at the bull and make the right call for the deciding leg.',
       steps: [
         'One dart each at the bull. The closer one wins the choice.',
-        'With the choice, taking first throw is usually the stronger call.',
+        'The winner takes the first throw or picks the game. The other player gets what is left.',
+        'Taking the first throw is usually the stronger call.',
         'If only the game is yours to pick, cricket is easier to turn round.',
         'Pick 01 when yours is clearly stronger than theirs.'
       ],
       wrong: [['You pick the game you enjoy', 'Pick the one where throwing second hurts least.']],
       needs: { 'flight-aa': 'own', 'cricket-tactics': 'own' },
       levels: [],
-      read: ['japan'],
+      read: ['japan', 'second'],
       tutorial: ja(
         '_-cYtpZMHsY',
         'つじもんダーツ研究部',
