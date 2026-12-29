@@ -1,4 +1,5 @@
 import { names } from './names';
+import { words as typed } from './words';
 
 const syllables: Record<string, string> = Object.fromEntries(
   'あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn がga ぎgi ぐgu げge ごgo ざza じji ずzu ぜze ぞzo だda ぢji づzu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ゔvu ぁa ぃi ぅu ぇe ぉo'
@@ -74,7 +75,7 @@ export const find = <T extends Named>(hobby: string, items: T[], query: string):
   const ranks = [wanted, ...(read ? [read] : [])];
   return items
     .flatMap((item) => {
-      const others = names[hobby]?.[item.id] ?? '';
+      const others = `${names[hobby]?.[item.id] ?? ''} ${typed[hobby]?.[item.id] ?? ''}`;
       const titles = [item.name, item.ja ?? '', romaji(item.ja ?? ''), others, item.id];
       const whole = titles.map(plain);
       const words = titles.flatMap((title) => title.split(/[\s\-〜]+/)).map(plain);

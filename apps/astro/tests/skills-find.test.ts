@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { hobbies } from '../src/skills/data';
 import { find, romaji } from '../src/skills/find/find';
 import { names } from '../src/skills/find/names';
+import { words } from '../src/skills/find/words';
 
 const best = (query: string) =>
   hobbies
@@ -83,6 +84,15 @@ test('every trick is found by its own name, in every script it has', () => {
             ),
             `${hobby.id} ${query}`
           ).toBe(true);
+});
+test('every word that people type finds its skill', () => {
+  for (const hobby of hobbies)
+    for (const [id, list] of Object.entries(words[hobby.id] ?? {}))
+      for (const word of list.split(' '))
+        expect(
+          find(hobby.id, hobby.skills, word).some(({ item, rank }) => item.id === id && rank < 3),
+          `${hobby.id}/${id} ${word}`
+        ).toBe(true);
 });
 test('readings: for every name in kanji, and only for real skills', () => {
   for (const hobby of hobbies) {
