@@ -8,6 +8,7 @@ import ReportBar from '~/components/events/ReportBar.astro';
 import YearChart from '~/components/events/YearChart.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import { foreignLang } from '~/utils/content-lang';
 import { createEventFormat } from '~/utils/eventernote-format';
 import {
   EVENTERNOTE_PROFILE_URL,
@@ -128,7 +129,10 @@ const announcement = `${periodName}: ${f.events(report?.totalEvents ?? 0)}`;
       <footer class="report-source">
         <div>
           <p>
-            <strong>{EVENTERNOTE_USERNAME}</strong> <span>{history.profile.displayName}</span>
+            <strong>{EVENTERNOTE_USERNAME}</strong>{' '}
+            <span lang={foreignLang(history.profile.displayName, locale)}>
+              {history.profile.displayName}
+            </span>
           </p>
           {history.profile.bio && <p lang="ja">{history.profile.bio}</p>}
           <ReportFreshness history={history} pending={pending} format={f} />

@@ -80,9 +80,9 @@ export const roomDirectory = (
     failed(id: TargetId) {
       const next = origin && !choices.contains(origin) ? origin : launcher;
       const from = origin instanceof HTMLButtonElement ? origin : launcher;
-      failure.show(copy.playFailed, null, next, () => choose(id, from));
+      const retry = failure.show(copy.playFailed, null, next, () => choose(id, from));
       if (document.activeElement === launcher || document.activeElement === document.body)
-        focusVisible(root.querySelector<HTMLButtonElement>('[data-room-retry]'), next, launcher);
+        focusVisible(retry, next, launcher);
     },
     leave(source: HTMLElement | null) {
       reset();

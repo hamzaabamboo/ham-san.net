@@ -1,4 +1,6 @@
 ---
+import { getLangFromUrl } from '~/i18n/utils';
+import { foreignLang } from '~/utils/content-lang';
 import type { PhotoFacet, PhotoOption } from '~/utils/photo-gallery';
 
 interface Props {
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const { facet, label, allLabel, all, options, chosen, hrefFor, prefix = '' } = Astro.props;
+const locale = getLangFromUrl(Astro.url);
 const current = options.find((option) => option.value === chosen);
 ---
 
@@ -52,7 +55,7 @@ const current = options.find((option) => option.value === chosen);
           data-none={count === 0 && value !== chosen ? '' : undefined}
           aria-current={String(value === chosen) as 'true' | 'false'}
         >
-          <span data-photo-option-name>{`${prefix}${name}`}</span>
+          <span data-photo-option-name lang={foreignLang(name, locale)}>{`${prefix}${name}`}</span>
           <span data-facet-count>{count}</span>
         </a>
       ))

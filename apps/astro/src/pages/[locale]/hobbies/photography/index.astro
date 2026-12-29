@@ -1,4 +1,5 @@
 ---
+import { foreignLang } from '~/utils/content-lang';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import PhotoFacetMenu from '~/components/photos/PhotoFacetMenu.astro';
 import PhotoViewer from '~/components/photos/PhotoViewer.astro';
@@ -200,6 +201,7 @@ const describe = (tile: PhotoTile) =>
             {people.options.map(({ value, name, count }) => (
               <a
                 class="chip"
+                lang={foreignLang(name, locale)}
                 href={addressWith('person', value)}
                 data-astro-prefetch="false"
                 data-facet="person"
@@ -238,15 +240,11 @@ const describe = (tile: PhotoTile) =>
               data-event={facetValues(tile.entry, 'event')}
               data-tag={facetValues(tile.entry, 'tag')}
             >
-              <a
-                href={tile.entry.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${t('photos.view-photo')}: ${describe(tile)}`}
-                data-photo={index}
-              >
+              <a href={tile.entry.url} target="_blank" rel="noopener noreferrer" data-photo={index}>
+                <span class="shell-footer-sr">{t('photos.view-photo')}: </span>
                 <span class="photo-picture">
                   <img
+                    lang={foreignLang(describe(tile), locale)}
                     src={mediaUrl(tile.media.url, 'small')}
                     srcset={`${mediaUrl(tile.media.url, 'small')} 680w, ${mediaUrl(tile.media.url, 'medium')} 1200w`}
                     sizes={`(min-width: 721px) ${Math.round((tile.width / tile.height) * 26)}rem, 33vw`}
@@ -260,9 +258,18 @@ const describe = (tile: PhotoTile) =>
                     referrerpolicy="no-referrer"
                   />
                 </span>
+                {!tile.startsPost && (
+                  <span class="photo-place" aria-hidden="true">
+                    {tile.place}
+                  </span>
+                )}
                 <span class="photo-words" aria-hidden="true">
-                  <span class="photo-name">{namesOf(tile)}</span>
-                  <span class="photo-event">
+                  <span class="photo-name" lang={foreignLang(namesOf(tile), locale)}>
+                    {namesOf(tile)}
+                  </span>
+                  {tile.startsPost && tile.place && <span class="photo-first">{tile.place}</span>}
+                  <span class="photo-date">{formatDate(tile.entry.shotOn)}</span>
+                  <span class="photo-event" lang={foreignLang(tile.entry.event, locale)}>
                     {tile.entry.event || formatDate(tile.entry.shotOn)}
                   </span>
                 </span>

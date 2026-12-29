@@ -23,7 +23,7 @@
   line-height: 1.1;
   color: var(--atelier-accent);
   text-decoration: underline;
-  text-decoration-color: var(--atelier-signal);
+  text-decoration-color: var(--atelier-mark);
   text-decoration-thickness: var(--mark-tall);
   text-decoration-skip-ink: none;
   text-underline-offset: var(--mark-drop);
@@ -38,8 +38,8 @@
 }
 
 .copy-button {
-  background: color-mix(in srgb, var(--atelier-bg) 78%, transparent);
-  border-color: var(--atelier-outline);
+  color: var(--atelier-fg);
+  background: var(--atelier-paper);
 }
 
 .copy-words {
@@ -73,8 +73,7 @@
 }
 
 .copy-button[data-copy-state='done'] {
-  color: var(--atelier-accent);
-  border-color: var(--atelier-accent);
+  color: var(--atelier-blue);
 }
 
 .copy-button[data-copy-state='done'] .copy-words > span {
@@ -132,7 +131,7 @@
   padding-block: 1.05rem;
   color: var(--atelier-fg);
   text-decoration: none;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
   transition: border-color var(--quick) ease-out;
 }
 

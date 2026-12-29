@@ -53,7 +53,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
         footer: () => (
           <HStack>
             <styled.p>
-              X (旧: Twitter): <b>@HamP_punipuni</b>
+              X (<span lang="ja">旧</span>: Twitter): <b>@HamP_punipuni</b>
             </styled.p>
             <styled.p>
               Discord: <b>HamP</b>
@@ -154,7 +154,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
         footer: () => (
           <HStack>
             <styled.p>
-              X (旧: Twitter): <b>@HamP_punipuni</b>
+              X (<span lang="ja">旧</span>: Twitter): <b>@HamP_punipuni</b>
             </styled.p>
             <styled.p>
               Discord: <b>HamP</b>
@@ -183,7 +183,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
         footer: () => (
           <HStack>
             <styled.p>
-              X (旧: Twitter): <b>@HamP_punipuni</b>
+              X (<span lang="ja">旧</span>: Twitter): <b>@HamP_punipuni</b>
             </styled.p>
             <styled.p>
               Discord: <b>HamP</b>
@@ -212,7 +212,11 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
                 <ProfileText>推し</ProfileText>
               </GridItem>
               <GridItem rowSpan={2} minW="0">
-                <ProfileText style={{ whiteSpace: 'normal', lineHeight: '1.15' }} fontSize="3mm">
+                <ProfileText
+                  lang="ja"
+                  style={{ whiteSpace: 'normal', lineHeight: '1.15' }}
+                  fontSize="3mm"
+                >
                   <span style={{ color: '#fbe67c' }}>綾咲穂音</span>、
                   <span style={{ color: '#f8b500' }}>楡井希実</span>、
                   <br />
@@ -236,7 +240,7 @@ export const PROFILE_NAMECARDS: ProfileNamecardData[] = [
         ),
         message: () => (
           <Center width="100%" textAlign="center">
-            <ProfileText fontSize="5mm">
+            <ProfileText lang="ja" fontSize="5mm">
               アニメ、アニメ
               <br />
               ジョセイセイユウ！！

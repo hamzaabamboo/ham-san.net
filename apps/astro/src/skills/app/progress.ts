@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Hobby, Skill } from '../data/types';
+import { box } from '../log/box';
+import { setLearned } from '../log/log';
 
 export type Mark = 'learning' | 'learned';
 type Store = Record<string, Record<string, Mark>>;
@@ -9,7 +11,7 @@ const listeners = new Set<() => void>();
 
 const read = (): Store => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return JSON.parse(box.get(KEY) ?? '{}');
   } catch {
     return {};
   }
@@ -18,11 +20,12 @@ const read = (): Store => {
 let store = read();
 const emit = () => listeners.forEach((listener) => listener());
 
-window.addEventListener('storage', (event) => {
-  if (event.key !== KEY) return;
-  store = read();
-  emit();
-});
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY) return;
+    store = read();
+    emit();
+  });
 
 let report = () => {};
 /** Called after each mark made in this window, not after marks that arrive from elsewhere. */
@@ -38,19 +41,32 @@ export const setMarks = (hobby: string, changes: Record<string, Mark | undefined
     else delete marks[id];
   }
   store = { ...store, [hobby]: marks };
-  localStorage.setItem(KEY, JSON.stringify(store));
+  box.set(KEY, JSON.stringify(store));
   emit();
   report();
+  for (const [id, mark] of Object.entries(changes)) setLearned(hobby, id, mark === 'learned');
 };
 
 const none: Record<string, Mark> = {};
+const nothing: Store = {};
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
 
 export const useMarks = (hobby: string) =>
-  useSyncExternalStore(subscribe, () => store[hobby] ?? none);
+  useSyncExternalStore(
+    subscribe,
+    () => store[hobby] ?? none,
+    () => none
+  );
+/** The marks of every hobby. */
+export const useAllMarks = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => store,
+    () => nothing
+  );
 
 export type Marks = Record<string, Mark>;
 

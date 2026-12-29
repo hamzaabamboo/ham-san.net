@@ -44,7 +44,7 @@ export const DEFAULT_NAMECARDS: DefaultNamecardData[] = [
       backMain: createDefaultBackMainContent({
         qrCode: akarinQrCode.src,
         quote: (
-          <styled.blockquote fontSize="xs" textAlign="center" fontStyle="italic">
+          <styled.blockquote lang="ja" fontSize="xs" textAlign="center" fontStyle="italic">
             「…推しって<b>“応援する存在”</b>というよりも、
             <br />
             <b>“自分のモチベーションを高める存在”</b>…」
@@ -77,14 +77,14 @@ export const DEFAULT_NAMECARDS: DefaultNamecardData[] = [
         qrCode: hasuQrCode.src,
         quote: (
           <Stack gap={0}>
-            <styled.blockquote fontSize="xs" textAlign="center" fontStyle="italic">
+            <styled.blockquote lang="ja" fontSize="xs" textAlign="center" fontStyle="italic">
               「…光を、雨を、風を、
               <styled.span fontWeight="bold">待ってるだけじゃない！</styled.span>
               <br />
               あたしはあたしの力で、
               <styled.span fontWeight="bold">咲いててみせる！</styled.span>… 」
             </styled.blockquote>
-            <styled.blockquote fontSize="xs" textAlign="center" fontStyle="italic">
+            <styled.blockquote lang="ja" fontSize="xs" textAlign="center" fontStyle="italic">
               「はい、笑って笑って。
               <styled.span color="var(--main-color)" fontSize="md" fontWeight="bold">
                 フラワー
@@ -117,7 +117,7 @@ export const DEFAULT_NAMECARDS: DefaultNamecardData[] = [
         qrCode: ashQrCode.src,
         quote: (
           <Stack gap={0}>
-            <styled.blockquote fontSize="xs" textAlign="center" fontStyle="italic">
+            <styled.blockquote lang="ja" fontSize="xs" textAlign="center" fontStyle="italic">
               「にゃにゃにゃ〜にゃん、<b>にゃん</b>にゃにゃん」 <br />ー アッシュくん
             </styled.blockquote>
           </Stack>
@@ -148,7 +148,7 @@ export const DEFAULT_NAMECARDS: DefaultNamecardData[] = [
         qrCode: polkaQr.src,
         quote: (
           <Stack gap={0}>
-            <styled.blockquote fontSize="xs" textAlign="center" fontStyle="italic">
+            <styled.blockquote lang="ja" fontSize="xs" textAlign="center" fontStyle="italic">
               「嬉しくなると踊っちゃう～」 <br />
               「敗けたって次はある」 <br />ー 高橋ポルカ
             </styled.blockquote>

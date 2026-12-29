@@ -1,4 +1,6 @@
 ---
+import { longestPart } from '~/utils/title-breaks';
+import ScriptText from '~/components/notes/ScriptText.astro';
 import { formatMonthYear, parseDate } from 'utils/date';
 import { resolveMedia } from 'utils/media';
 import ProjectGallery from '~/components/projects/ProjectGallery.astro';
@@ -8,7 +10,6 @@ import { graphQLSdk, readProjects } from '~/graphql';
 import type { ProjectFragment, TagFragment } from '~/graphql/generated/client';
 import { readProject } from '~/graphql/project-reader';
 import { useTranslations, validateLocale } from '~/i18n/utils';
-import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
 import { pickLocale } from '~/utils/fallbackLocale';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
@@ -155,7 +156,13 @@ if (projectUnavailable) {
     {
       project ? (
         <>
-          <article class:list={['project-sheet', { 'project-sheet-bare': !pictures.length }]}>
+          <article
+            class:list={[
+              'project-sheet',
+              'printed-head',
+              { 'project-sheet-bare': !pictures.length }
+            ]}
+          >
             {pictures.length > 0 ? (
               <ProjectGallery title={name} pictures={pictures} />
             ) : (
@@ -165,8 +172,9 @@ if (projectUnavailable) {
             )}
 
             <header class="project-info">
-              <RoomScene scene="screen" project={slug} />
-              <h1 lang={contentLang}>{title}</h1>
+              <h1 lang={contentLang} style={`--longest: ${longestPart(title ?? '')}`}>
+                <ScriptText text={title ?? ''} />
+              </h1>
               <p class="project-when">
                 {dateRange && <span>{dateRange}</span>}
                 {category?.name && <span lang={contentLang}>{category.name}</span>}

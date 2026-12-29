@@ -1,18 +1,19 @@
 import { useEffect } from 'react';
 import type { Hobby } from '../data/types';
-import { nameIn, place } from './place';
+import { nameIn, place, t } from './place';
 import { useRoute } from './route';
-import { TreePage } from './TreePage';
+import { HobbyPage } from './HobbyPage';
+import { pageName } from './title';
 
 export const Tree = ({ hobby }: { hobby: Hobby }) => {
-  const { skill } = useRoute();
-  const open = hobby.skills.find((entry) => entry.id === skill);
+  const { page, skill, rest } = useRoute();
+  const at = [page ?? skill ?? '', ...rest].join('/');
   useEffect(() => {
-    document.title = `${open ? `${open.name}, ` : ''}${nameIn(place.lang, hobby)} | Ham`;
-    // The bar comes from the server and does not know which skill is open.
+    document.title = `${[pageName(hobby, at.split('/'), { progress: t('skills.progress'), mock: t('skills.mock') }), nameIn(place.lang, hobby)].filter(Boolean).join(', ')} | Ham`;
+    // The bar comes from the server and does not know what was opened since.
     document.querySelectorAll<HTMLAnchorElement>('a[hreflang]').forEach((other) => {
       other.pathname = location.pathname.replace(/^\/[^/]+/, `/${other.hreflang}`);
     });
-  }, [hobby, open]);
-  return <TreePage hobby={hobby} open={open?.id} />;
+  }, [hobby, at]);
+  return <HobbyPage hobby={hobby} />;
 };

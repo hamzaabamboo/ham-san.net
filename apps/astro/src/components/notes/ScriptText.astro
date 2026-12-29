@@ -1,6 +1,7 @@
 ---
 import { getLangFromUrl } from '~/i18n/utils';
 import { scriptRuns } from '~/utils/content-lang';
+import { titleParts } from '~/utils/title-breaks';
 
 interface Props {
   text: string;
@@ -9,7 +10,7 @@ interface Props {
 const locale = getLangFromUrl(Astro.url);
 const runs = scriptRuns(Astro.props.text).map((run) => ({
   ...run,
-  parts: run.text.split(/(?<=[_/])/)
+  parts: titleParts(run.text)
 }));
 ---
 

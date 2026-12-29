@@ -2,7 +2,7 @@
   --report-bar: 3.5rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(4rem, 8vw, 7rem);
+  padding-block: 0 clamp(4rem, 8vw, 7rem);
 }
 
 .report [hidden] {
@@ -16,19 +16,32 @@
 }
 
 .event-lead {
+  --aside: min(26rem, 34vw);
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 2rem clamp(2rem, 5vw, 5rem);
-  align-items: start;
+  padding-block: 2rem 3rem;
+}
+
+.event-lead::before,
+.event-years::before,
+.event-lead-next::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: var(--grain) var(--atelier-signal);
 }
 
 .event-lead h2 {
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: 1.1875rem;
   font-weight: var(--weight-display);
   line-height: 1.5;
-  letter-spacing: 0;
-  color: var(--atelier-fg-muted);
+  letter-spacing: -0.01em;
 }
 
 .event-lead-total {
@@ -38,29 +51,56 @@
 
 .event-lead-total strong {
   font-family: var(--font-display);
-  font-size: clamp(5.5rem, 11vw, 9.5rem);
+  font-size: clamp(8rem, 23vw, 20rem);
   font-weight: var(--weight-display);
-  line-height: 0.75;
-  letter-spacing: -0.045em;
+  line-height: 0.8;
+  letter-spacing: -0.075em;
   font-variant-numeric: lining-nums;
 }
 
-.event-lead-total span,
-.event-lead-artist > span {
-  color: var(--atelier-fg-muted);
+.event-lead-total span {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.event-lead-next {
+  position: relative;
+  grid-area: 1 / 2 / -1 / 3;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  margin-block: -2rem -3rem;
+  padding-block: 2rem 3rem;
+}
+
+.event-lead-next::before {
+  inset: 0 -100vw 0 -2rem;
+  background: var(--grain) var(--atelier-tangerine);
+}
+
+.event-lead-next small {
+  margin-inline-start: 0.35rem;
+  font-size: 0.9375rem;
 }
 
 .event-lead-next a {
   display: grid;
-  justify-items: start;
   gap: 0.35rem;
-  margin-top: 0.35rem;
+  padding: 1.1rem 1.75rem;
   color: var(--atelier-fg);
   text-decoration: none;
 }
 
+.event-lead-next .ticket:nth-of-type(2) {
+  --ticket: var(--atelier-surface-low);
+}
+
+.event-lead-next .ticket:nth-of-type(3) {
+  --ticket: var(--atelier-surface-sky);
+}
+
 .event-lead-next time {
-  color: var(--atelier-accent);
+  font-weight: var(--weight-display);
 }
 
 .event-lead-next strong,
@@ -74,19 +114,16 @@
 .event-lead-next strong {
   display: -webkit-box;
   overflow: hidden;
-  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-size: 1.25rem;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   transition: color var(--quick) ease-out;
-}
-
-.event-lead-next a > span:not(.shell-footer-sr) {
-  color: var(--atelier-fg-muted);
 }
 
 .event-lead-artist {
   display: grid;
-  gap: 0.35rem;
+  align-content: start;
+  gap: 0.2rem;
 }
 
 .event-lead-artist strong {
@@ -105,7 +142,7 @@
   margin-inline: calc(-1 * var(--gutter));
   padding-inline: var(--gutter);
   background: var(--atelier-bg);
-  border-bottom: 1px solid var(--atelier-line);
+  border-bottom: 2px dotted var(--atelier-line);
 }
 
 .report-bar form {
@@ -121,10 +158,10 @@
   padding-inline: 0.85rem 2.2rem;
   color: var(--atelier-fg);
   appearance: none;
-  background: var(--atelier-surface-low);
-  border: 1px solid var(--atelier-line);
+  font-weight: 700;
+  background: var(--atelier-surface-sky);
+  border: 0;
   cursor: pointer;
-  transition: border-color var(--quick) ease-out;
 }
 
 .report-bar form > svg {
@@ -164,7 +201,7 @@
   padding-inline: 0.75rem;
   font-size: 0.9375rem;
   white-space: nowrap;
-  color: var(--atelier-fg-muted);
+  color: var(--atelier-fg);
   text-decoration: none;
   transition: color var(--quick) ease-out;
 }
@@ -172,10 +209,9 @@
 .report-bar nav a::after {
   content: '';
   position: absolute;
-  inset: auto 0.5rem 0.72rem;
+  inset: 0.4rem 0.1rem;
   z-index: -1;
-  height: 0.62rem;
-  background: var(--atelier-signal);
+  background: var(--atelier-fg);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--steady) var(--ease);
@@ -186,7 +222,7 @@
 }
 
 .report-bar nav a[aria-current] {
-  color: var(--atelier-fg);
+  color: var(--atelier-on-accent);
 }
 
 .report-bar nav a[aria-current]::after {
@@ -209,8 +245,19 @@
 .report-view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(4rem, 8vw, 7rem);
+  gap: clamp(2.5rem, 5vw, 4rem);
   padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.report-view > section {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 4px solid var(--atelier-fg);
+  border-image: var(--dots);
+}
+
+.report-view > section:first-child {
+  padding-top: 0;
+  border: 0;
 }
 
 .report-view .section-title {
@@ -288,7 +335,7 @@
   gap: 1rem;
   align-items: baseline;
   padding-block: 0.7rem;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .report-figures dd {
@@ -365,7 +412,7 @@
   padding-top: 2rem;
   line-height: 1.7;
   color: var(--atelier-fg-muted);
-  border-top: 1px solid var(--atelier-line);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .report-source strong {
@@ -382,24 +429,28 @@
 @media (hover: hover) and (pointer: fine) {
   .event-lead-next a:hover strong,
   .event-list a:hover strong {
-    color: var(--atelier-on-signal);
-    background-color: var(--atelier-signal);
+    text-decoration: underline;
+    text-decoration-thickness: var(--mark-tall);
+    text-underline-offset: var(--mark-drop);
   }
-  .report-bar nav a:hover {
-    color: var(--atelier-on-signal);
-    background-color: var(--atelier-signal);
-  }
-  .report-bar select:hover {
-    border-color: var(--atelier-accent);
+  .report-bar nav a:not([aria-current]):hover {
+    background-color: var(--atelier-surface-highest);
   }
 }
 
 @media (max-width: 960px) {
   .event-lead {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 0;
   }
-  .event-lead-total {
-    grid-column: 1 / -1;
+  .event-lead-next {
+    grid-area: auto;
+    order: 1;
+    margin-block: 0;
+    padding-block: 1.5rem 2rem;
+  }
+  .event-lead-next::before {
+    inset: 0 -100vw;
   }
   .report-headline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -410,7 +461,6 @@
 }
 
 @media (max-width: 760px) {
-  .event-lead,
   .report-figures,
   .report-pair {
     grid-template-columns: minmax(0, 1fr);

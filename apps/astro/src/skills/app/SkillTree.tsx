@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { loadHobby } from '../data/load';
+import { hobbyIds, loadHobby } from '../data/load';
+import { keepForOffline } from './offline';
 import { standAt, type Words } from './place';
 
 type Props = { hobby: string; lang: string; base: string; assets: string; words: Words };
@@ -18,6 +19,7 @@ export const SkillTree = ({ hobby: id, lang, base, assets, words }: Props) => {
       if (!(await account?.open().catch(() => false))) setTree(<Tree hobby={hobby} />);
     };
     void open();
+    keepForOffline(hobbyIds);
   }, [id, lang, base, assets, words]);
   return tree;
 };

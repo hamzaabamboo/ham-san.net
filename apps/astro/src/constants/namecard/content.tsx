@@ -1,8 +1,9 @@
 import { Box, Center, HStack, Stack, styled } from 'styled-system/jsx';
+import { spoken } from './text-primitives';
 import type { NamecardRenderable } from './types';
 
 const resolveRenderable = (value: NamecardRenderable) =>
-  typeof value === 'function' ? value() : value;
+  spoken(typeof value === 'function' ? value() : value);
 
 type DefaultFrontMainContentProps = {
   firstRow: NamecardRenderable;
@@ -90,7 +91,7 @@ export const createDefaultBackMainContent = ({ qrCode, quote }: DefaultBackMainC
 export const createContactContent = (twitter: string, discord: string) => (
   <>
     <styled.p>
-      X (旧: Twitter): <b>{twitter}</b>
+      X (<span lang="ja">旧</span>: Twitter): <b>{twitter}</b>
     </styled.p>
     <styled.p>
       Discord: <b>{discord}</b>

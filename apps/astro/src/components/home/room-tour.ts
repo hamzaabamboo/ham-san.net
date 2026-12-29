@@ -1,7 +1,8 @@
 import { navigate } from 'astro:transitions/client';
+import { daylightAt, headColour } from '~/utils/corners';
 import { scrolledInto } from '~/utils/page-scroll';
 import { focusVisible, plainRoom, roomFailure } from './room-access';
-import { cornerPage, openWindow, wantsCorners } from './room-corner';
+import { wantsCorners } from './room-corner';
 import { roomFeed, type RoomFeed } from './room-feed';
 import { flowOf, flowPage } from './room-flows';
 import { homePage, normalPage, pageOf } from './room-pages';
@@ -173,7 +174,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     root.toggleAttribute('data-room-refused', asked);
     arrive(true);
     if (!asked) return;
-    failure.show(root.dataset.roomError ?? '', inside ? null : anchor, next, () => {
+    const inline = inside || anchor?.closest('.front-actions') ? null : anchor;
+    const retry = failure.show(root.dataset.roomError ?? '', inline, next, () => {
       history.replaceState(history.state, '', location.pathname + location.search + '#room');
       location.reload();
     });
@@ -185,7 +187,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
           const rect = link.getBoundingClientRect();
           return rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
         });
-        focusVisible(next, visible, document.querySelector<HTMLElement>('main'));
+        focusVisible(retry, next, visible, document.querySelector<HTMLElement>('main'));
       });
   };
   const showStills = () => {
@@ -322,8 +324,13 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   );
 
   const { dataset: pageState, style: pageStyle } = document.documentElement;
+  let sheeted = false;
+  let sheetAt = 0;
   const stay = () => {
     wordsGoneAt = 0;
+    sheeted = false;
+    delete pageState.pageNext;
+    pageStyle.removeProperty('--next-head');
     delete pageState.pageLeaving;
     pageStyle.removeProperty('--exit-time');
     document.querySelector('.room-tour-content')?.removeAttribute('data-leaving');
@@ -331,16 +338,15 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const arrive = (samePage = false) => {
     visitLife.abort();
     visitLife = new AbortController();
+    const followed = sheeted;
     stay();
     const content = document.querySelector<HTMLElement>('.room-tour-content');
     const toRoom = location.hash === '#room' && !broken;
     const still = broken || delayed || (!runtime && !toRoom && slowLink());
     root.toggleAttribute('data-room-unavailable', broken);
     root.toggleAttribute('data-room-still', still);
-    const corners = wantsCorners(root);
-    const dock = document.querySelector<HTMLElement>(
-      corners ? '[data-room-dock], [data-room-scene]' : '[data-room-dock]'
-    );
+    wantsCorners(root);
+    const dock = document.querySelector<HTMLElement>('[data-room-dock]');
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     root.toggleAttribute('data-room-live', Boolean(content && !still));
     if (content && still) plainRoom(root, content, visitLife.signal);
@@ -352,12 +358,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         ? flowPage(flow, root, content, visitLife.signal)
         : homePage(root, content, visitLife.signal)
       : undefined;
-    const corner = corners && dock && !content;
-    if (!corner) openWindow(root);
-    const here = (
-      home ??
-      (corner ? cornerPage(root, dock, visitLife.signal) : normalPage(dock, visitLife.signal))
-    ).target;
+    const here = (home ?? normalPage(dock, visitLife.signal)).target;
     onPage = pageOf(location.pathname);
     const fly = () => {
       held = false;
@@ -366,8 +367,10 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     };
     if (held && moving() && !toRoom) onceCalm(visitLife.signal, fly);
     else fly();
-    if (slides && !content) pageState.pageArriving = traversing ? 'back' : 'forward';
+    if (slides && !content)
+      pageState.pageArriving = traversing ? 'back' : followed ? 'followed' : 'forward';
     else delete pageState.pageArriving;
+    if (followed) pageStyle.setProperty('--arrive-from', `${Math.round(sheetAt)}px`);
     slides = false;
     showButtons();
     if (!samePage && visits++ && content) content.dataset.arriving = '';
@@ -379,7 +382,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       return;
     }
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
-    const wanted = content || (dock && (desk || corner));
+    const wanted = content || (dock && desk);
     if (runtime && !broken) return;
     if (still || !wanted) return showStills();
     begin(0);
@@ -406,6 +409,11 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         if (words && plain) {
           pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
           pageState.pageLeaving = back ? 'back' : 'forward';
+          sheeted = !back && page !== `/${root.dataset.locale}`;
+          if (sheeted) {
+            pageState.pageNext = '';
+            pageStyle.setProperty('--next-head', headColour(to.pathname, daylightAt()));
+          }
         }
         if (words) {
           const duration = Math.max(minExitTime, started + wordsLeave - now);
@@ -417,6 +425,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       return { left, plain };
     },
     depart() {
+      if (sheeted)
+        sheetAt = new DOMMatrix(getComputedStyle(document.body, '::after').transform).m42;
       window.clearTimeout(idle);
       failure.clear();
       delete root.dataset.roomRefused;

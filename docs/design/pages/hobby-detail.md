@@ -39,7 +39,7 @@ LAST UPDATED / JUN 2, 2026
 ## Rules
 
 - The banner frame renders only when the note has a banner; without one the hero is a single column. There is no letter-mark plate (owner decision 2026-10-22).
-- The eyebrow here is contextual (status and module) and stays.
-- Embeds follow the Atelier palette: amber for interactive state only. The amber bar and wash mark only the interactive embeds (photo gallery, Rubik, piano); others use a neutral line.
+- The head is tangerine and ends where the content begins. On phones it holds the picture, the title and the facts.
+- Embeds use dark, blue and pale sky for controls. The cube, the dartboard and the lit piano keys keep their colours.
 - The headline's gutter rule is transparent at 1024px and wider, where the rail border already draws that line.
 - On narrow screens related pages sit above the body. The piano lights the keys of the chord being played; darts shows an empty state when there are no stats.

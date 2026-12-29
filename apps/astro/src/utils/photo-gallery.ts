@@ -10,6 +10,7 @@ export type PhotoTile = {
   width: number;
   height: number;
   startsPost: boolean;
+  place?: string;
   visible: boolean;
 };
 
@@ -99,6 +100,7 @@ export const photoTiles = (entries: KamekoEntry[], filters: PhotoFilters): Photo
       width: media.width || 2,
       height: media.height || 3,
       startsPost: index === 0,
+      place: entry.media.length > 1 ? `${index + 1}/${entry.media.length}` : undefined,
       visible: matches(entry)
     }))
   );

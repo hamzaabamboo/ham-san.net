@@ -1,4 +1,6 @@
 ---
+import ScriptText from '~/components/notes/ScriptText.astro';
+import { foreignLang } from '~/utils/content-lang';
 import SectionHeading from '~/components/common/SectionHeading.astro';
 import { styled } from 'styled-system/jsx';
 import { resolveMedia } from 'utils/media';
@@ -117,8 +119,15 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
                       </span>
                     )}
                   </span>
-                  <span class="project-card-title">{project.title}</span>
-                  <span class="project-card-description">{project.description}</span>
+                  <span class="project-card-title" lang={foreignLang(project.title, locale)}>
+                    {project.title}
+                  </span>
+                  <span
+                    class="project-card-description"
+                    lang={foreignLang(project.description, locale)}
+                  >
+                    {project.description}
+                  </span>
                   <span class="project-card-year">{yearOf(project.date)}</span>
                 </a>
               </li>
@@ -159,8 +168,12 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
                 >
                   {t('home.now-played')}
                 </span>
-                <strong>{data.now.music.track}</strong>
-                <span>{data.now.music.artist}</span>
+                <strong lang={foreignLang(data.now.music.track, locale)}>
+                  {data.now.music.track}
+                </strong>
+                <span lang={foreignLang(data.now.music.artist, locale)}>
+                  {data.now.music.artist}
+                </span>
                 {data.now.music.total && <span>{data.now.music.total}</span>}
               </a>
             </li>
@@ -265,7 +278,7 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
             <li>
               <a href={`/${locale}/notes/${note.id}`}>
                 <span class="home-note-title">
-                  {note.documentTitle?.trim() || t('note.untitled')}
+                  <ScriptText text={note.documentTitle?.trim() || t('note.untitled')} />
                 </span>
                 {note.date && (
                   <span class="home-note-date">{dateFormatter.format(new Date(note.date))}</span>
@@ -296,8 +309,12 @@ const practice = ['darts', 'rubik', 'typing', 'piano'] as const;
         <ol class="home-timeline">
           {experiences.map((item: any) => (
             <li>
-              <span class="home-timeline-role">{item.position}</span>
-              <span class="home-timeline-place">{item.title}</span>
+              <span class="home-timeline-role" lang={foreignLang(item.position, locale)}>
+                {item.position}
+              </span>
+              <span class="home-timeline-place" lang={foreignLang(item.title, locale)}>
+                {item.title}
+              </span>
               <span class="home-timeline-years">
                 {Array.from(
                   new Set([

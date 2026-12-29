@@ -102,8 +102,9 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   justify-content: center;
   padding-inline: 0.7rem;
   font-size: 0.9375rem;
+  font-weight: 500;
   white-space: nowrap;
-  color: var(--atelier-fg-muted);
+  color: var(--atelier-fg);
   text-decoration: none;
   transition: color var(--quick) ease-out;
 }
@@ -111,17 +112,17 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 .shell-nav-link::after {
   content: '';
   position: absolute;
-  inset: auto 0.45rem 0.72rem;
+  inset: 0.5rem 0.1rem;
   z-index: -1;
-  height: 0.62rem;
-  background: var(--atelier-signal);
+  background: var(--atelier-fg);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--steady) var(--ease);
 }
 
-.shell-nav-link[aria-current='page'] {
-  color: var(--atelier-fg);
+.shell-nav-links:not(:has([data-pending])) [aria-current='page'],
+.shell-nav-link[data-pending] {
+  color: var(--atelier-on-accent);
 }
 
 .shell-nav-link[aria-current='page']::after {
@@ -263,12 +264,15 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   .shell-nav-link:hover::after {
     transform: none;
   }
+  .shell-nav-link:hover {
+    color: var(--atelier-on-accent);
+  }
 }
 
 .masthead {
   width: min(100%, calc(var(--page) + 2 * var(--gutter)));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(44%, 36rem);
+  grid-template-columns: minmax(0, 1fr) min(40%, 31rem);
   align-items: center;
   gap: 2rem;
   margin-inline: auto;
@@ -293,14 +297,15 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
 
 .masthead-title {
   max-width: 14ch;
-  font-size: clamp(2.6rem, 6vw, 5rem);
-  line-height: 1;
+  font-size: clamp(2.6rem, 7.6vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
   text-wrap: balance;
 }
 
 .masthead-lede {
   max-width: 42ch;
-  margin-top: 1rem;
+  margin-top: 1.4rem;
   font-size: clamp(1rem, 1.3vw, 1.1875rem);
   line-height: 1.6;
   text-wrap: pretty;
@@ -314,7 +319,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   margin-top: 0.5rem;
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--atelier-signal);
+  text-decoration-color: var(--atelier-mark);
   text-decoration-thickness: var(--mark-tall);
   text-decoration-skip-ink: none;
   text-underline-offset: var(--mark-drop);
@@ -369,13 +374,7 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   }
 }
 
-:root:not(:has(.room-tour[data-room-corners]))
-  .masthead:not(
-    .masthead-plain,
-    .missing,
-    [data-masthead='projects'],
-    [data-masthead='about']:lang(ja)
-  ) {
+.masthead:not(.masthead-plain, .missing) {
   container: corner / inline-size;
 
   @media (max-width: 720px) {

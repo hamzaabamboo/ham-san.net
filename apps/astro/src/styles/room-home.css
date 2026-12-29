@@ -76,10 +76,14 @@
 
 .room-exit {
   order: 1;
+}
+
+.room-exit,
+.room-things {
   min-height: 44px;
   padding: 0 1.1rem;
   font-size: 0.9375rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--atelier-fg);
   background: color-mix(in srgb, var(--atelier-bg) 88%, transparent);
   border: 1px solid var(--atelier-outline);
@@ -106,26 +110,31 @@
 .room-languages a {
   display: grid;
   place-items: center;
-  min-width: 2.75rem;
+  min-width: max(44px, 2.75rem);
   min-height: 44px;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--atelier-fg);
+  background: var(--atelier-bg);
   text-decoration: none;
   transition: color var(--quick) ease-out;
 }
 
 .room-languages a[aria-current] {
-  color: var(--atelier-accent);
+  color: var(--atelier-on-accent);
+  background: var(--atelier-accent);
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .room-languages a:hover {
-    color: var(--atelier-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .room-brand:hover {
     opacity: 0.8;
   }
-  .room-exit:hover {
+  .room-exit:hover,
+  .room-things:hover {
     color: var(--atelier-accent-soft);
     border-color: var(--atelier-accent);
   }
@@ -142,8 +151,5 @@
   }
   .room-exit[hidden] ~ .room-languages {
     margin-inline-start: auto;
-  }
-  .room-languages a {
-    min-width: 2.5rem;
   }
 }

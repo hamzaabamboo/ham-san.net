@@ -31,7 +31,7 @@ This page is for reading one note in full, with its contents, details and neighb
 ## Reading aids
 
 - Prose is capped at 42rem; code, tables and chord charts can run wider and scroll.
-- Below 1280px a collapsible Contents list sits above the body, and a Back to notes link sits above the eyebrow.
+- Below 1280px a collapsible Contents list sits above the body, and a Back to notes link sits above the title.
 - The Details box shows the note's real collection name (hidden if unknown) and the date in Asia/Tokyo, matching the list.
 - External links carry a visually hidden "opens in a new tab". Bare YouTube and Google Photos URLs are labelled "YouTube video" and "Google Photos album" in each locale; repeats on one page are numbered ("Google Photos album 2").
 - Outline links between documents (`/doc/{id}`) are rewritten to `/{locale}/notes/{share}/doc/{id}`, so they open on this site.
@@ -51,6 +51,6 @@ This page is for reading one note in full, with its contents, details and neighb
 
 ## Rules
 
-- The "Note" eyebrow stays; it names the section on a detail page.
+- The head is tangerine with title, first lines and facts. The text stands on plain paper.
 - The table of contents only appears with three or more headings.
 - Long code and chord blocks keep the mono face. Prose keeps the body face at line-height 1.7.

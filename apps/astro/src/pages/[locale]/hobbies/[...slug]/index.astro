@@ -1,10 +1,11 @@
 ---
+import ScriptText from '~/components/notes/ScriptText.astro';
+import { foreignLang } from '~/utils/content-lang';
 import { HobbyInteractiveEmbed } from '~/components/hobbies/HobbyInteractiveEmbed';
 import HobbyPicture from '~/components/hobbies/HobbyPicture.astro';
 import { Markdown } from '~/components/lib/Markdown';
 import { useTranslations, validateLocale } from '~/i18n/utils';
 import { knownLinkLabelsFrom } from '~/utils/link-label';
-import RoomScene from '~/components/common/RoomScene.astro';
 import MainLayout from '~/layouts/MainLayout.astro';
 import {
   getHobbyBodyIntro,
@@ -251,7 +252,6 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 ---
 
 <MainLayout title={pageTitle} description={metaDescription}>
-  {!cmsUnavailable && <RoomScene scene={object ?? 'notebook'} />}
   {
     cmsUnavailable ? (
       <div class="page notice">
@@ -275,7 +275,7 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
         data-copied={t('note.copied')}
         data-copy-failed={t('note.copy-failed')}
       >
-        <header class="hobby-head">
+        <header class="hobby-head printed-head">
           <nav class="reader-back" aria-label={t('note.back')}>
             <a class="back-link" href={`/${locale}/hobbies`} data-back-to-list>
               <Glyph name="arrow_back" />
@@ -292,8 +292,14 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
               </a>
             )}
           </nav>
-          <h1 class="reader-title">{title}</h1>
-          {heroDescription && <p class="hobby-lede">{heroDescription}</p>}
+          <h1 class="reader-title" lang={foreignLang(title, locale)}>
+            {title}
+          </h1>
+          {heroDescription && (
+            <p class="hobby-lede" lang={foreignLang(heroDescription, locale)}>
+              {heroDescription}
+            </p>
+          )}
           <p class="hobby-facts">
             {statusLabel && <span>{statusLabel}</span>}
             {moduleLabel && <span>{moduleLabel}</span>}
@@ -353,7 +359,7 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
                       href={page.href}
                       aria-current={childDocuments[index].id === data?.id ? 'page' : undefined}
                     >
-                      {page.title}
+                      <ScriptText text={page.title} />
                     </a>
                   </li>
                 ))}

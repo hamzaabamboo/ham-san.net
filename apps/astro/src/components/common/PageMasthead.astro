@@ -1,5 +1,6 @@
 ---
 import RoomModel from './RoomModel.astro';
+import ScriptText from '~/components/notes/ScriptText.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { roomStops, type RoomModelName } from '~/utils/corners';
@@ -22,13 +23,30 @@ const sayingTheSame: Partial<Record<RoomModelName, string>> = {
   tags: t('common.tags'),
   contact: t('contact.hero-title')
 };
+const printed = !embedded && ['projects', 'hobbies', 'photos'].includes(corner);
 const inRoom = !embedded && sayingTheSame[corner] === heading;
 ---
 
 <header class:list={['masthead', { 'masthead-plain': embedded }]} data-masthead={corner}>
   <div class="masthead-inner">
-    <h1 class="masthead-title" data-in-room={inRoom || undefined}>{heading}</h1>
-    {lede && <p class="masthead-lede">{lede}</p>}
+    <h1 class="masthead-title" data-in-room={inRoom || undefined}>
+      {
+        printed ? (
+          <span class="overprint" data-text={heading}>
+            {heading}
+          </span>
+        ) : (
+          heading
+        )
+      }
+    </h1>
+    {
+      lede && (
+        <p class="masthead-lede">
+          <ScriptText text={lede} />
+        </p>
+      )
+    }
     <slot />
     {
       !embedded && (

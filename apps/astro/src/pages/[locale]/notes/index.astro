@@ -154,8 +154,7 @@ const collections = Array.from(
                   data-value={collection}
                   aria-pressed="false"
                 >
-                  <span lang={otherLang(collection)}>{collection}</span>{' '}
-                  <span data-facet-count>{count}</span>
+                  <ScriptText text={collection} /> <span data-facet-count>{count}</span>
                 </button>
               ))}
             </div>
@@ -184,9 +183,7 @@ const collections = Array.from(
             )}
             <span class="notes-latest-facts">
               <time datetime={latest.value}>{latest.full}</time>
-              {latest.collection && (
-                <span lang={otherLang(latest.collection)}>{latest.collection}</span>
-              )}
+              {latest.collection && <ScriptText text={latest.collection} />}
             </span>
           </a>
         </div>
@@ -217,8 +214,8 @@ const collections = Array.from(
                         </span>
                       )}
                       {note.collection && (
-                        <span class="note-row-collection" lang={otherLang(note.collection)}>
-                          {note.collection}
+                        <span class="note-row-collection">
+                          <ScriptText text={note.collection} />
                         </span>
                       )}
                       <time class="note-row-month" datetime={note.value}>

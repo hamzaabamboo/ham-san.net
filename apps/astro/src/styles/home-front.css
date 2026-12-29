@@ -97,18 +97,23 @@
   justify-content: center;
   min-height: 3.4rem;
   padding: 0 1.6rem;
-  color: var(--atelier-on-signal);
-  background: var(--atelier-signal);
-  border: 2px solid var(--atelier-ink);
+  color: var(--atelier-on-accent);
+  background: var(--atelier-fg);
+  mask: var(--notch);
   font-size: 1.05rem;
   font-weight: var(--weight-display);
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: scale 200ms var(--ease);
+  transition: background-color var(--quick) ease-out;
 }
 
 .front-enter:hover {
-  scale: 1.04;
+  color: var(--atelier-paper);
+  background: var(--atelier-blue);
+}
+
+.front-enter:focus-visible {
+  mask: none;
 }
 
 .front-enter:disabled {
@@ -123,7 +128,7 @@
   color: inherit;
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--atelier-signal);
+  text-decoration-color: var(--atelier-mark);
   text-decoration-thickness: var(--mark-tall);
   text-decoration-skip-ink: none;
   text-underline-offset: var(--mark-drop);

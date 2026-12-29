@@ -13,7 +13,7 @@
 }
 
 .event-list li {
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .event-list a:not(.text-link) {
@@ -90,9 +90,9 @@
 .rank li i {
   grid-column: 1 / -1;
   width: max(var(--size), 3px);
-  height: 8px;
+  height: 6px;
   margin-top: 0.5rem;
-  background: var(--atelier-signal);
+  background: var(--atelier-blue);
 }
 
 .rank [data-leader] i {
@@ -155,8 +155,8 @@
 }
 
 .attendance tbody tr {
-  background: linear-gradient(var(--atelier-signal), var(--atelier-signal)) left bottom /
-    var(--size) 8px no-repeat;
+  background: linear-gradient(var(--atelier-blue), var(--atelier-blue)) left bottom / var(--size)
+    6px no-repeat;
 }
 
 .attendance tbody td:last-child,

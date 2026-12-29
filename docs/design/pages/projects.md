@@ -24,7 +24,7 @@ Ad-hoc / One-shots ────────────────────�
 two columns of rows: picture left, name and text right
 ```
 
-Each project shows its cover picture, else its first picture, else a letter plate, with its title, work days, Inactive when it applies, year and description.
+Each project is a ticket: days of work on the stub (the year when the days are unknown), then name, one line, year, Inactive when it applies and technologies, and the cover picture on the right. Tickets take turns in paper, sky blue and tangerine. The two filter rows are named Effort and Technology.
 
 ## Effort
 
@@ -46,7 +46,7 @@ Each project shows its cover picture, else its first picture, else a letter plat
 
 - Copy stays short. The card is one line of about ten words, and the body does not repeat it. Most bodies are a sentence or two plus at most six bullets, without headings.
 - Notes about sample data, credits and unfinished work stay, however short the rest is.
-- Use three columns for wide windows. On phones, lead each group of tiles with its first visible project. Below 17.25rem of content width, put every picture above its title and year so enlarged text stays readable. The same rule applies to rows and to projects on tag pages.
+- Long-running and Sprints are large tickets, one in a row. Ad-hoc and One-shots stand in two columns on wide windows. On phones the first visible ticket of a large group shows its picture above. Below 17.25rem of content width every picture stands above its title.
 - Pictures wider than the frame are cut on the right, never on the left, so app titles stay readable.
 - A project without a screenshot renders a grid-line plate with its display-face monogram (spec 03 fallback art).
 - On a failed download the image drops away to reveal the monogram.

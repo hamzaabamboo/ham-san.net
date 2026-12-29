@@ -1,4 +1,5 @@
 ---
+import ScriptText from '~/components/notes/ScriptText.astro';
 import ProjectCover from '~/components/projects/ProjectCover.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { readProjects } from '~/graphql';
@@ -122,54 +123,56 @@ if (projectsUnavailable) {
             </label>
           </form>
           {efforts.length > 0 && (
-            <div
-              class="chip-row"
-              role="group"
-              aria-label={t('project.filter-effort')}
-              data-facet-row
-            >
-              <button
-                type="button"
-                class="chip"
-                data-facet="effort"
-                data-value=""
-                aria-pressed="true"
-              >
-                {t('project.filter-effort-all')} <span data-facet-count>{projects.length}</span>
-              </button>
-              {efforts.map(({ effort, count }) => (
+            <div class="projects-filter">
+              <span id="filter-effort">{t('project.filter-effort')}</span>
+              <div class="chip-row" role="group" aria-labelledby="filter-effort" data-facet-row>
                 <button
                   type="button"
                   class="chip"
                   data-facet="effort"
-                  data-value={effort}
-                  aria-pressed="false"
+                  data-value=""
+                  aria-pressed="true"
                 >
-                  {copy[effort].label} <span data-facet-count>{count}</span>
+                  {t('project.filter-effort-all')} <span data-facet-count>{projects.length}</span>
                 </button>
-              ))}
+                {efforts.map(({ effort, count }) => (
+                  <button
+                    type="button"
+                    class="chip"
+                    data-facet="effort"
+                    data-value={effort}
+                    aria-pressed="false"
+                  >
+                    {copy[effort].label} <span data-facet-count>{count}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
-          <div
-            class="chip-row projects-tech"
-            role="group"
-            aria-label={t('project.filter-tech')}
-            data-facet-row
-          >
-            <button type="button" class="chip" data-facet="tech" data-value="" aria-pressed="true">
-              {t('project.filter-all')} <span data-facet-count>{projects.length}</span>
-            </button>
-            {technologies.map(([tech, count]) => (
+          <div class="projects-filter">
+            <span id="filter-tech">{t('project.filter-tech')}</span>
+            <div class="chip-row" role="group" aria-labelledby="filter-tech" data-facet-row>
               <button
                 type="button"
                 class="chip"
                 data-facet="tech"
-                data-value={tech}
-                aria-pressed="false"
+                data-value=""
+                aria-pressed="true"
               >
-                {tech} <span data-facet-count>{count}</span>
+                {t('project.filter-all')} <span data-facet-count>{projects.length}</span>
               </button>
-            ))}
+              {technologies.map(([tech, count]) => (
+                <button
+                  type="button"
+                  class="chip"
+                  data-facet="tech"
+                  data-value={tech}
+                  aria-pressed="false"
+                >
+                  {tech} <span data-facet-count>{count}</span>
+                </button>
+              ))}
+            </div>
           </div>
           <p class="projects-result">
             <span
@@ -205,25 +208,43 @@ if (projectsUnavailable) {
                 {effort && <p class="project-group-note">{copy[effort].note}</p>}
               </header>
               <div
-                class={wide ? 'project-grid' : 'project-rows'}
+                class:list={['project-tickets', { 'project-tickets-wide': wide }]}
                 data-project-covers={wide || undefined}
               >
                 {items.map((project, position) => {
                   const index = shown++;
                   const file = project.banner ?? project.media?.[0];
+                  const year = yearLabel(project.date?.slice(0, 4));
+                  const days = workDaysLabel(t, project.workDays);
+                  const [before, after] = days?.split(/\d+/) ?? [];
                   const facts = [
-                    workDaysLabel(t, project.workDays),
-                    project.isActive ? undefined : t('project.inactive')
+                    days ? year : undefined,
+                    project.isActive ? undefined : t('project.inactive'),
+                    techOf(project).slice(0, 4).join(', ')
                   ].filter(Boolean);
                   return (
                     <a
-                      class={wide ? 'project-tile' : 'project-row'}
+                      class="project-ticket"
                       href={`/${locale}/projects/${project.slug}`}
                       data-item
                       data-words={wordsOf(project)}
                       data-tech={techOf(project).join('|')}
                       data-effort={effort}
                     >
+                      <span class="project-stub">
+                        {before && <small>{before}</small>}
+                        <b>{days ? project.workDays : year}</b>
+                        {after && <small>{after}</small>}
+                      </span>
+                      <span class="project-words">
+                        <h3 lang={langOf(project)}>
+                          <ScriptText text={project.title ?? ''} />
+                        </h3>
+                        <span class="project-text" lang={langOf(project)}>
+                          {project.description}
+                        </span>
+                        <small>{facts.join(', ')}</small>
+                      </span>
                       <ProjectCover
                         file={file}
                         title={project.title}
@@ -231,36 +252,6 @@ if (projectsUnavailable) {
                         first={position === 0}
                         eager={index === 0}
                       />
-                      {wide ? (
-                        <>
-                          <span class="project-tile-head">
-                            <h3 lang={langOf(project)}>
-                              {project.title}
-                              {facts.length > 0 && <small lang={locale}>{facts.join(', ')}</small>}
-                            </h3>
-                            <span>{yearLabel(project.date?.slice(0, 4))}</span>
-                          </span>
-                          <span class="project-tile-text" lang={langOf(project)}>
-                            {project.description}
-                          </span>
-                          <span class="project-tile-tech">
-                            {techOf(project).slice(0, 4).join(', ')}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <h3 lang={langOf(project)}>
-                            {project.title}
-                            {facts.length > 0 && <small lang={locale}>{facts.join(', ')}</small>}
-                          </h3>
-                          <span class="project-row-text" lang={langOf(project)}>
-                            {project.description}
-                          </span>
-                          <span class="project-row-year">
-                            {yearLabel(project.date?.slice(0, 4))}
-                          </span>
-                        </>
-                      )}
                     </a>
                   );
                 })}

@@ -41,6 +41,7 @@ A project with no picture shows its letter plate in the gallery's place.
 
 ## Rules
 
+- The title and the facts stand on a tangerine head. Paper begins beside and behind the picture, with the line, links and tags on it.
 - The picture leads at true colour (`--atelier-image-plate`).
 - No "Projects" label above the title; the back link names the section.
 - The date line also shows the effort tier and work days. Previous and next follow the order of the list.

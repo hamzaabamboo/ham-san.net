@@ -1,6 +1,7 @@
 .event-years {
-  margin-top: clamp(3rem, 6vw, 5rem);
-  padding-bottom: 1.5rem;
+  position: relative;
+  isolation: isolate;
+  padding-block: 2rem 1.5rem;
 }
 
 .event-years-head {
@@ -63,9 +64,8 @@
   height: calc((100% - 2.5rem) * var(--part));
   width: 100%;
   min-height: 4px;
-  background: var(--atelier-signal);
-  box-shadow: inset 0 0 0 2px var(--atelier-fg);
-  transition: background-color var(--quick) ease-out;
+  background: linear-gradient(to top, var(--bar-ink, var(--atelier-fg)) 72%, transparent 0) bottom /
+    100% calc(100% / var(--lines));
 }
 
 .event-years-label {
@@ -73,7 +73,7 @@
   font-size: 0.9375rem;
   text-align: center;
   color: var(--atelier-fg-muted);
-  border-top: 1px solid var(--atelier-line);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .event-years-label > :last-child {
@@ -81,11 +81,13 @@
 }
 
 .event-years-bars a[aria-current='true'] i {
-  background: var(--atelier-fg);
+  --bar-ink: var(--atelier-blue);
 }
 
 .event-years-bars a[aria-current='true'] .event-years-label {
-  color: var(--atelier-accent);
+  font-weight: 700;
+  color: var(--atelier-on-accent);
+  background: var(--atelier-fg);
 }
 
 .report-view figure {
@@ -145,17 +147,12 @@
   height: calc((100% - 2.5rem) * var(--part));
   width: 100%;
   min-height: 4px;
-  background: var(--atelier-signal);
-  box-shadow: inset 0 0 0 2px var(--atelier-fg);
-  transition: background-color var(--quick) ease-out;
-}
-
-.bar-chart [data-leader] i {
-  background: var(--atelier-fg);
+  background: linear-gradient(to top, var(--bar-ink, var(--atelier-fg)) 72%, transparent 0) bottom /
+    100% calc(100% / var(--lines));
 }
 
 .bar-chart [data-active] i {
-  background: var(--atelier-surface-highest);
+  --bar-ink: var(--atelier-blue);
 }
 
 .bar-chart [data-active] strong {
@@ -175,7 +172,7 @@
   line-height: 1.4;
   white-space: nowrap;
   color: var(--atelier-fg-muted);
-  border-top: 1px solid var(--atelier-line);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .bar-chart-note {
@@ -232,7 +229,7 @@
 .artist-lines-area {
   position: relative;
   height: clamp(14rem, 26vw, 21rem);
-  border-bottom: 1px solid var(--atelier-line);
+  border-bottom: 2px dotted var(--atelier-line);
   cursor: crosshair;
   touch-action: pan-y;
 }
@@ -248,7 +245,7 @@
 .artist-lines line {
   fill: none;
   stroke: var(--line);
-  stroke-width: 3;
+  stroke-width: var(--thick);
   stroke-dasharray: var(--dash);
 }
 
@@ -276,6 +273,41 @@
   left: var(--mark);
   translate: calc(-1 * var(--mark));
   white-space: nowrap;
+}
+
+@media (min-width: 761px) {
+  .artist-lines {
+    position: relative;
+  }
+
+  .artist-lines-plot {
+    padding-inline-end: 15rem;
+  }
+
+  .artist-lines-plot + ul {
+    position: absolute;
+    inset: auto 0 2.6rem auto;
+    display: block;
+    width: 14rem;
+    height: clamp(14rem, 26vw, 21rem);
+  }
+
+  .artist-lines-plot + ul li {
+    position: absolute;
+    top: var(--end);
+    width: 100%;
+    translate: 0 -50%;
+  }
+
+  .artist-lines-plot + ul svg {
+    display: none;
+  }
+
+  .artist-lines-plot + ul strong {
+    order: -1;
+    min-width: 2.2em;
+    margin: 0;
+  }
 }
 
 .artist-lines ul {
@@ -325,7 +357,7 @@
 }
 
 .calendar-grid {
-  --cell: clamp(1.25rem, (100cqw - 3.25rem) / var(--weeks) - 3px, 2.5rem);
+  --cell: clamp(1.5rem, (100cqw - 3.25rem) / var(--weeks) - 3px, 2.5rem);
   display: grid;
   grid-template-rows: 1.75rem repeat(7, var(--cell));
   grid-template-columns: 3rem repeat(var(--weeks), var(--cell));
@@ -363,19 +395,19 @@
 }
 
 .calendar [data-level] {
-  background: var(--atelier-surface-high);
+  background: radial-gradient(circle, var(--atelier-fg) 1.5px, transparent 2px);
 }
 
 .calendar [data-level='1'] {
-  background: color-mix(in oklab, var(--atelier-signal) 45%, var(--atelier-paper));
+  background: linear-gradient(var(--atelier-fg) 0 0) center / 46% 46% no-repeat;
 }
 
 .calendar [data-level='2'] {
-  background: color-mix(in oklab, var(--atelier-signal) 75%, var(--atelier-paper));
+  background: linear-gradient(var(--atelier-fg) 0 0) center / 72% 72% no-repeat;
 }
 
 .calendar [data-level='3'] {
-  background: var(--atelier-signal);
+  background: linear-gradient(var(--atelier-fg) 0 0) center / 100% 100% no-repeat;
 }
 
 .calendar-grid button {
@@ -437,11 +469,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .event-years-bars a:hover i {
-    background: var(--atelier-surface-highest);
+    --bar-ink: var(--atelier-blue);
   }
   .event-years-bars a:hover .event-years-label {
-    color: var(--atelier-on-signal);
-    background-color: var(--atelier-signal);
+    text-decoration: underline;
   }
 }
 
@@ -466,5 +497,16 @@
   }
   .bar-chart-many button:nth-child(even) .bar-chart-label {
     color: transparent;
+  }
+}
+
+@media (max-width: 360px) {
+  .event-years-bars {
+    margin-inline: calc(0.25rem - var(--gutter));
+  }
+
+  .event-years-column strong {
+    font-size: 0.8125rem;
+    letter-spacing: -0.03em;
   }
 }

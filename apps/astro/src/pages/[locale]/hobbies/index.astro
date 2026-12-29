@@ -1,4 +1,6 @@
 ---
+import ScriptText from '~/components/notes/ScriptText.astro';
+import { foreignLang } from '~/utils/content-lang';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import HobbyPicture from '~/components/hobbies/HobbyPicture.astro';
 import { useTranslations, validateLocale } from '~/i18n/utils';
@@ -202,7 +204,9 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
           <a class="hobby-tile" href={`/${locale}${photosPath}`} data-span={photoSpan}>
             <HobbyPicture id="photography" object="camera" banner={camera?.banner} eager />
             <h2>{t('photos.title')}</h2>
-            <span class="hobby-tile-text">{t('photos.lede')}</span>
+            <span class="hobby-tile-text">
+              <ScriptText text={t('photos.lede')} />
+            </span>
             {posts.length > 0 && (
               <span class="hobby-tile-facts">
                 <span>{photoFacts}</span>
@@ -217,7 +221,7 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
                 banner={hobby.banner}
                 eager={index < 1}
               />
-              <h2>{hobby.title}</h2>
+              <h2 lang={foreignLang(hobby.title, locale)}>{hobby.title}</h2>
               {hobby.description && <span class="hobby-tile-text">{hobby.description}</span>}
               <span class="hobby-tile-facts">
                 {[statusOf(hobby), moduleOf(hobby), countsOf(hobby)].filter(Boolean).map((fact) => (
@@ -244,7 +248,7 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
                     object={hobbyObject(hobby.title, hobby.embeds[0]?.type)}
                     banner={hobby.banner}
                   />
-                  <h3>{hobby.title}</h3>
+                  <h3 lang={foreignLang(hobby.title, locale)}>{hobby.title}</h3>
                   {statusOf(hobby) && <p>{statusOf(hobby)}</p>}
                 </li>
               ))}

@@ -33,9 +33,11 @@ const currentOf = (year: string) => (year === selected ? 'true' : 'false');
             <>
               <span class="event-years-column">
                 <strong>{f.number(count)}</strong>
-                <i style={`--part: ${(count / maximum).toFixed(4)}`} />
+                <i
+                  style={`--part: ${(count / maximum).toFixed(4)}; --lines: ${Math.max(1, count / 5)}`}
+                />
               </span>
-              <span class="event-years-label" aria-hidden="true">
+              <span class="event-years-label">
                 <span>{f.year(year)}</span>
                 <span>{`’${year.slice(2)}`}</span>
               </span>
@@ -44,13 +46,9 @@ const currentOf = (year: string) => (year === selected ? 'true' : 'false');
           return (
             <li>
               {count ? (
-                <a
-                  href={hrefFor(year)}
-                  data-year={year}
-                  aria-current={currentOf(year)}
-                  aria-label={`${f.year(year)}: ${f.events(count)}`}
-                >
+                <a href={hrefFor(year)} data-year={year} aria-current={currentOf(year)}>
                   {bar}
+                  <span class="shell-footer-sr">{`, ${f.year(year)}: ${f.events(count)}`}</span>
                 </a>
               ) : (
                 <span>{bar}</span>

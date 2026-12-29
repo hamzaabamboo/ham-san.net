@@ -12,7 +12,10 @@ const files: Record<string, () => Promise<Hobby>> = {
   cube: () => import('./cube').then(({ cube }) => cube),
   darts: () => import('./darts').then(({ darts }) => darts),
   typing: () => import('./typing').then(({ typing }) => typing),
-  cardistry: () => import('./cardistry').then(({ cardistry }) => cardistry)
+  cardistry: () => import('./cardistry').then(({ cardistry }) => cardistry),
+  piano: () => import('./piano').then(({ piano }) => piano),
+  photography: () => import('./photography').then(({ photography }) => photography)
 };
 
 export const loadHobby = (id: string) => files[id]();
+export const hobbyIds = Object.keys(files);

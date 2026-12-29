@@ -132,7 +132,8 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   translate: -50% 0;
   color: var(--atelier-on-signal);
   background: var(--atelier-signal);
-  outline: 3px solid var(--atelier-ink);
+  outline: 3px solid var(--atelier-fg);
+  outline-offset: 3px;
   font-weight: var(--weight-display);
 }
 
@@ -177,8 +178,13 @@ body:has(.room-tour):has(.home-experience) .shell-content {
   width: 0.55rem;
   height: 0.55rem;
   background: currentColor;
-  outline: 2px solid var(--atelier-paper);
+  border-radius: 50%;
+  outline: 1.5px solid var(--atelier-paper);
   transition: scale 200ms var(--ease);
+}
+
+.room-tour[data-front-top] [data-tour-track] button::before {
+  outline: 0;
 }
 
 [data-tour-track] button:hover::before {
@@ -186,8 +192,7 @@ body:has(.room-tour):has(.home-experience) .shell-content {
 }
 
 [data-tour-track] button[aria-current]::before {
-  background: var(--atelier-signal);
-  scale: 1.6;
+  scale: 1.9;
 }
 
 button[data-room-motion] svg {
@@ -196,6 +201,20 @@ button[data-room-motion] svg {
   paint-order: stroke;
   stroke: var(--atelier-paper);
   stroke-width: 5px;
+}
+
+.room-tour[data-front-top] button[data-room-motion] svg {
+  stroke: none;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .room-tour[data-front-top] [data-tour-track]:not(:focus-within) {
+    visibility: hidden;
+  }
+
+  :root:has(.room-tour[data-room-live][data-front-top]) .shell-nav-home [href$='/projects'] {
+    display: none;
+  }
 }
 
 [data-room-motion][aria-pressed='true'] .motion-play,

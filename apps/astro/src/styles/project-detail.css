@@ -3,39 +3,51 @@
 }
 
 .project-sheet {
+  --above: 4rem;
+  --over: clamp(4rem, 14vw, 8rem);
   display: grid;
-  gap: 1.75rem;
+  grid-template:
+    'title'
+    'picture'
+    'when'
+    'lede'
+    'links'
+    'tags'
+    'story' / minmax(0, 1fr);
   margin-top: 0.5rem;
+  padding: 0;
+}
+
+.project-sheet.printed-head::before {
+  grid-row: title;
+  bottom: calc(-1 * var(--over));
+}
+
+.project-sheet > :is(.gallery, .project-plate) {
+  grid-area: picture;
+  align-self: start;
 }
 
 .project-info {
-  min-width: 0;
-}
-
-:root:has(.room-tour[data-room-corners]) .shell-content .page.project:has(.room-scene) {
-  pointer-events: none;
-
-  :is(.back-link, .gallery, .project-plate, .project-story, .project-near),
-  .project-info > :not(.room-scene) {
-    pointer-events: auto;
-  }
-
-  .room-scene {
-    width: 100%;
-    height: clamp(10rem, 15vw, 16rem);
-    margin-bottom: 1.5rem;
-  }
+  display: contents;
 }
 
 .project-info h1 {
-  font-size: clamp(2rem, 3.2vw, 3.25rem);
+  grid-area: title;
+  margin-bottom: 1.25rem;
+  font-size: min(
+    clamp(2.25rem, 6vw, 5rem),
+    max(1.5rem, (100vw - 2 * var(--gutter)) / var(--longest, 1))
+  );
   font-weight: var(--weight-display);
-  line-height: 1.05;
+  line-height: 1;
+  letter-spacing: -0.05em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
 .project-when {
+  grid-area: when;
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 1.25rem;
@@ -45,6 +57,7 @@
 }
 
 .project-lede {
+  grid-area: lede;
   max-width: 52ch;
   margin-top: 0.875rem;
   font-size: 1.0625rem;
@@ -53,6 +66,7 @@
 }
 
 .project-links {
+  grid-area: links;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -69,6 +83,7 @@
 }
 
 .project-tags {
+  grid-area: tags;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -78,9 +93,9 @@
 }
 
 .project-story {
+  grid-area: story;
   min-width: 0;
   max-width: 68ch;
-  padding-top: clamp(0.5rem, 2vw, 1.5rem);
 }
 
 .project-plate {
@@ -94,30 +109,51 @@
   background: var(--atelier-surface-low);
 }
 
+.project-info h1:is(:lang(ja), :lang(th)) {
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
 @media (min-width: 900px) {
   .project-sheet {
     grid-template:
-      'picture info' auto
-      'story info' minmax(0, 1fr) / minmax(0, 1fr) clamp(20rem, 31vw, 32rem);
+      'title title'
+      'when when'
+      'picture lede'
+      'picture links'
+      'picture tags'
+      'picture .' minmax(0, 1fr)
+      'story .' / minmax(0, 1fr) clamp(18rem, 27vw, 26rem);
     column-gap: clamp(2rem, 3.5vw, 3.5rem);
   }
-  .gallery,
-  .project-plate {
-    grid-area: picture;
+
+  .project-sheet.printed-head::before {
+    grid-row: title / when;
   }
-  .project-info {
-    grid-area: info;
+
+  .project-info h1 {
+    margin-bottom: 0;
   }
-  .project-story {
-    grid-area: story;
+
+  .project-when {
+    margin-bottom: 1.5rem;
   }
+
+  .project-sheet :is(.project-lede, .project-links:nth-child(3)) {
+    margin-top: calc(var(--over) + 1.25rem);
+  }
+
   .project-sheet-bare {
     grid-template:
-      'info picture' auto
+      'title title'
+      'when when'
+      'lede picture'
+      'links picture'
+      'tags picture'
       'story picture' minmax(0, 1fr) / minmax(0, 1fr) clamp(16rem, 27vw, 22rem);
   }
+
   .project-plate {
-    align-self: start;
     aspect-ratio: 1;
   }
 }
@@ -125,37 +161,6 @@
 @media (max-width: 899px) {
   .project {
     padding-block-start: 0.3rem;
-  }
-
-  .project-sheet {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .project-info {
-    display: contents;
-  }
-
-  :root:has(.room-tour[data-room-corners])
-    .shell-content
-    .page.project:has(.room-scene)
-    .room-scene {
-    order: -3;
-    height: clamp(8rem, 39vw, 13rem);
-    margin: 0;
-  }
-
-  .project-info h1 {
-    order: -2;
-  }
-
-  .project-sheet > :is(.gallery, .project-plate) {
-    order: -1;
-  }
-
-  .project-info > :is(.project-when, .project-links, .project-tags, .project-lede) {
-    margin-top: 0;
   }
 }
 
@@ -165,7 +170,7 @@
   gap: 1rem clamp(1.25rem, 3vw, 3rem);
   margin-top: clamp(3.5rem, 7vw, 6rem);
   padding-top: 1.5rem;
-  border-top: 1px solid var(--atelier-line);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .project-near-link {

@@ -32,7 +32,8 @@ export const roomFailure = (root: HTMLElement, signal: AbortSignal) => {
     clear();
     focusVisible(returnTo, roomEntry(), document.querySelector<HTMLElement>('main'));
   });
-  notice.querySelector('[data-room-retry]')!.addEventListener('click', () => {
+  const retryButton = notice.querySelector<HTMLButtonElement>('[data-room-retry]')!;
+  retryButton.addEventListener('click', () => {
     clear();
     focusVisible(returnTo);
     retry();
@@ -46,6 +47,7 @@ export const roomFailure = (root: HTMLElement, signal: AbortSignal) => {
       if (anchor?.isConnected) anchor.after(notice);
       else root.append(notice);
       message.textContent = text;
+      return retryButton;
     }
   };
 };

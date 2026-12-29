@@ -387,7 +387,7 @@
   }
   .namecard-links a:hover b {
     text-decoration: underline;
-    text-decoration-color: var(--atelier-signal);
+    text-decoration-color: var(--atelier-mark);
     text-decoration-thickness: var(--mark-tall);
     text-decoration-skip-ink: none;
     text-underline-offset: var(--mark-drop);

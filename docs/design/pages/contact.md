@@ -38,7 +38,5 @@ Name  Email / Subject / Message / Before you send / [Open in mail app]
 
 ## Rules
 
-- The h1 is one colour; there is no amber "me."
-- The "Contact" eyebrow chip sits above the h1, and "me." is amber, as in comp 12.
-- The submit button and panel headings are tracked uppercase.
+- The head is sky blue with the room and the address. Form fields are pale sky with a row of dots below.
 - Namecard previews use Ham's own card artwork and are not restyled to the site palette.

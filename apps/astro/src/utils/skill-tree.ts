@@ -10,6 +10,8 @@ const trees: [id: string, title: RegExp][] = [
   ['cube', /rubik|cube|ルービック|รูบิก/],
   ['darts', /dart|ダーツ|ดาร์ต|ปาเป้า/],
   ['typing', /typing|keyboard|steno|タイピング|พิมพ์/],
+  ['piano', /piano|keyboard music|ピアノ|เปียโน/],
+  ['photography', /photograph|camera|写真|カメラ|ถ่ายภาพ|กล้อง/],
   ['cardistry', /cardistry|カーディストリー|การ์ด/]
 ];
 

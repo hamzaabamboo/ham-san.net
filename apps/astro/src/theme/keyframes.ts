@@ -7,11 +7,23 @@ export const keyframes = defineKeyframes({
   },
   done: {
     from: { transform: 'scale(0.9)', opacity: '1' },
-    to: { transform: 'scale(1.5)', opacity: '0' }
+    to: { transform: 'scale(1.15)', opacity: '0' }
   },
   place: {
     from: { transform: 'translateY(-14px) scale(1.25)', opacity: '0' },
     to: { transform: 'none', opacity: '1' }
+  },
+  ring: {
+    from: { strokeDasharray: '0 277' }
+  },
+  fade: {
+    from: { opacity: '0' }
+  },
+  stampDown: {
+    from: { transform: 'scale(1.15)', opacity: '0' }
+  },
+  levelUp: {
+    from: { transform: 'translateY(-24px)', opacity: '0' }
   },
   rise: {
     from: { transform: 'translateY(40px)', opacity: '0' }
