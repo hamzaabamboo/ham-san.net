@@ -1,13 +1,44 @@
 {
   "balisong": {
     "file": "balisong.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 4,
+    "cells": [
+      "basic-open",
+      "basic-twirl",
+      "chaplin",
+      "fan",
+      "grips",
+      "hobby",
+      "icepick-open",
+      "index-roll",
+      "parts",
+      "quickdraw",
+      "reverse-fan",
+      "thumb-roll",
+      "wrist-pass"
+    ]
   },
   "cardistry": {
     "file": "cardistry.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 4,
+    "cells": [
+      "angel",
+      "biddle",
+      "card-shot",
+      "charlier",
+      "dribble",
+      "hobby",
+      "mechanics",
+      "one-hand-fan",
+      "spring",
+      "square-up",
+      "straddle",
+      "swing-cut",
+      "swivel-cut",
+      "thumb-fan",
+      "waterfall",
+      "z-grip"
+    ]
   },
   "cube": {
     "file": "cube.webp",
@@ -91,8 +122,24 @@
   },
   "jump-rope": {
     "file": "jump-rope.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 4,
+    "cells": [
+      "aya",
+      "back-jump",
+      "bell",
+      "cross-hold",
+      "front-jump",
+      "hobby",
+      "jog-step",
+      "one-foot",
+      "rope-length",
+      "scissors",
+      "side-open",
+      "side-straddle",
+      "side-swing",
+      "skier",
+      "turning"
+    ]
   },
   "kendama": {
     "file": "kendama.webp",
@@ -166,8 +213,18 @@
   },
   "pen-spinning": {
     "file": "pen-spinning.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 3,
+    "cells": [
+      "charge",
+      "fingerpass",
+      "hobby",
+      "infinity",
+      "pass",
+      "pen",
+      "slots",
+      "sonic",
+      "thumbaround"
+    ]
   },
   "photography": {
     "file": "photography.webp",
@@ -290,7 +347,25 @@
   },
   "yoyo": {
     "file": "yoyo.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 5,
+    "cells": [
+      "around-the-world",
+      "breakaway",
+      "eiffel-tower",
+      "elevator",
+      "forward-pass",
+      "gravity-pull",
+      "hobby",
+      "inside-loop",
+      "outside-loop",
+      "rock-the-baby",
+      "side-throw",
+      "sky-rocket",
+      "sleeper",
+      "string",
+      "time-warp",
+      "walk-the-dog",
+      "wind"
+    ]
   }
 }
