@@ -93,7 +93,7 @@ export const cardistry: Hobby = {
       stage: 0,
       what: 'The resting hold: the deck lies in your left hand, thumb on one long side and fingers on the other.',
       steps: [
-        'Lay the thumb along the left long edge.',
+        'Hold the deck in your left hand, thumb along the left long edge. Mirror the recipe for your right hand.',
         'Put your index finger on the far short end.',
         'Put the other three fingers along the right long edge.',
         'Keep a small gap between the deck and your palm.'
@@ -137,7 +137,7 @@ export const cardistry: Hobby = {
       ja: 'ビドルグリップ',
       track: 'hand',
       stage: 0,
-      what: 'The other hand holds the deck from above, by its two short ends.',
+      what: 'Your right hand holds the deck from above by its short ends. Mirror the recipe for your left hand.',
       steps: [
         'Come over the deck with your right hand.',
         'Put your thumb on the near short end.',
@@ -155,11 +155,11 @@ export const cardistry: Hobby = {
       name: 'Square up',
       track: 'hand',
       stage: 1,
-      what: 'Turn the deck end over end between your hands, so it lands back in mechanic’s grip with even edges.',
+      what: 'Roll the deck sideways between your hands, finishing in left mechanic’s grip with even edges.',
       steps: [
-        'Hold the deck from above in your right hand.',
-        'Turn the deck half way round with that hand.',
-        'Turn your left hand half way, take the deck and return to mechanic’s grip.'
+        'Hold the deck from above in right Biddle grip, thumb and fingers on the short ends.',
+        'Roll it sideways half a turn in your right hand, keeping hold of the short ends.',
+        'Turn your left hand over to take the deck, then turn it back into mechanic’s grip.'
       ],
       wrong: [['It comes out in jerks', 'Learn the parts slowly, then join them into one turn.']],
       needs: { biddle: 'c54regrip', mechanics: 'c54regrip' },
@@ -184,10 +184,11 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Split the deck, let the corners weave off your thumbs, then bridge the halves back together.',
       steps: [
-        'Swing cut half of the deck into your other hand.',
-        'Bend both halves downwards with your index fingers on top.',
-        'Let cards off your thumbs so that the top corners weave.',
-        'Hold the top card down with a thumb, bow the deck and let go underneath.'
+        'Hold the deck in right Biddle grip and swing cut half into your left hand; square both packets.',
+        'Grip each half with middle and ring fingers, then press your index fingers down to bow the cards.',
+        'Release cards off both thumbs so the inner top corners weave together.',
+        'Hold the top card down with a thumb and bend the interlocked deck into a bridge.',
+        'Ease the fingers supporting the bridge from below and slowly move your hands apart so the cards fall together.'
       ],
       wrong: [['The bridge breaks apart', 'Keep your thumb pressing on the top card.']],
       needs: { 'swing-cut': 'tutorial', biddle: 'tutorial' },
@@ -205,7 +206,7 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'The perfect shuffle: two halves pushed end to end until the cards interlock one by one.',
       steps: [
-        'From a high mechanic’s grip, break off half with your thumb.',
+        'Hold high left mechanic’s grip; separate half with your thumb and take it in your right hand.',
         'Square both halves so the ends are flat and tight.',
         'Line the two ends up and tilt your hands inwards.',
         'Push them together while moving them a little against each other.'
@@ -214,7 +215,7 @@ export const cardistry: Hobby = {
         ['It will not weave', 'Make both ends flat, with no gaps, and exactly level.'],
         ['The cards get damaged', 'Never force them in.']
       ],
-      needs: { 'riffle-shuffle': 'tutorial' },
+      needs: { 'riffle-shuffle': 'own' },
       levels: [
         ['cb', 'Level 3'],
         ['jh', 'Beginner+'],
@@ -231,10 +232,10 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'The first one-handed cut: the bottom half drops, your index finger lifts it and the halves swap.',
       steps: [
-        'Straddle grip on the long edges.',
+        'Hold the deck in left straddle grip, with your little finger at the near end.',
         'Ease your thumb so the bottom half drops to the base of your fingers.',
-        'Push that packet up with your index fingertip until it clears the other.',
-        'Curl the index finger down and close the top packet onto the other.'
+        'Keep hold of the outer packet as your index finger pushes the fallen half up and past its long edge.',
+        'Lower the original top half on your curled index finger, then close the original bottom half onto it.'
       ],
       wrong: [
         ['Too many cards drop', 'Aim for half. Ease the thumb off more slowly.'],
@@ -256,10 +257,11 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'A one-handed cut where your thumb lifts off the top half and the index finger swaps the packets.',
       steps: [
-        'Rest the deck between your finger joints and the middle of your palm.',
-        'Reach your thumb over to the far long edge and lift off half.',
-        'Push the bottom packet up with your index finger.',
-        'Let the thumb’s packet drop, then push the other one over it and square.'
+        'Rest the deck between your left fingers’ joints nearest the tips and mid-palm, with space by the wrist.',
+        'Clip it between fingertips and palm; reach your thumb over the far long edge and lift the top half.',
+        'Push the bottom half up with your index; clip it against middle and ring fingers, little finger at its side.',
+        'Release the thumb-held half into your palm, between the bases of thumb and index finger.',
+        'Push the other half over it with middle and ring fingers, then square in mechanic’s grip.'
       ],
       wrong: [['The packets are too much for your hand', 'Practise with a smaller packet.']],
       needs: { charlier: 'own', mechanics: 'tutorial' },
@@ -274,10 +276,11 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Brian Tudor’s move: a Charlier where the top packet turns half a circle on its way down.',
       steps: [
-        'From straddle grip, lift off a packet with your thumb, as for a Charlier.',
-        'Turn that packet over your ring finger with thumb and index finger.',
-        'When the ring finger touches it, let go with your thumb.',
-        'Let the index finger turn and lift it, then drop it on top.'
+        'In left straddle grip, lift the top half with your thumb, as for a Charlier.',
+        'Turn it over your ring finger with thumb and index; lift slightly to leave room for the ring finger.',
+        'When your ring finger grips the packet’s edge, release your thumb.',
+        'Extend your middle finger; use your index to turn the top packet while lifting the bottom packet.',
+        'Finish the half-turn, curl your index down and let the original bottom packet close on top.'
       ],
       wrong: [
         ['The packet drops half way', 'Keep the thumb on until the ring finger has the corner.'],
@@ -300,10 +303,11 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'A one-handed cut that stretches lengthways, so it looks bigger than a Charlier.',
       steps: [
-        'Straddle grip, with clear space between the deck and your hand.',
-        'Put your thumb on the near corner and split off the top half.',
-        'Push it along until it clears the corner of the other packet.',
-        'Raise the other packet with middle and ring fingers, then close.'
+        'Hold left straddle grip, index and little finger on the short ends, with the deck clear of your palm.',
+        'Move your thumb to the near corner and split off the top half.',
+        'Push that half to your left until it clears the bottom packet’s corner.',
+        'Press down with middle and ring fingers to raise the bottom packet.',
+        'Bring the thumb-held half in underneath; square with your index and little finger.'
       ],
       wrong: [
         [
@@ -323,10 +327,13 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'A one-handed display: three packets held as a triangle, then closed like a Charlier.',
       steps: [
-        'Start a Charlier with only a third of the deck.',
-        'Split the thick packet and slide one part down on your index finger.',
-        'Push it towards your fingers with the thumb until a triangle stands.',
-        'Close by lifting the lower packet round, as in a Charlier.'
+        'Open a left-hand Charlier with the bottom third dropped and your little finger at the near end.',
+        'Use your index finger to split the thicker raised packet into two.',
+        'Pinch one packet with index and thumb; support the other packets with middle, ring and little fingers.',
+        'Open your hand so the packet against your index nail slides down, then keep opening until it falls.',
+        'Press that packet against the other two with your thumb to form the triangle.',
+        'Relax your index on the top packet; push the bottom packet towards the far end with your little finger.',
+        'Push the bottom packet up with your index as in a Charlier; clear the ledge, let the other fall and close.'
       ],
       wrong: [['Cards fall out of the back', 'Keep your little finger against the back end.']],
       needs: { charlier: 'tutorial' },
@@ -361,10 +368,13 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'A small packet swivels round behind your middle finger. Nikolaj Pedersen made it popular.',
       steps: [
-        'Hold about half the deck in mechanic’s grip, thumb in the near corner.',
-        'Lift a thin packet between your index finger and thumb.',
-        'Turn it clear of the rest while your little finger pulls the rest down.',
-        'Get your middle finger to its long side and swivel it round behind.'
+        'Start with about half a deck in left mechanic’s grip; lift a thin packet crosswise with your thumb.',
+        'Grip it at thumb and index fingertips, thumb at the exposed near-left corner.',
+        'Pivot the small packet clockwise between thumb and index, seen from above, until it clears the base.',
+        'As you turn, curl your little finger in to pull the base packet down and make space.',
+        'Reverse into a counterclockwise turn; hook your middle finger round the small packet’s long edge.',
+        'Once middle and index hold it, move your thumb clear and continue that counterclockwise turn.',
+        'Slide the small packet behind and underneath the base packet, then square the deck.'
       ],
       wrong: [
         ['Your middle finger cannot get round', 'Hold the packet right at the fingertips.'],
@@ -381,10 +391,13 @@ export const cardistry: Hobby = {
       stage: 4,
       what: 'Oliver Sogard’s follow-up to Trigger: small packets split off one after another in one hand.',
       steps: [
-        'Hold the long edges as for a Scissor Cut and separate a packet.',
-        'Let the base packet sink and press thumb and middle finger together.',
-        'A small packet splits off. Pull your index finger in to send it under.',
-        'Close, or split off the next one and keep running.'
+        'Hold a raised packet by its long-edge centres with left thumb and index; keep a base packet below.',
+        'Let the base sit deeper in your palm; bring your middle finger to meet your thumb.',
+        'Push in with your index so middle takes a thin layer from the raised packet’s underside, near its first joint.',
+        'Press thumb and middle together further, splitting that thin layer between your index and middle fingers.',
+        'Draw your index towards yourself onto the base packet’s long edge, guiding the split packet underneath.',
+        'Open your thumb and hand slightly to keep that small packet flat under the base.',
+        'Place the raised remainder underneath to close, or repeat the split with small packets for a running cut.'
       ],
       wrong: [
         ['The small packet will not split', 'Press thumb and middle finger harder together.'],
@@ -410,10 +423,15 @@ export const cardistry: Hobby = {
       stage: 4,
       what: 'Dan and Dave’s one-handed false cut with three packets, one of them turning.',
       steps: [
-        'Break into three: lift with your thumb as your index finger pulls down.',
-        'Slide the top packet on your index nail until the next one is under it.',
-        'Turn it as in a Revolution Cut until your middle finger reaches it.',
-        'Straighten the index finger so the packet returns on top, then close.'
+        'Hold left straddle grip. Lift with your thumb while your index pulls a second packet down.',
+        'As three packets separate, slide your thumb down the long edge to regrip the raised packet.',
+        'Slide the upper packet down your index nail until it is clipped between index and middle.',
+        'Rotate the raised thumb/index packet as in Revolution until your ring finger reaches its long edge.',
+        'Release your thumb; keep turning until middle reaches that edge, little finger supporting the short end.',
+        'Keep the turned packet above the bottom packet’s corner; straighten your index to let it fall back on top.',
+        'Curl your index to clamp that packet; press with ring and little fingers to pivot the lowest packet up.',
+        'Pull your index down as middle and ring move the upper cards aside, letting the lower packet fold on top.',
+        'Square the three packets in mechanic’s grip.'
       ],
       wrong: [
         ['The packet cannot come back', 'Do not turn it so far that it clears the bottom packet.']
@@ -438,16 +456,19 @@ export const cardistry: Hobby = {
       stage: 5,
       what: 'Jerry Cestkowski’s running cut: small packets keep peeling down and climbing back up in one hand.',
       steps: [
-        'Hold half a deck in mechanic’s grip, little finger moved underneath.',
-        'Stand it up with middle and ring fingers, thumb behind it.',
-        'Pull a few cards down with your ring finger.',
-        'Push them up with your little finger and clip them with the middle finger.'
+        'Hold half a deck in left mechanic’s grip, little finger underneath.',
+        'Stand it on your palm with middle and ring fingers; put your thumb behind it.',
+        'Slide it towards your ring finger with your thumb until thumb and ring can meet across the deck.',
+        'Pull one to five cards down with your ring finger, then pivot them up with your little finger.',
+        'Catch them with your index and clip with your middle finger; repeat, squaring each small packet.',
+        'To finish, pull down all remaining thumb-held cards with your ring finger.',
+        'Push that last packet up with your little finger onto the collected cards.'
       ],
       wrong: [
         ['You run out of cards at once', 'Pull down only one to five cards each time.'],
         ['The packets land crooked', 'Turn your wrist a little to help them into place.']
       ],
-      needs: { 'thumb-cut': 'tutorial' },
+      needs: { 'thumb-cut': 'own' },
       levels: [['cb', 'Level 6']],
       tutorial: soc('ghvrY7vzDWA', 'One-handed Cut - L Cut Tutorial', 512, [272, 290])
     },
@@ -459,10 +480,14 @@ export const cardistry: Hobby = {
       stage: 5,
       what: 'Cut, weave and bridge the deck with one hand.',
       steps: [
-        'Pull down half with your index finger on the right side.',
-        'Slide the lower packet out with index finger and thumb and line both up.',
-        'Work your little finger on the bottom corner until the ends weave.',
-        'Push the weave in, take the index finger away and let it bridge.'
+        'Hold left straddle grip, with your little finger at the near end.',
+        'Looking down, move your index to the deck’s right long edge and pull half down.',
+        'Slide the bottom half out with index and thumb; balance the top half on your index nail and other fingers.',
+        'Bring the freed half back up so the two ends meet, with your index between them as a pivot.',
+        'Grip near the far ends with thumb, middle and ring fingers, leaving the near ends free to weave.',
+        'Put your little finger on the right packet’s near corner; pull down, then push up until the cards weave.',
+        'Push the halves together while pressing your index down to bow the interlocked cards.',
+        'Turn sideways or upside down; remove your index and ease your grip to let the cards bridge together.'
       ],
       wrong: [
         ['The cards fight gravity', 'Turn the hand so the cards can fall into each other.'],
@@ -491,8 +516,8 @@ export const cardistry: Hobby = {
       what: 'Three packets stacked in a zigzag between both hands. Many two-handed cuts start here.',
       steps: [
         'Left hand in mechanic’s grip, right hand over it in Biddle grip.',
-        'Lift about a third with your right thumb.',
-        'Lift part of that packet with your right index finger.',
+        'Lift the upper two-thirds with your right thumb, pivoting on your left index.',
+        'Split that raised portion with your right index, making three packets of about equal size.',
         'Hold the middle packet near your fingertips, not at the joints.'
       ],
       wrong: [
@@ -565,13 +590,15 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'A two-handed cut that moves packets across while one thin packet bridges your hands.',
       steps: [
-        'From Biddle grip, bring a thin packet down with your left index finger.',
-        'Split a packet off the bottom with your right middle finger.',
-        'Turn the right hand down, grip it with the other middle finger and thumb.',
-        'Land it in your left hand, repeat, then drop the bridge packet on top.'
+        'Hold right Biddle grip; draw a thin packet down with your left index to bridge between the hands.',
+        'Split a packet from the bottom of the remaining deck with your right middle finger.',
+        'Turn your right hand down; take that packet’s long edges with left middle finger and thumb.',
+        'Pull it away into left mechanic’s grip, keeping the thin bridge packet between your hands.',
+        'Repeat the transfer with the remaining original packet, landing it on the cards in your left hand.',
+        'Drop the bridge packet on top and square the deck.'
       ],
       wrong: [['The shape looks uneven', 'Break packets of about the same size.']],
-      needs: { 'swivel-cut': 'tutorial' },
+      needs: { 'swivel-cut': 'own' },
       levels: [],
       tutorial: soc('FsASMg_-7nM', 'Two-handed Cuts - 3 Packet Cut Tutorial', 127, [9, 20])
     },
@@ -580,12 +607,13 @@ export const cardistry: Hobby = {
       name: 'Kalush cut',
       track: 'two',
       stage: 2,
-      what: 'Bill Kalush’s three packet cut: the top and bottom swap while the middle turns over.',
+      what: 'Bill Kalush’s three-packet cut swaps the top and bottom packets while the middle folds through.',
       steps: [
-        'Get into Z grip.',
-        'Move your right hand out so the middle packet stands up, and pinch it.',
-        'Change your left grip so that packet can fold under your index finger.',
-        'Turn your right hand palm down and drop its cards on top.'
+        'From left mechanic’s grip, lift a third with right middle, then another third with right thumb for Z grip.',
+        'Move your right hand out until the middle packet stands up; pinch it with right ring finger and thumb.',
+        'Keep moving out; pinch the bottom packet’s outer corner with left thumb and index, opening the other fingers.',
+        'Let the middle packet fold under your left index, then bring your left fingers under to catch it.',
+        'Turn your right hand from palm up to palm down, drop its cards onto your left hand and square.'
       ],
       wrong: [['The middle packet falls', 'Pinch it firmly before the left hand lets go.']],
       needs: { 'z-grip': 'tutorial' },
@@ -610,10 +638,14 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Dan and Dave’s display: a square of packets that stretches into a long row of five.',
       steps: [
-        'Make a Z grip with your left hand in straddle grip.',
-        'Push the top card out with your right index finger until it turns sideways.',
-        'Turn both wrists apart and bring your left little finger onto that card.',
-        'Peel the next card up with your left thumb, swap thumbs and stretch.'
+        'Use left straddle grip. Lift two-thirds with right thumb; split that packet with right middle for Z grip.',
+        'Push the top card’s far-right corner with right index, pivoting it 90 degrees round right middle.',
+        'Keep finger grips fixed; rotate right wrist to your right and left wrist to your left.',
+        'Set left little finger on the extended card, opposite right middle; keep right index lightly on top.',
+        'Rock the packets together as left thumb peels the bottom card of the upper packet up.',
+        'Clip that single between left little and right thumb; replace right thumb’s packet grip with left thumb.',
+        'Lift with left thumb, drop the two lower packets and extend the top card with right index to display five.',
+        'To close, bring the packets together by reversing those opening movements.'
       ],
       wrong: [
         ['The card will not turn', 'Touch it very lightly. Practise with half the deck.'],
@@ -641,13 +673,17 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Four packets opened side by side between your crossed hands.',
       steps: [
-        'Deck face up in your left hand. Turn about half into it face down.',
-        'Clip that, then carry half the top packet across so your hands cross.',
-        'Split the middle packet again with little finger and palm.',
-        'Open all the packets at the same moment.'
+        'Face up in left mechanic’s grip: take the whole deck right and kick half back left, turning it face down.',
+        'Lay the right packet over the base; clip its right long edge: left ring below, middle and little above.',
+        'Lift half that packet with right thumb and index; carry it left, crossing your right hand over left.',
+        'Split the middle packet again between your right little finger and the base of your right palm.',
+        'Cross right further left until three face-up packets line up; open all four together, keeping them parallel.',
+        'Stack the middle two in your left fingers, then curl those fingers into your palm so that stack faces up.',
+        'Press left thumb down and left ring up to flip that stack face down onto the base.',
+        'Place the last right-hand packet face up on left fingertips; flip it face down the same way and square.'
       ],
       wrong: [['The display looks messy', 'Keep every packet parallel.']],
-      needs: { 'swing-cut': 'tutorial' },
+      needs: { 'swing-cut': 'own' },
       levels: [['cb', 'Level 2, Easy Bridge Display']],
       tutorial: soc('orfjkaeqTks', 'Two-handed Cuts - Easy Bridge Display Tutorial', 191, [10, 19])
     },
@@ -658,10 +694,14 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Fontaine’s first combo: ten classic moves run together without a stop.',
       steps: [
-        'Spring, then swing cut until about half stays in your right hand.',
-        'Cross your arms: one hand fan and one hand cut, then a Charlier.',
-        'Thumb fan, take the top card, pirouette it and twirl it back.',
-        'Flip the deck over your hand and end with a waterfall.'
+        'Spring, then swing cut until about half the deck remains in your right hand for the fan.',
+        'Cross arms for a right-hand smear fan; uncross while your left hand performs a one-handed cut.',
+        'Close and twirl the right fan onto the deck; keep it raised with left thumb for a Charlier, then close.',
+        'Thumb fan left; take the top card right and cross arms, right pirouetting as left closes the fan.',
+        'Uncross; twirl the card in your right hand and replace it on the deck in left straddle grip.',
+        'Release left thumb and index; curl middle and ring round the edge, little finger supporting the near end.',
+        'Turn left wrist until the far edge meets right middle; pivot the deck between it and left little.',
+        'Regrip with left thumb and index, return to mechanic’s grip, then waterfall from right to left.'
       ],
       wrong: [['The one hand fan looks thin', 'Keep about half the deck for it.']],
       needs: {
@@ -689,12 +729,14 @@ export const cardistry: Hobby = {
       ja: 'ファイブフェイスシビル',
       track: 'two',
       stage: 3,
-      what: 'Chris Kenner’s classic: the deck opens into five packets in a row, then closes again.',
+      what: 'Chris Kenner’s classic: open the deck into a five-packet display, then gather it back into one.',
       steps: [
-        'From Z grip, work through the three packet cut.',
-        'Clip the middle packet, turn your right hand and straddle grip it.',
-        'Repeat the moves and split a small packet off with your middle finger.',
-        'Stretch to show all five, then gather them into your left hand.'
+        'Start in Z grip and begin a Three Packet Cut with your right middle finger.',
+        'Take the lowered packet by its long edges with left middle finger and thumb.',
+        'Turn right palm towards you; take that packet back between right middle and little, ring on its far short end.',
+        'Turn right palm down and split a small packet from the thumb/index-held packet with left middle and thumb.',
+        'Extend both hands to display five packets, each held close to the fingertips.',
+        'Bring the packets together in the centre and land them all in left mechanic’s grip.'
       ],
       wrong: [
         ['Your hands feel too full', 'Hold the packets with your fingertips.'],
@@ -716,10 +758,12 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'Jaspas’s Sybil where one packet spins down between your two middle fingers.',
       steps: [
-        'From Z grip, do the first two phases of Sybil.',
-        'Pass the packet to your left hand and back again.',
-        'Turn it downwards between your two middle fingers.',
-        'Take it onto your left thumb, drop it on the base packet and close.'
+        'Start in Z grip; lower a packet with your right middle finger as in Sybil.',
+        'Take it with left thumb and middle, then pass it back right as in Sybil’s first two phases.',
+        'Rotate that packet down between your left and right middle fingers.',
+        'Replace your right middle finger with your left thumb to take the spinning packet.',
+        'Drop it onto the base packet in your left hand.',
+        'Repeat the transfers and spin once more, then gather the packets into left mechanic’s grip.'
       ],
       wrong: [['The spin collapses', 'Practise it first with that packet alone.']],
       needs: { sybil: 'tutorial' },
@@ -736,17 +780,24 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'A classic: a small packet spins round and round between your two hands.',
       steps: [
-        'In mechanic’s grip, take four or five cards off with your little finger.',
-        'Push them round with the deck’s corner and take the rest in your right hand.',
-        'Lift off about half of that with your right thumb and index finger.',
-        'Pull the middle packet round with your ring finger, half a turn at a time.'
+        'Hold left mechanic’s grip, the deck’s near-left corner against the fleshy base of your thumb.',
+        'Lift four or five top cards with your left little finger; pinch them against that thumb base.',
+        'Turn left upwards; nudge the thin packet aside with the deck’s corner and take the rest right.',
+        'Split the rest with right thumb and index; pin the thin packet between right middle and left thumb base.',
+        'Pull its short edge through 180° with your right ring finger, then its long edge through another 180°.',
+        'Repeat that pair three more times with light pressure so the packet keeps spinning.',
+        'Bring the upper right-hand packet onto the spinning middle packet.',
+        'Place both onto the left base packet and square.'
       ],
       wrong: [
         [
           'The packet creeps out of place',
           'Turn your right hand until you find the angle where it stays.'
         ],
-        ['The spin looks stiff', 'Touch it very lightly and let it keep turning.']
+        [
+          'The spin looks stiff',
+          'Touch it lightly; keep right hand higher and to the right of left, with the spinning packet nearly flat.'
+        ]
       ],
       needs: { 'swivel-cut': 'own' },
       levels: [
@@ -762,10 +813,14 @@ export const cardistry: Hobby = {
       stage: 6,
       what: 'Daren Yeow’s spinning false cut, built on the Tornado Cut.',
       steps: [
-        'From mechanic’s grip, take a very small packet with your little finger.',
-        'Clip a second packet with middle and little finger, ring finger tucked under.',
-        'Start the Tornado spin and turn the card round with your ring finger.',
-        'Unfold, extend the display, then bring it all back round your thumb.'
+        'Start in left mechanic’s grip; lift a very small top packet with your left little finger.',
+        'Pivot it against the flesh below your left thumb, as in Tornado.',
+        'Tuck your left ring finger underneath; clip that same packet between left middle and little fingers.',
+        'Lift another packet by opposite corners with your right thumb and middle finger.',
+        'Turn the middle packet face up, then face down with your ring fingers as in Tornado.',
+        'Unfold your left index as you extend the display; keep the small middle packet gripped.',
+        'Bring the hands back, curl your left index and bring your thumb against the packet’s back.',
+        'Roll it onto the left-hand packet and gather the deck.'
       ],
       wrong: [
         ['The middle packet slips away', 'Use a smaller packet while learning.'],
@@ -811,10 +866,10 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'Your other thumb sweeps round the deck and opens it into an even round fan.',
       steps: [
-        'Hold the deck by a corner, thumb on top and fingers below.',
-        'Tilt the deck towards the web of that thumb.',
+        'Hold the deck near your left fingertips, left thumb on a corner above and fingers supporting below.',
+        'Tilt the deck towards the web of your left thumb.',
         'Sweep your right thumb round: tip first, then pad, then flat on top.',
-        'Close by sweeping the same way with your right index finger.'
+        'Continue until the long edge reaches your left palm; close with the same sweep of your right index.'
       ],
       wrong: [
         ['The cards clump together', 'Press more lightly and use a smooth deck.'],
@@ -837,13 +892,13 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'The smear fan: the thumb of the holding hand spreads the cards by itself.',
       steps: [
-        'Hold the deck by its short ends, middle and ring fingers underneath.',
-        'Put your thumb on the corner near your little finger.',
-        'Push the thumb outwards while you curl your fingers in.',
-        'Close by doing the same backwards.'
+        'Use right straddle grip on the short ends, with middle and ring fingers supporting underneath.',
+        'Press your right thumb at the corner by your little finger; move your index beside your middle finger.',
+        'Push the thumb out as far as it goes while curling the fingers in to spread the cards.',
+        'Reverse thumb and finger motions to close, then transfer the squared packet into your left hand.'
       ],
       wrong: [['The fan is narrow', 'Push the thumb as far as it goes.']],
-      needs: { 'thumb-fan': 'tutorial' },
+      needs: { 'thumb-fan': 'own' },
       levels: [
         ['cb', 'Level 1'],
         ['crd', 'Getting started'],
@@ -859,10 +914,10 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Lay the deck on the table in one even line, then flip it over like dominoes.',
       steps: [
-        'Hold the deck from above and set it down on your left.',
+        'Hold the deck in right Biddle grip and set it on the table to your left.',
         'Put your index finger on the long side and press down.',
         'Drag to the right while the index finger feeds the cards out.',
-        'Lift the end card and tip it, so the whole line turns over.'
+        'Lift the bottommost end card and pivot it on its edge against the table to turn the row over.'
       ],
       wrong: [
         ['The spacing is uneven', 'Keep the same light pressure all the way.'],
@@ -884,14 +939,22 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'A big round fan opened under tension, with the cards springing off the corner.',
       steps: [
-        'Take the deck in your right hand as for a spring, thumb a little right.',
-        'Set it on two left fingers, left thumb on top, and swing it into the web.',
-        'Press down with right fingers while the left index pushes up.',
-        'Sweep round in a circle, then square up.'
+        'Use right spring grip, with your thumb shifted slightly to the right.',
+        'Rest the deck on left index and middle fingers; put your left thumb on top.',
+        'Pivot the deck inwards with your right hand until it sits against the web of your left thumb.',
+        'Press down with right index, middle and ring fingers as your left index pushes upwards.',
+        'Keep those opposing pressures as you sweep the cards into a circle, as in a thumb fan.',
+        'Bring your right index under the beginning of the fan and fold the cards closed.'
       ],
       wrong: [
-        ['The fan is uneven', 'Let the left index push back just as hard.'],
-        ['A new deck gets marked', 'Learn it with an older deck.']
+        [
+          'The fan is uneven',
+          'Match the right-hand downward pressure with support from your left index.'
+        ],
+        [
+          'The fan stops short',
+          'Start with the deck against the web of your left thumb, then sweep as in a thumb fan.'
+        ]
       ],
       needs: { 'thumb-fan': 'tutorial', spring: 'tutorial' },
       levels: [['cb', 'Level 3']],
@@ -904,16 +967,21 @@ export const cardistry: Hobby = {
       ja: 'ジャイアントファン',
       track: 'fan',
       stage: 3,
-      what: 'A faro, then a thumb fan of the two woven halves: a fan twice the size.',
+      what: 'A faro followed by a thumb fan of the woven halves makes a much larger fan.',
       steps: [
-        'Faro the deck and push the halves in only part way.',
-        'Take the front packet between middle finger and thumb.',
-        'Set the bottom left corner into the web of your other thumb.',
-        'Push round with your thumb, as in a thumb fan.'
+        'Faro the deck as evenly as possible, pushing the two halves together only part way.',
+        'Grip the packet nearer your body with right thumb and middle; leave the farther packet woven into it.',
+        'Set the near packet’s near-left corner against your left thumb web, with left fingers supporting below.',
+        'Push the cards round with your right thumb, as in a thumb fan.',
+        'Bring the web of your right thumb to the fan’s start and use your right thumb to sweep it closed.',
+        'Realign the woven halves and bridge them closed as in the riffle shuffle.'
       ],
       wrong: [
         ['The outer half falls off', 'Push the halves deeper into each other.'],
-        ['The wrong card sits under your thumb', 'Split 27 and 25 before the faro.']
+        [
+          'The wrong card sits under your thumb',
+          'Split 27 and 25; keep the longer packet nearer you when weaving, so it supplies both outermost cards.'
+        ]
       ],
       needs: { faro: 'tutorial', 'thumb-fan': 'tutorial' },
       levels: [['cb', 'Level 3']],
@@ -924,12 +992,13 @@ export const cardistry: Hobby = {
       name: 'LePaul spread',
       track: 'fan',
       stage: 4,
-      what: 'Cards spring off your thumb inside the hand and land in a wide, even spread. After Paul LePaul.',
+      what: 'Cards spring off your left thumb into an even ribbon held between both hands. After Paul LePaul.',
       steps: [
-        'Hold mechanic’s grip, with the deck high on your index finger.',
-        'Bend the deck into your palm with your thumb.',
-        'Keep the thumb on the bottom left corner.',
-        'Shoot the cards out to the right one by one, as in a spring.'
+        'Hold the deck in left mechanic’s grip, high enough on your index that the cards clear it.',
+        'Keep your left thumb on the near-left corner and bend the deck into your palm.',
+        'Let the cards spring off your left thumb one by one towards your right hand.',
+        'Catch the first cards between right thumb and fingers; move right outwards as the spread opens.',
+        'Bring your hands together to gather and square the cards.'
       ],
       wrong: [
         ['Cards catch on your finger', 'Hold the deck higher on the index finger.'],
@@ -949,10 +1018,12 @@ export const cardistry: Hobby = {
       stage: 4,
       what: 'A bigger fan: bend the deck first, then let the cards spring off your thumb.',
       steps: [
-        'Hold the long edges and bend the deck, helping with the other hand.',
-        'Move that hand to the base and hold it as for a thumb fan.',
-        'Draw the deck in to the base of your thumb.',
-        'Let cards spring off the thumb until they reach the other palm.'
+        'Hold one long edge with your right thumb, the opposite long edge with right index and middle.',
+        'Use your left hand to help bow the deck, then hold its base in left thumb-fan grip.',
+        'Pull the deck back against the web of your left thumb.',
+        'Sweep the cards round, letting them spring off your right thumb as in a LePaul spread.',
+        'Continue until the fan’s final cards reach the little-finger side of your left palm.',
+        'Bring your right hand to the fan’s beginning and sweep it closed as for a thumb fan.'
       ],
       wrong: [['A gap shows near the base', 'That is normal. Cover it with your fingers.']],
       needs: { lepaul: 'tutorial', 'thumb-fan': 'tutorial' },
@@ -971,16 +1042,16 @@ export const cardistry: Hobby = {
       stage: 4,
       what: 'Dan and Dave’s one hand fan that flips open almost straight from mechanic’s grip.',
       steps: [
-        'Hold half a deck in a deep mechanic’s grip.',
-        'Curl your index finger under the deck and clip it with your thumb.',
-        'Open three fingers as index finger and thumb slide round each other.',
-        'Close by doing the whole move backwards.'
+        'Hold half a deck in a deep left mechanic’s grip.',
+        'Curl your index under the deck and press with your thumb, clipping the cards between them.',
+        'Open middle, ring and little fingers; extend your index, then curl it around the top of your thumb.',
+        'Reverse that index movement to close, using your other three fingers to square the deck.'
       ],
       wrong: [
         ['Cards hit your fingers', 'Open the three fingers further before the fan comes round.'],
         ['One card keeps dropping', 'Try another starting spot for the index finger.']
       ],
-      needs: { 'one-hand-fan': 'tutorial' },
+      needs: { 'one-hand-fan': 'own' },
       levels: [
         ['cb', 'Level 4'],
         ['wired', 'Level 14 of 22']
@@ -996,10 +1067,10 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'Cards drop one at a time from the upper hand into the lower one.',
       steps: [
-        'Hold the short ends from above, middle and ring fingers underneath.',
-        'Thumb on the corner, index finger on top: bend the deck a little.',
-        'Slide the thumb up, letting one card go at a time.',
-        'Catch in a hand shaped like a bowl, little finger as a stopper.'
+        'Hold the short ends from above in your right hand, middle and ring fingers underneath.',
+        'Right thumb on a corner, index on top: bow the deck slightly upwards.',
+        'Slide your right thumb up, releasing one card at a time.',
+        'Catch in your cupped left hand, little finger as a stopper, with the hand tilted towards yourself.'
       ],
       wrong: [['The stream is messy', 'Do not over-bend the cards.']],
       needs: { biddle: 'own' },
@@ -1018,10 +1089,10 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'The deck bends and shoots card by card across to your other hand.',
       steps: [
-        'Hold opposite corners: thumb on one, four fingers on the other.',
-        'Bend the deck into your hand, little finger as a stopper.',
-        'Slowly straighten your thumb so the cards jump off the bottom.',
-        'Catch them as in a dribble. Start with a short gap.'
+        'Hold opposite corners in your right hand: thumb at the near-left, four fingers at the far-right.',
+        'Bend the deck into your right hand, little finger as a stopper.',
+        'Slowly straighten your right thumb so the cards spring off the bottom.',
+        'Catch in your left hand as for a dribble. Start with a short gap.'
       ],
       wrong: [
         ['The cards end up creased', 'Do not bend them until they look folded.'],
@@ -1043,10 +1114,14 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'Cards peel off the squeezed deck and fall straight down into your other hand.',
       steps: [
-        'Take the short ends from above, on the first joints of thumb and fingers.',
-        'Squeeze until the cards bow and small gaps open.',
-        'Turn the deck upright above your other hand.',
-        'Open your fingers slowly so the cards fall one by one.'
+        'Take the deck from above in your right hand: thumb at the near short end, fingers at the far end.',
+        'Set that far edge on your fingers’ middle joints, just beyond the palm knuckles; keep the palm clear.',
+        'Squeeze the ends together until the cards bow and even air gaps appear.',
+        'Turn the bowed deck upright above your left hand, its face towards the catching hand.',
+        'Cup left as for dealing, tilted forwards so cards land on your fingertips and slide into the hand.',
+        'Begin opening the finger joints nearest the tips, then slowly open the whole right hand.',
+        'Ease fingers and thumb apart so the cards fall one by one, from the front of the deck to the back.',
+        'Catch the last card and square the deck in your left hand.'
       ],
       wrong: [
         ['Cards fall in clumps', 'Squeeze until they separate, then let go more slowly.'],
@@ -1065,10 +1140,14 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Daryl’s cut that fires a spinning card out of the deck into your other hand.',
       steps: [
-        'Do a one-handed cut and leave your index finger between the packets.',
-        'With it, turn one card out sideways so only a sliver stays in.',
-        'Reach your middle finger to the corner of that card.',
-        'Push it up and out with a flick of the wrist, and catch it.'
+        'Hold the deck clear of your left palm, index at the left long edge and middle at the right.',
+        'Curl middle slightly to turn the deck clockwise; use your thumb to pull the upper half round your index.',
+        'Lift with middle and ring until the halves clear; keep little finger at the near end for support.',
+        'Close this Knuckle Cut, leaving your left index between the two packets.',
+        'Pivot one card out 90° with the index tip; leave only a sixth to an eighth of it inside the squared deck.',
+        'Clamp the deck with your left thumb; reach left middle to the exposed card’s lower-right corner.',
+        'Push that corner up and out with your middle finger while flicking your left wrist.',
+        'Hold your right palm open about shoulder-width away and catch the spinning card.'
       ],
       wrong: [
         ['The card does not spin out', 'Leave less of it inside the deck.'],
@@ -1090,14 +1169,19 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'After a faro, the two woven halves pour down into your other hand as one stream.',
       steps: [
-        'Faro the deck and turn the top half upwards with your left hand.',
-        'Index finger between the halves, thumb under the top one.',
-        'Hold your other hand below, as for a waterfall.',
-        'Release the index finger and let the cards fall.'
+        'Faro the deck, leaving the two halves partly woven together.',
+        'Use your left hand to rotate the upper half upwards, opening a V between the packets.',
+        'Place your right index between the halves and right thumb beneath the upper half.',
+        'Keep the woven deck in your right hand; hold your left below in waterfall catching grip.',
+        'Release your right index slowly so the cards fall one by one into your left hand.',
+        'Catch the last cards and square the deck.'
       ],
       wrong: [
         ['They fall too fast', 'Tilt the whole shape slightly upwards.'],
-        ['The stream breaks up', 'Make the angle neither too narrow nor too wide.']
+        [
+          'The stream breaks up',
+          'Keep the V between the woven halves neither tightly closed nor stretched wide.'
+        ]
       ],
       needs: { faro: 'tutorial', waterfall: 'tutorial' },
       levels: [['cb', 'Level 3']],
@@ -1110,10 +1194,14 @@ export const cardistry: Hobby = {
       stage: 6,
       what: 'Bone Ho’s giant dribble: a long curved column of cards in mid air.',
       steps: [
-        'Index finger on the back, middle finger on top, thumb down on the corner.',
-        'Press hard with the index finger until the stream just starts to bow.',
-        'Let single cards off the thumb as your hands move apart.',
-        'Open the lower fingers, catch as in a spring and come back together.'
+        'Hold in your right hand: thumb at a lower short-end corner, middle at the upper end, index on the backs.',
+        'Start close to your cupped left hand, its little finger forming a stopper as in a spring.',
+        'Build firm right-index pressure, aiming for a bowed stream without bursting the cards out.',
+        'Release one card at a time from your right thumb as the pressing index moves towards it.',
+        'Lift right middle, ring and little clear as the deck empties; keep index pressure steady.',
+        'Raise your right hand straight upwards while lowering your left, keeping the cards aligned.',
+        'Follow the final card down with your right hand so both hands come together again.',
+        'Catch the whole stream in your left hand and square the deck.'
       ],
       wrong: [
         ['The cards fall sideways', 'Thumb right on the edge, and the same pressure all through.'],
@@ -1141,10 +1229,10 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'Bone Ho’s move: one card stands on the tip of your thumb, as if stuck there.',
       steps: [
-        'In mechanic’s grip, put your thumb on the middle of the top card.',
-        'Press that card into your thumb with a nail from below.',
-        'Take the deck away and let the card balance.',
-        'Lean it forward and let it drop back onto the deck.'
+        'Hold left mechanic’s grip; put your left thumb at the top card’s centre and slide that card out a little.',
+        'Curl your left index under it and use its nail to press the card’s centre firmly into your thumb.',
+        'Lower the deck in your left fingers, letting the single card balance on your left thumb.',
+        'Lean that card forwards and let it drop back onto the deck.'
       ],
       wrong: [
         [
@@ -1163,10 +1251,11 @@ export const cardistry: Hobby = {
       stage: 1,
       what: 'Bend a single card until it flicks off the deck and spins away.',
       steps: [
-        'From mechanic’s grip, move your index finger to the right edge.',
-        'Drag the top card to the right with your middle finger.',
-        'Tuck the middle finger under it while the index finger presses down.',
-        'Push up with the middle finger until the card flicks out.'
+        'Start in left mechanic’s grip; move your index to the right edge and your ring and little fingers clear.',
+        'Use your middle-finger pad to drag the top card to the right at an angle.',
+        'Hold that card with your index while withdrawing your middle finger and tucking it underneath.',
+        'Press down with your index and up with your middle to flex the card and build tension.',
+        'Extend your middle finger quickly to shoot; point it towards where you want the card to fly.'
       ],
       wrong: [['The card barely flies', 'Build more tension and push up faster.']],
       needs: { mechanics: 'tutorial' },
@@ -1188,10 +1277,10 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'One card spins flat on your fingertip.',
       steps: [
-        'Pinch the middle of a card between middle finger and thumb.',
-        'Use your index finger to wiggle the card until that feels easy.',
-        'Pull with the index finger and let go with the thumb.',
-        'Catch it again between thumb and middle finger.'
+        'Place your right middle fingertip at the card’s centre, with your right thumb opposite it.',
+        'Rest your right index at the far long edge; push and pull a little to practise wiggling the card.',
+        'Curl that index towards your palm and release your thumb together, spinning the card on middle.',
+        'Lower your right thumb to catch the card against your middle fingertip.'
       ],
       wrong: [['It will not balance', 'Put both fingers right on the middle of the card.']],
       needs: { angel: 'own' },
@@ -1211,12 +1300,13 @@ export const cardistry: Hobby = {
       name: 'One card twirl',
       track: 'card',
       stage: 2,
-      what: 'One card rolls between your fingers and shows face, back and face again.',
+      what: 'Roll one card between your fingers, showing its face as you open and its back as you close.',
       steps: [
-        'Hold one card in mechanic’s grip.',
-        'Curl your middle finger under the corner and extend your fingers.',
-        'Let go with the index finger, then swap the ring finger for the thumb.',
-        'Bring the card back to mechanic’s grip.'
+        'Hold one card in left mechanic’s grip.',
+        'Curl middle under a corner and extend: index and ring hold the top, middle supports underneath.',
+        'Release your index, leaving the card clipped between middle and ring fingers.',
+        'Replace your ring finger with your thumb, so thumb and middle now hold the card.',
+        'Return to mechanic’s grip, turning your hand to show the card’s back.'
       ],
       wrong: [
         ['It barely looks like a twirl', 'Show the face as you open and the back as you close.']
@@ -1232,10 +1322,12 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Jaspas’s isolation: your hand slides round a card that seems to stay still in the air.',
       steps: [
-        'Curl your fingers at the joints and hold one card between them.',
-        'Make sure your thumb can reach its short end.',
-        'Push the card across your fingers with the thumb.',
-        'Move the hand around the card while the card stays where it is.'
+        'Use one card in your right hand; bend the middle and tip joints, keeping your palm knuckles straight.',
+        'Hook one long edge under your curled fingertips, so the card lies across your fingers.',
+        'Set your right thumb against one short end, close enough to reach it comfortably.',
+        'Push that short end with your thumb, sliding the card across to the other side of your fingers.',
+        'Move your right hand the opposite way so the card stays fixed against a background reference point.',
+        'Turn the whole hand with the card, regrip the long edge and return slowly to the starting position.'
       ],
       wrong: [['The card drifts', 'Watch it against a mark behind it, or use a mirror.']],
       needs: { pirouette: 'own' },
@@ -1249,10 +1341,11 @@ export const cardistry: Hobby = {
       stage: 3,
       what: 'Lennart Green’s shot: the top card flips over and flies into your other hand.',
       steps: [
-        'Rest the deck on the base of your left thumb, with space underneath.',
-        'Thumb tip barely on the corner of the top card, index on the right edge.',
-        'Pull down with thumb, then little finger, until the deck flexes.',
-        'Flick the top card down with the little finger and catch it.'
+        'Rest the deck’s left edge on the base of your left thumb, leaving space underneath.',
+        'Lay your thumb along that edge, its tip barely touching the top card’s corner; index on the right edge.',
+        'Pull down with your left thumb, then little finger, to flex the deck slightly.',
+        'Keep little-finger contact on the top card and flick it down past your thumb, clearing the other fingers.',
+        'Let it turn over into your waiting right hand; reset the grip before the next shot if needed.'
       ],
       wrong: [
         ['Your finger slips off the card', 'Very dry skin misses. Moisten the fingertip a little.'],
