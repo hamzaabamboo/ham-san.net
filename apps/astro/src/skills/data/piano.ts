@@ -120,6 +120,7 @@ export const piano: Hobby = {
     {
       id: 'half-steps',
       name: 'Half steps & whole steps',
+      ja: '半音・全音',
       track: 'keys',
       stage: 1,
       what: 'Measure keyboard distance with adjacent keys, including the black ones.',
@@ -155,6 +156,7 @@ export const piano: Hobby = {
     {
       id: 'intervals',
       name: 'Intervals',
+      ja: '音程',
       track: 'chords',
       stage: 1,
       what: 'Name the distance between two notes by letter count and half steps.',
@@ -174,6 +176,7 @@ export const piano: Hobby = {
     {
       id: 'major-scale',
       name: 'Major scales',
+      ja: 'メジャースケール',
       track: 'keys',
       stage: 1,
       what: 'Build a major scale and learn the first one-octave C major fingering.',
@@ -194,6 +197,7 @@ export const piano: Hobby = {
     {
       id: 'natural-minor',
       name: 'Natural minor scales',
+      ja: 'ナチュラル・マイナー',
       track: 'keys',
       stage: 1,
       what: 'Build the minor scale and hear how its third differs from major.',
@@ -216,6 +220,7 @@ export const piano: Hobby = {
     {
       id: 'major-triad',
       name: 'Major triads',
+      ja: 'メジャーコード',
       track: 'chords',
       stage: 1,
       what: 'Build a three-note chord from a root, major third and perfect fifth.',
@@ -238,6 +243,7 @@ export const piano: Hobby = {
     {
       id: 'minor-triad',
       name: 'Minor triads',
+      ja: 'マイナーコード',
       track: 'chords',
       stage: 1,
       what: 'Lower a major triad’s third while keeping its root and fifth.',
@@ -293,6 +299,7 @@ export const piano: Hobby = {
     {
       id: 'inversions',
       name: 'Triad inversions',
+      ja: '転回形',
       track: 'chords',
       stage: 2,
       what: 'Reorder the same three chord tones with a different note at the bottom.',
@@ -313,6 +320,7 @@ export const piano: Hobby = {
     {
       id: 'voice-leading',
       name: 'Voice leading',
+      ja: 'ボイスリーディング',
       track: 'arrange',
       stage: 2,
       what: 'Connect chords with small movements and shared notes.',
@@ -335,6 +343,7 @@ export const piano: Hobby = {
     {
       id: 'key-signatures',
       name: 'Key signatures',
+      ja: '調号',
       track: 'ear',
       stage: 2,
       what: 'Apply a key’s sharps or flats throughout the keyboard.',
@@ -397,6 +406,7 @@ export const piano: Hobby = {
     {
       id: 'legato',
       name: 'Legato',
+      ja: 'レガート',
       track: 'keys',
       stage: 2,
       what: 'Connect notes smoothly with the fingers.',
@@ -414,6 +424,7 @@ export const piano: Hobby = {
     {
       id: 'staccato',
       name: 'Staccato',
+      ja: 'スタッカート',
       track: 'keys',
       stage: 2,
       what: 'Play short, separated notes without changing the beat.',
@@ -433,6 +444,7 @@ export const piano: Hobby = {
     {
       id: 'dynamics',
       name: 'Dynamics',
+      ja: 'ダイナミクス',
       track: 'keys',
       stage: 2,
       what: 'Control loudness and gradual changes in volume.',
@@ -450,6 +462,7 @@ export const piano: Hobby = {
     {
       id: 'diatonic',
       name: 'Diatonic chords',
+      ja: 'ダイアトニックコード',
       track: 'chords',
       stage: 2,
       what: 'Find the family of chords built from one scale.',
@@ -511,6 +524,7 @@ export const piano: Hobby = {
     {
       id: 'sevenths',
       name: 'Seventh-chord families',
+      ja: 'セブンスコード',
       track: 'chords',
       stage: 3,
       what: 'Distinguish major seventh, minor seventh and dominant seventh chords.',
@@ -529,6 +543,7 @@ export const piano: Hobby = {
     {
       id: 'sus',
       name: 'Suspended chords',
+      ja: 'サスペンデッドコード',
       track: 'chords',
       stage: 3,
       what: 'Replace a chord’s third with a second or fourth.',
@@ -568,6 +583,7 @@ export const piano: Hobby = {
     {
       id: 'slash',
       name: 'Slash chords',
+      ja: '分数コード',
       track: 'backing',
       stage: 3,
       what: 'Read the chord before the slash and its bass note after it.',
@@ -585,6 +601,7 @@ export const piano: Hobby = {
     {
       id: 'arpeggios',
       name: 'Arpeggios',
+      ja: 'アルペジオ',
       track: 'backing',
       stage: 3,
       what: 'Carry a broken chord across an octave with a moving arm.',
@@ -608,6 +625,7 @@ export const piano: Hobby = {
     {
       id: 'octaves',
       name: 'Octave intervals',
+      ja: 'オクターブ',
       track: 'keys',
       stage: 1,
       what: 'Identify the distance from one note to its next higher or lower namesake.',
@@ -667,6 +685,7 @@ export const piano: Hobby = {
     {
       id: 'sustain',
       name: 'Sustain pedal',
+      ja: 'ダンパーペダル',
       track: 'backing',
       stage: 3,
       what: 'Carry resonance between notes without mixing unrelated harmonies.',
@@ -713,6 +732,7 @@ export const piano: Hobby = {
     {
       id: 'lead-sheet',
       name: 'Lead sheets',
+      ja: 'リードシート',
       track: 'backing',
       stage: 3,
       what: 'Read a melody and chord symbols, then supply your own accompaniment.',
@@ -767,6 +787,7 @@ export const piano: Hobby = {
     {
       id: 'pentatonic',
       name: 'Pentatonic scales',
+      ja: 'ペンタトニックスケール',
       track: 'ear',
       stage: 3,
       what: 'Use a five-note scale for simple ear work and improvisation.',
@@ -789,6 +810,7 @@ export const piano: Hobby = {
     {
       id: 'open-voicing',
       name: 'Open voicings',
+      ja: 'オープンヴォイシング',
       track: 'arrange',
       stage: 4,
       what: 'Spread chord tones across the hands instead of packing them together.',
@@ -806,6 +828,7 @@ export const piano: Hobby = {
     {
       id: 'shell',
       name: 'Shell voicings',
+      ja: 'シェルヴォイシング',
       track: 'arrange',
       stage: 4,
       what: 'Outline harmony with fewer notes to leave room for a melody.',
@@ -864,6 +887,7 @@ export const piano: Hobby = {
     {
       id: 'swing',
       name: 'Swing rhythm',
+      ja: 'スウィング',
       track: 'time',
       stage: 4,
       what: 'Shape paired eighth notes with a long-short feel.',
@@ -885,6 +909,7 @@ export const piano: Hobby = {
     {
       id: 'comping',
       name: 'Comping',
+      ja: 'コンピング',
       track: 'arrange',
       stage: 4,
       what: 'Accompany with chord attacks and rests that leave space for the lead.',
@@ -901,6 +926,7 @@ export const piano: Hobby = {
     {
       id: 'two-five-one',
       name: 'ii–V–I',
+      ja: 'ツーファイブ',
       track: 'arrange',
       stage: 4,
       what: 'Recognize and play the second-to-fifth-to-tonic harmonic movement.',
@@ -936,6 +962,7 @@ export const piano: Hobby = {
     {
       id: 'borrowed',
       name: 'Borrowed chords',
+      ja: '借用和音',
       track: 'arrange',
       stage: 4,
       what: 'Add a chord from the parallel minor to a major-key passage.',
@@ -980,6 +1007,7 @@ export const piano: Hobby = {
     {
       id: 'diminished',
       name: 'Diminished chords',
+      ja: 'ディミニッシュコード',
       track: 'chords',
       stage: 4,
       what: 'Build a diminished triad and extend it to a diminished seventh.',
@@ -997,6 +1025,7 @@ export const piano: Hobby = {
     {
       id: 'augmented',
       name: 'Augmented triads',
+      ja: 'オーギュメントコード',
       track: 'chords',
       stage: 4,
       what: 'Raise a major triad’s fifth to make an augmented chord.',
@@ -1016,6 +1045,7 @@ export const piano: Hobby = {
     {
       id: 'rootless',
       name: 'Rootless voicings',
+      ja: 'ルートレスヴォイシング',
       track: 'arrange',
       stage: 5,
       what: 'Leave out the root when another part already supplies the bass.',
@@ -1036,6 +1066,7 @@ export const piano: Hobby = {
     {
       id: 'drop-two',
       name: 'Drop-2 voicings',
+      ja: 'ドロップ2ヴォイシング',
       track: 'arrange',
       stage: 5,
       what: 'Open a four-note chord by lowering its second-highest voice an octave.',
@@ -1055,6 +1086,7 @@ export const piano: Hobby = {
     {
       id: 'secondary-dominants',
       name: 'Secondary dominants',
+      ja: 'セカンダリードミナント',
       track: 'arrange',
       stage: 5,
       what: 'Approach a target chord using that chord’s own dominant.',
@@ -1073,6 +1105,7 @@ export const piano: Hobby = {
     {
       id: 'pedal-point',
       name: 'Pedal point',
+      ja: 'ペダルポイント',
       track: 'arrange',
       stage: 5,
       what: 'Keep one bass pitch while the harmony above it changes.',
@@ -1092,6 +1125,7 @@ export const piano: Hobby = {
     {
       id: 'transpose',
       name: 'Transposition',
+      ja: '移調',
       track: 'ear',
       stage: 5,
       what: 'Move harmony to another key while preserving its degrees and chord qualities.',
@@ -1111,6 +1145,7 @@ export const piano: Hobby = {
     {
       id: 'modulation',
       name: 'Modulation',
+      ja: '転調',
       track: 'arrange',
       stage: 5,
       what: 'Establish a new tonal centre within an arrangement.',
@@ -1133,6 +1168,7 @@ export const piano: Hobby = {
     {
       id: 'polyrhythm',
       name: 'Three against two',
+      ja: 'ポリリズム',
       track: 'time',
       stage: 5,
       what: 'Fit three equal attacks in one hand against two in the other.',
