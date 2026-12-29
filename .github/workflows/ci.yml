@@ -5,7 +5,13 @@ on:
     branches-ignore:
       - main
       - svelte-final
+      - release-check
   workflow_call:
+
+# Only the newest push of a branch is tested. A deployment calls this file too and is never stopped here.
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
