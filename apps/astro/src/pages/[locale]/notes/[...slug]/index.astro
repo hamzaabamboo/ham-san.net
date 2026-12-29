@@ -210,10 +210,16 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
 const outlineUrl = `${outlineAssetPrefix}/s/${shareId}${maybeDocSegment === 'doc' && maybeDocId ? `/doc/${maybeDocId}` : ''}`;
 
 const { length, byCharacter, minutes } = measureText(content, locale);
+const readingTime = `${numberFormatter.format(minutes)}${unitGap}${t('note.min-read')}`;
+const readingLength = `${numberFormatter.format(length)}${unitGap}${byCharacter ? t('note.chars') : t('note.words')}`;
 const readingLabel =
-  length >= 40
-    ? `${numberFormatter.format(minutes)}${unitGap}${t('note.min-read')}, ${numberFormatter.format(length)}${unitGap}${byCharacter ? t('note.chars') : t('note.words')}`
-    : null;
+  length < 40
+    ? null
+    : locale === 'ja'
+      ? `${readingTime}（${readingLength}）`
+      : locale === 'th'
+        ? `${readingTime} (${readingLength})`
+        : `${readingTime}, ${readingLength}`;
 const dateFormatter = new Intl.DateTimeFormat(locale, {
   year: 'numeric',
   month: 'long',

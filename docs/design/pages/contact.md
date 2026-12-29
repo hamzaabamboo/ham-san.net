@@ -14,7 +14,7 @@ This page gives every way to reach Ham: email, social profiles, namecards, and a
 Contact me.                                    (h1, one colour)
 lede
 ┌ Direct channels: hello@ham-san.net (mailto link)       ┐
-Social links: GitHub LinkedIn Twitter Facebook Discord Eventernote
+Social links: GitHub LinkedIn X Facebook Discord Eventernote
 Namecards ────────────────────────────────────────────────
 [card preview]   default / kaho / ktk / polka / polka-neo / honoshi
 Send a message ───────────────────────────────────────────
