@@ -171,7 +171,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
       const guest = named(`plush-${name}`, {
         act: 0,
         late: i * 2,
-        returnHeight: [0.72, 0.35, 0.04][i],
+        returnHeight: [0.62, 0.25, 0.04][i],
         shelf: name === 'raven' ? 'lower' : 'upper'
       });
       if (guest) guest.route = () => ringLetters(guest);
@@ -332,8 +332,9 @@ export const party = (room: THREE.Object3D, title: Letters) => {
           back.t = Math.min(1, back.t + delta / duration);
           const t = smootherstep(back.t, 0, 1);
           const { from } = back;
+          const rise = back.viaAisle && guest.shelf === 'upper' ? 0.1 : 0;
           const arc = guest.returnHeight
-            ? Math.sin(Math.PI * back.t) * guest.returnHeight
+            ? Math.sin(Math.PI * back.t) * (guest.returnHeight + rise)
             : Math.sin(Math.PI * t) * 0.2;
           seat.lerpVectors(from.at, who.home, t).y += arc;
           if (back.viaAisle) {
