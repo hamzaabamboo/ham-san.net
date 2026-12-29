@@ -113,6 +113,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'side-open-double',
     name: 'Side swing double under',
+    ja: 'サイドオープン',
     track: 'multi',
     stage: 3,
     what: 'A side swing and an open turn inside one jump.',
@@ -142,7 +143,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'cross-double',
     name: 'Crossed double under',
-    ja: '二重交差とび',
+    ja: '交差二重とび',
     track: 'multi',
     stage: 3,
     what: 'Two turns in one jump with your arms crossed the whole time.',
@@ -198,7 +199,7 @@ export const jumpRopeTricks: Skill[] = [
       ['tt', 'Level 2'],
       ['fukkun', 'Level 1']
     ],
-    goal: ['5 jumps for 2級', 'fukui'],
+    goal: ['5 jumps for 2級. This card is the same for all school years.', 'fukui'],
     read: ['ijru'],
     tutorial: takkun(
       '1HkS9hPmc90',
@@ -227,7 +228,7 @@ export const jumpRopeTricks: Skill[] = [
     ],
     needs: { 'back-double': 'tutorial', 'back-aya': 'tutorial' },
     levels: [['fukui', '1級']],
-    goal: ['5 jumps for 1級', 'fukui'],
+    goal: ['5 jumps for 1級. This card is the same for all school years.', 'fukui'],
     tutorial: ja(
       'lNNjCldn35s',
       'くまっけ体育',
@@ -344,7 +345,7 @@ export const jumpRopeTricks: Skill[] = [
       'Combine the side swing and Toad into a double under, then exit with an open single jump.',
       'Repeat that double under, then exit with an open double under.',
       'Put a normal double under before that sequence too.',
-      'From a double under, take off for TJ as the first side swing passes your feet, so that turn is airborne.',
+      'From a double under, jump for TJ early: be in the air already when the first side swing passes your feet.',
       'Raise your left knee in front as your right hand passes underneath. Keep your right leg behind you.',
       'Open both arms and take the rope beneath your feet again before landing.',
       'Finish the first attempts in a toe catch, then work towards another double under after the TJ.'
@@ -384,7 +385,7 @@ export const jumpRopeTricks: Skill[] = [
     what: 'A full turn in one jump with three turns of the rope.',
     steps: [
       'Set your hips slightly towards the turn before takeoff, rather than turning only your shoulders.',
-      'Take off with a side swing and turn halfway round.',
+      'Take off with a side swing and turn halfway round, as in the 180 turn.',
       'Keep the rope turning the same way as you face backwards and take it beneath your feet.',
       'Continue the body turn to face forwards and take the rope underneath again before landing.',
       'Keep your elbows in and your wrists turning quickly through the last loop.'
@@ -441,6 +442,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'eb-tj',
     name: 'EB TJ',
+    ja: 'EBTJ',
     track: 'multi',
     stage: 6,
     what: 'A TJ whose toad also has the other arm behind your back.',
@@ -470,6 +472,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'leg-wrap',
     name: 'Under leg wrap',
+    ja: '足下アームラップ',
     track: 'release',
     stage: 3,
     what: 'Let the rope wind round your arm under a raised leg, then unwind it.',
@@ -478,13 +481,13 @@ export const jumpRopeTricks: Skill[] = [
       'Let the rope wrap once round your right forearm, then lower your leg.',
       'Keep it swinging and wrap your forearm a second time.',
       'Reverse the swing for one turn to unwrap once.',
-      'Step your right foot over the rope, leaving its remaining loop around that leg.',
-      'Swing the rope behind your back without stopping it.',
+      'Step your right foot through the hanging loop as it comes round in front.',
+      'Raise your right hand and swing behind your back, drawing the forearm wrap onto your right leg.',
       'Lift your right leg and extend your right arm to slide the remaining loop off your foot.',
-      'Swing the freed rope behind your back and continue into Awesome Annie.'
+      'Swing the freed rope behind your back, then go on into Awesome Annie if you know it.'
     ],
     wrong: [['The rope dies half way', 'Do not stop it. Move a bit faster so it keeps swinging.']],
-    needs: { 'side-swing': 'own', 'awesome-annie': 'tutorial' },
+    needs: { 'side-swing': 'own', crougar: 'own' },
     levels: [['tt', 'Level 1']],
     tutorial: yt(
       'XT43hEWvmbE',
@@ -536,7 +539,7 @@ export const jumpRopeTricks: Skill[] = [
     stage: 4,
     what: 'Let one handle go and circle it along flat before pulling it back.',
     steps: [
-      'Swing the rope horizontally, parallel to the floor.',
+      'Keep a rope’s length clear all round you. Swing the rope horizontally, parallel to the floor.',
       'Release the left handle behind your back while bringing your right hand to the front.',
       'Make a stirring circle with your right hand in front of your body.',
       'For the front catch, flick your right wrist straight up while keeping the rope in front.',
@@ -556,11 +559,11 @@ export const jumpRopeTricks: Skill[] = [
     what: 'Balance one handle on your wrist, swing it free and catch it while holding the other.',
     steps: [
       'Practise single-arm side swings in a one-two-three, one-two-three-four rhythm.',
-      'Keep the triplet pulse off the ground.',
+      'During the triplet count, keep the swinging rope off the ground.',
       'Keep one handle in your right hand and balance the other across the back of that wrist.',
       'Drape the cord over your wrist so the free handle stays balanced instead of hanging off.',
       'Whisk the rope in a vertical circle, rising on your left and falling on your right.',
-      'Use your wrist and back fingers to keep the full rope moving as the free handle lifts off.',
+      'Whisk from the wrist, gripping with the fingers behind your index finger, as the free handle lifts off.',
       'Send the free handle high enough to clear the floor, then catch it with your left hand.',
       'Catching the cord and sliding up to the handle is fine while learning.'
     ],
@@ -585,6 +588,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'crougar-wrap',
     name: 'Crougar wrap',
+    ja: '足ラップ',
     track: 'release',
     stage: 6,
     what: 'Wind two turns round your leg, unwind them and finish in a toad.',
@@ -592,7 +596,7 @@ export const jumpRopeTricks: Skill[] = [
       'Keep both feet on the floor and take the Crougar grip, with your right hand under your right knee.',
       'Step your left foot over the rope to wrap your right leg once.',
       'When the rope comes round in front, step over again so your right leg has two wraps.',
-      'Unwrap once, then move your right leg a little to the side and stretch your right arm out.',
+      'Swing the other way to unwrap once, then take your right leg a little to the side and stretch that arm out.',
       'Slide the remaining loop off your leg into a side swing.',
       'Let the rope pass behind your back, then lift your left knee and enter Toad with your right hand underneath.',
       'For the jumping version, raise your right leg and hop on your left foot instead of stepping.'
@@ -618,11 +622,12 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'rump-jump',
     name: 'Rump jump',
+    ja: 'おしりとび',
     track: 'power',
     stage: 3,
     what: 'Jump the rope from sitting, by bouncing your seat off the floor.',
     steps: [
-      'Sit with your legs straight out and one handle in each hand, with plenty of space around you.',
+      'Sit on a mat with your legs straight out and one handle in each hand, with plenty of space around you.',
       'Tighten your abdominal and glute muscles to help lift yourself off the floor.',
       'Swing the rope overhead from behind you.',
       'As it approaches your feet, lift them and bounce your seat off the floor so the rope passes underneath.'
@@ -654,7 +659,10 @@ export const jumpRopeTricks: Skill[] = [
       'Land standing with a handle still in each hand.'
     ],
     wrong: [
-      ['You topple over', 'Practise more handstands and balance with your fingers.'],
+      [
+        'You topple over',
+        'Turn on one hand and let your feet come down beside you, like half a cartwheel. Practise that first.'
+      ],
       [
         'The rope catches your feet',
         'Drive up strongly from your takeoff leg, then pull faster as your feet descend.'

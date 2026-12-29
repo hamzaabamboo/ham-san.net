@@ -1,4 +1,5 @@
 import type { Hobby } from './types';
+import { photographyMore } from './photography-more';
 import {
   bounceVideo,
   exposureVideo,
@@ -66,7 +67,7 @@ export const photography: Hobby = {
       what: 'Acquire focus before smoothly taking the photograph.',
       steps: [
         'Frame a stationary subject.',
-        'Half-press the shutter and watch for focus confirmation.',
+        'Half-press the shutter. Wait for the in-focus mark in a DSLR finder, or for the green focus point on a Z.',
         'Press the rest of the way without jabbing.'
       ],
       wrong: [
@@ -78,11 +79,12 @@ export const photography: Hobby = {
       needs: { hold: 'own' },
       levels: [],
       tutorial: photoVideo('release', [47, 101]),
-      read: ['hold', 'focus']
+      read: ['hold', 'focus', 'focusdslr', 'focusz']
     },
     {
       id: 'exposure',
       name: 'Exposure triangle',
+      ja: '露出',
       track: 'camera',
       stage: 0,
       what: 'Balance aperture, shutter duration and ISO to get the brightness and motion you want.',
@@ -120,7 +122,7 @@ export const photography: Hobby = {
       needs: { exposure: 'own' },
       levels: [['aperture', 'Nikon article: Beginner']],
       tutorial: exposureVideo([84, 113]),
-      read: ['aperture', 'dark']
+      read: ['aperture']
     },
     {
       id: 'shutter',
@@ -177,12 +179,16 @@ export const photography: Hobby = {
         'Half-press to focus, then release the shutter.'
       ],
       wrong: [
-        ['The subject moves after focus locks', 'Refocus or switch to continuous autofocus.']
+        ['The subject moves after focus locks', 'Refocus or switch to continuous autofocus.'],
+        [
+          'The shutter does not fire',
+          'By default AF-S waits until the camera has focused. Half-press again.'
+        ]
       ],
       needs: { release: 'own' },
       levels: [],
       tutorial: photoVideo('focus', [98, 158]),
-      read: ['focus']
+      read: ['focus', 'focusdslr', 'focusz']
     },
     {
       id: 'af-c',
@@ -193,17 +199,24 @@ export const photography: Hobby = {
       steps: [
         'Choose AF-C.',
         'Keep the focus area on the moving subject.',
-        'Continue activating autofocus as you take the photograph.'
+        'Keep the shutter half-pressed, or hold AF-ON, while you shoot.'
       ],
-      wrong: [['Focus stops before the moment', 'Keep the focus control active while tracking.']],
+      wrong: [
+        ['Focus stops before the moment', 'Keep the focus control active while tracking.'],
+        [
+          'The camera fires, but the frame is soft',
+          'By default AF-C fires even without focus. Hold it longer, or set Custom Setting a1 to Focus.'
+        ]
+      ],
       needs: { 'af-s': 'own' },
       levels: [],
       tutorial: photoVideo('focus', [168, 201]),
-      read: ['focus']
+      read: ['focus', 'focusdslr', 'priorityz']
     },
     {
       id: 'manual-focus',
       name: 'Manual focus',
+      ja: 'マニュアルフォーカス',
       track: 'motion',
       stage: 1,
       what: 'Set focus yourself when autofocus cannot choose the right detail.',
@@ -215,13 +228,13 @@ export const photography: Hobby = {
       wrong: [
         [
           'The shutter fires on a soft subject',
-          'Manual mode can release without confirmed focus; inspect first.'
+          'Zoom in on the monitor picture, or use focus peaking on a Z, before you release.'
         ]
       ],
       needs: { 'af-s': 'own' },
       levels: [],
       tutorial: photoVideo('manual', [137, 151]),
-      read: ['focus']
+      read: ['focus', 'focusz']
     },
     {
       id: 'aperture-priority',
@@ -267,9 +280,10 @@ export const photography: Hobby = {
     {
       id: 'focal-length',
       name: 'Focal length & framing',
+      ja: '焦点距離',
       track: 'frame',
       stage: 1,
-      what: 'Choose a wider view or a tighter crop with the lens.',
+      what: 'Choose with the lens how much fits into the picture and how large the subject looks.',
       steps: [
         'Keep your position fixed and compare short and long focal lengths.',
         'Notice the change in field of view.',
@@ -318,40 +332,47 @@ export const photography: Hobby = {
       steps: [
         'Compare Auto with a preset matching the main light.',
         'Check a neutral surface in the result.',
-        'Use a custom reference or Kelvin setting when a consistent look matters.'
+        'For one constant look, use a Kelvin value (K) or measure a grey card with Preset manual (PRE).',
+        'Under coloured stage light shoot NEF, so that you can still change the white balance later.'
       ],
       wrong: [
         [
           'One setting cannot remove every mixed-light cast',
           'Choose the important light source and inspect the subject’s skin.'
+        ],
+        [
+          'A face in pure red or blue LED light stays that colour',
+          'White balance cannot add missing colours. Wait for white or mixed light.'
         ]
       ],
       needs: { 'raw-jpeg': 'own' },
       levels: [['whitebalance', 'Nikon article: Beginner']],
       tutorial: photoVideo('whiteBalance', [95, 190]),
-      read: ['whitebalance']
+      read: ['whitebalance', 'wbz', 'livehouse', 'ledcolour']
     },
     {
       id: 'auto-iso',
       name: 'Auto ISO',
+      ja: '感度自動制御',
       track: 'camera',
       stage: 2,
       what: 'Let ISO respond to changing light within limits you choose.',
       steps: [
-        'Set a maximum ISO you can accept.',
-        'Set the minimum shutter speed for the subject’s movement.',
-        'Check what happens when the camera reaches a limit.'
+        'Turn on Auto ISO sensitivity control in the ISO sensitivity settings.',
+        'Set Maximum sensitivity to the highest ISO whose noise you accept in a test shot.',
+        'In P and A, set Minimum shutter speed for the movement. In S and M, the speed you set yourself counts.',
+        'Watch the display: at the maximum ISO, P and A go slower than your minimum, and M gets too dark.'
       ],
       wrong: [
         [
           'The minimum shutter is assumed to be guaranteed',
-          'Watch the actual exposure when light or lens limits are reached.'
+          'At the maximum ISO it is not. Raise the maximum, open the aperture, or use S or M.'
         ]
       ],
       needs: { iso: 'own', 'aperture-priority': 'own' },
       levels: [['autoiso', 'Nikon article: Beginner']],
       tutorial: photoVideo('autoIso', [100, 211]),
-      read: ['autoiso']
+      read: ['autoiso', 'autoisoz', 'livehouse']
     },
     {
       id: 'compensation',
@@ -361,9 +382,9 @@ export const photography: Hobby = {
       stage: 2,
       what: 'Tell automatic exposure to make the scene brighter or darker.',
       steps: [
-        'Take a frame in an automatic exposure mode.',
+        'Take a frame in P, S or A, or in M with Auto ISO on.',
         'Use positive compensation for a brighter result, negative for darker.',
-        'Review and reset it when the situation changes.'
+        'Set it back to 0 when the situation changes. In P, S, A and M it stays on when you turn the camera off.'
       ],
       wrong: [
         [
@@ -374,11 +395,12 @@ export const photography: Hobby = {
       needs: { 'aperture-priority': 'own' },
       levels: [],
       tutorial: photoVideo('compensation', [234, 285]),
-      read: ['dark', 'portrait']
+      read: ['dark', 'portrait', 'compensationz', 'autoisostage']
     },
     {
       id: 'thirds',
       name: 'Rule of thirds',
+      ja: '三分割法',
       track: 'frame',
       stage: 2,
       what: 'Use a three-by-three division to compare off-centre compositions.',
@@ -415,6 +437,7 @@ export const photography: Hobby = {
     {
       id: 'leading-lines',
       name: 'Leading lines',
+      ja: 'リーディングライン',
       track: 'frame',
       stage: 2,
       what: 'Use lines and curves to guide attention through a picture.',
@@ -446,7 +469,7 @@ export const photography: Hobby = {
       needs: { thirds: 'own' },
       levels: [],
       tutorial: photoVideo('thirds', [75, 94]),
-      read: ['composition']
+      read: ['composition', 'thirdsguide']
     },
     {
       id: 'background',
@@ -489,21 +512,27 @@ export const photography: Hobby = {
     {
       id: 'depth-of-field',
       name: 'Depth of field',
+      ja: '被写界深度',
       track: 'people',
       stage: 2,
       what: 'Choose how much distance around the focus point appears sharp.',
       steps: [
         'Focus on the intended subject detail.',
         'Compare wider and smaller apertures.',
-        'Inspect whether all important features remain sharp.'
+        'Inspect whether all important features remain sharp.',
+        'Calculated example: 85 mm, f/1.8, 3 m away. About 13 cm is sharp on FX, about 9 cm on DX.'
       ],
       wrong: [
-        ['Too little of the subject is sharp', 'Use a higher f-number for greater depth of field.']
+        ['Too little of the subject is sharp', 'Use a higher f-number for greater depth of field.'],
+        [
+          'The second performer is soft',
+          'Use a higher f-number, or wait until both stand equally far from you.'
+        ]
       ],
       needs: { aperture: 'own', 'af-s': 'own' },
       levels: [],
       tutorial: exposureVideo([84, 113]),
-      read: ['aperture']
+      read: ['aperture', 'dof']
     },
     {
       id: 'manual-exposure',
@@ -513,14 +542,20 @@ export const photography: Hobby = {
       what: 'Set shutter, aperture and ISO deliberately for a controlled scene.',
       steps: [
         'Choose M and decide whether Auto ISO is active.',
-        'Set the shutter and aperture for the desired effect.',
-        'Set ISO or its limits, then review a test frame.'
+        'Set shutter and aperture for the effect. For small stages Nikon names 1/125 to 1/500 s, f/2.8 to f/5.6.',
+        'With Auto ISO on, make the picture brighter or darker with exposure compensation.',
+        'With Auto ISO off, set ISO yourself. Then review a test frame.'
       ],
-      wrong: [['M is assumed to mean fixed brightness', 'Auto ISO can still change the exposure.']],
+      wrong: [
+        [
+          'M is assumed to mean fixed brightness',
+          'Auto ISO still changes the exposure. Turn it off when the light stays constant.'
+        ]
+      ],
       needs: { 'shutter-priority': 'own', 'aperture-priority': 'own', 'auto-iso': 'own' },
       levels: [],
       tutorial: photoVideo('manualExposure', [29, 91]),
-      read: ['autoiso']
+      read: ['autoiso', 'autoisostage', 'compensationz']
     },
     {
       id: 'eyes',
@@ -529,20 +564,25 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Make the portrait’s important eye the focus reference.',
       steps: [
-        'Choose the eye that should carry the portrait.',
-        'Place focus there or verify the camera’s eye selection.',
-        'Review the eye detail before changing the setup.'
+        'Choose the eye that should carry the portrait, usually the nearer one.',
+        'On a DSLR such as the D850, put a single focus point on that eye.',
+        'On a Z6III or Z8, set subject detection to People and use a wide-area, 3D-tracking or auto-area mode.',
+        'Zoom in on the picture and check the eye before you change the setup.'
       ],
       wrong: [
         [
           'The camera prefers the background',
           'Select a more precise focus area and reacquire the eye.'
+        ],
+        [
+          'A Z picks the other eye',
+          'Switch with the multi selector. A touch can land on the wrong eye.'
         ]
       ],
       needs: { 'depth-of-field': 'own', 'af-s': 'own' },
       levels: [],
       tutorial: photoVideo('eyes', [48, 144]),
-      read: ['natural']
+      read: ['natural', 'livehouse', 'focusdslr', 'focusz']
     },
     {
       id: 'posing',
@@ -591,6 +631,7 @@ export const photography: Hobby = {
     {
       id: 'natural-light',
       name: 'Soft natural light',
+      ja: '自然光',
       track: 'light',
       stage: 3,
       what: 'Use diffused daylight for gentle portrait shadows.',
@@ -603,7 +644,7 @@ export const photography: Hobby = {
       needs: { 'white-balance': 'own', eyes: 'own' },
       levels: [],
       tutorial: photoVideo('naturalLight', [210, 270]),
-      read: ['natural']
+      read: ['natural', 'portraitguide']
     },
     {
       id: 'cheki-distance',
@@ -613,9 +654,10 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Stay inside the instant camera’s actual focus range.',
       steps: [
-        'Check the model’s normal and close-up ranges.',
-        'Use the required close-up mode or attachment.',
-        'On mini 12, close-up mode covers 0.3 to 0.5 metres.'
+        'Check your model’s range. The mini 12 needs 0.5 m or more in normal mode.',
+        'Closer than that, turn its lens ring to CLOSE-UP. This mode covers 0.3 to 0.5 m.',
+        'For a selfie, keep your face 30 to 50 cm from the end of the lens.',
+        'Other models: mini 9 from 0.6 m, or 35 to 50 cm with its close-up lens. mini Evo from 10 cm.'
       ],
       wrong: [
         ['Moving closer only makes the face soft', 'Move back within that model’s focus range.']
@@ -623,7 +665,7 @@ export const photography: Hobby = {
       needs: { 'portrait-crop': 'own' },
       levels: [],
       tutorial: page('cheki'),
-      read: ['instaxspec']
+      read: ['instaxspec', 'instax', 'mini9', 'minievo']
     },
     {
       id: 'cheki-parallax',
@@ -632,8 +674,9 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Account for the difference between the finder and lens viewpoints.',
       steps: [
-        'Check how your model handles close-up framing.',
-        'Use its close-up finder mark or correction.',
+        'Find out whether your model corrects the finder for close-ups. The mini 12 and mini 99 do.',
+        'mini 12: turn the ring to CLOSE-UP and put the target mark on the centre of the subject.',
+        'mini 9: put the O mark up and to the right of the centre of the subject.',
         'Compare a test print with the finder view.'
       ],
       wrong: [
@@ -645,7 +688,7 @@ export const photography: Hobby = {
       needs: { 'cheki-distance': 'own' },
       levels: [],
       tutorial: photoVideo('chekiParallax', [172, 201]),
-      read: ['cheki', 'instax']
+      read: ['cheki', 'instax', 'mini9', 'mini99']
     },
     {
       id: 'cheki-flash',
@@ -654,17 +697,21 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Place the subject within the instant camera’s flash range.',
       steps: [
-        'Check the model’s effective flash distance.',
-        'Keep fingers off the flash and exposure sensors.',
-        'Wait for the flash-ready indicator before releasing.'
+        'Ask whether flash is allowed. The mini 12 fires it for every picture.',
+        'Check the flash range: mini 12 up to 2.2 m, mini 99 up to 2.7 m, mini Evo about 0.5 to 1.5 m.',
+        'Keep fingers off the flash and the light sensors.',
+        'Wait until the charging lamp stops blinking and stays lit.'
       ],
       wrong: [
-        ['A distant subject prints dark', 'Move within range; mini 12 specifies 0.3 to 2.2 metres.']
+        [
+          'A distant subject prints dark',
+          'Move within range. At twice the flash range only a quarter of the light arrives.'
+        ]
       ],
       needs: { 'cheki-distance': 'own', 'natural-light': 'own' },
       levels: [],
       tutorial: page('instax'),
-      read: ['instaxspec']
+      read: ['instaxspec', 'mini99', 'minievo']
     },
     {
       id: 'cheki-development',
@@ -673,15 +720,16 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Let instant film develop and protect the remaining pack.',
       steps: [
-        'Wait until ejection finishes and handle the print by its edge.',
+        'Wait until the ejection sound stops, then take the print out by its edge.',
+        'Let it develop for about 90 seconds without pressing it. The time changes with the temperature.',
         'Keep the camera back closed until the pack is empty.',
-        'Store finished prints away from strong light, heat and moisture.'
+        'Store finished prints away from strong light, in a cool and dry place.'
       ],
       wrong: [['Unused frames become white', 'Opening the back exposes the remaining film.']],
       needs: { 'cheki-flash': 'own' },
       levels: [],
       tutorial: photoVideo('chekiParallax', [218, 242]),
-      read: ['instax']
+      read: ['instax', 'instaxspec', 'mini9']
     },
     {
       id: 'back-button',
@@ -690,20 +738,22 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Separate autofocus activation from the shutter release.',
       steps: [
-        'In supported Nikon models, select AF-ON only under Custom Settings > Autofocus.',
+        'Set AF activation to AF-ON only. It is Custom Setting a8 on the D850, a6 on the D7500 and Z8.',
+        'No AF-ON button, as on the D7500? Give AE-L/AF-L the AF-ON role in Custom Setting f1.',
         'In AF-C, hold AF-ON with your thumb to keep focus updating.',
-        'For a still subject, release AF-ON after focusing; your index finger releases the shutter.'
+        'For a still subject, let go of AF-ON once it is sharp. Your index finger only releases the shutter.'
       ],
       wrong: [
+        ['The shutter still changes focus', 'Check that AF activation is set to AF-ON only.'],
         [
-          'The shutter still changes focus',
-          'Check both the AF-ON assignment and shutter autofocus setting.'
+          'The camera fires without focus',
+          'With Out-of-focus release on, it never waits. Hold AF-ON before you shoot.'
         ]
       ],
       needs: { 'af-c': 'own', 'manual-focus': 'own' },
       levels: [],
       tutorial: photoVideo('backButton', [103, 167]),
-      read: ['backbutton']
+      read: ['backbutton', 'afon850', 'afon7500', 'role7500', 'menuz8']
     },
     {
       id: 'freeze-motion',
@@ -713,7 +763,7 @@ export const photography: Hobby = {
       what: 'Combine a short exposure with continuous focus for a moving subject.',
       steps: [
         'Track with AF-C.',
-        'Choose a shutter fast enough for the movement.',
+        'Start at 1/250 s for singing and 1/500 s for dancing or jumping. Go faster if hands still blur.',
         'Raise ISO or open the aperture when the frame becomes too dark.'
       ],
       wrong: [
@@ -725,16 +775,17 @@ export const photography: Hobby = {
       needs: { 'af-c': 'own', 'shutter-priority': 'own' },
       levels: [],
       tutorial: exposureVideo([43, 57]),
-      read: ['shutter', 'event']
+      read: ['shutter', 'event', 'autoisostage', 'concertguide']
     },
     {
       id: 'panning',
       name: 'Panning',
+      ja: '流し撮り',
       track: 'motion',
       stage: 3,
       what: 'Follow a moving subject to blur the background while retaining a sharp reference.',
       steps: [
-        'Choose a manageable subject and a slower shutter.',
+        'Choose a subject that passes at a steady pace and start near 1/30 s.',
         'Follow it smoothly before pressing the shutter.',
         'Keep following after the exposure and inspect what stayed sharp.'
       ],
@@ -749,6 +800,7 @@ export const photography: Hobby = {
     {
       id: 'burst',
       name: 'Short action bursts',
+      ja: '連写',
       track: 'motion',
       stage: 3,
       what: 'Use continuous release around a specific moment rather than holding it indefinitely.',
@@ -772,20 +824,28 @@ export const photography: Hobby = {
       stage: 3,
       what: 'Expose the performer deliberately under changing concert light.',
       steps: [
-        'Confirm the event’s photography and flash rules.',
-        'Choose a shutter that handles the movement.',
-        'Watch faces and bright light changes while adjusting exposure.'
+        'Read the event’s rules: which songs, cameras and places. Most live houses forbid flash.',
+        'Work in S, or in M with Auto ISO, so that the shutter speed for the movement stays fixed.',
+        'Use highlight-weighted metering if your body has it. It protects a spotlit face on a dark stage.',
+        'If faces still turn white, lower exposure compensation. Nikon’s stage example uses −0.7.',
+        'Zoom in on a test shot. If LED light leaves bands, change the shutter speed.',
+        'Bands stay? Turn silent mode off, so that a mechanical shutter is used. The Z8 has none.',
+        'On a Z6III or Z8, tune the speed in S or M with High-frequency flicker reduction.'
       ],
       wrong: [
         [
           'Dark surroundings make the face overexpose',
           'Meter the important subject and review the highlight detail.'
+        ],
+        [
+          'A lamp shines into the lens and the face turns dark',
+          'Highlight-weighted metering follows the lamp. Reframe or add compensation.'
         ]
       ],
       needs: { 'manual-exposure': 'own', compensation: 'own', 'freeze-motion': 'own' },
       levels: [['concert', 'Nikon article: Intermediate']],
       tutorial: photoVideo('manualExposure', [53, 101]),
-      read: ['concert', 'event']
+      read: ['concert', 'event', 'livehouse', 'autoisostage', 'highlight', 'flickerz', 'silentz']
     },
     {
       id: 'anticipation',
@@ -794,7 +854,7 @@ export const photography: Hobby = {
       stage: 4,
       what: 'Read repeating movement and light cues before the next photograph.',
       steps: [
-        'Watch a passage before shooting continuously.',
+        'Watch a passage before you shoot. Then keep the camera on Continuous High for the moment.',
         'Notice repeated gestures, positions and light changes.',
         'Prepare framing and focus before the next occurrence.'
       ],
@@ -830,12 +890,14 @@ export const photography: Hobby = {
     {
       id: 'spot-metering',
       name: 'Spot metering',
+      ja: 'スポット測光',
       track: 'light',
       stage: 4,
       what: 'Base an exposure reading on a small, deliberate part of the scene.',
       steps: [
         'Choose spot metering for a high-contrast scene.',
-        'Place its metering area over the important tone.',
+        'Put the active focus point on the face, because the spot follows it.',
+        'Do not use auto-area AF here: the spot then stays on the centre point.',
         'Review the result rather than assuming every subject should read as middle grey.'
       ],
       wrong: [
@@ -847,17 +909,18 @@ export const photography: Hobby = {
       needs: { compensation: 'own', 'stage-light': 'own' },
       levels: [],
       tutorial: photoVideo('spotMetering', [233, 301]),
-      read: ['concert', 'dark']
+      read: ['concert', 'dark', 'spot850', 'spotz']
     },
     {
       id: 'ttl-flash',
       name: 'i-TTL flash',
+      ja: 'i-TTL調光',
       track: 'light',
       stage: 4,
       what: 'Use through-the-lens (i-TTL) flash metering to set the added light on a portrait.',
       steps: [
         'Confirm flash is allowed and the units are compatible.',
-        'Set the Speedlight to i-TTL; Tejada’s test starts with zero flash compensation.',
+        'Set the Speedlight to i-TTL and start with zero flash compensation.',
         'Take a test and adjust flash compensation for the subject.'
       ],
       wrong: [
@@ -878,20 +941,25 @@ export const photography: Hobby = {
       stage: 4,
       what: 'Reflect a flash from a surface to change its direction and apparent size.',
       steps: [
-        'Choose a nearby neutral wall or ceiling.',
-        'Tilt or swivel the flash towards it.',
+        'Choose a white wall or ceiling about 1 to 2 m from the flash head.',
+        'Tilt or turn the head so that no light reaches the subject directly.',
+        'Open the aperture 2 to 3 stops, because bouncing loses light.',
         'Inspect shadows, brightness and colour before repeating.'
       ],
       wrong: [
         [
           'The portrait takes on the wall’s colour',
           'Bounce from a neutral surface or change the lighting setup.'
+        ],
+        [
+          'The picture stays dark',
+          'The surface is too far away or too dark. Hold a white A4 sheet near the flash instead.'
         ]
       ],
       needs: { 'ttl-flash': 'own', 'white-balance': 'own' },
       levels: [],
       tutorial: bounceVideo,
-      read: ['bounce']
+      read: ['bounce', 'sb700']
     },
     {
       id: 'flash-ambient',
@@ -923,20 +991,25 @@ export const photography: Hobby = {
       stage: 4,
       what: 'Choose a repeatable flash output for a controlled setup.',
       steps: [
-        'Set the camera to M and choose aperture, shutter speed and ISO for the scene.',
+        'Set the camera to M, turn Auto ISO off and choose aperture and ISO for the scene.',
+        'Stay at the flash sync speed or slower: 1/200 s on the Z6III, 1/250 s on the D7500 and D850.',
         'Set the Speedlight to M and choose an output such as 1/8 power.',
-        'Take a test, adjust flash power and compare the new exposure.'
+        'Take a test, adjust flash power and compare. From 1/8 to 1/4 is one stop brighter.'
       ],
       wrong: [
         [
           'The exposure is too dark or bright',
           'Adjust the Speedlight’s output and take another test.'
+        ],
+        [
+          'Above the sync speed the flash gets weak',
+          'Auto FP high-speed sync costs power, over two stops on an SB-700. Use a slower shutter.'
         ]
       ],
       needs: { 'flash-ambient': 'own' },
       levels: [],
       tutorial: photoVideo('manualFlash', [373, 413]),
-      read: ['flash']
+      read: ['flash', 'sb700', 'syncz', 'sync7500', 'sync850']
     },
     {
       id: 'two-lights',
@@ -946,7 +1019,7 @@ export const photography: Hobby = {
       what: 'Control the portrait’s main light and background light separately.',
       steps: [
         'Use the tested camera and flash settings from Balancing flash & ambient.',
-        'Put the main light in a softbox ahead of the model, aimed at a flat reflector in front.',
+        'Main light: softbox high in front of the model, pointing down onto a flat reflector that lights the face.',
         'Place the second Speedlight behind the model to light the background.',
         'Test the lights separately before checking the combined frame.'
       ],
@@ -1024,12 +1097,13 @@ export const photography: Hobby = {
     {
       id: 'histogram',
       name: 'Reading a histogram',
+      ja: 'ヒストグラム',
       track: 'edit',
       stage: 5,
       what: 'Read how an image’s tones are distributed from dark to bright.',
       steps: [
-        'Open the histogram in the levels tool.',
-        'Compare its dark and bright ends with the picture.',
+        'Open the histogram in Levels and Tone Curves.',
+        'Read it from dark on the left to bright on the right, and compare both ends with the picture.',
         'Inspect important detail before changing the tonal range.'
       ],
       wrong: [
@@ -1041,17 +1115,19 @@ export const photography: Hobby = {
       needs: { 'raw-workflow': 'own', exposure: 'own' },
       levels: [],
       tutorial: photoVideo('histogram', [181, 267]),
-      read: ['curves']
+      read: ['curves', 'histogram850']
     },
     {
       id: 'tone-curve',
       name: 'Tone curves',
+      ja: 'トーンカーブ',
       track: 'edit',
       stage: 5,
       what: 'Change selected brightness ranges while keeping other tones under control.',
       steps: [
         'In Levels and Tone Curves, choose the channel to adjust.',
-        'Use Add Anchor Point, then click a tone in the picture to place its point on the curve.',
+        'Use Add Anchor Point, then click a tone in the picture. This places a point on the curves of all channels.',
+        'For the chosen channel only, hold Control (Windows) or Option (Mac) while you click.',
         'Change that part of the curve and compare the affected brightness range.'
       ],
       wrong: [
@@ -1065,14 +1141,15 @@ export const photography: Hobby = {
     {
       id: 'crop',
       name: 'Cropping',
+      ja: 'トリミング',
       track: 'edit',
       stage: 5,
       what: 'Refine composition and aspect ratio without forgetting the final image size.',
       steps: [
         'Open the picture in single- or multi-frame view and activate Crop Tool.',
         'Choose the aspect ratio, then drag a crop over the image.',
-        'Drag corners to resize or drag inside to reposition.',
-        'Check Current image size, then double-click inside or choose Proceed.'
+        'Drag corners to resize or drag inside to reposition. Crop Dimensions shows the size.',
+        'Double-click inside or choose Proceed. Only then does Current image size show the new size.'
       ],
       wrong: [
         [
@@ -1088,12 +1165,13 @@ export const photography: Hobby = {
     {
       id: 'straighten',
       name: 'Straightening',
+      ja: '傾き補正',
       track: 'edit',
       stage: 5,
       what: 'Align a horizontal or vertical reference while accounting for the resulting crop.',
       steps: [
         'Open the picture in single- or multi-frame view and activate Straighten Tool.',
-        'Drag parallel to a line that should be horizontal or vertical.',
+        'Drag parallel to a line that should be horizontal or vertical. The tool turns up to 10 degrees.',
         'Inspect the rotated image: automatic cropping removes empty corners by default.'
       ],
       wrong: [
@@ -1106,18 +1184,19 @@ export const photography: Hobby = {
     {
       id: 'noise-reduction',
       name: 'Noise reduction',
+      ja: 'ノイズリダクション',
       track: 'edit',
       stage: 5,
       what: 'Reduce noise while retaining real texture and detail.',
       steps: [
         'Inspect an important detailed area at a useful magnification.',
-        'Apply a small amount of compatible noise reduction.',
+        'In Noise Reduction, choose Better Quality for a RAW file and raise Intensity a little.',
         'Compare skin, hair and flat areas before increasing it.'
       ],
       wrong: [
         [
           'Skin and fabric become waxy',
-          'Reduce the intensity rather than smoothing away real detail.'
+          'Lower Intensity, or bring some detail back with the Sharpness slider of the same tool.'
         ]
       ],
       needs: { 'tone-curve': 'own', iso: 'own' },
@@ -1128,6 +1207,7 @@ export const photography: Hobby = {
     {
       id: 'sharpening',
       name: 'Sharpening',
+      ja: 'シャープ調整',
       track: 'edit',
       stage: 5,
       what: 'Increase edge contrast without adding obvious halos.',
@@ -1150,6 +1230,7 @@ export const photography: Hobby = {
     {
       id: 'retouch',
       name: 'Dust & spot retouching',
+      ja: 'レタッチブラシ',
       track: 'edit',
       stage: 6,
       what: 'Remove small image defects without damaging neighbouring detail.',
@@ -1167,6 +1248,7 @@ export const photography: Hobby = {
     {
       id: 'local-colour',
       name: 'Colour control points',
+      ja: 'カラーコントロールポイント',
       track: 'edit',
       stage: 6,
       what: 'Adjust similar colours near a chosen point instead of changing the whole image.',
@@ -1193,8 +1275,9 @@ export const photography: Hobby = {
       stage: 6,
       what: 'Correct supported lens distortion, colour fringes and uneven corner brightness.',
       steps: [
-        'Check the lens information recorded with the picture.',
-        'Enable the correction for the visible problem.',
+        'Check the Lens field: it names the lens recorded with the picture.',
+        'Bent lines: turn on Auto Distortion Control. Dark corners: raise Vignette Control.',
+        'Colour fringes: Lateral Color Aberration is on by itself for RAW. Axial Color Aberration reduces the rest.',
         'Inspect straight lines, edges and the resulting crop.'
       ],
       wrong: [
@@ -1222,6 +1305,10 @@ export const photography: Hobby = {
         [
           'An earlier adjustment disappears',
           'Check the source settings; Copy All Adjustments can reset tools the source did not change.'
+        ],
+        [
+          'A JPEG ignores part of the change',
+          'RAW-only settings such as Exposure Comp. do not carry over to JPEG files.'
         ]
       ],
       needs: { 'lens-corrections': 'own', retouch: 'own', culling: 'own' },
@@ -1236,9 +1323,10 @@ export const photography: Hobby = {
       stage: 6,
       what: 'Produce usable copies at the required dimensions, format and colour profile.',
       steps: [
-        'Choose the selected images and a separate destination folder.',
-        'Set format, dimensions, quality and the required colour profile.',
-        'Export with original deletion disabled, then inspect a finished file.'
+        'Select the pictures, click Export, then choose Selected images and a separate folder.',
+        'Choose JPEG and its quality. Tick Change image size to enter the long edge.',
+        'For pictures that go online, tick Convert images to sRGB in Options, Color Management.',
+        'Leave Delete originals after operation off, then inspect a finished file.'
       ],
       wrong: [
         [
@@ -1249,7 +1337,8 @@ export const photography: Hobby = {
       needs: { 'batch-editing': 'own', crop: 'own' },
       levels: [['workflow', 'NX Studio workflow: export after enhancement']],
       tutorial: nxVideo([523, 548]),
-      read: ['export']
-    }
+      read: ['export', 'nxcolour']
+    },
+    ...photographyMore
   ]
 };

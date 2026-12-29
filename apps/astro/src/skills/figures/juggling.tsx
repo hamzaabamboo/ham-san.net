@@ -5,6 +5,10 @@ import { place, t } from '../app/place';
 /** Siteswap in, ball paths out. A third value sets the beats every ball flies, when a hand waits longer than the pattern needs. 'in': thrown inside, caught outside. 'out': the reverse. 'half': right hand over the top. 'tennis': one ball over the top. 'lanes': straight up and down. */
 type Path = 'in' | 'out' | 'half' | 'tennis' | 'lanes';
 export const patterns: Record<string, [siteswap: string, path?: Path, air?: number]> = {
+  'flash-clap': ['55500'],
+  'high-low-shower': ['7131', 'half'],
+  'four-half-shower': ['53', 'half'],
+  'three-in-one': ['60'],
   'one-ball': ['300'],
   exchange: ['330'],
   flash: ['7770000', 'in', 1.7],
@@ -243,11 +247,11 @@ export const JugglingFigure = ({ id }: { id: string }) => {
       onClick={() => {
         paused.current = !paused.current;
       }}
-      className={css({ cursor: 'pointer', display: 'block', width: '100%' })}
+      className={css({ display: 'block', width: '100%', cursor: 'pointer' })}
     >
       <svg
         viewBox="-100 -66 200 150"
-        className={css({ display: 'block', width: '100%', maxHeight: '270px' })}
+        className={css({ width: '100%', display: 'block', maxHeight: '270px' })}
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"

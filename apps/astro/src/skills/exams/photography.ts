@@ -47,7 +47,7 @@ export const photographyExams: Exam[] = [
       'Learning a sheet does not certify an examination result.'
     ],
     take: {
-      text: 'Only the final EX round remains: existing Grade 1 holders must arrange the application pack with the office and submit materials and postal payment by the end of February 2027. The current homepage overrides the older twice-yearly schedule.',
+      text: 'Only the final EX round remains: existing Grade 1 holders must request the application pack from the office, send in the materials and pay by postal transfer at a post office, all by the end of February 2027. The current homepage overrides the older twice-yearly schedule.',
       url: home
     },
     grades: [
@@ -74,7 +74,7 @@ export const photographyExams: Exam[] = [
           {
             name: 'Judged print portfolio',
             kind: 'judged',
-            near: 'export',
+            near: 'portfolio',
             note: 'Specialist: 5 A4 or quarter-cut glossy prints in one subject genre. General: 15 prints, 5 in each of 3 distinct subject genres. Technique categories do not qualify as subject genres.'
           },
           {

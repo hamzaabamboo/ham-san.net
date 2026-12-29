@@ -124,4 +124,115 @@ const yamahaConcert: Exam = {
   ]
 };
 
-export const pianoExams = [yamahaConcert];
+const part = (name: string, ja: string, near: string, note: string): Task => ({
+  name,
+  ja,
+  near,
+  note,
+  kind: 'judged'
+});
+/** The scales asked for and the fee in dollars, grade by grade. */
+const abrsmGrades: [name: string, scales: string, dollars: number][] = [
+  ['Initial Grade', 'C major and D minor over one octave, hands separately.', 182],
+  [
+    'Grade 1',
+    'C major over one octave with both hands. G and F major, A and D minor over two octaves, hands separately.',
+    202
+  ],
+  [
+    'Grade 2',
+    'G and F major, A and D minor over two octaves with both hands. D and A major, E and G minor separately. A chromatic scale.',
+    255
+  ],
+  [
+    'Grade 3',
+    'D and A major, E and G minor with both hands. B flat and E flat major, B and C minor separately. Arpeggios with both hands.',
+    265
+  ],
+  [
+    'Grade 4',
+    'B flat and E flat major, B and C minor with both hands. B, F sharp and A flat major, F sharp and F minor separately.',
+    312
+  ],
+  [
+    'Grade 5',
+    'Five major and five minor keys over two octaves with both hands. Staccato scales. A diminished seventh.',
+    324
+  ],
+  [
+    'Grade 6',
+    'Four major and four minor keys over four octaves, legato or staccato. Dominant and diminished sevenths.',
+    398
+  ],
+  ['Grade 7', 'The same over four octaves in other keys, also a third apart and in thirds.', 460],
+  [
+    'Grade 8',
+    'The same over four octaves in other keys, also a sixth apart, in thirds, in sixths and in whole tones.',
+    523
+  ]
+];
+const abrsm: Exam = {
+  id: 'abrsm',
+  hobby: 'piano',
+  name: 'ABRSM Piano, Practical Grades',
+  ja: '英国王立音楽検定 ピアノ',
+  short: 'ABRSM',
+  by: 'Associated Board of the Royal Schools of Music',
+  kind: 'exam',
+  read: '2026-12-30',
+  sources: [
+    {
+      title: 'Syllabus 2027 and 2028 (PDF)',
+      url: 'https://www.abrsm.org/sites/default/files/2026-06/Piano%20Practical%20Grades%20Qualification%20Specification%202027%20&%202028.pdf'
+    },
+    {
+      title: 'Japan: dates, places and fees',
+      url: 'https://www.kakehashi-foundation.jp/abrsm/schedule/'
+    },
+    { title: 'Japan: the practical exam', url: 'https://www.kakehashi-foundation.jp/abrsm/level/' }
+  ],
+  rules: [
+    '100 of 150 marks are a pass, 120 a merit, 130 a distinction. You need not pass every part.',
+    'Each piece counts 30 marks, the scales 21, the sight-reading 21, the aural tests 18.',
+    'You may enter any grade without the ones below. Grade 6 and up need Grade 5 in music theory or an accepted alternative.',
+    'In 2027 you may still play the pieces of the 2025 and 2026 syllabus, but not mix the two.',
+    'Performance Grades are the other way: four pieces on one uncut video, no scales, no sight-reading, no aural tests.'
+  ],
+  take: {
+    text: 'In Japan through the Kakehashi Foundation, before an examiner in Tokyo, Nagoya, Kobe or Tokushima (places of 2026). The next exams are in June 2027, with entry from 9 to 23 March. An interpreter can be booked. Performance Grades are open at any time.',
+    url: 'https://www.kakehashi-foundation.jp/abrsm/schedule/'
+  },
+  grades: abrsmGrades.map(([name, scales, dollars], index) => ({
+    id: index ? `grade-${index}` : 'initial',
+    name,
+    fee: `$${dollars}`,
+    tasks: [
+      part(
+        'Three pieces',
+        '課題曲3曲',
+        'learn-a-piece',
+        'One from each of the lists A, B and C of this grade.'
+      ),
+      part('Scales and arpeggios', 'スケール・アルペジオ', 'two-octave-scales', scales),
+      part(
+        'Sight-reading',
+        '初見',
+        'sight-reading',
+        'A short piece you have never seen. Half a minute to look and try, then play.'
+      ),
+      part(
+        'Aural tests',
+        '聴音',
+        index > 3 ? 'chords-by-ear' : 'aural-test',
+        index > 3
+          ? 'Sing or play back a melody, sing from the page, name cadences or keys as the grades rise, describe a piece.'
+          : 'Clap, sing back, find a change and describe what you heard.'
+      )
+    ],
+    ...(index > 5
+      ? { notes: ['Grade 5 in music theory, or an accepted alternative, comes first.'] }
+      : {})
+  }))
+};
+
+export const pianoExams = [yamahaConcert, abrsm];

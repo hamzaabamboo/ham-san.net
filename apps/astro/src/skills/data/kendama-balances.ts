@@ -1,5 +1,5 @@
 import type { Skill } from './types';
-import { sweets, yt } from './kendama-tutorial';
+import { jkaFilm, sweets, yt } from './kendama-tutorial';
 
 export const kendamaBalances: Skill[] = [
   {
@@ -30,6 +30,39 @@ export const kendamaBalances: Skill[] = [
     tutorial: yt('CbjFaR87InU', 'YoTricks', 'How to do Lighthouse', 179, [1, 7])
   },
   {
+    id: 'lighthouse-in',
+    name: 'Lighthouse in',
+    ja: 'さか落とし',
+    track: 'stall',
+    stage: 2,
+    what: 'From lighthouse, turn the ken half over and catch its spike in the ball.',
+    steps: [
+      'Hold the lighthouse still, with the big or the small cup facing you.',
+      'Bend your knees, then rise and toss the ken softly off the ball.',
+      'Move your hand slightly forwards on the toss, so that the ken turns half over towards you.',
+      'Watch the spike come round and catch it in the hole.'
+    ],
+    wrong: [
+      [
+        'It turns too fast or too slowly',
+        'Set the speed with your knees. A soft toss gives you time.'
+      ],
+      [
+        'You cannot tell where the spike will be',
+        'Turn a cup towards you before the toss. The spike then comes down in front of you.'
+      ]
+    ],
+    needs: { lighthouse: 'dan', airplane: 'own' },
+    levels: [
+      ['dan', '初段'],
+      ['kwc', 'Level 2, after lighthouse'],
+      ['kentei', 'Advance, 3rd class']
+    ],
+    goal: ['2 of 10 tries for 初段, from a lighthouse that stands still', 'dan'],
+    read: ['rules', 'tenTricks'],
+    tutorial: jkaFilm('WnMOiSticKY', '〜さか落(お)とし〜けん玉の技にチャレンジ！')
+  },
+  {
     id: 'trade-spike',
     name: 'Trade spike',
     ja: '灯台〜けん',
@@ -38,8 +71,8 @@ export const kendamaBalances: Skill[] = [
     what: 'From lighthouse, let go of the ball, grab the ken and spike.',
     steps: [
       'Lighthouse with a bit of the hole peeking out.',
-      'Bend, then lift both together so the ball turns slightly.',
-      'Grab the ken and let the ball fall on the spike.'
+      'Bend, then toss ball and ken straight up together. The throw alone turns the ball a little.',
+      'Let go of the ball, grab the ken with the same hand and let the ball fall on the spike.'
     ],
     wrong: [['You cannot find the hole', 'Land the lighthouse with the hole in sight.']],
     needs: { lighthouse: 'tutorial', spike: 'own' },
@@ -57,7 +90,7 @@ export const kendamaBalances: Skill[] = [
     stage: 2,
     what: 'Balance the ball on the rim of the big cup, leaning against the spike.',
     steps: [
-      'Let the ball hang completely still, ken tilted slightly forward.',
+      'Ken grip, big cup towards you, spike leaning slightly away from you. Let the ball hang still.',
       'Pull straight up, as for a spike.',
       'Catch the hole on the cup rim at the highest point.',
       'Give with your knees and a loose hand.'
@@ -86,9 +119,9 @@ export const kendamaBalances: Skill[] = [
     stage: 3,
     what: 'Bird on the small cup side.',
     steps: [
-      'Set it by hand first to feel the balance.',
+      'Hold as for bird: the small cup faces away from you. Set the ball on it by hand first.',
       'Pull up with the ken upright.',
-      'As it lands, lean the spike towards you.'
+      'As it lands, lean the spike back towards you, so the ball rests against it.'
     ],
     wrong: [
       ['It slides off at once', 'The spike has to lean towards you. Upright does not hold here.']
@@ -133,9 +166,9 @@ export const kendamaBalances: Skill[] = [
     stage: 3,
     what: 'Land the big cup on the ball, handle rising away from you, spike pointing down at you.',
     steps: [
-      'Hold the ball in your right fingertips; set the big cup on it by hand at about 45°.',
-      'With your left hand, hold the ken with its cups to the left and right.',
-      'Swing it out with a clockwise quarter turn, big cup towards you.',
+      'Hold the ball lightly in your right fingertips; set the big cup on it at 45° to feel the balance.',
+      'Hold the hanging ken in your left hand, cups pointing left and right. Left-handed: swap hands.',
+      'Release and swing the ken forward with a quarter turn, whichever way brings the big cup to face you.',
       'At the end of the string, pull it towards you and cushion the big cup on the ball.'
     ],
     wrong: [
@@ -158,7 +191,7 @@ export const kendamaBalances: Skill[] = [
     stage: 4,
     what: 'From lighthouse, flip the ken once and land it standing again.',
     steps: [
-      'Lighthouse, big cup facing you, cups in line.',
+      'Lighthouse, big cup facing you: let the ken hang that way round before you pull. Cups in line.',
       'Bend your knees, then rise and push the base cup upward to flip the ken towards you.',
       'Watch the base cup come round and sink with it.'
     ],
@@ -225,6 +258,71 @@ export const kendamaBalances: Skill[] = [
     tutorial: sweets('_SUcCQGXKYE', 'How to Handle Stall', 145, [25, 32])
   },
   {
+    id: 'slip-grip',
+    name: 'Slip grip stall',
+    ja: 'すべり止め極意',
+    track: 'stall',
+    stage: 4,
+    what: 'Rest the ball hole on the ridge of the handle, while you hold the ken by its two cups.',
+    steps: [
+      'Hold the ken by the small and the big cup, spike towards your palm, the string side of the cups down.',
+      'Keep your hand off the handle. Touching the spike is allowed.',
+      'Pull the ball straight up without a turn, as for a spike. Watch the small string hole.',
+      'At its highest point bring the ridge under the hole and stand still.'
+    ],
+    wrong: [
+      [
+        'It shakes off',
+        'Aim for one second first, then two. Wanting three at once makes you tense.'
+      ],
+      [
+        'You have no feeling for the balance',
+        'Set the ball on the ridge by hand and walk through the room with it.'
+      ]
+    ],
+    needs: { handlestall: 'own' },
+    levels: [['dan', '五段']],
+    goal: [
+      '3 of 10 tries for 五段; hold still at least 3 seconds, until the success signal',
+      'dan'
+    ],
+    read: ['rules', 'slipHelp'],
+    tutorial: jkaFilm('BXRN4oVIL6Q', '23すべり止め極意')
+  },
+  {
+    id: 'two-turn-lighthouse',
+    name: '2-turn lighthouse',
+    ja: '二回転灯台',
+    track: 'stall',
+    stage: 4,
+    what: 'The ken turns twice before it lands standing on the ball.',
+    steps: [
+      'Tama grip. Draw the ken back with your other hand, big cup turned a little towards your right side.',
+      'Let it swing out, then snap your wrist back towards the pit of your stomach.',
+      'Let the ken turn twice, end over end.',
+      'Watch the base cup, meet it with the ball, sink with it and stand still.'
+    ],
+    wrong: [
+      ['It turns only once', 'Make the snap quicker, not bigger.'],
+      [
+        'The ken turns sideways',
+        'Check the start: big cup towards your right side. Left-handed: towards your left side.'
+      ]
+    ],
+    needs: { 'one-turn-lighthouse': 'own' },
+    levels: [
+      ['dan', '五段'],
+      ['kwc', 'Level 4, followed by trade spike'],
+      ['kentei', 'Master, 3rd class, before stuntplane fasthand']
+    ],
+    goal: [
+      '1 of 10 tries for 五段; hold still at least 3 seconds, until the success signal',
+      'dan'
+    ],
+    read: ['rules', 'twoTurnHelp'],
+    tutorial: jkaFilm('uHGEeQwTyKs', '二回転灯台001')
+  },
+  {
     id: 'bird-over-the-valley',
     name: 'Bird over the valley',
     ja: 'うぐいすの谷渡り',
@@ -257,7 +355,7 @@ export const kendamaBalances: Skill[] = [
     what: 'From lunar, flip the ken once and land the lunar again.',
     steps: [
       'Land lunar, keeping your fingers below the landing spot; using two gives more room.',
-      'Bend your knees, then rise and gently push up and forward for one compact flip.',
+      'Bend, rise and gently push up and forward for one compact flip; the handle goes up and over.',
       'As the big cup comes round, get the ball under it early and scoop back into lunar.'
     ],
     wrong: [['It slides off on landing', 'Bend your knees much more.']],
@@ -297,11 +395,11 @@ export const kendamaBalances: Skill[] = [
     ja: 'アンダーバード',
     track: 'stall',
     stage: 5,
-    what: 'Bird from below: the ball rests on the underside of the big cup, against the handle.',
+    what: 'Bird on the handle side: the ball hole sits on the big cup rim and the ball leans on the handle.',
     steps: [
-      'Put four fingers underneath and the thumb at the handle ring, clear of the landing spot.',
-      'Tilt the ken slightly.',
-      'Pull as for a bird and catch it at the top.'
+      'Tilt the ken: spike down and away from you, base cup up towards you, big cup on the upper side.',
+      'Hold it from below with four fingers, thumb back by the ring, all clear of the big cup rim.',
+      'Pull as for a bird, catch the hole on that rim at the top and let the ball lean on the handle.'
     ],
     wrong: [
       ['Your fingers touch the ball', 'Move the grip further away. Touching does not count.']
@@ -344,7 +442,7 @@ export const kendamaBalances: Skill[] = [
     what: 'Roll the ken sideways around its handle and land back in lunar.',
     steps: [
       'Land a lunar.',
-      'Give the ken a quick sideways pop to roll around its handle.',
+      'With a quick pop, send the big cup towards your free hand, so the ken rolls around its handle.',
       'Keep the base cup at the same angle the whole time.',
       'Get the ball under the big cup and cushion it back into lunar.'
     ],
@@ -361,7 +459,7 @@ export const kendamaBalances: Skill[] = [
     what: 'A flip and a barrel roll in one, from lunar to lunar.',
     steps: [
       'Land a lunar.',
-      'Flip at 45° to the right. Left-handed: to the left.',
+      'Flip as for a lunar flip, but push at 45° to the right, not straight ahead. Left-handed: to the left.',
       'Find the big cup early and sink with it.'
     ],
     wrong: [
@@ -379,8 +477,8 @@ export const kendamaBalances: Skill[] = [
     stage: 6,
     what: 'Flip out of lunar, stop the ken softly on the ball, and drop back into lunar.',
     steps: [
-      'From lunar, flip the ken inward.',
-      'Meet the handle with the ball when the ken is nearly horizontal, in line with the base cup.',
+      'From lunar, flip the ken as for a lunar flip: the handle goes up and over towards you.',
+      'When the ken is nearly flat, hold the ball against its handle, in line with the base cup. Do not tap.',
       'Soften the contact with your knees so the rotation stops instead of bouncing back.',
       'Catch the big cup back in lunar.'
     ],

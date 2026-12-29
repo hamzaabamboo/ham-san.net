@@ -1,6 +1,7 @@
 import type { Hobby } from './types';
 import { yoyoStringTricks } from './yoyo-string-tricks';
-import { expert, tricks, yt } from './yoyo-tutorial';
+import { yoyoStyles } from './yoyo-styles';
+import { expert, film, tricks, yt } from './yoyo-tutorial';
 
 export const yoyo: Hobby = {
   id: 'yoyo',
@@ -12,7 +13,8 @@ export const yoyo: Hobby = {
     { id: 'mounts', name: 'Strings', ja: 'ストリングトリック' },
     { id: 'whips', name: 'Whips' },
     { id: 'grinds', name: 'Grinds' },
-    { id: 'loops', name: 'Loops', ja: 'ルーピングトリック' }
+    { id: 'loops', name: 'Loops', ja: 'ルーピングトリック' },
+    { id: 'styles', name: '3A, 4A, 5A' }
   ],
   stages: [
     {
@@ -112,12 +114,117 @@ export const yoyo: Hobby = {
     wristHelp: {
       title: 'YoTricks: Wrist Mount, including its opposite-index underpass',
       url: 'https://www.youtube.com/watch?v=Z87hfaNGEEo'
+    },
+    kentei: {
+      title: 'Japan Yo-Yo Federation: yo-yo grades (ヨーヨー検定), 10級 to 3級',
+      url: 'https://www.jyyf.org/kentei'
+    },
+    list1a: {
+      title: 'REWIND trick database: 1A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/1a/'
+    },
+    list2a: {
+      title: 'REWIND trick database: 2A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/2a/'
+    },
+    list3a: {
+      title: 'REWIND trick database: 3A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/3a/'
+    },
+    list4a: {
+      title: 'REWIND trick database: 4A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/4a/'
+    },
+    list5a: {
+      title: 'REWIND trick database: 5A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/5a/'
+    },
+    ripcordHelp: {
+      title: 'REWIND trick database: Ripcord, both ways',
+      url: 'https://trick.yoyorewind.com/en/ripcord/'
+    },
+    tajimaHelp: {
+      title: "REWIND trick database: Tajima's Bound",
+      url: 'https://trick.yoyorewind.com/en/tajimabound/'
+    },
+    pinwheelHelp: {
+      title: 'YoTricks: Pinwheel, with the pinch and the line of the throw',
+      url: 'https://yoyotricks.com/yoyo-tricks/pinwheel/1007/'
+    },
+    warpHelp: {
+      title: 'REWIND trick database: Warp Drive',
+      url: 'https://trick.yoyorewind.com/en/warpdrive/'
+    },
+    warpText: {
+      title: 'YoTricks: Warp Drive, where to stop the circle',
+      url: 'https://yoyotricks.com/yoyo-tricks/warp-drive/4540/'
+    },
+    twoSleepers: {
+      title: 'REWIND trick database: 2H Sleeper',
+      url: 'https://trick.yoyorewind.com/en/2hsleeper/'
+    },
+    start3a: {
+      title: 'REWIND: getting started with 3A',
+      url: 'https://yoyorewind.com/en/yo-yo-knowledge/try/3a/'
+    },
+    passMount: {
+      title: 'REWIND trick database: Forward Pass Mount',
+      url: 'https://trick.yoyorewind.com/en/forwardpassmount/'
+    },
+    start4a: {
+      title: 'REWIND: getting started with 4A',
+      url: 'https://yoyorewind.com/en/yo-yo-knowledge/try/4a/'
+    },
+    throw4a: {
+      title: 'YoTricks: the basic throw for off-string yo-yos',
+      url: 'https://yoyotricks.com/yoyo-tricks/basic-throw-for-offstring-yoyos/2845/'
+    },
+    tilt4a: {
+      title: 'REWIND trick database: OS Tilt Correction',
+      url: 'https://trick.yoyorewind.com/en/ostiltcorrection/'
+    },
+    switch5a: {
+      title: 'REWIND trick database: Trapeze Switch',
+      url: 'https://trick.yoyorewind.com/en/trapezeswitch/'
+    },
+    start5a: {
+      title: 'REWIND: getting started with the counterweight',
+      url: 'https://yoyorewind.com/en/yo-yo-knowledge/try/5a/'
+    },
+    hold5a: {
+      title: 'YoTricks: how to hold, throw and catch a freehand yo-yo',
+      url: 'https://yoyotricks.com/yoyo-tricks/freehand-fundamentals/holding-a-freehand-yoyo/2923/'
+    },
+    brother5a: {
+      title: 'YoTricks: Switch Trapeze and his Brother, with the plain switch first',
+      url: 'https://yoyotricks.com/yoyo-tricks/switch-trapeze-brother/166725/'
+    },
+    turn5a: {
+      title: 'REWIND trick database: Three-Sixty',
+      url: 'https://trick.yoyorewind.com/en/5a360/'
+    },
+    fsrule: {
+      title: 'Japan Yo-Yo Federation: freestyle rules and scoring, 2019 to 2026',
+      url: 'https://www.jyyf.org/fsrule'
+    },
+    music: {
+      title: 'Japan Yo-Yo Federation: songs for the preliminary round',
+      url: 'https://www.jyyf.org/competition/jyyfmusic'
+    },
+    league: {
+      title: 'Japan Yo-Yo League 2026: 1A to 5A divisions',
+      url: 'https://jl26.yoyocontest.jp/contest/fs-a/'
+    },
+    worlds: {
+      title: 'International Yo-Yo Federation: freestyle rules, World Contest 2026',
+      url: 'https://iyyf.org/wyyc2026-rules/2026-freestyle-rules/'
     }
   },
   skills: [
     {
       id: 'string',
       name: 'String length and slipknot',
+      ja: 'ストリングカット',
       track: 'throws',
       stage: 0,
       what: 'Cut the string to your height and tie the loop that goes on your middle finger.',
@@ -141,6 +248,7 @@ export const yoyo: Hobby = {
     {
       id: 'wind',
       name: 'Wind it up',
+      ja: 'ハンドワインド',
       track: 'throws',
       stage: 0,
       what: 'Wind the string onto the axle without it slipping round.',
@@ -160,7 +268,10 @@ export const yoyo: Hobby = {
         ]
       ],
       needs: { string: 'own' },
-      levels: [['sa', 'Trick 1']],
+      levels: [
+        ['kentei', '10級'],
+        ['sa', 'Trick 1']
+      ],
       tutorial: tricks(
         'UxTiFFkEkIs',
         'How to Wind A Yoyo - 4 Easy Beginner Yoyo Tricks',
@@ -224,6 +335,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'gravity-pull': 'sa' },
       levels: [
+        ['kentei', '9級'],
         ['jb12', 'Set 1, trick 3'],
         ['ladder', '1A trick 1'],
         ['sa', 'Trick 4']
@@ -257,6 +369,7 @@ export const yoyo: Hobby = {
       ],
       needs: { sleeper: 'own', 'gravity-pull': 'tutorial' },
       levels: [
+        ['kentei', '9級'],
         ['jb12', 'Set 1, trick 4'],
         ['sa', 'Trick 3'],
         ['ladder', '2A trick 1']
@@ -276,7 +389,7 @@ export const yoyo: Hobby = {
       stage: 1,
       what: 'A sideways throw across your body that opens most side-on string tricks.',
       steps: [
-        'Hold the yo-yo as for a throw. Turn your throwing hand a little to the right.',
+        'Hold the yo-yo as for a throw. Turn your hand a little right if right-handed, left if left-handed.',
         'Lift your throwing elbow out to the side.',
         'Let the yo-yo roll off the side of your throwing hand and swing across your body.'
       ],
@@ -315,6 +428,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'forward-pass': 'tutorial', sleeper: 'tutorial' },
       levels: [
+        ['kentei', '9級'],
         ['jb12', 'Set 1, trick 6'],
         ['sa', 'Trick 5'],
         ['ladder', '2A trick 2']
@@ -331,7 +445,7 @@ export const yoyo: Hobby = {
     {
       id: 'side-throw',
       name: 'Side throw (World tour)',
-      ja: 'サイドスロー',
+      ja: 'サイドアラウンド',
       track: 'throws',
       stage: 1,
       what: 'A breakaway that goes once round in a sideways circle and ends in a sleeper.',
@@ -354,6 +468,7 @@ export const yoyo: Hobby = {
     {
       id: 'walk-the-dog',
       name: 'Walk the dog',
+      ja: 'ウォーク・ザ・ドッグ',
       track: 'throws',
       stage: 1,
       what: 'Set a sleeping yo-yo on the floor and it rolls along on its own spin.',
@@ -381,7 +496,7 @@ export const yoyo: Hobby = {
       steps: [
         'Throw a long sleeper.',
         'While it spins, take the loop off your finger and hold the string.',
-        'Tug, and let the yo-yo fly up past your hand.',
+        'Tug; as the yo-yo nears your hand, release the string and let it fly past.',
         'Catch it as it comes down.'
       ],
       wrong: [
@@ -417,6 +532,7 @@ export const yoyo: Hobby = {
       ],
       needs: { trapeze: 'tutorial', sleeper: 'own' },
       levels: [
+        ['kentei', '1A, 7級'],
         ['jb34', 'Set 3, trick 1'],
         ['sa', 'Trick 21']
       ],
@@ -439,12 +555,12 @@ export const yoyo: Hobby = {
       steps: [
         'Make an L with your throwing hand.',
         "Lay the string over the far side of your throwing hand's thumb.",
-        'Pull a loop towards your body with your other hand. It should look like a slingshot.',
+        'With your other hand, pull out the string between that thumb and the middle finger, like a slingshot.',
         'Pass your other hand through that loop.',
         "Pinch the hanging strand with your other hand's thumb and index finger.",
-        'Pull that single strand back through the loop.',
-        'Turn your throwing hand down towards your body.',
-        "Pinch the hanging strand with your throwing hand's index and middle fingers."
+        'Pull that single strand back through the loop and keep hold of it. Let the other strands go.',
+        'Turn your throwing hand until its thumb points straight down. The strings cross.',
+        "Pinch the hanging strand with your throwing hand's index and middle fingers. Turn both hands sideways."
       ],
       wrong: [
         ['The tower is lopsided', 'Adjust the tension until the parts come out even.'],
@@ -508,7 +624,7 @@ export const yoyo: Hobby = {
       steps: [
         'Throw a hard Sleeper.',
         "Push the string forwards with your other hand's index finger, starting on the side nearest your body.",
-        "Lift the yo-yo onto the strand just above your throwing hand's middle finger.",
+        'Your throwing hand is now the lower one. Lift the yo-yo onto the string just above its middle finger.',
         'Pull your hands apart vertically. The yo-yo should climb the string.',
         'Toss the yo-yo off the string at the top.'
       ],
@@ -521,6 +637,7 @@ export const yoyo: Hobby = {
       ],
       needs: { sleeper: 'tutorial' },
       levels: [
+        ['kentei', '8級'],
         ['jb12', 'Set 2, trick 1'],
         ['ladder', '1A trick 5'],
         ['sa', 'Trick 10']
@@ -560,6 +677,7 @@ export const yoyo: Hobby = {
     },
 
     ...yoyoStringTricks,
+    ...yoyoStyles,
     {
       id: 'finger-grind',
       name: 'Finger grind',
@@ -567,16 +685,16 @@ export const yoyo: Hobby = {
       stage: 4,
       what: 'Rest the spinning yo-yo on your fingertip. Only with an unresponsive yo-yo.',
       steps: [
-        'Use a yo-yo that never comes back on a tug, and throw a hard breakaway.',
-        'Catch it on the edge of your first finger, finger tipped slightly down.',
-        'Keep the finger in line with the gap.',
-        'Slide it off and back onto the string.'
+        'Use a fully unresponsive yo-yo. Throw a hard breakaway and land a Trapeze.',
+        'Hop it off. Hook the string with your other index finger and let the yo-yo hang.',
+        'Extend your throwing index and middle fingers. Catch on the index edge, tipped down and in line with the gap.',
+        'Slide onto the string below. Straighten your other index finger to return to Trapeze.'
       ],
       wrong: [
         ['It shoots up your arm', 'Tip your finger down a little more.'],
         ['It leans and falls', 'Line your finger up with the gap and correct with small turns.']
       ],
-      needs: { bind: 'own', breakaway: 'tutorial' },
+      needs: { bind: 'own', breakaway: 'tutorial', trapeze: 'tutorial' },
       levels: [['sa', 'Trick 32']],
       tutorial: tricks(
         '67I7h-lPFBQ',
@@ -595,7 +713,7 @@ export const yoyo: Hobby = {
         'Land a Trapeze. Swing the yo-yo out.',
         "Pop it over your other hand's middle finger onto the back of your throwing hand.",
         'Let it grind briefly. Drop it back onto the string.',
-        'Swing over as in Matrix. Grind once more. Land a Trapeze.'
+        'Do the reverse flip from Matrix. Its swing throws the yo-yo up into a second grind. Land a Trapeze.'
       ],
       wrong: [
         [
@@ -619,16 +737,18 @@ export const yoyo: Hobby = {
     {
       id: 'finger-spin',
       name: 'Fingerspin',
+      ja: 'フィンガースピン',
       track: 'grinds',
       stage: 5,
       what: 'Balance the yo-yo flat on your fingertip while it spins like a plate.',
       steps: [
-        'Throw hard across your body at a slight tilt with an unresponsive yo-yo that has a dimple or bowl-shaped cup.',
+        'Use an unresponsive yo-yo with a bowl or a dimple in its cup. On a flat cup your finger wanders.',
+        'Throw hard across your body at a slight tilt.',
         "Meet the high point inside the cup with your other hand's index fingertip.",
         'Move that fingertip down with the yo-yo.',
         'Keep that finger relaxed.',
         'Raise your throwing hand so the string stays off the lower side.',
-        'Swing the string over your shoulder for this cross-body throw. Both strands must rest there.',
+        'To bind, bring the yo-yo towards your neck and swing the string over your shoulder, both strands on it.',
         'Feed the string into the gap from the inside.',
         'Pull your throwing hand outwards to bind.'
       ],
@@ -667,11 +787,12 @@ export const yoyo: Hobby = {
       ],
       needs: { 'forward-pass': 'tutorial' },
       levels: [
+        ['kentei', '2A, 7級'],
         ['jb12', 'Set 1, trick 10, 1 loop'],
         ['jb12', 'Set 2, trick 8, 5 loops'],
         ['ladder', '2A trick 5']
       ],
-      goal: ['5 loops or more for set 2', 'jb12'],
+      goal: ['5 loops or more for set 2 of the federation test; set 1 asks for one', 'jb12'],
       tutorial: tricks(
         'dFBKNwssCio',
         'Learn to Loop - Beginner Looping Yoyo Trick',
@@ -696,6 +817,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'tutorial' },
       levels: [
+        ['kentei', '2A, 7級'],
         ['jb12', 'Set 2, trick 9'],
         ['ladder', '2A trick 6']
       ],
@@ -726,6 +848,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'around-the-world': 'tutorial' },
       levels: [
+        ['kentei', '2A, 5級'],
         ['jb12', 'Set 2, trick 10'],
         ['ladder', '2A trick 7']
       ],
@@ -754,6 +877,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'own' },
       levels: [
+        ['kentei', '2A, 7級'],
         ['jb34', 'Set 3, trick 6'],
         ['ladder', '2A trick 8']
       ],
@@ -771,14 +895,18 @@ export const yoyo: Hobby = {
         "Throw straight down with your throwing wrist bent and your throwing hand's middle finger pointing out.",
         'Flip backwards as the yo-yo returns if the string winds up the front.',
         'Flip forwards on the next return if the string winds up the back.',
-        "Keep your throwing hand's middle finger in line with the yo-yo's gap as the flips alternate."
+        "Keep your middle finger perpendicular to the yo-yo's motion, its string loop in line with the gap."
       ],
       wrong: [
         ['It turns into a loop', 'You flipped to the side the string climbs on. Go the other way.'],
-        ['The flips drift off line', "Keep your throwing hand's middle finger square to the yo-yo."]
+        [
+          'The flips drift off line',
+          "Line up the string loop on your middle finger with the yo-yo's gap."
+        ]
       ],
       needs: { 'inside-loop': 'own' },
       levels: [
+        ['kentei', '2A, 5級'],
         ['jb34', 'Set 3, trick 8'],
         ['ladder', '2A trick 9']
       ],
@@ -821,6 +949,37 @@ export const yoyo: Hobby = {
       )
     },
     {
+      id: 'warp-drive',
+      name: 'Warp drive',
+      ja: 'ワープドライブ',
+      track: 'loops',
+      stage: 3,
+      what: 'Loops with an Around the World in between, all without a catch.',
+      steps: [
+        'Check that nobody stands in front of you or behind you.',
+        'Loop until the loops run straight.',
+        'Send the next one out hard, and give a little with your hand at the end so that it sleeps.',
+        'Let it go once all the way round.',
+        'Stop it slowly only when it is in front of you again. There it comes back.',
+        'Catch it at first. Later flip it straight into the next loop or the next circle.'
+      ],
+      wrong: [
+        [
+          'It comes back halfway round',
+          'It returns wherever you stop it. Do not slow it down before it is in front of you.'
+        ],
+        ['It does not sleep', 'Soften the end of the throw with your hand.']
+      ],
+      needs: { 'inside-loop': 'tutorial', 'around-the-world': 'tutorial' },
+      levels: [
+        ['kentei', '2A, 4級, out of a forward pass'],
+        ['list2a', 'Level 2']
+      ],
+      goal: ['Once or more', 'kentei'],
+      read: ['warpText', 'warpHelp'],
+      tutorial: film('3yLT3IqALt4', 'YoTricks', 'Warp Drive Looping Yoyo Trick')
+    },
+    {
       id: 'two-handed-loops',
       name: 'Two-handed loops',
       ja: '2ハンドインサイドループ',
@@ -841,6 +1000,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'tutorial' },
       levels: [
+        ['kentei', '2A, 3級'],
         ['jb34', 'Set 4, trick 4'],
         ['ladder', '2A trick 16']
       ],
@@ -850,29 +1010,35 @@ export const yoyo: Hobby = {
     {
       id: 'shoot-the-moon',
       name: 'Shoot the moon',
+      ja: 'シュートザムーン',
       track: 'loops',
       stage: 3,
       what: 'A loop thrown straight up above your hand, also called Reach for the Moon.',
       steps: [
-        'Throw the yo-yo out at about 45 degrees above horizontal.',
+        'Throw the yo-yo out at 45 to 60 degrees above horizontal.',
         'Send the returning yo-yo just below your throwing hand.',
         'Lift your throwing hand a little as the yo-yo passes to send it straight up.',
-        'Lower your throwing hand slightly at the peak to cushion it. Keep your throwing wrist at a right angle.'
+        'At the peak, lower your hand a little to cushion it, then repeat from step 2. Keep your wrist bent at 90°.'
       ],
       wrong: [
+        ['It goes forward instead of up', 'Your first throw was too steep. Stay below 60 degrees.'],
+        ['You cannot push it up', 'Your first throw was too flat. Start it higher.'],
         [
-          'It goes forward instead of up',
-          'Your first throw was too steep. Aim about 45 to 60 degrees.'
-        ],
-        ['You cannot push it up', 'Your first throw was too flat. Start it higher.']
+          'It comes down on your face',
+          'Hold your hand a little above and in front of your head, and be ready to move your head aside.'
+        ]
       ],
       needs: { 'planet-hops': 'tutorial' },
-      levels: [['ladder', '2A trick 12']],
+      levels: [
+        ['kentei', '2A, 3級'],
+        ['ladder', '2A trick 12']
+      ],
       tutorial: tricks('Sx8EDfel-Dw', 'Shoot the Moon Yoyo Trick', 185, [3, 9])
     },
     {
       id: 'punching-bags',
       name: 'Punching bags',
+      ja: 'パンチングバッグ',
       track: 'loops',
       stage: 3,
       what: 'Hop the fence aimed straight out in front of you.',
@@ -910,7 +1076,7 @@ export const yoyo: Hobby = {
         ['Gravity beats you', 'Punch faster. Build the speed with one hand first.'],
         [
           'Your back aches from leaning',
-          'Practise lying back in a chair or on the floor. Try standing once the motion is steady.'
+          'Practise leaning back in a chair. Keep the yo-yo clear of your face and stop when it slows down.'
         ]
       ],
       needs: {

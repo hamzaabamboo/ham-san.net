@@ -1,5 +1,6 @@
 import type { Hobby } from './types';
 import { ja, nate, takkun, yt } from './jump-rope-tutorial';
+import { jumpRopeContest } from './jump-rope-contest';
 import { jumpRopeTricks } from './jump-rope-tricks';
 
 export const jumpRope: Hobby = {
@@ -12,7 +13,9 @@ export const jumpRope: Hobby = {
     { id: 'cross', name: 'Crosses', ja: '交差・側振' },
     { id: 'multi', name: 'Unders', ja: '多回旋' },
     { id: 'release', name: 'Releases', ja: 'リリース' },
-    { id: 'power', name: 'Power', ja: 'パワー' }
+    { id: 'power', name: 'Power', ja: 'パワー' },
+    { id: 'group', name: 'Together', ja: '集団' },
+    { id: 'contest', name: 'Contests', ja: '競技' }
   ],
   stages: [
     {
@@ -21,15 +24,19 @@ export const jumpRope: Hobby = {
     },
     {
       name: 'School basics',
-      basis: 'Nakamura Nishi Elementary cards, 8級 to 6級, and the JJRU beginner test'
+      basis:
+        'Nakamura Nishi Elementary cards, 8級 to 6級, and the JJRU beginner test; the rest by this app'
     },
     {
       name: 'First doubles',
-      basis: 'Nakamura Nishi Elementary card for years 3 to 6, 5級 and 4級'
+      basis: 'Nakamura Nishi Elementary card for years 3 to 6, 5級 and 4級; the rest by this app'
     },
-    { name: 'Freestyle', basis: 'The Tricktionary level 1, and the school card from 3級' },
-    { name: 'Advanced', basis: 'The Tricktionary level 2' },
-    { name: 'Expert', basis: 'The Tricktionary level 3' },
+    {
+      name: 'Freestyle',
+      basis: 'The Tricktionary level 1, and the school card from 3級; the rest by this app'
+    },
+    { name: 'Advanced', basis: 'The Tricktionary level 2; the rest by this app' },
+    { name: 'Expert', basis: 'The Tricktionary level 3; the rest by this app' },
     { name: 'Pro', basis: 'The Tricktionary levels 3 and 4, IJRU levels 2 to 4' }
   ],
   sources: {
@@ -117,6 +124,54 @@ export const jumpRope: Hobby = {
     fukkunTj: {
       title: 'ナワトビライド: TJの練習法',
       url: 'https://www.youtube.com/watch?v=YplZg-VebwA'
+    },
+    ijruEvents: {
+      title: 'IJRU Competition Rules: the events and their times',
+      url: 'https://rules.ijru.sport/competition-manual/competitions'
+    },
+    ijruFalse: {
+      title: 'IJRU Competition Rules: false starts and other violations',
+      url: 'https://rules.ijru.sport/judging-manual/speed/violations'
+    },
+    ijruDeduct: {
+      title: 'IJRU Competition Rules: misses, breaks, time and space',
+      url: 'https://rules.ijru.sport/judging-manual/freestyle/single-rope/deductions'
+    },
+    chunichi8: {
+      title: '中日新聞: ８の字跳びを連続で跳べるようになるコツ',
+      url: 'https://www.youtube.com/watch?v=hB3VHd65oq4'
+    },
+    eduprac: {
+      title: '教育実践研究所: 8の字連続跳びの指導',
+      url: 'https://eduprac.blog.jp/archives/1069951327.html'
+    },
+    ropesFive: {
+      title: "Learnin' The Ropes: five steps to teaching Double Dutch",
+      url: 'https://www.learnintheropes.com/post/5-steps-to-teaching-double-dutch'
+    },
+    ropeSecretsDd: {
+      title: 'Jump Rope Secrets: how to jump Double Dutch',
+      url: 'https://jumpropesecrets.com/how-to-jump-double-dutch/'
+    },
+    regstyle: {
+      title: 'REGSTYLE Double Dutch School: 縄の入り方',
+      url: 'https://www.youtube.com/watch?v=M84p8c-orcw'
+    },
+    skipHopWheel: {
+      title: 'Skip Hop: Chinese wheel',
+      url: 'https://skip-hop.co.uk/skipping-skills/chinese-wheel/'
+    },
+    namuWheel: {
+      title: 'NamuWiki: jumping rope in pairs',
+      url: 'https://en.namu.wiki/w/%EC%A4%84%EB%84%98%EA%B8%B0/%EC%BB%A4%ED%94%8C%20%EC%A4%84%EB%84%98%EA%B8%B0/%EC%A7%9D%EC%A4%84%EB%84%98%EA%B8%B0'
+    },
+    yahooQuint: {
+      title: 'Yahoo!知恵袋: 四重跳び、五重跳びの跳び方',
+      url: 'https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q10141348870'
+    },
+    tarzanEight: {
+      title: 'Tarzan: 森口明利 on seven and eight turns',
+      url: 'https://tarzanweb.jp/post-243119'
     },
     natePush: {
       title: 'Nate K-G: how to push up with a jump rope',
@@ -212,7 +267,7 @@ export const jumpRope: Hobby = {
         ['tt', 'Level 1'],
         ['jjru1', 'Cat course']
       ],
-      goal: ['5 jumps for 10級', 'nerima'],
+      goal: ['5 jumps for 10級, the same for years 1 to 6.', 'nerima'],
       read: ['konamiMae'],
       tutorial: yt(
         'knhqqXCtoEU',
@@ -265,12 +320,13 @@ export const jumpRope: Hobby = {
     {
       id: 'half-turn',
       name: '180 turn',
+      ja: '180°',
       track: 'basic',
       stage: 2,
       what: 'Turn half way round and go from forward jumping to backward, and back again.',
       steps: [
-        'Jump forwards, then swing the rope beside your body instead of jumping it.',
-        'Turn your body halfway round with the swing, then open into backward jumps.',
+        'For a right turn, jump forwards, then side swing on your right. Mirror both directions for a left turn.',
+        'Turn right halfway round with the swing, then open into backward jumps.',
         'To return, turn as the rope rises overhead and scoop it forwards into forward jumps.'
       ],
       wrong: [
@@ -292,19 +348,20 @@ export const jumpRope: Hobby = {
     {
       id: 'spin',
       name: '360 turn',
+      ja: '360°',
       track: 'basic',
       stage: 3,
       what: 'A whole turn: round to jump backwards once, then round to the front again.',
       steps: [
         'To turn left, make one side swing on your left, then two on your right.',
-        'As the second right swing rises overhead, turn left and keep the rope upright.',
+        'As the second right swing rises overhead, turn left, away from the swing, the rope still in a vertical plane.',
         'Open your arms and make one backward jump.',
         'Keep turning left to face the front again, then resume forward jumps.'
       ],
       wrong: [
         [
           'The rope comes round crooked',
-          'Let the side swings buy you time and keep the rope upright.'
+          'Let the side swings buy you time and keep the rope turning in a vertical plane.'
         ]
       ],
       needs: { 'half-turn': 'tt', 'side-swing': 'tutorial' },
@@ -500,7 +557,7 @@ export const jumpRope: Hobby = {
     {
       id: 'one-foot',
       name: 'One foot hop',
-      ja: '片足とび',
+      ja: 'けんけんとび',
       track: 'steps',
       stage: 1,
       what: 'Keep jumping on one leg while the other stays off the floor.',
@@ -576,13 +633,14 @@ export const jumpRope: Hobby = {
     {
       id: 'heel-toe',
       name: 'Heel toe step',
+      ja: 'トーヒールタッチ',
       track: 'steps',
       stage: 2,
       what: 'Tap a heel in front and a toe behind in a repeating pattern.',
       steps: [
         'Practise without the rope first. From a two-foot bounce, tap your left heel in front.',
-        'Shift both feet back and tap your right toe behind you.',
-        'Bring your right foot forward to a heel tap, then repeat the pattern with the feet reversed.',
+        'On the next hop, move both feet back at once and tap your right toe behind you.',
+        'On the next hop, bring your right foot forward to a heel tap, then repeat with the feet reversed.',
         'Add the rope slowly once the footwork feels familiar.'
       ],
       wrong: [
@@ -697,7 +755,6 @@ export const jumpRope: Hobby = {
     {
       id: 'side-open',
       name: 'Side swing to jump',
-      ja: 'サイドオープン',
       track: 'cross',
       stage: 1,
       what: 'Two side swings, then open the rope and jump it.',
@@ -735,7 +792,7 @@ export const jumpRope: Hobby = {
         'Without the rope, practise opening with your palms up and turning them down as you cross.',
         'Start with the rope taut behind your calves and swing it up and over.',
         'Cross your arms and catch the loop beneath both toes without jumping.',
-        'Keep your crossed hands low by your hips, with the handles pointing backwards.',
+        'Keep crossed hands low by your hips, with the rope ends of the handles angled slightly backwards.',
         'Add a small jump through the crossed loop, then open your arms for the next jump.',
         'Alternate crossed and open jumps, keeping your wrists turning through both.'
       ],
@@ -814,7 +871,7 @@ export const jumpRope: Hobby = {
         'From basic jumps, make a side swing.',
         'Cross your arms deeply and low in front of your navel, then jump through the crossed loop.',
         'Make another side swing instead of reopening for a basic jump.',
-        'Repeat the side swing and crossed jump slowly, then practise on the other side.'
+        'Repeat that slowly, with every side swing on the same side. Then the other side, and at last in turn.'
       ],
       wrong: [
         [
@@ -850,7 +907,7 @@ export const jumpRope: Hobby = {
       steps: [
         'Practise steady backward jumps with your body upright and your hands beside your hips.',
         'Start with the rope in front. Swing it backwards over your head and cross deeply at your navel.',
-        'Let the crossed loop stop behind your heels, then repeat after one open backward jump.',
+        'Without jumping, stop the crossed loop against the backs of your heels; repeat after one open backward jump.',
         'Next, jump through the crossed loop, then open your arms for another backward jump.',
         'Alternate one open backward jump and one crossed backward jump.'
       ],
@@ -914,8 +971,8 @@ export const jumpRope: Hobby = {
       steps: [
         'Start with the rope behind your legs and a handle in each hand in front of you.',
         'Swing it forwards over your head, then take your left arm behind your back and your right across your stomach.',
-        'Keep both wrists turning until the rope swings round to the front.',
-        'Open your arms so the rope returns behind your legs without jumping.',
+        'Keep both wrists turning. The rope passes one side of you and comes round to the front.',
+        'Now open your arms. You are back at the start, with the rope behind your legs, and never jumped.',
         'Practise with your right arm behind your back, then alternate sides.'
       ],
       wrong: [
@@ -982,7 +1039,7 @@ export const jumpRope: Hobby = {
       what: 'One arm goes under the knee of the same side while you hop on the other foot.',
       steps: [
         'Without the rope, lift your right knee and reach your right hand under it from the inside.',
-        'Keep your left hand beside your left hip. Your raised foot should extend farther than your right hand.',
+        'Reach in only as far as the knee: your foot sticks out beyond your hand. The left hand stays at the left hip.',
         'Swing the rope overhead, reach under your right knee and hop through on your left foot.',
         'As the rope rises again, guide both hands down towards your raised right foot.',
         'Slide the loop off that foot into a side swing, bringing the raised leg a little more forward.'
@@ -993,7 +1050,7 @@ export const jumpRope: Hobby = {
           'Guide the rope off and bring that leg a little more to the front.'
         ]
       ],
-      needs: { aya: 'tt' },
+      needs: { aya: 'tt', 'side-swing': 'tutorial' },
       levels: [
         ['tt', 'Level 1'],
         ['jjru3', 'Sekiwake course'],
@@ -1178,6 +1235,7 @@ export const jumpRope: Hobby = {
     {
       id: 'awesome-annie',
       name: 'Awesome Annie',
+      ja: 'オウサムアニー',
       track: 'cross',
       stage: 3,
       what: 'Swing from a crougar straight into a toad and back, legs swapping.',
@@ -1208,6 +1266,7 @@ export const jumpRope: Hobby = {
     {
       id: 'elephant',
       name: 'Elephant',
+      ja: 'エレファントトード',
       track: 'cross',
       stage: 4,
       what: 'A cross with both arms under the same leg.',
@@ -1237,16 +1296,16 @@ export const jumpRope: Hobby = {
     {
       id: 'caboose',
       name: 'Caboose',
-      ja: 'カブース',
+      ja: 'カブースクロス',
       track: 'cross',
       stage: 4,
       what: 'A cross between your legs and behind your knees that turns into backward jumping.',
       steps: [
         'Practise crossing both arms between your legs and behind your knees, with your wrists behind your knees.',
         'Take two basic jumps, then straddle your feet on the third and stop the rope in front.',
-        'Cross between your legs and swing the rope round your body, bringing your feet together without jumping.',
+        'Cross between your legs, close your feet and swing the rope backwards round your body without jumping it.',
         'On the next turn, jump high through the loop with your feet close together.',
-        'Swing the rope out backwards, open your arms and continue backward jumps.',
+        'As the rope comes out in front, pull your arms out, open them and go on with backward jumps.',
         'For the crossed exit, keep your arms crossed as you come out and make a backward crossed jump.'
       ],
       wrong: [
@@ -1264,6 +1323,7 @@ export const jumpRope: Hobby = {
       tutorial: yt('19g6jVQdF-o', "Let's Jump, LA", 'Jump Rope Tutorial: Caboose', 144, [97, 106])
     },
 
-    ...jumpRopeTricks
+    ...jumpRopeTricks,
+    ...jumpRopeContest
   ]
 };

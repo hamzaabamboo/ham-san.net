@@ -47,7 +47,7 @@ export const penSpinningTricks: Skill[] = [
     stage: 1,
     what: 'Sonic 23-12: one full turn behind the middle finger, moving up a slot.',
     steps: [
-      'Hold the pen in 23 with one end in the thumb flap and your fingers bent.',
+      'Hold the pen in 23, palm sideways, with one end in the thumb flap and your fingers bent.',
       'Move your thumb away. Push with your middle finger while raising your ring finger.',
       'Bring your index and ring fingers together as the pen passes behind your middle finger.',
       'Lift your middle finger after the pen passes it to catch in 12.'
@@ -139,7 +139,7 @@ export const penSpinningTricks: Skill[] = [
     steps: [
       'For Rise, do a Sonic 34-23 followed immediately by a Sonic 23-12.',
       'For Fall, do a Sonic Reverse 12-23 followed immediately by a Sonic Reverse 23-34.',
-      'For Harmonic, do Rise and begin Fall as soon as the pen returns to 12.'
+      'For Harmonic, do Rise and begin Fall as soon as the pen reaches 12.'
     ],
     wrong: [
       [
@@ -360,7 +360,7 @@ export const penSpinningTricks: Skill[] = [
     steps: [
       'Practise Sonic Clip by keeping a Charge moving in 24, between your middle and little fingers.',
       'Start a Sonic from 34 and bring your middle and little fingers together.',
-      'Bend your ring finger fully as the pen moves towards the outside of your fingers.',
+      'Bend your ring finger fully and let the pen swing outwards until it has passed your index finger.',
       'Bring your index finger to the pen and move your middle finger away.',
       'Push with your index finger while raising your little finger. Keep your middle and ring fingers clear.',
       'Close into 23 as the pen passes your middle finger. Finish with a Charge.'
@@ -389,7 +389,7 @@ export const penSpinningTricks: Skill[] = [
     steps: [
       'Turn your palm up at a slight tilt. Bend your hand and fingers back to make a flat spinning surface.',
       'Start a Charge in 12 with most of the pen towards you.',
-      'Lift your middle finger as the pen comes parallel to free it. Lower that finger flat again.',
+      'As the pen flattens across your palm, lift your middle finger to free it; lower the finger flat again.',
       'Lift your index finger and close on the pen as it rolls into 12.'
     ],
     wrong: [
@@ -411,6 +411,7 @@ export const penSpinningTricks: Skill[] = [
   {
     id: 'neosonic',
     name: 'Neo Sonic',
+    ja: 'ネオソニック',
     track: 'around',
     stage: 3,
     what: 'Half a turn over the index finger, from 12 to thumb and index. Despite the name, not a Sonic.',
@@ -494,7 +495,7 @@ export const penSpinningTricks: Skill[] = [
         'Timing is the whole trick. Repeat the turn alone until you know when to close.'
       ]
     ],
-    needs: { indexaround: 'own' },
+    needs: { indexaround: 'own', sonic: 'tutorial' },
     levels: [['shiryo', 'Difficulty 1.5']],
     read: ['shiryoGunman', 'fenAround'],
     tutorial: stock(
@@ -510,7 +511,7 @@ export const penSpinningTricks: Skill[] = [
     ja: 'バックアラウンド',
     track: 'around',
     stage: 3,
-    what: 'A turn around the index finger tilted the other way, flicked by the wrist.',
+    what: 'A turn backwards around the index finger, started by a flick of the wrist instead of a finger push.',
     steps: [
       'Hold the pen in 12 with your palm sideways and more of the pen away from you.',
       'Wind your hand in slightly, then flick your wrist to send the pen backwards around your index finger.',
@@ -523,7 +524,7 @@ export const penSpinningTricks: Skill[] = [
       ],
       [
         'It goes under the middle finger',
-        'Stay palm side. Only dip palm down just after the release.'
+        'Keep your palm sideways. Dip palm down only just after release, then bring it back up.'
       ]
     ],
     needs: { indexaround: 'tutorial' },
@@ -639,7 +640,7 @@ export const penSpinningTricks: Skill[] = [
     steps: [
       'Hold in 23 with the longer end away from you. Do a Twisted Sonic with your palm down.',
       'Keep the long end away as the pen reaches 12.',
-      'Turn your palm sideways and curve your index finger so the pen travels over it.',
+      'Turn your palm sideways and curve your index finger so the pen travels once around it.',
       'Turn your palm down again and catch in 12.'
     ],
     wrong: [
@@ -717,11 +718,12 @@ export const penSpinningTricks: Skill[] = [
   {
     id: 'hai-tua',
     name: 'Hai Tua',
+    ja: 'ハイツア',
     track: 'around',
     stage: 6,
     what: 'The pen travels round the whole hand: an extended ThumbAround, over the back, over the thumb.',
     steps: [
-      'Start an Extended ThumbAround. Close your index and middle fingers so the pen passes the gap.',
+      'Start an Extended ThumbAround. Close index and middle so the pen rolls over them instead of entering 12.',
       'Turn your hand towards you so the pen travels across the back of your hand to your little finger.',
       'Flip from palm down to palm up as the pen nears its cap at the edge of your hand.',
       'Keep the toss low and the pen roughly perpendicular to your fingers.',
@@ -757,7 +759,7 @@ export const penSpinningTricks: Skill[] = [
     what: 'The pen goes once around your forearm and lands back in the thumb flap.',
     steps: [
       'Toss from a ThumbAround so the pen makes half a turn before it reaches your forearm.',
-      'Meet the pen near the lower third of your forearm and circle your arm around it.',
+      'Meet the pen on your forearm, usually in the third nearest your wrist, and circle your arm around it.',
       'Bring your hand underneath as the pen completes one turn in the air.',
       'Catch in the thumb flap and let it turn another half-turn, like a Fingerless ThumbAround.'
     ],

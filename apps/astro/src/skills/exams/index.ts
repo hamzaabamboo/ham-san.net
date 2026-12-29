@@ -47,6 +47,9 @@ const ownInEveryGrade = (task: Task) => task.kind === 'judged' || task.kind === 
 export const taskId = (exam: Exam, grade: Grade, task: Task) =>
   task.skill ??
   [exam.id, ...(ownInEveryGrade(task) ? [grade.id] : []), task.ja ?? task.name].join('/');
+/** Ticked before the trick had a sheet of its own, under the name of the task. */
+const tickedBefore = (exam: Exam, grade: Grade, task: Task, log: Record<string, Entry>) =>
+  !!task.skill && !!log[taskId(exam, grade, { ...task, skill: undefined })]?.learned;
 export const isClosed = (closed: Exam['closed'], today = dayOf()) =>
   !!closed && (!closed.from || today >= closed.from);
 /** Counted and timed tasks need the number itself. For everything else the trick has to be learned. */
@@ -70,7 +73,9 @@ export const isCovered = (
       .filter((value) => value !== undefined);
     return best.some((value) => (task.less ? value < task.score : value >= task.score));
   }
-  return task.skill ? marks[task.skill] === 'learned' : !!entry?.learned;
+  return task.skill
+    ? marks[task.skill] === 'learned' || tickedBefore(exam, grade, task, log)
+    : !!entry?.learned;
 };
 
 export const coverOf = (exam: Exam, grade: Grade, marks: Marks, log: Record<string, Entry>) => {

@@ -31,6 +31,10 @@ export type Skill = {
   id: string;
   name: string;
   ja?: string;
+  /** Language of `name`, once the players' own name in the language of the page took its place. */
+  called?: 'ja' | 'th';
+  /** The English name then, small beside the other. */
+  also?: string;
   track: string;
   stage: number;
   /** One sentence: what it is. */
@@ -63,6 +67,8 @@ export type Hobby = {
   ja?: string;
   tracks: Track[];
   stages: Stage[];
+  /** Rules and notes of the exams in the language of the visitor, by their English text. */
+  said?: Record<string, string>;
   /** Language of the level and branch names, when it is not English. */
   names?: 'ja' | 'th';
   sources: Record<string, Source>;

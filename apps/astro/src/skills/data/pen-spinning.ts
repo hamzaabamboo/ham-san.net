@@ -1,4 +1,5 @@
 import type { Hobby } from './types';
+import { penSpinningSpreads } from './pen-spinning-spreads';
 import { penSpinningTricks } from './pen-spinning-tricks';
 import { ja, kay, stock, yt } from './pen-spinning-tutorial';
 
@@ -21,10 +22,26 @@ export const penSpinning: Hobby = {
       name: 'Both ways',
       basis: 'LimeZzje First Steps: reverses and more slots. ペン回し資料室, difficulty 1.0 to 1.5'
     },
-    { name: 'Basics', basis: 'LimeZzje First Steps, basics' },
-    { name: 'Middle', basis: 'LimeZzje First Steps, intermediate' },
-    { name: 'Advanced', basis: 'LimeZzje First Steps, advanced' },
-    { name: 'Pro', basis: 'LimeZzje First Steps, expert, and the World Tournament 2025 criteria' }
+    {
+      name: 'Basics',
+      basis:
+        'LimeZzje First Steps, basics; the rest by this app, after the stars of ペン回しのプロKay'
+    },
+    {
+      name: 'Middle',
+      basis:
+        'LimeZzje First Steps, intermediate; the rest by this app, after the stars of ペン回しのプロKay'
+    },
+    {
+      name: 'Advanced',
+      basis:
+        'LimeZzje First Steps, advanced; the rest by this app, after the stars of ペン回しのプロKay'
+    },
+    {
+      name: 'Pro',
+      basis:
+        'LimeZzje First Steps, expert, the World Tournament 2025 criteria, and the stars of ペン回しのプロKay'
+    }
   ],
   sources: {
     lime: {
@@ -113,6 +130,34 @@ export const penSpinning: Hobby = {
       title: 'Fen Spinner Wiki: Palm Spin',
       url: 'https://wiki.fenspinner.net/index.php/Palm_Spin'
     },
+    shiryoSpread: {
+      title: 'ペン回し資料室: spreads',
+      url: 'https://www.penspinning.info/normal/combo/spread.html'
+    },
+    kuukan122: {
+      title: 'ペン回しの空間: 1,2,2 spread',
+      url: 'https://pen-spinning.appspot.com/technique/detail/122sp'
+    },
+    kuukanStorm: {
+      title: 'ペン回しの空間: Storm',
+      url: 'https://pen-spinning.appspot.com/technique/detail/storm'
+    },
+    kuukanBak: {
+      title: 'ペン回しの空間: BackAround combos',
+      url: 'https://pen-spinning.appspot.com/combo/backaround.html'
+    },
+    kayList: {
+      title: 'ペン回しのプロKay: trick list with levels in stars',
+      url: 'https://shop.spinnovation.jp/pages/tricks'
+    },
+    kayPalm: {
+      title: 'ペン回しのプロKay: continuous PalmSpin how-to',
+      url: 'https://www.youtube.com/watch?v=CJLdXJNdBZY'
+    },
+    kayHurricane: {
+      title: 'ペン回しのプロKay: Hurricane how-to',
+      url: 'https://www.youtube.com/watch?v=Yh15UKdPvy0'
+    },
     kayArm: {
       title: 'ペン回しのプロKay: Pun Kan how-to',
       url: 'https://www.youtube.com/watch?v=cvqoxR63Tg8'
@@ -134,7 +179,7 @@ export const penSpinning: Hobby = {
       stage: 0,
       what: 'How spinners name the gap that holds the pen, so that Sonic 23-12 makes sense.',
       steps: [
-        'Use T for your thumb, 1 for your index, 2 for your middle, 3 for your ring and 4 for your little finger.',
+        'T is your thumb, 1 index, 2 middle, 3 ring, 4 little finger. The thumb flap is the skin between T and 1.',
         'Read a slot as the two fingers holding the pen. Slot 12 is index and middle, while 23 is middle and ring.',
         'Read Sonic 23-12 as starting in 23 and ending in 12. Reverse follows the path backwards.'
       ],
@@ -189,7 +234,7 @@ export const penSpinning: Hobby = {
       stage: 0,
       what: 'Half a turn that hands the pen from one pair of fingers to the next: 23 to 12.',
       steps: [
-        'Hold the pen in 23 near its centre. Keep the longer end away from you and your fingers slightly bent.',
+        'Hold the pen in 23 near its centre, palm sideways. Longer end away from you, fingers slightly bent.',
         'Push with your middle and ring fingers to turn the pen over your middle finger.',
         'Keep your index finger clear until the pen passes your middle finger.',
         'Bend your index finger onto the pen to catch it in 12.'
@@ -225,7 +270,7 @@ export const penSpinning: Hobby = {
         'Hold the pen in 34 with your palm down and most of the pen towards you.',
         'Do a Sonic 34-23.',
         'Continue straight into a Twisted Sonic 23-12.',
-        'Push with your index finger into a ThumbAround 1.5. Open your hand for the catch.'
+        'Push with your index instead of your middle finger into a ThumbAround 1.5. Open your hand for the catch.'
       ],
       wrong: [
         [
@@ -252,7 +297,7 @@ export const penSpinning: Hobby = {
         'Do a Pass 34-23.',
         'Continue into a Sonic 23-12.',
         'Turn your palm sideways and catch briefly between your thumb and index finger.',
-        'Push with your index finger into a ThumbAround.'
+        'Do a ThumbAround, your index finger pushing where the middle finger normally does.'
       ],
       wrong: [
         [
@@ -422,7 +467,7 @@ export const penSpinning: Hobby = {
         'Press your thumb onto the pen above your middle finger.',
         'Curl your index finger sharply like a trigger. Move your middle and ring fingers aside.',
         "Lower your index finger after the push to clear the pen's path.",
-        'Catch with your middle finger as the pen comes around.'
+        'Stop the pen with your middle finger as it comes around. It ends between your thumb and that finger.'
       ],
       wrong: [
         ['The push is weak', 'Hook the index and squeeze the pen between its tip and your thumb.'],
@@ -517,7 +562,7 @@ export const penSpinning: Hobby = {
           'Use a smaller wrist motion and release without squeezing. With practice, your thumb can drive the turn.'
         ]
       ],
-      needs: { 'thumbaround-rev': 'own' },
+      needs: { thumbaround: 'own' },
       levels: [['shiryo', 'Difficulty 1.0']],
       read: ['shiryoThumb'],
       tutorial: stock(
@@ -545,7 +590,7 @@ export const penSpinning: Hobby = {
       wrong: [
         [
           'It does not get round the thumb',
-          'Pull and push more sharply, drawing a backwards C with the hand.'
+          'Pull in, push forwards and up, dip down, then pull back as the pen clears your thumb.'
         ],
         [
           'You wave your whole arm',
@@ -575,7 +620,7 @@ export const penSpinning: Hobby = {
       steps: [
         'Hold the pen in 12 and push with your middle finger as for a ThumbAround.',
         'Join your index finger to your thumb as the pen passes behind it. Turn your palm down.',
-        'Keep your middle finger bent and your index straight so the pen passes under your index.',
+        'The pen turns round your straight index finger. Keep the middle finger bent until it comes back underneath.',
         'Lift your middle finger to catch in 12.'
       ],
       wrong: [
@@ -607,7 +652,7 @@ export const penSpinning: Hobby = {
       stage: 4,
       what: 'A ThumbAround that flows into an IndexAround: two turns, one on each finger.',
       steps: [
-        'Hold the pen between your thumb, index and middle finger at their upper joints.',
+        'Hold the pen near the tips of your thumb, index and middle fingers.',
         "Push with your middle finger so the pen's centre travels over your thumb.",
         'Raise your hand and thumb to guide the pen onto your index finger.',
         'Let it complete a full turn around your index finger and catch it.'
@@ -635,6 +680,7 @@ export const penSpinning: Hobby = {
     {
       id: 'thumbaround-release',
       name: 'ThumbAround Release',
+      ja: 'TAリリース',
       track: 'thumb',
       stage: 5,
       what: 'Your first aerial: hit the pen into the air at the end of a ThumbAround and catch it.',
@@ -660,6 +706,7 @@ export const penSpinning: Hobby = {
     },
 
     ...penSpinningTricks,
+    ...penSpinningSpreads,
     {
       id: 'fingerpass',
       name: 'FingerPass',
@@ -669,8 +716,8 @@ export const penSpinning: Hobby = {
       what: 'Passes chained from 12 down to 34 and back again.',
       steps: [
         'Hold the pen near its centre in 12, with your palm sideways and your fingers slightly bent.',
-        'Pass down from 12 to 23, then 23 to 34, on the palm side of your fingers.',
-        'Pass back from 34 to 23, then 23 to 12, on the back side of your fingers.'
+        'Down, palm side: the upper finger pushes, the next one bends away and rises to catch. 12, 23, 34.',
+        'Up, back side: the lower finger pushes, the next one lifts out of the way and closes. 34, 23, 12.'
       ],
       wrong: [
         ['The pen creeps to one end', 'Keep taking it at the centre, slowly, before you speed up.'],
@@ -734,6 +781,7 @@ export const penSpinning: Hobby = {
     {
       id: 'fingerpass-rev',
       name: 'FingerPass Reverse',
+      ja: 'フィンガーパスリバース',
       track: 'pass',
       stage: 2,
       what: 'The FingerPass turning the other way.',
@@ -766,6 +814,7 @@ export const penSpinning: Hobby = {
     {
       id: 'triangle-pass',
       name: 'Triangle Pass',
+      ja: 'トライアングルパス',
       track: 'pass',
       stage: 3,
       what: 'The pen circles on thumb, index and middle finger while they step out of its way.',
@@ -798,9 +847,9 @@ export const penSpinning: Hobby = {
       steps: [
         'Hold the pen between your thumb and index finger, one on each side of its centre.',
         'Turn your palm up. Push with your index so the pen makes half a turn on top of that finger.',
-        'Tap with your middle finger to keep the pen spinning. Stop it with your ring finger.',
-        'Add a ring-finger tap to carry the pen further down your hand.',
-        'Keep your fingers flat as you tap with their tips.',
+        'First stage: tap with your middle finger to keep the pen spinning, then stop it with your ring finger.',
+        'Full trick: tap with your ring finger too, so that the pen travels on down your hand.',
+        'Tap with your fingertips and keep the fingers flat. The straighter they are, the better it looks.',
         'For the linked version, start with the pen parallel to your fingers and push gently instead of tapping.'
       ],
       wrong: [
@@ -831,9 +880,9 @@ export const penSpinning: Hobby = {
       stage: 5,
       what: 'The PowerPass run from the little finger side up to the thumb.',
       steps: [
-        'Start in 12 and push down with your index as the pen comes level. Catch it with your thumb.',
-        'Start in 23 and push down with your middle finger. Catch it with your index.',
-        'Start in 34 and push with your ring finger.',
+        'First drill: start in 12, push down with your index as the pen comes level, and catch with your thumb.',
+        'Second drill: start in 23 and push down with your middle finger. Catch it with your index.',
+        'Full run: start in 34 and push down with your ring finger.',
         'Continue folding your fingers in sequence until the pen reaches the thumb flap.'
       ],
       wrong: [
@@ -866,7 +915,7 @@ export const penSpinning: Hobby = {
       what: 'Tap a resting pen into a spin on your thumb: half a turn, then a full one.',
       steps: [
         'Rest one cap in the thumb flap and the other end on your middle finger near its cap.',
-        'Tap near the cap with your index finger. Slip your thumb under the pen as it starts turning.',
+        'With your index finger, tap the end that lies on the middle finger. Slip your thumb under the pen.',
         'Let it make half a turn on your thumb.',
         'Open the thumb-index gap so the pen drops onto your middle finger. Close the gap to catch.',
         'For a full Tap, push slightly harder and curve your thumb so the pen makes a full turn.'
@@ -893,6 +942,7 @@ export const penSpinning: Hobby = {
     {
       id: 'palmspin',
       name: 'PalmSpin',
+      ja: 'パームスピン',
       track: 'power',
       stage: 5,
       what: 'A ThumbAround push sends the pen spinning on your open palm.',
@@ -918,7 +968,7 @@ export const penSpinning: Hobby = {
       stage: 5,
       what: 'A fingerless Sonic: the pen rolls over the back of your hand from the little finger side.',
       steps: [
-        'Swing a wiper in T1 with your palm up.',
+        'With your palm up, hold the pen near one end in T1 and let the free end swing, as in Infinity.',
         'Bring the base of your little finger near the cap and grip the pen briefly in your fist.',
         'Turn your palm down in an arc and release the cap from your fist.',
         'Hook your little finger and pull your hand back sharply so the pen turns over it.',
@@ -949,10 +999,10 @@ export const penSpinning: Hobby = {
       stage: 6,
       what: 'The pen spins on the back of your middle finger, then leaves with a Fingerless ThumbAround.',
       steps: [
-        "Start a ThumbAround and guide the pen's centre onto the bone of your middle finger.",
+        "Curl your middle finger. Start a ThumbAround and guide the pen's centre onto the back of that finger.",
         'Push your hand forwards just after the pen passes your thumb.',
         "Keep your index finger straight and your thumb clear of the pen's path.",
-        'Turn your palm up to balance about one and a half turns on your middle finger.',
+        'Turn your palm up, keeping the middle finger curled, to balance about one and a half turns on its back.',
         'Circle your thumb into a Fingerless ThumbAround to finish. Reduce the whole-hand movement as you learn.'
       ],
       wrong: [
@@ -960,7 +1010,10 @@ export const penSpinning: Hobby = {
           'The pen stops on the finger',
           'The hand push is early or late. It goes right after the pen passes the thumb.'
         ],
-        ['It drops at once', 'Start the ThumbAround with more force and aim for the finger bone.']
+        [
+          'It drops at once',
+          'Start the ThumbAround with more force and aim for the bone on the back of the finger.'
+        ]
       ],
       needs: { palmspin: 'tutorial', powerpass: 'tutorial', 'fingerless-thumbaround': 'tutorial' },
       levels: [['lime', 'Expert']],
@@ -969,24 +1022,36 @@ export const penSpinning: Hobby = {
     {
       id: 'palmspin-fl',
       name: 'PalmSpin into Fingerless ThumbAround',
+      ja: 'コンティニュアスパームスピン',
       track: 'power',
       stage: 6,
       what: 'Keep a PalmSpin alive by flicking it back round your thumb, again and again.',
       steps: [
-        'Practise landing a PalmSpin on the same small spot below your index and middle fingers.',
-        'Flick forwards with your thumb as the pen spins. Turn your palm slightly sideways.',
-        'Let the Fingerless ThumbAround return the pen to your palm.'
+        'Land the PalmSpin on the same small spot at the root of your index finger. The thumb reaches it there.',
+        'Wait until the pen has turned past your thumb.',
+        'Then curl your thumb fully, from its root, and move your hand a little towards the pen.',
+        'The Fingerless ThumbAround takes the pen once round the thumb. Catch it there at first.',
+        'Next, open your hand after the catch, sooner each time, until there is no catch any more.',
+        'Open the palm wide as the pen comes off the thumb. It lands in the next PalmSpin.',
+        'Add one part at a time: thumb, palm, thumb, palm.'
       ],
       wrong: [
         [
           'The pen wanders over the palm',
-          'Fix the PalmSpin first: keep its centre on the thumb all the way round.'
+          'Fix the PalmSpin first. In the middle of the palm it is too far from the thumb.'
         ],
-        ['The flick misses', 'Only the timing is left. Repeat it until the two feel like one move.']
+        [
+          'The thumb misses the pen',
+          'You curled it too early or too little. Later and deeper works.'
+        ],
+        ['Your hand tips sideways', 'Keep the palm up. The thumb does the work.']
       ],
       needs: { palmspin: 'tutorial', 'fingerless-thumbaround': 'tutorial' },
-      levels: [['lime', 'Expert']],
-      read: ['fenPalm'],
+      levels: [
+        ['lime', 'Expert'],
+        ['kayList', '★6']
+      ],
+      read: ['fenPalm', 'kayPalm'],
       tutorial: yt(
         'SGuizEs3ED8',
         'DawaSmood',
@@ -1003,8 +1068,8 @@ export const penSpinning: Hobby = {
       what: 'A PalmSpin kept going by fingerless turns around the index finger.',
       steps: [
         'Start an IndexAround.',
-        'Return your index finger to its starting position so the pen can spin on your palm.',
-        'Return your index finger again to send the pen through a fingerless IndexAround.',
+        'Bring your index finger back to where it was before the turn, so that the pen spins on your palm.',
+        'Bring it back to that place once more. The pen then turns around it without a push.',
         'For the continuous version, alternate the palm spin and fingerless IndexAround.'
       ],
       wrong: [

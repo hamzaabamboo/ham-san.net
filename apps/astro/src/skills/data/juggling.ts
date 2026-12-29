@@ -1,10 +1,6 @@
-import type { Hobby, Tutorial } from './types';
-
-const lib = (path: string, title: string): Tutorial => ({
-  url: `https://libraryofjuggling.com/Tricks/${path}.html`,
-  by: 'Library of Juggling, with animations',
-  title
-});
+import { jugglingTest } from './juggling-test';
+import { lib } from './juggling-tutorial';
+import type { Hobby } from './types';
 
 export const juggling: Hobby = {
   id: 'juggling',
@@ -16,16 +12,37 @@ export const juggling: Hobby = {
     { id: 'shower', name: 'Showers' },
     { id: 'arms', name: 'Arms' },
     { id: 'numbers', name: 'Siteswaps' },
-    { id: 'more', name: 'More balls' }
+    { id: 'more', name: 'More balls' },
+    { id: 'body', name: 'Body' }
   ],
   stages: [
     { name: 'First throws', basis: 'SkillAddicts, first four steps' },
-    { name: 'Three balls', basis: 'Library of Juggling, difficulty 2' },
-    { name: 'First tricks', basis: 'Library of Juggling, difficulty 3' },
-    { name: 'Variations', basis: 'Library of Juggling, difficulty 4' },
-    { name: 'Big patterns', basis: 'Library of Juggling, difficulty 5' },
-    { name: 'Advanced', basis: 'Library of Juggling, difficulty 6 and 7' },
-    { name: 'Pro', basis: 'Library of Juggling, difficulty 8 and 9' }
+    {
+      name: 'Three balls',
+      basis: 'Library of Juggling, difficulty 2; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'First tricks',
+      basis: 'Library of Juggling, difficulty 3; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Variations',
+      basis: 'Library of Juggling, difficulty 4; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Big patterns',
+      basis: 'Library of Juggling, difficulty 5; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Advanced',
+      basis:
+        'Library of Juggling, difficulty 6 and 7; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Pro',
+      basis:
+        'Library of Juggling, difficulty 8 and 9; the tricks of the Japanese test placed by this app'
+    }
   ],
   sources: {
     lib: {
@@ -51,6 +68,62 @@ export const juggling: Hobby = {
     threeOne: {
       title: 'Library of Juggling: Three In One',
       url: 'https://libraryofjuggling.com/Tricks/3balltricks/ThreeInOne.html'
+    },
+    jja: {
+      title: 'Japan Juggling Association: conditions of the juggling test (PDF)',
+      url: 'https://juggling.jp/certification/criteria_2020.pdf'
+    },
+    gohUp: {
+      title: '日々是ジャグリング: 1アップ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/one-up'
+    },
+    gohTop: {
+      title: '日々是ジャグリング: オーバーザトップ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2018/05/09/080000'
+    },
+    gohUnder: {
+      title: '日々是ジャグリング: アンダージアーム',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2019/01/12/073000'
+    },
+    gohTurn: {
+      title: '日々是ジャグリング: カスケード回転',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/slowturn'
+    },
+    gohClaw: {
+      title: '日々是ジャグリング: クローキャッチ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2019/03/21/200000'
+    },
+    gohLeg: {
+      title: '日々是ジャグリング: アンダーザレッグ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2019/01/07/073000'
+    },
+    gohKick: {
+      title: '日々是ジャグリング: キックアップスタート',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/kickup'
+    },
+    gohAll: {
+      title: '日々是ジャグリング: オールリリーススタート',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/allrelease'
+    },
+    gohClap: {
+      title: '日々是ジャグリング: フラッシュ1クラップ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/flash1clap'
+    },
+    gohBack: {
+      title: '日々是ジャグリング: ビハインドザバック',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/behindtheback'
+    },
+    thompson360: {
+      title: 'Phil Thompson: 360s',
+      url: 'https://www.youtube.com/watch?v=-5Os55kSBLo'
+    },
+    duinkerPenguin: {
+      title: 'Niels Duinker: Penguin',
+      url: 'https://www.youtube.com/watch?v=ZmFyssFh9uA'
+    },
+    limaNeck: {
+      title: 'José Lima: behind the neck',
+      url: 'https://www.youtube.com/watch?v=Qd3--F_noVQ'
     },
     taylorRR: {
       title: 'Taylor Tries: Rubensteins Revenge tutorial',
@@ -151,6 +224,7 @@ export const juggling: Hobby = {
     {
       id: 'two-in-one',
       name: 'Two in one hand',
+      ja: '2in1ハンド',
       track: 'columns',
       stage: 1,
       what: 'Keep two balls moving in one hand, then practise with the other hand.',
@@ -168,6 +242,7 @@ export const juggling: Hobby = {
     {
       id: 'tennis',
       name: 'Juggler’s Tennis',
+      ja: 'ジャグラーズテニス',
       track: 'cross',
       stage: 1,
       what: 'A cascade in which one ball always flies over the others, like a tennis match.',
@@ -179,7 +254,7 @@ export const juggling: Hobby = {
       wrong: [
         ['A different ball goes over each time', 'Use one ball in another colour and follow it.']
       ],
-      needs: { cascade: 'lib' },
+      needs: { cascade: 'lib', 'over-the-top': 'gohTop' },
       levels: [
         ['lib', 'Difficulty 2'],
         ['ladder', 'Trick 24']
@@ -189,6 +264,7 @@ export const juggling: Hobby = {
     {
       id: 'fake-columns',
       name: 'Fake Columns',
+      ja: 'フェイクコラム',
       track: 'columns',
       stage: 1,
       what: 'Two balls in one hand, while the other hand carries its ball up and down beside them.',
@@ -210,6 +286,7 @@ export const juggling: Hobby = {
     {
       id: 'yo-yo',
       name: 'Yo-Yo and Oy-Oy',
+      ja: 'ヨーヨー',
       track: 'columns',
       stage: 1,
       what: 'Carry a ball above the thrown one, as if on a string. Oy-Oy: carry it below.',
@@ -249,6 +326,7 @@ export const juggling: Hobby = {
     {
       id: 'the-w',
       name: 'The W',
+      ja: 'ザ・ダブリュー',
       track: 'numbers',
       stage: 1,
       what: 'A 423 where every ball stays in its own column and your hands move between them.',
@@ -268,6 +346,7 @@ export const juggling: Hobby = {
     {
       id: 'columns',
       name: 'Columns',
+      ja: 'コラム',
       track: 'columns',
       stage: 2,
       what: 'The outer two go up together, then the middle one alone.',
@@ -287,6 +366,7 @@ export const juggling: Hobby = {
     {
       id: 'factory',
       name: 'Factory',
+      ja: 'ファクトリー',
       track: 'columns',
       stage: 2,
       what: 'One arm carries a ball over the pattern like a robot and drops it on the other side.',
@@ -307,6 +387,7 @@ export const juggling: Hobby = {
     {
       id: 'rainbow-cross',
       name: 'Rainbow Cross',
+      ja: 'レインボークロス',
       track: 'columns',
       stage: 2,
       what: 'Columns, but the outer two cross in wide arcs, one just under the other.',
@@ -323,6 +404,7 @@ export const juggling: Hobby = {
     {
       id: 'half-shower',
       name: 'Half-Shower',
+      ja: 'ハーフシャワー',
       track: 'shower',
       stage: 2,
       what: 'One hand always throws over the top, the other always underneath.',
@@ -344,6 +426,7 @@ export const juggling: Hobby = {
     {
       id: 'reverse-cascade',
       name: 'Reverse Cascade',
+      ja: 'リバースカスケード',
       track: 'cross',
       stage: 3,
       what: 'Every throw goes over the top: thrown outside, caught in the middle.',
@@ -384,6 +467,7 @@ export const juggling: Hobby = {
     {
       id: 'chops',
       name: 'Chops',
+      ja: 'チョップ',
       track: 'arms',
       stage: 3,
       what: 'Swing a held ball down across your body and throw under that arm.',
@@ -404,6 +488,7 @@ export const juggling: Hobby = {
     {
       id: 'crossed-arms',
       name: 'Crossed-Arm Cascade',
+      ja: 'クロスアーム',
       track: 'arms',
       stage: 3,
       what: 'A normal cascade with your arms crossed all the time.',
@@ -423,6 +508,7 @@ export const juggling: Hobby = {
     {
       id: 'statue',
       name: 'Statue of Liberty',
+      ja: 'スタチューオブリバティ',
       track: 'shower',
       stage: 3,
       what: 'One hand high above your head drops balls, the other feeds them back up.',
@@ -443,6 +529,7 @@ export const juggling: Hobby = {
     {
       id: 'crossunder',
       name: 'Crossunder',
+      ja: 'クロスアンダー',
       track: 'columns',
       stage: 3,
       what: 'Columns in which the outer two are thrown with crossed arms.',
@@ -464,6 +551,7 @@ export const juggling: Hobby = {
     {
       id: 'takeouts',
       name: 'Takeouts',
+      ja: 'テイクアウツ',
       track: 'arms',
       stage: 3,
       what: 'Your arms make big circles around the middle ball.',
@@ -473,8 +561,8 @@ export const juggling: Hobby = {
         'Catch the ball with the left hand that threw it. Practise both sides.',
         'Add a third ball with two in the lower left hand and one in the upper right.',
         'Throw left, orbit the right arm over and under, then throw the second left ball up. Catch and stop.',
-        'To continue, throw from the lower right hand before catching the centre ball there.',
-        'Orbit your upper left arm over and under, then catch that incoming centre ball with your right.',
+        'That second ball is now the middle one. Before it lands, throw the ball of your lower right hand straight up.',
+        'Catch the middle ball with that right hand. The left arm goes over the ball you just threw and back under.',
         'Repeat the mirrored cycle, alternating which arm makes the orbit.'
       ],
       wrong: [['There is no time for the circle', 'Throw the middle ball higher.']],
@@ -485,6 +573,7 @@ export const juggling: Hobby = {
     {
       id: 'burkes-barrage',
       name: 'Burke’s Barrage',
+      ja: 'バークスバラージ',
       track: 'arms',
       stage: 3,
       what: 'Like Takeouts, but the hand circles between the two balls, fast and low.',
@@ -506,13 +595,14 @@ export const juggling: Hobby = {
     {
       id: 'weave',
       name: 'Weave',
+      ja: 'ウィーブ',
       track: 'arms',
       stage: 3,
       what: 'A 423 in which the resting hand carries its ball through in an S.',
       steps: [
         'Hold two balls in your left hand across your body on the right, with your bent right arm above it.',
         'Throw one left-hand ball back towards your left while swinging the right hand up and over towards centre.',
-        'Keep the thrown ball outside your carrying right hand, then dip that hand underneath it.',
+        'Let the ball pass to the left of your carrying right hand, then dip that hand underneath it.',
         'Bring your right hand down to its usual cascade position, completing an S-shaped carry.',
         'Move your left hand back left, then throw its second ball across to your right.',
         'Catch the first ball a little high with your left hand, then keep raising that hand.',
@@ -537,9 +627,9 @@ export const juggling: Hobby = {
         'Practise the same exchange with a later pass, just before the high ball reaches your left hand.',
         'Next, throw high, pass right, throw the passed ball high, catch left, pass right and catch left.',
         'Add the third ball with two in your right hand and one in your left.',
-        'Throw both right-hand balls high in succession. As the second leaves, pass the left ball right.',
-        'Catch the first high ball with your left, throw the passed ball high and pass again before the next catch.',
-        'Keep the high throws right to left and the flat passes left to right. Practise the other direction too.'
+        'Throw both right-hand balls high in succession; as the second leaves, pass left to your empty right hand.',
+        'Catch the first high ball left, throw the received ball high from your right and pass left to right again.',
+        'Catch every pass right and throw it high to the left. Mirror all hands to practise the other direction.'
       ],
       wrong: [
         ['The pass turns into a throw', 'Keep it flat, like in 441.'],
@@ -580,6 +670,7 @@ export const juggling: Hobby = {
     {
       id: 'snake',
       name: 'Snake',
+      ja: 'スネーク',
       track: 'numbers',
       stage: 4,
       what: 'One hand throws all three in a row, then the other sends them back.',
@@ -597,14 +688,15 @@ export const juggling: Hobby = {
     {
       id: 'mills-mess',
       name: 'Mills Mess',
+      ja: 'ミルズメス',
       track: 'arms',
       stage: 4,
       what: 'Arms cross and uncross while the balls flow from side to side.',
       steps: [
-        'With one ball, cross your right arm over your left and throw right to left.',
-        'Uncross and cross the other way, left arm on top, to catch with your left. Practise both sides.',
+        'With one ball, cross your right arm over your left and throw it from there towards your right side.',
+        'Uncross and cross the other way, left arm on top, so your left hand catches it there. Practise both sides.',
         'With one ball in each hand, throw the first from the upper right hand as you uncross.',
-        'When your arms are level, throw the left-hand ball in the same direction.',
+        'When your arms are level, throw the left-hand ball towards the same side.',
         'Recross with your left arm on top. Catch the first ball left and the second right underneath it.',
         'Add a third ball with two in your right hand, then repeat those first two throws.',
         'Throw the last right-hand ball under your left arm before catching the second ball in your right.',
@@ -620,6 +712,7 @@ export const juggling: Hobby = {
     {
       id: 'windmill',
       name: 'Windmill',
+      ja: 'ウィンドミル',
       track: 'arms',
       stage: 4,
       what: 'The balls travel in one circle, thrown on one side and caught on the other.',
@@ -641,13 +734,14 @@ export const juggling: Hobby = {
     {
       id: 'flos-mess',
       name: 'Flo’s Mess',
+      ja: 'フローズメス',
       track: 'arms',
       stage: 4,
       what: 'A Mills Mess with a windmill in it: one ball is carried from the middle to the outside.',
       steps: [
         'Run Mills Mess and identify the third ball in one three-throw cycle.',
-        'For a cycle ending in your right hand, throw that third ball over the top instead.',
-        'Grab the middle ball with your now empty right hand.',
+        'Take a cycle whose third ball lies in your right hand and throw that ball over the top instead.',
+        "With the empty right hand, catch the cycle's second ball in the middle and carry it to the outside.",
         'Throw the left-hand ball under your right arm, following the same path as the first overthrow.',
         'Throw the ball held in your right hand over the top, completing over, under, over.',
         'Practise the opposite side, then join the cycles. Keep each ball in the same role as the hands reverse.'
@@ -660,6 +754,7 @@ export const juggling: Hobby = {
     {
       id: 'boston-shuffle',
       name: 'Boston Shuffle',
+      ja: 'ボストンシャッフル',
       track: 'shower',
       stage: 4,
       what: 'Slam throws: push a ball down through the pattern, from left and right in turn.',
@@ -682,6 +777,7 @@ export const juggling: Hobby = {
     {
       id: 'box',
       name: 'Box',
+      ja: 'ボックス',
       track: 'shower',
       stage: 5,
       what: 'One ball up on the left, one up on the right, one passed straight across below.',
@@ -691,7 +787,7 @@ export const juggling: Hobby = {
         'Practise from both sides, then join the two-ball exchanges.',
         'Add a third ball with two in your right hand and one in your left. Throw one right-hand ball straight up.',
         'Just before it lands, throw the left ball up while passing your remaining right ball left.',
-        'Catch the first ball right. Before the next catch, throw right up and pass the held ball back right.',
+        'Catch the first ball right. Before the next catch, throw right up and pass the left-held ball back right.',
         'Keep alternating the vertical throw and the simultaneous pass beneath it.'
       ],
       wrong: [
@@ -710,6 +806,7 @@ export const juggling: Hobby = {
     {
       id: 'shuffle',
       name: 'Shuffle',
+      ja: 'シャッフル',
       track: 'shower',
       stage: 5,
       what: 'A shower whose pass goes down through the middle instead of underneath.',
@@ -730,6 +827,7 @@ export const juggling: Hobby = {
     {
       id: 'rubensteins-revenge',
       name: 'Rubenstein’s Revenge',
+      ja: 'ルーベンシュタインズリベンジ',
       track: 'arms',
       stage: 5,
       what: 'Mills Mess with a full circle of the arms after every third throw.',
@@ -742,7 +840,7 @@ export const juggling: Hobby = {
         'Catch the first ball from above with your right, then catch the second with your left.',
         'Finish with your right arm on top. Practise the whole flourish from both sides.',
         'Add a third ball with two in your lower right hand and one in your upper left. Throw one right ball high up.',
-        'While that ball is in the air, make the same circular carry with both hands.',
+        'With the remaining balls, circle as in steps 2–3, starting right below and finishing with right above.',
         'Throw the left-hand ball across, then catch the high vertical ball with that now empty left hand.',
         'Throw the right-hand ball behind the first flourish throw.',
         'Claw catch the first flourish throw with your right hand.',
@@ -764,6 +862,7 @@ export const juggling: Hobby = {
     {
       id: 'boston-mess',
       name: 'Boston Mess',
+      ja: 'ボストンメス',
       track: 'arms',
       stage: 5,
       what: 'Mills Mess arms, but every ball stays in its own column.',
@@ -784,6 +883,7 @@ export const juggling: Hobby = {
     {
       id: 'backcrosses',
       name: 'Backcrosses',
+      ja: 'バッククロス',
       track: 'cross',
       stage: 5,
       what: 'A cascade thrown behind your back, over the shoulder, caught in front.',
@@ -802,7 +902,7 @@ export const juggling: Hobby = {
         ],
         ['It takes weeks', 'That is normal. A month or more.']
       ],
-      needs: { cascade: 'lib' },
+      needs: { cascade: 'lib', 'behind-the-back': 'gohBack' },
       levels: [
         ['lib', 'Difficulty 7'],
         ['ladder', 'Trick 30']
@@ -838,6 +938,7 @@ export const juggling: Hobby = {
     {
       id: 'sync-fountain',
       name: 'Sync Fountain',
+      ja: 'シンクロファウンテン',
       track: 'more',
       stage: 5,
       what: 'The four-ball fountain with both hands throwing at the same moment.',
@@ -857,6 +958,7 @@ export const juggling: Hobby = {
     {
       id: 'reverse-fountain',
       name: 'Reverse Fountain',
+      ja: 'リバースファウンテン',
       track: 'more',
       stage: 5,
       what: 'Four balls circling the other way, thrown outside and caught in the middle.',
@@ -1142,9 +1244,10 @@ export const juggling: Hobby = {
       ],
       wrong: [['The sides mix', 'Throw from the middle outwards, both hands at the same height.']],
       read: ['threeOne'],
-      needs: { fountain: 'lib' },
+      needs: { fountain: 'lib', 'three-in-one': 'lib' },
       levels: [['lib', 'Difficulty 9']],
       tutorial: lib('6balltricks/SixBallFountain', 'Six Ball Fountain')
-    }
+    },
+    ...jugglingTest
   ]
 };

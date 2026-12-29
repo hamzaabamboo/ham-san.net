@@ -103,7 +103,7 @@ export const jumpRopeExams: Exam[] = [
       letters,
       'AS, CL, TS, EB, Toad and Crougar are the crosses with their own sheets here.',
       'The table names no number of tries.',
-      'After the last grade comes a separate test for athletes.'
+      'The table names a further test for athletes, but its page is gone.'
     ],
     take: {
       text: 'The table is public and each grade has a model video. It does not say where the test is taken, so ask the academy.',

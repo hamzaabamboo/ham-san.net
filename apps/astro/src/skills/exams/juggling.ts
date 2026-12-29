@@ -61,7 +61,7 @@ export const jugglingExams: Exam[] = [
       'The two official papers differ in a few numbers. Those tricks name both.'
     ],
     take: {
-      text: 'Online with one uncut video, ¥1,500. You pay only when you pass. The association also holds it at some of its festivals.',
+      text: 'Online with one uncut video, ¥1,500. You pay only when you pass. The association has also held it at its yearly Japan Juggling Festival. Ask before you go.',
       url: 'https://juggling.jp/certification/'
     },
     grades: [
@@ -79,13 +79,18 @@ export const jugglingExams: Exam[] = [
           trick('Two in one hand', '2イン1ハンド', is('two-in-one'), '10 catches with each hand.')
         ],
         [
-          trick('Over the top', 'オーバー・ザ・トップ', {}, both),
-          trick('Under the arm', 'アンダー・ジ・アーム', {}, both),
-          trick('One high throw', '1アップ', {}, `Twice as high as your cascade. ${both}`),
+          trick('Over the top', 'オーバー・ザ・トップ', is('over-the-top'), both),
+          trick('Under the arm', 'アンダー・ジ・アーム', is('under-the-arm'), both),
+          trick(
+            'One high throw',
+            '1アップ',
+            is('one-up'),
+            `Twice as high as your cascade. ${both}`
+          ),
           trick(
             'Cascade with a turn',
             'カスケード回転',
-            near('cascade'),
+            is('slow-turn'),
             'Turn once on the spot while juggling, over 6 catches or more.'
           )
         ]
@@ -102,15 +107,15 @@ export const jugglingExams: Exam[] = [
           )
         ],
         [
-          trick('Under the leg', 'アンダー・ザ・レッグ', {}, both),
+          trick('Under the leg', 'アンダー・ザ・レッグ', is('under-the-leg'), both),
           trick('423', '423', is('423'), '4 rounds, 8 catches.'),
           trick(
             'Kick-up start',
             'キックアップスタート',
-            {},
+            is('kick-up'),
             `Kick the ball up from your foot into a cascade. ${both}`
           ),
-          run('Claw catch', 'クローキャッチ', 10, {}, 'Back of the hand up, all the time.')
+          run('Claw catch', 'クローキャッチ', 10, is('claw'), 'Back of the hand up, all the time.')
         ]
       ),
       kyu(
@@ -120,18 +125,18 @@ export const jugglingExams: Exam[] = [
           trick(
             'All release start',
             'オールリリーススタート',
-            {},
+            is('all-release'),
             'Throw all three from one hand and go into the cascade.'
           )
         ],
         [
           run('Juggler’s Tennis', 'ジャグラーズテニス', 12, is('tennis')),
-          trick('Behind the back', 'ビハインド・ザ・バック', near('backcrosses'), both),
+          trick('Behind the back', 'ビハインド・ザ・バック', is('behind-the-back'), both),
           trick('One up, two up', '1アップ2アップ', is('columns'), '5 rounds.'),
           trick(
             'Flash with a clap',
             'フラッシュ1クラップ',
-            near('flash'),
+            is('flash-clap'),
             `Throw all three and clap once. ${both}`
           )
         ]
@@ -145,11 +150,11 @@ export const jugglingExams: Exam[] = [
         [
           run('Reverse cascade', 'リバースカスケード', 20, is('reverse-cascade')),
           run('Windmill', 'ウィンドミル', 10, is('windmill')),
-          trick('Half turn under one high throw', '1アップハーフターン'),
+          trick('Half turn under one high throw', '1アップハーフターン', near('pirouette')),
           trick(
             'Body bounce',
             'ボディーバウンス',
-            {},
+            is('body-bounce'),
             'Back of the hand, elbow, arm, in this order, once each.'
           )
         ]
@@ -169,7 +174,12 @@ export const jugglingExams: Exam[] = [
             '18 catches in the table, 5 rounds in the conditions.'
           ),
           trick('441', '441', is('441'), '6 rounds, 18 catches.'),
-          trick('Neck catch', 'ネックキャッチ', {}, 'Out of a cascade. Hold it 3 seconds.'),
+          trick(
+            'Neck catch',
+            'ネックキャッチ',
+            is('neck-catch'),
+            'Out of a cascade. Hold it 3 seconds.'
+          ),
           run('Shower the other way', '逆方向シャワー', 20, near('shower'))
         ]
       ),
@@ -180,7 +190,7 @@ export const jugglingExams: Exam[] = [
           trick(
             'Full turn under one high throw',
             '1アップピルエット',
-            {},
+            is('pirouette'),
             'Throw with one hand and catch with the other.'
           )
         ],
@@ -196,14 +206,14 @@ export const jugglingExams: Exam[] = [
             'Overhead cascade',
             'オーバーヘッドカスケード',
             20,
-            near('cascade'),
+            is('overheads'),
             'Elbows at shoulder height or above.'
           ),
           trick('531', '531', is('531'), '4 rounds, 12 catches.'),
           trick(
             'Behind catch',
             'ビハインドキャッチ',
-            {},
+            near('behind-the-back'),
             `Over the shoulder, caught behind your back. ${both}`
           )
         ]
@@ -212,18 +222,27 @@ export const jugglingExams: Exam[] = [
         3,
         [
           run('Four-ball fountain', 'ファウンテン', 100, is('fountain')),
-          trick('53 with four balls', '53', {}, '10 rounds, with clearly different heights.')
+          trick(
+            '53 with four balls',
+            '53',
+            is('four-half-shower'),
+            '10 rounds, with clearly different heights.'
+          )
         ],
         [
           run(
             'Four-ball half shower',
             'ハーフシャワー',
             20,
-            near('half-shower'),
+            is('four-half-shower'),
             '20 catches in the table, 5 rounds in the conditions.'
           ),
-          run('Penguin', 'ペンギン', 6, {}, 'Elbows out, palms turned backwards.'),
-          trick('Half turn under three high throws', '3アップハーフターン'),
+          run('Penguin', 'ペンギン', 6, is('penguin'), 'Elbows out, palms turned backwards.'),
+          trick(
+            'Half turn under three high throws',
+            '3アップハーフターン',
+            near('flash-pirouette')
+          ),
           run(
             'Fountain variation',
             '変形ファウンテン',
@@ -237,11 +256,16 @@ export const jugglingExams: Exam[] = [
         2,
         [
           run('Five-ball cascade', 'カスケード', 30, is('five-cascade')),
-          trick('Multiplex cascade', 'マルチプレックスカスケード', {}, '10 rounds with five balls.')
+          trick(
+            'Multiplex cascade',
+            'マルチプレックスカスケード',
+            is('multiplex-cascade'),
+            '10 rounds with five balls.'
+          )
         ],
         [
           run('Four-ball shower', 'シャワー', 30, is('four-shower')),
-          trick('Behind the neck', 'ビハインド・ザ・ネック', {}, both),
+          trick('Behind the neck', 'ビハインド・ザ・ネック', is('behind-the-neck'), both),
           trick('534', '534', is('534'), '6 rounds in the table, 5 in the conditions.'),
           run('Carry', 'キャリー', 10, {})
         ]
@@ -253,13 +277,18 @@ export const jugglingExams: Exam[] = [
           run('Backcrosses', 'バッククロス', 10, is('backcrosses'))
         ],
         [
-          trick('High-low shower', 'ハイローシャワー', {}, '3 rounds with four balls.'),
+          trick(
+            'High-low shower',
+            'ハイローシャワー',
+            is('high-low-shower'),
+            '3 rounds with four balls.'
+          ),
           trick('(6x,4)(4,6x)', '(6x,4)(4,6x)', {}, '6 rounds with five balls, 24 catches.'),
-          trick('Full turn under three high throws', '3アップピルエット'),
+          trick('Full turn under three high throws', '3アップピルエット', is('flash-pirouette')),
           trick(
             'Three in one hand',
             '3イン1ハンド',
-            near('six-fountain'),
+            is('three-in-one'),
             '10 catches with each hand.'
           )
         ]

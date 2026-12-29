@@ -84,6 +84,54 @@ export const pianoSources = {
   caug: { title: 'C augmented chord', url: 'https://www.pianochord.org/c-aug.html' },
   c7: { title: 'C dominant seventh chord', url: 'https://www.pianochord.org/c7.html' },
   cmaj7: { title: 'C major seventh chord', url: 'https://www.pianochord.org/cmaj7.html' },
+  bench: {
+    title: 'Yamaha: Correct Posture When Playing the Piano',
+    url: 'https://usa.yamaha.com/products/contents/musical_instrument_guide/piano/play/play002.html'
+  },
+  pedalchange: {
+    title: 'Piano Pedal Markings: when to change the pedal',
+    url: 'https://sheet-music.io/piano-pedal-markings'
+  },
+  arpfingers: {
+    title: 'Piano Arpeggios: Notes, Staff and Fingering',
+    url: 'https://clefdrills.com/arpeggios/'
+  },
+  mixture: {
+    title: 'Open Music Theory: Modal Mixture',
+    url: 'https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/'
+  },
+  openmodulation: {
+    title: 'Open Music Theory: Modulation',
+    url: 'https://openmusictheory.github.io/Modulation.html'
+  },
+  guidetones: {
+    title: 'Jazz Piano Chord Voicings: The Complete Guide',
+    url: 'https://pianowithjonny.com/piano-lessons/jazz-piano-chord-voicings-the-complete-guide/'
+  },
+  crossrhythm: {
+    title: 'Polyrhythms: How to Play 3 Against 2 and 4 Against 3',
+    url: 'https://music-theory-practice.com/guides/polyrhythms-explained'
+  },
+  abrsm: {
+    title: 'ABRSM: Piano Practical Grades 2027 & 2028 (PDF)',
+    url: 'https://www.abrsm.org/sites/default/files/2026-06/Piano%20Practical%20Grades%20Qualification%20Specification%202027%20&%202028.pdf'
+  },
+  interleaved: {
+    title: 'Piano Inspires: Interleaved Practice',
+    url: 'https://pianoinspires.com/interleaved-practice-a-counterintuitive-but-powerful-practice-method-aug2025/'
+  },
+  hoffman: {
+    title: 'Hoffman Academy: Two-Octave Scales & Arpeggios',
+    url: 'https://app.hoffmanacademy.com/lessons/piano/two-octave-scales-arpeggios/video/'
+  },
+  jonny: {
+    title: 'Piano With Jonny: Beginner Guide to Improvise Piano',
+    url: 'https://pianowithjonny.com/piano-lessons/beginner-guide-to-improvise-piano/'
+  },
+  fromMemory: {
+    title: 'Chaffin, Demos and Logan: Performing from Memory (2016, PDF)',
+    url: 'https://musiclab.uconn.edu/wp-content/uploads/sites/290/2018/01/2016-Chaffin-Demos-Logan-Performing_from_Memory.pdf'
+  },
   oudou: { title: '王道進行（4536進行）とは？', url: 'https://vrpiano.co.jp/chord/oudou/' }
 };
 
