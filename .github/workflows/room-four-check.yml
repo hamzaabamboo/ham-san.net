@@ -16,6 +16,24 @@ env:
   RAYON_NUM_THREADS: '2'
 
 jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: e44c6673baab71f1d862086ef75aeea739c38b23
+          persist-credentials: false
+      - uses: ./.github/composite-actions/setup
+      - run: bun run codegen:prod
+      - run: bun run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-base
+          path: apps/astro/dist
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -24,6 +42,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/setup
+      - name: Close the dress hems and refine the fabric
+        run: bun apps/astro/scripts/room-hems.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-mesh
+          path: apps/astro/src/assets/room/soft.bin
+          if-no-files-found: error
+          retention-days: 1
       - name: Check the shelf, taps and interrupted jumps
         run: bun apps/astro/scripts/room-motion.mjs
       - run: bun run codegen:prod
