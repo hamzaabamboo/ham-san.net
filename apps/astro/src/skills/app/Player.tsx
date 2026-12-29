@@ -105,13 +105,15 @@ export const Player = ({
     const watch = setInterval(() => {
       const now = Date.now();
       setStuck(!resting && now - movedAt > STUCK_AFTER);
-      // A phone that slept has heard nothing in that time.
-      if (now - checkedAt > 1500) heardAt = now;
+      // A pause that YouTube has confirmed is no silence, and a phone that slept has heard nothing in that time.
+      if (
+        (held.current && (state.current === PAUSED || state.current === ENDED)) ||
+        now - checkedAt > 1500
+      )
+        heardAt = now;
       checkedAt = now;
-      const rests = held.current && (state.current === PAUSED || state.current === ENDED);
       if (
         tutorial.only &&
-        !rests &&
         now - heardAt > (state.current === PLAYING ? SILENT_PLAYING : SILENT_LOADING)
       )
         setPlaying(false);
