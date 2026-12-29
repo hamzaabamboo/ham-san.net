@@ -204,6 +204,18 @@ export const names: Record<string, Record<string, string>> = {
     'minor-triad': 'minor chord'
   },
   photography: {
+    exposure: 'roshutsu',
+    'focal-length': 'shoten kyori',
+    'auto-iso': 'kando jido seigyo',
+    thirds: 'sanbunkatsuho',
+    'depth-of-field': 'hishakai shindo',
+    'natural-light': 'shizenko',
+    panning: 'nagashidori',
+    burst: 'rensha',
+    'spot-metering': 'supotto sokko',
+    'ttl-flash': 'choko',
+    straighten: 'katamuki hosei',
+    sharpening: 'shapu chosei',
     aperture: 'shibori f stop',
     iso: 'iso kando',
     compensation: 'roshutsu hosei',
