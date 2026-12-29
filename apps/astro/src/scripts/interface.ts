@@ -1,16 +1,8 @@
 import { slowLink } from '~/components/home/room-settings';
-import type { Languages } from '~/i18n/ui';
-import { daylightAt, fieldColour, type Daylight, type RoomModelName } from '~/utils/corners';
+import { daylightAt, headColour, type Daylight, type RoomModelName } from '~/utils/corners';
 import type { HobbyObject } from '~/utils/hobby-object';
 import { scrolledInto } from '~/utils/page-scroll';
-import {
-  aboutStill,
-  frontStill,
-  hobbyStill,
-  missingStill,
-  modelStill,
-  openingStill
-} from '~/utils/stills';
+import { frontStill, hobbyStill, missingStill, modelStill, openingStill } from '~/utils/stills';
 
 const bar = () => document.getElementById('main-nav');
 let clips: IntersectionObserver | undefined;
@@ -71,14 +63,6 @@ const lightPictures = (root: ParentNode, now: Daylight) => {
           ? missingStill(now)
           : frontStill(now);
     if (image.getAttribute('src') === src) return;
-    if (roomModel === 'about') {
-      const locale = document.documentElement.lang as Languages;
-      image.parentElement
-        ?.querySelectorAll<HTMLSourceElement>('[data-about-still]')
-        .forEach((source) => {
-          source.srcset = aboutStill(now, locale, source.dataset.aboutStill === 'wide');
-        });
-    }
     image.previousElementSibling?.setAttribute('srcset', srcset);
     image.src = src;
   });
@@ -96,7 +80,9 @@ const light = () => {
   document.querySelectorAll<HTMLTemplateElement>('template[data-still]').forEach((still) => {
     lightPictures(still.content, now);
   });
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fieldColour[now]);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', headColour(location.pathname, now));
 };
 window.setInterval(light, 60_000);
 

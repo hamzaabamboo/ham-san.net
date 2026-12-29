@@ -58,6 +58,6 @@ The sections use the `common.events-report-*` keys: overview, highlights, charts
 
 ## Rules
 
-- The "Attendance analytics" eyebrow stays; it adds context the title doesn't.
-- Chart colours use the line styles defined in the page (accent, accent-soft, muted, outline, fg). No new hues.
+- The total stands on sky blue, the next three shows are tickets on tangerine. Everything below is on paper.
+- Bars are stacked printed lines, one line for five events when the highest bar is above 60, otherwise one for each event. Artist lines are dark and blue in five dash patterns, with number and name at the end of the line on wide screens. The calendar shows a small dot for no event and squares of three sizes, so that nothing depends on shade.
 - Japanese artist and venue names rely on the system CJK fallback stack. Never letter-space or uppercase them.

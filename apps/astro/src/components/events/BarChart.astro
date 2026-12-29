@@ -11,6 +11,7 @@ interface Props {
 const { id, title, bars, tall = false } = Astro.props;
 const maximum = Math.max(1, ...bars.map(({ count }) => count));
 const peak = bars.reduce((best, bar) => (bar.count > best.count ? bar : best), bars[0]);
+const unit = maximum > 60 ? 5 : 1;
 const leads = (count: number) => count === maximum;
 ---
 
@@ -43,7 +44,9 @@ const leads = (count: number) => count === maximum;
         >
           <span class="bar-chart-column">
             <strong>{bar.count}</strong>
-            <i style={`--part: ${(bar.count / maximum).toFixed(4)}`} />
+            <i
+              style={`--part: ${(bar.count / maximum).toFixed(4)}; --lines: ${Math.max(1, bar.count / unit)}`}
+            />
           </span>
           <span class="bar-chart-label">{bar.label}</span>
           {tall && <span class="bar-chart-note">{bar.note}</span>}

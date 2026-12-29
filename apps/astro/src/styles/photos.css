@@ -72,14 +72,11 @@
   gap: 0.6rem;
   min-height: 52px;
   padding-inline: 1rem 0.8rem;
+  font-weight: 700;
   white-space: nowrap;
   list-style: none;
-  border: 1px solid var(--atelier-line);
+  background: var(--atelier-surface-sky);
   cursor: pointer;
-  transition:
-    color var(--quick) ease-out,
-    border-color var(--quick) ease-out,
-    scale var(--quick) ease-out;
 }
 
 .photo-menu summary::-webkit-details-marker {
@@ -87,7 +84,7 @@
 }
 
 .photo-menu summary:active {
-  scale: 0.96;
+  translate: 0 2px;
 }
 
 .photo-menu summary svg {
@@ -96,10 +93,6 @@
   height: 1rem;
   margin-inline-start: auto;
   transition: rotate var(--quick) ease-out;
-}
-
-.photo-menu[open] summary {
-  border-color: var(--atelier-accent);
 }
 
 .photo-menu[open] summary svg {
@@ -115,12 +108,13 @@
   color: var(--atelier-fg-muted);
 }
 
-.photo-menu[data-chosen] summary {
-  border-color: var(--atelier-accent);
+.photo-menu[data-chosen] summary,
+.photo-menu[data-chosen] .photo-menu-value {
+  color: var(--atelier-on-accent);
 }
 
-.photo-menu[data-chosen] .photo-menu-value {
-  color: var(--atelier-accent);
+.photo-menu[data-chosen] summary {
+  background: var(--atelier-fg);
 }
 
 .photo-menu-list {
@@ -132,8 +126,7 @@
   padding: 0.35rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--atelier-surface-low);
-  border: 1px solid var(--atelier-line);
+  background: var(--atelier-surface-sky);
 }
 
 .photo-menu-list a {
@@ -183,11 +176,17 @@
 }
 
 .photo-wall {
-  --row: 22rem;
+  --row: 20rem;
+  --hole:
+    linear-gradient(90deg, transparent 6px, var(--atelier-paper) 0 calc(100% - 6px), transparent 0)
+      0 6px / 28px 11px round no-repeat,
+    linear-gradient(90deg, transparent 6px, var(--atelier-paper) 0 calc(100% - 6px), transparent 0)
+      0 calc(100% - 6px) / 28px 11px round no-repeat;
+  --film: var(--hole), var(--atelier-ink);
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem 0.5rem;
-  margin: 0;
+  gap: 0.6rem 0;
+  margin: 0 calc(50% - 50vw);
   padding: 0;
   list-style: none;
 }
@@ -195,11 +194,14 @@
 .photo-wall::after {
   content: '';
   flex-grow: 1000000;
+  background: var(--film);
 }
 
 .photo {
   flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
   min-width: 0;
+  padding: 1.6rem 0.25rem 1.5rem;
+  background: var(--film);
 }
 
 .photo[data-failed='gone'] {
@@ -208,13 +210,15 @@
 
 .photo a {
   display: block;
-  color: var(--atelier-fg);
+  position: relative;
+  color: var(--atelier-paper);
   text-decoration: none;
   cursor: zoom-in;
 }
 
 .photo a:focus-visible {
-  outline-offset: 3px;
+  outline-color: var(--atelier-paper);
+  outline-offset: 1px;
 }
 
 .photo-picture {
@@ -252,8 +256,11 @@
 
 .photo-words {
   display: grid;
-  height: 3.1rem;
-  padding-top: 0.5rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 0.4rem;
+  height: 3.2rem;
+  padding: 0.45rem 0.15rem 0;
+  font-size: 0.9375rem;
   line-height: 1.35;
   opacity: 0;
   transition: opacity var(--quick) ease-out;
@@ -271,13 +278,31 @@
   text-overflow: ellipsis;
 }
 
+.photo-place,
+.photo-first,
 .photo-name {
-  font-size: 1rem;
+  font-weight: 700;
+  color: var(--atelier-tangerine);
+}
+
+.photo-first {
+  font-variant-numeric: tabular-nums;
 }
 
 .photo-event {
-  font-size: 0.875rem;
-  color: var(--atelier-fg-muted);
+  grid-column: 2 / -1;
+}
+
+.photo-place {
+  position: absolute;
+  inset: auto 0.15rem 1.45rem auto;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-name {
+  grid-column: 1 / 3;
 }
 
 .photos-source {
@@ -304,7 +329,6 @@
   .photo-menu summary:hover {
     color: var(--atelier-on-signal);
     background-color: var(--atelier-signal);
-    border-color: var(--atelier-accent);
   }
   .photo-menu summary:hover .photo-menu-value {
     color: inherit;
@@ -316,7 +340,7 @@
     scale: 1.02;
   }
   .photo a:hover .photo-picture::after {
-    border-color: var(--atelier-accent);
+    border-color: var(--atelier-tangerine);
   }
   .photo a:hover .photo-words {
     opacity: 1;
@@ -355,7 +379,7 @@
     min-height: 44px;
   }
   .photo-wall {
-    --row: 11rem;
-    gap: 0.75rem 0.375rem;
+    --row: 12rem;
+    gap: 0.4rem 0;
   }
 }

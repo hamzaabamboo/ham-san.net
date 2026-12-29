@@ -99,19 +99,21 @@
        edge; hand-set paddings had them 32px outboard and 24px inboard respectively, at
        every width. */
     --content-inset: 2rem;
-    --atelier-field-day: #ffa047;
-    --atelier-field-night: #f5943c;
+    --atelier-tangerine: #ffa047;
     --atelier-ink: #17130a;
     --atelier-paper: #fff6e9;
     --atelier-signal: #63c6ff;
-    --atelier-signal-deep: #0a5590;
-    --mark-tall: 0.46em;
-    --mark-drop: -0.2em;
+    --atelier-blue: #1f4fb4;
+    --atelier-signal-deep: var(--atelier-blue);
+    --atelier-mark: var(--atelier-blue);
+    --mark-tall: 3px;
+    --mark-drop: 0.24em;
     --atelier-on-signal: var(--atelier-ink);
-    --atelier-bg: var(--atelier-field-day);
+    --atelier-bg: var(--atelier-paper);
     --atelier-fg: var(--atelier-ink);
     --atelier-surface-lowest: var(--atelier-bg);
-    --atelier-surface-low: #ffb76e;
+    --atelier-surface-low: #fbe6cb;
+    --atelier-surface-sky: #dff2ff;
     --atelier-surface: #fff6e9;
     --atelier-surface-high: #ffe9cf;
     --atelier-surface-highest: #ffd3a3;
@@ -144,10 +146,13 @@
   }
 
   html[data-light='night'] {
-    --atelier-bg: var(--atelier-field-night);
+    --atelier-bg: var(--atelier-paper);
+    --atelier-tangerine: #f5943c;
+    --atelier-paper: #ffeedb;
     --atelier-signal: #54b4ee;
-    --atelier-signal-deep: #084a80;
-    --atelier-surface-low: #f5a660;
+    --atelier-blue: #1a4399;
+    --atelier-surface-low: #f8ddbb;
+    --atelier-surface-sky: #cfe6f7;
     --atelier-surface: #ffeedb;
     --atelier-surface-high: #ffdfbd;
     --atelier-surface-highest: #ffcb96;
@@ -178,6 +183,7 @@
     --atelier-danger: #ffb4ab;
     --atelier-signal: #ffa047;
     --atelier-signal-deep: var(--atelier-signal);
+    --atelier-mark: var(--atelier-signal);
     --mark-tall: 2px;
     --mark-drop: 0.3em;
     --atelier-on-signal: var(--atelier-ink);
@@ -191,8 +197,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--atelier-accent);
-    outline-offset: 2px;
+    outline: 3px solid var(--atelier-accent);
+    outline-offset: 4px;
   }
 
   ::selection {

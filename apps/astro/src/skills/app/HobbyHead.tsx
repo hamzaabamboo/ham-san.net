@@ -1,0 +1,161 @@
+import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { css, cx } from 'styled-system/css';
+import type { Hobby } from '../data/types';
+import { coverOf, examsOf, nextGrade } from '../exams';
+import { LevelBadge } from '../icon/Icon';
+import { useLog } from '../log/log';
+import { levelOf, percentOf, standsOf } from '../log/level';
+import { band, grain, HobbyName, press, tile } from './parts';
+import { nameIn, place, t } from './place';
+import type { Marks } from './progress';
+import { href, link } from './route';
+import { setView, ViewSwitch, type View } from './view';
+
+/** The search is part of the list. The keyboard of a phone only comes when the field gets the focus within the touch. */
+const search = () => {
+  flushSync(() => setView('list'));
+  document.querySelector<HTMLElement>('input[type=search]')?.focus();
+};
+
+/** The printed head of a hobby: how far it is, the next exam, and the three ways to look at it. */
+export const HobbyHead = ({
+  hobby,
+  marks,
+  view,
+  tool
+}: {
+  hobby: Hobby;
+  marks: Marks;
+  view: View;
+  /** One more button beside the views. */ tool?: ReactNode;
+}) => {
+  const log = useLog(hobby.id).skills;
+  const level = levelOf(standsOf(hobby, marks));
+  const next = examsOf(hobby.id).flatMap((exam) => {
+    const grade = nextGrade(exam, marks, log);
+    return grade ? [{ exam, grade, ...coverOf(exam, grade, marks, log) }] : [];
+  })[0];
+  return (
+    <header>
+      <div className={cx(band, grain, css({ borderBottom: 'none!' }))}>
+        <div
+          className={css({ display: 'flex', gap: '12px', alignItems: 'center', height: '90px' })}
+        >
+          <a
+            {...link(href(hobby.id, 'progress'))}
+            className={css({
+              display: 'flex',
+              flex: '1',
+              gap: '12px',
+              alignItems: 'center',
+              minWidth: 0
+            })}
+          >
+            <LevelBadge hobby={hobby.id} level={level} of={hobby.stages.length} size={74} />
+            <span className={css({ minWidth: 0 })}>
+              <h1
+                className={css({
+                  fontFamily: 'var(--display)',
+                  fontSize: '29px',
+                  fontWeight: 800,
+                  letterSpacing: '-.05em',
+                  lineHeight: '1.02',
+                  '&[data-long]': { fontSize: '24px' },
+                  '&:lang(ja), &:lang(th)': { fontSize: '23px', letterSpacing: 0 }
+                })}
+                data-long={nameIn(place.lang, hobby).length > 8 || undefined}
+              >
+                <HobbyName hobby={hobby} />
+              </h1>
+              <span
+                className={css({
+                  display: 'block',
+                  mt: '4px',
+                  fontSize: '15.5px',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap'
+                })}
+              >
+                {level > 0 && `${t('skills.level-n', { n: level })}, `}
+                {t('skills.percent', { n: percentOf(hobby.skills, marks) })}
+              </span>
+            </span>
+          </a>
+          {next && (
+            <a
+              {...link(href(hobby.id, 'exam', next.exam.id, next.grade.id))}
+              className={cx(
+                press(),
+                css({
+                  flexShrink: 0,
+                  maxWidth: '158px',
+                  minHeight: '54px!',
+                  px: '13px!',
+                  fontSize: '15px!',
+                  fontWeight: '700!',
+                  textAlign: 'left!'
+                })
+              )}
+            >
+              <span>
+                {t('skills.exams-short')}
+                <br />
+                <span lang="ja">
+                  {next.exam.short} {next.grade.name}, {next.covered}/{next.all}
+                </span>
+              </span>
+            </a>
+          )}
+        </div>
+      </div>
+      <div
+        className={cx(
+          grain,
+          css({
+            borderBottom: '4px solid',
+            bg: 'var(--cream)',
+            borderImage: 'var(--dots) 8 16 round'
+          })
+        )}
+      >
+        <div
+          className={css({
+            display: 'flex',
+            gap: '4px',
+            alignItems: 'center',
+            maxWidth: '760px',
+            mx: 'auto',
+            py: '6px',
+            pl: '6px',
+            pr: '14px'
+          })}
+        >
+          <ViewSwitch view={view} />
+          <span className={css({ flex: '1' })} />
+          {tool}
+          {view !== 'list' && (
+            <button className={tile} aria-label={t('skills.find')} onClick={search}>
+              <svg width="21" height="21" viewBox="0 0 20 20" aria-hidden>
+                <circle
+                  cx="8.5"
+                  cy="8.5"
+                  r="6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                />
+                <path
+                  d="M13 13l5 5"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};

@@ -23,7 +23,6 @@
   "count-one": "{n}件",
   "count-other": "{n}件",
   "lead-since": "{date}から参加したイベントの数",
-  "lead-next": "次のイベント",
   "years-hint": "年を選ぶと、その年だけを表示します。",
   "year-submit": "表示",
   "recent-periods": "期間別の参加数",

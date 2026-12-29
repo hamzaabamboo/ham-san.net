@@ -39,7 +39,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
   gap: 0 clamp(1.5rem, 3vw, 3rem);
   padding-block: 2rem;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .chapter:last-child {
@@ -139,7 +139,7 @@
   font-size: 0.9375rem;
   color: var(--atelier-fg);
   text-decoration: underline;
-  text-decoration-color: var(--atelier-signal);
+  text-decoration-color: var(--atelier-mark);
   text-decoration-thickness: var(--mark-tall);
   text-decoration-skip-ink: none;
   text-underline-offset: var(--mark-drop);
@@ -228,7 +228,7 @@
   gap: 0.6rem 1.5rem;
   align-items: start;
   padding-block: 1.1rem;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .about-skills dt {
@@ -343,57 +343,10 @@
 @media screen and (max-width: 720px),
   screen and (pointer: coarse) and (max-height: 520px) and (max-width: 60rem) {
   :root:has(.room-tour) .shell-main > header.masthead[data-masthead='about']:not(.masthead-plain) {
-    container: normal;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: var(--bar) 0 0;
-
-    .room-dock {
-      grid-area: 1 / 1;
-      width: 100%;
-      height: min(69.23vw, 42svh);
-      aspect-ratio: auto;
-      margin: 0;
-    }
-
-    .room-dock img {
-      height: 100%;
-      object-fit: cover;
-      object-position: center bottom;
-    }
-
-    .masthead-inner {
-      grid-area: 2 / 1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0 1rem;
-      width: 100%;
-      padding: 1.125rem min(6.25vw, var(--gutter)) 0;
-      overflow-wrap: anywhere;
-    }
-
-    .masthead-title {
-      flex-basis: 100%;
-      min-width: 0;
-      max-width: 9em;
-      font-size: clamp(1.875rem, 8.72vw, 2.5rem);
-      line-height: 1.07;
-      letter-spacing: -0.05em;
-    }
-
     .masthead-title:lang(ja) {
-      max-width: 7.5em;
-      font-size: clamp(1.25rem, min(12.4vw, max(1.5rem, 7.7vw)), 2.25rem);
-      line-height: 1.12;
-      letter-spacing: 0;
+      font-size: clamp(1.25rem, 7.4vw, 2.1rem);
+      line-height: 1.2;
       word-break: keep-all;
-    }
-
-    .masthead-title:lang(th) {
-      font-size: clamp(1.75rem, 8.2vw, 2.375rem);
-      line-height: 1.14;
-      letter-spacing: 0;
     }
 
     .masthead-lede {

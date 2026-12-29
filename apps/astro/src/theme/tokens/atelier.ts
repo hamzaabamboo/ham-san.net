@@ -8,6 +8,7 @@ export const atelier = defineTokens.colors({
     lowest: { value: 'var(--atelier-surface-lowest)' },
     low: { value: 'var(--atelier-surface-low)' },
     DEFAULT: { value: 'var(--atelier-surface)' },
+    sky: { value: 'var(--atelier-surface-sky)' },
     high: { value: 'var(--atelier-surface-high)' },
     highest: { value: 'var(--atelier-surface-highest)' }
   },
@@ -17,11 +18,12 @@ export const atelier = defineTokens.colors({
   accentSoft: { value: 'var(--atelier-accent-soft)' },
   onAccent: { value: 'var(--atelier-on-accent)' },
   danger: { value: 'var(--atelier-danger)' },
-  fieldDay: { value: 'var(--atelier-field-day)' },
-  fieldNight: { value: 'var(--atelier-field-night)' },
+  tangerine: { value: 'var(--atelier-tangerine)' },
+  blue: { value: 'var(--atelier-blue)' },
   ink: { value: 'var(--atelier-ink)' },
   paper: { value: 'var(--atelier-paper)' },
   signal: { value: 'var(--atelier-signal)' },
   signalDeep: { value: 'var(--atelier-signal-deep)' },
+  mark: { value: 'var(--atelier-mark)' },
   onSignal: { value: 'var(--atelier-on-signal)' }
 });

@@ -11,7 +11,7 @@ This page gives an overview of Ham's skills and technologies, grouped by domain,
 ## Anatomy
 
 ```
-Tags                                  (masthead over a room corner)
+Tags                                  (sky-blue head with the room)
 [ search ]   n tags
 FRONTEND
 React 28   Vue 3   Next.js 13 …

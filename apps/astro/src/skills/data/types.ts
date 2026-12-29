@@ -26,6 +26,8 @@ export type Skill = {
   /** One sentence: what it is. */
   what: string;
   steps: string[];
+  /** A long trick in a few lines. `steps` stays complete, and `through` is the last step of each phase, counted from 1. `show` is the moment of the phase in the tutorial. */
+  phases?: { text: string; through: number; show?: [from: number, to: number] }[];
   /** What goes wrong, and what to change. */
   wrong: [problem: string, fix: string][];
   needs: Record<string, Origin>;

@@ -3,7 +3,7 @@ import { place } from './place';
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
-window.addEventListener('popstate', emit);
+if (typeof window !== 'undefined') window.addEventListener('popstate', emit);
 
 const current = () => location.pathname.slice(place.base.length);
 const subscribe = (listener: () => void) => {
@@ -11,7 +11,8 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-export const href = (...parts: string[]) => `${place.base}/${parts.join('/')}${location.search}`;
+export const href = (...parts: (string | number)[]) =>
+  `${place.base}/${parts.join('/')}${typeof location === 'undefined' ? '' : location.search}`;
 
 export const go = (to: string, replace = false) => {
   if (to === location.pathname + location.search) return;
@@ -28,8 +29,12 @@ export const link = (to: string, replace = false) => ({
   }
 });
 
+/** Pages of a hobby that are not a skill. No skill may have one of these ids. */
+export const PAGES = ['progress', 'level', 'exam'] as const;
+
 export const useRoute = () => {
   const path = useSyncExternalStore(subscribe, current);
-  const [hobby, skill] = path.split('/').filter(Boolean).map(decodeURIComponent);
-  return { hobby, skill };
+  const [hobby, first, ...rest] = path.split('/').filter(Boolean).map(decodeURIComponent);
+  const page = PAGES.find((entry) => entry === first);
+  return { hobby, page, skill: page ? undefined : first, rest };
 };

@@ -11,7 +11,28 @@ export const daylightAt = (date = new Date()): Daylight => {
   return hour >= 6 && hour < 18 ? 'day' : 'night';
 };
 
-export const fieldColour: Record<Daylight, string> = { day: '#ffa047', night: '#f5943c' };
+const heads = {
+  paper: { day: '#fff6e9', night: '#ffeedb' },
+  warm: { day: '#fbe6cb', night: '#f8ddbb' },
+  tangerine: { day: '#ffa047', night: '#f5943c' },
+  sky: { day: '#63c6ff', night: '#54b4ee' }
+} satisfies Record<string, Record<Daylight, string>>;
+const headOf: Record<string, keyof typeof heads> = {
+  '': 'sky',
+  '/events': 'sky',
+  '/notes': 'sky',
+  '/contact': 'sky',
+  '/tags': 'sky',
+  '/projects': 'warm',
+  '/about': 'tangerine'
+};
+export const headColour = (address: string, light: Daylight) => {
+  const path = address.replace(/^\/[^/]+|\/+$/g, '');
+  const detail = /^\/(?:notes|projects|hobbies)\/(?!photography)./.test(path);
+  return heads[headOf[path] ?? (detail ? 'tangerine' : path.startsWith('/tags') ? 'sky' : 'paper')][
+    light
+  ];
+};
 export const roomModelNames = [
   'projects',
   'notes',

@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { css, cx } from 'styled-system/css';
 import type { Mark } from '../app/progress';
-import { Toy } from '../toys';
+import { IconArt, stateOf } from '../icon/Icon';
 import type { Node } from './map';
 
 const name = css({
@@ -14,16 +14,14 @@ const name = css({
   whiteSpace: 'nowrap',
   '& > span': { display: 'block' }
 });
-const needs = css({ px: '5px', '&&': { bg: 'var(--field)' } });
-const opened = css({ px: '8px', '&&': { color: 'var(--field)', bg: 'var(--on-field)' } });
+const needs = css({ px: '5px', '&&': { bg: 'var(--cream)' } });
+const opened = css({ px: '8px', '&&': { color: 'var(--cream)', bg: 'var(--on-field)' } });
 
 type Props = {
   node: Node;
   gap: number;
   leading: number;
   hobby: string;
-  track: number;
-  color: string;
   mark?: Mark;
   ready: boolean;
   open: boolean;
@@ -33,10 +31,8 @@ type Props = {
 };
 
 export const TreeNode = memo(
-  ({ node, gap, leading, hobby, track, color, mark, ready, open, dim, needed, fresh }: Props) => {
+  ({ node, gap, leading, hobby, mark, ready, open, dim, needed, fresh }: Props) => {
     const { r, label } = node;
-    const level = mark === 'learned' ? 2 : mark ? 1 : 0;
-    const toy = { hobby, track, color, lit: ready || !!mark };
     return (
       <span
         className={css({ display: 'block', position: 'relative', transition: 'opacity .18s' })}
@@ -49,19 +45,15 @@ export const TreeNode = memo(
           className={css({ display: 'block', overflow: 'visible' })}
           aria-hidden
         >
-          {fresh && <Toy {...toy} level={1} />}
-          <g style={fresh ? { animation: 'fill .42s cubic-bezier(.2,.8,.2,1) both' } : undefined}>
-            <Toy {...toy} level={level} />
-          </g>
-          {fresh && (
-            <circle
-              r="34"
-              fill="none"
-              stroke="var(--toy-white)"
-              strokeWidth="4"
-              style={{ animation: 'done .5s ease-out both' }}
+          <g transform="scale(.72)">
+            <IconArt
+              hobby={hobby}
+              skill={node.skill.id}
+              state={stateOf(mark, ready)}
+              size={r * 2}
+              fresh={fresh}
             />
-          )}
+          </g>
           {needed && !open && (
             <circle
               r="42"

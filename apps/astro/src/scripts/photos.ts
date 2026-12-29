@@ -99,6 +99,7 @@ const connectImages = (root: HTMLElement, tiles: HTMLElement[], update: () => vo
     tile.dataset.failed = unseen && loaded > failed * 4 ? 'gone' : 'kept';
     image.hidden = true;
     image.parentElement?.append(missing);
+    tile.querySelector('.photo-words')?.removeAttribute('aria-hidden');
     update();
   };
   for (const tile of tiles) {

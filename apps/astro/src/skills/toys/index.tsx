@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Piano } from './piano';
+import { Camera } from './camera';
 
 /** 0: not started, 1: learning, 2: learned. `lit`: can be started now or already has been. */
 export type ToyProps = { level: 0 | 1 | 2; lit: boolean; color: string; track: number };
@@ -416,7 +418,9 @@ const toys: Record<string, (props: ToyProps) => ReactNode> = {
   cardistry: Card,
   cube: Cube,
   darts: Dart,
-  typing: Key
+  typing: Key,
+  piano: Piano,
+  photography: Camera
 };
 
 export const Toy = ({ hobby, ...props }: ToyProps & { hobby: string }) =>

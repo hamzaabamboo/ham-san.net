@@ -3,14 +3,17 @@ import { flushSync } from 'react-dom';
 import { css, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
 import { mapOf, near, whole as wholeSizes, type Measure } from '../tree/map';
-import { paintOf } from '../tree/palette';
-import { faces, isWide, theme } from '../tree/theme';
+import { face, isWide, theme } from '../tree/theme';
 import { TreeNode } from '../tree/TreeNode';
 import { usePanZoom } from '../tree/usePanZoom';
-import { nameIn, place, t } from './place';
+import { HobbyHead } from './HobbyHead';
+import { grain, grainOf, press, tile } from './parts';
+import { t } from './place';
+import { percentOf, standsOf } from '../log/level';
 import { isReady, nextSkills, useMarks, type Marks } from './progress';
 import { href, link } from './route';
 import { Sheet } from './Sheet';
+import { spoken } from './spoken';
 
 const page = css({
   inset: 'var(--above, 0px) 0 0',
@@ -19,17 +22,12 @@ const page = css({
   fontFamily: 'var(--text)',
   bg: 'var(--field)',
   overflow: 'hidden',
-  _wide: { '--side': '110px' },
-  '--side': '62px',
+  '--side': '0px',
   '--right': '0px',
-  '--top': '94px',
+  '--head': '150px',
+  '--top': '194px',
   '--foot': '84px',
-  '&[data-whole]': {
-    _wide: { '--side': '110px', '--right': '24px' },
-    '--side': '56px',
-    '--right': '10px',
-    '--top': '66px'
-  }
+  '&[data-whole]': { '--side': '6px', '--right': '6px' }
 });
 const frame = css({
   cursor: 'grab',
@@ -54,9 +52,9 @@ const canvas = css({
 });
 const band = css({
   position: 'absolute',
-  left: 0,
-  right: 0,
-  _odd: { bg: 'color-mix(in oklab, var(--field) 90%, white)' }
+  left: '-100vw',
+  right: '-100vw',
+  _even: { bg: 'var(--pale)' }
 });
 const branch = css({
   position: 'absolute',
@@ -66,30 +64,25 @@ const branch = css({
   lineHeight: '1.1',
   whiteSpace: 'nowrap',
   '[data-open] &': { top: '6px!' },
-  '[data-whole] &': { fontFamily: 'var(--narrow)', fontSize: '14px' }
+  '[data-whole] &': {
+    letterSpacing: '-.02em',
+    lineHeight: '1',
+    textAlign: 'center',
+    whiteSpace: 'normal'
+  }
 });
 const level = css({
   position: 'absolute',
   left: '10px',
-  right: '4px',
-  fontFamily: 'var(--narrow)',
+  px: '5px',
   fontSize: '15px',
   fontWeight: 800,
-  lineHeight: '1',
-  _wide: { left: '20px', fontSize: '18px' },
-  '[data-whole] &': { fontSize: '13px' }
-});
-const button = css({
-  cursor: 'pointer',
-  display: 'grid',
-  border: '1px solid var(--ink)',
-  width: '48px',
-  height: '48px',
-  color: 'var(--ink)',
-  bg: 'var(--paper)',
-  transition: 'transform .12s',
-  placeItems: 'center',
-  _active: { transform: 'scale(.93)' }
+  letterSpacing: '-.02em',
+  lineHeight: '20px',
+  bg: 'var(--cream)',
+  whiteSpace: 'nowrap',
+  _even: { bg: 'var(--pale)' },
+  _wide: { left: '20px' }
 });
 
 const pen = document.createElement('canvas').getContext('2d')!;
@@ -99,15 +92,17 @@ const measureIn =
     pen.font = `800 ${size}px ${font}`;
     return pen.measureText(text).width;
   };
-const { normal, narrow } = faces();
-const FACES = [normal, narrow].map((font) => `800 16px ${font}`);
+const FACE = face();
 
 const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
-  const [ready, setReady] = useState(() => FACES.every((face) => document.fonts.check(face)));
+  const [ready, setReady] = useState(() => document.fonts.check(`800 16px ${FACE}`));
   const [room, setRoom] = useState(innerWidth);
   useEffect(() => {
     if (!ready)
-      Promise.all(FACES.map((face) => document.fonts.load(face, 'Aa'))).then(() => setReady(true));
+      document.fonts
+        .load(`800 16px ${FACE}`, 'Aa')
+        .catch(() => undefined)
+        .then(() => setReady(true));
   }, [ready]);
   useEffect(() => {
     const resize = new ResizeObserver(() => setRoom(root.current!.clientWidth));
@@ -117,10 +112,10 @@ const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
   const branches = hobby.tracks.filter((track) =>
     hobby.skills.some((skill) => skill.track === track.id && skill.stage > 0)
   ).length;
-  const column = Math.min(150, Math.max(32, (isWide() ? room - 134 : room - 66) / branches));
+  const column = Math.min(150, Math.max(32, (room - 12) / branches));
   return {
-    close: useMemo(() => mapOf(hobby, measureIn(normal), near), [hobby, ready]),
-    all: useMemo(() => mapOf(hobby, measureIn(narrow), wholeSizes(column)), [hobby, ready, column])
+    close: useMemo(() => mapOf(hobby, measureIn(FACE), near), [hobby, ready]),
+    all: useMemo(() => mapOf(hobby, measureIn(FACE), wholeSizes(column)), [hobby, ready, column])
   };
 };
 
@@ -223,14 +218,24 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     last.current = skill?.id;
   }, [skill?.id, nodes, focus, start]);
 
-  const learned = hobby.skills.filter((entry) => marks[entry.id] === 'learned').length;
+  const stands = standsOf(hobby, marks);
+  const branchSize = useMemo(() => {
+    const measure = measureIn(FACE);
+    return Math.min(
+      14,
+      ...map.columns.flatMap(({ track }) =>
+        track.name.split(' ').map((word) => (sizes.column - 3) / measure(word, 1))
+      )
+    );
+  }, [map, sizes.column]);
   const done = (id: string) => marks[id] === 'learned';
   const linked = skill && new Set([skill.id, ...Object.keys(skill.needs)]);
 
   return (
     <div
       ref={root}
-      className={cx(theme, page)}
+      style={grainOf()}
+      className={cx(theme, page, grain)}
       data-open={skill ? '' : undefined}
       data-whole={whole ? '' : undefined}
     >
@@ -258,7 +263,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             })}
             style={{ opacity: skill ? 0.35 : 1 }}
             fill="none"
-            stroke="var(--on-field)"
+            stroke="var(--stamp)"
             strokeLinecap="round"
             aria-hidden
           >
@@ -272,8 +277,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             ))}
           </svg>
           {map.nodes.map((node) => {
-            const { id, name, track } = node.skill;
-            const index = hobby.tracks.findIndex((entry) => entry.id === track);
+            const { id } = node.skill;
             return (
               <a
                 key={id}
@@ -292,10 +296,9 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                 style={{
                   left: node.x - node.r - (whole ? 4 : 0),
                   top: node.y - node.r - (whole ? 4 : 0),
-                  padding: whole ? 4 : 0,
-                  fontFamily: whole ? 'var(--narrow)' : undefined
+                  padding: whole ? 4 : 0
                 }}
-                aria-label={`${name}${marks[id] ? `, ${marks[id] === 'learned' ? t('skills.learned') : t('skills.learning')}` : ''}`}
+                aria-label={spoken(hobby, node.skill, marks)}
                 aria-current={id === open || undefined}
                 onFocus={(event) => {
                   if (event.currentTarget.matches(':focus-visible')) focus(node.x, node.y);
@@ -305,7 +308,6 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   node={node}
                   leading={sizes.leading}
                   hobby={hobby.id}
-                  track={index}
                   mark={marks[id]}
                   ready={isReady(node.skill, marks)}
                   open={id === open || (!skill && id === (whole ? shown?.id : picked))}
@@ -313,7 +315,6 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   needed={!!linked && linked.has(id)}
                   fresh={id === fresh}
                   gap={sizes.gap}
-                  color={paintOf(index)}
                 />
               </a>
             );
@@ -324,7 +325,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
       <div
         className={css({
           position: 'absolute',
-          top: 'calc(var(--top) - 30px)',
+          top: 'calc(var(--top) - 40px)',
           left: 'var(--side)',
           right: 'var(--right)',
           bottom: 'var(--foot)',
@@ -341,10 +342,32 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             data-map-text
             style={{
               left: `calc(var(--x) + var(--k) * ${x}px)`,
-              top: `max(6px, calc(30px + var(--y) + var(--k) * ${map.names}px))`
+              top: `max(${whole ? 10 : 5}px, calc(40px + var(--y) + var(--k) * ${map.names}px))`,
+              ...(whole ? { width: sizes.column, fontSize: branchSize } : {})
             }}
           >
             {track.name}
+            {(() => {
+              const value = percentOf(
+                hobby.skills.filter((entry) => entry.track === track.id),
+                marks
+              );
+              return (
+                value > 0 && (
+                  <span
+                    className={css({
+                      display: 'block',
+                      fontSize: '12px',
+                      textAlign: 'center',
+                      '[data-open] &': { display: 'none' },
+                      '[data-whole] &': { display: 'none' }
+                    })}
+                  >
+                    {t('skills.percent', { n: value })}
+                  </span>
+                )
+              );
+            })()}
           </span>
         ))}
       </div>
@@ -353,77 +376,54 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           position: 'absolute',
           top: 'var(--top)',
           left: 0,
-          bottom: 0,
-          width: 'var(--side)',
+          right: 0,
+          bottom: 'var(--foot)',
           overflow: 'hidden',
-          pointerEvents: 'none'
+          pointerEvents: 'none',
+          '[data-open] &': { bottom: 0 }
         })}
       >
-        {map.bands.map(({ name, from, to }) => (
+        {map.bands.map(({ name, from, to }, index) => (
           <span
             key={name}
             className={level}
             lang="en"
             data-map-text
             style={{
-              top: `min(max(calc(var(--y) + var(--k) * ${from}px + 8px), 8px), calc(var(--y) + var(--k) * ${to}px - 34px))`
+              top: `min(max(calc(var(--y) + var(--k) * ${from}px + 6px), 6px), calc(var(--y) + var(--k) * ${to}px - 26px))`
             }}
           >
             {name}
+            {stands[index].learned > 0 && ` ${t('skills.percent', { n: stands[index].percent })}`}
           </span>
         ))}
       </div>
 
-      <header
-        className={css({
-          display: 'flex',
-          position: 'absolute',
-          top: 'max(8px, env(safe-area-inset-top))',
-          left: '16px',
-          right: '16px',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        })}
-      >
-        <h1>
-          <a
-            href={href()}
-            className={css({
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'center',
-              minHeight: '48px',
-              fontFamily: 'var(--display)',
-              fontSize: '24px',
-              fontWeight: 800,
-              lineHeight: '1.1'
-            })}
-          >
-            <span lang={nameIn(place.lang, hobby) === hobby.name ? 'en' : undefined}>
-              {nameIn(place.lang, hobby)}
-            </span>
-            <span className={css({ fontSize: '15px' })}>
-              {t('skills.count', { done: learned, all: hobby.skills.length })}
-            </span>
-          </a>
-        </h1>
-        <button
-          className={cx(button, skill && css({ visibility: 'hidden' }))}
-          aria-label={whole ? t('skills.zoom-in') : t('skills.whole-tree')}
-          onClick={() => change(!whole)}
-        >
-          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-            <path
-              d={whole ? 'M9 2v7H2M13 20v-7h7' : 'M2 9V2h7M20 13v7h-7'}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </header>
+      <div className={css({ position: 'absolute', top: 0, left: 0, right: 0 })}>
+        <HobbyHead
+          hobby={hobby}
+          marks={marks}
+          view="map"
+          tool={
+            <button
+              className={cx(tile, css({ '[data-open] &': { display: 'none' } }))}
+              aria-label={whole ? t('skills.zoom-in') : t('skills.whole-tree')}
+              onClick={() => change(!whole)}
+            >
+              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
+                <path
+                  d={whole ? 'M9 2v7H2M13 20v-7h7' : 'M2 9V2h7M20 13v7h-7'}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          }
+        />
+      </div>
 
       {!skill && shown && (
         <nav
@@ -435,10 +435,13 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             bottom: 0,
             gap: '10px',
             justifyContent: 'center',
+            alignItems: 'flex-start',
+            borderTop: '4px solid',
             height: 'var(--foot)',
             px: '16px',
             pt: '10px',
-            bg: 'var(--field)'
+            bg: 'var(--band)',
+            borderImage: 'var(--dots) 8 16 round'
           })}
         >
           <a
@@ -446,17 +449,18 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             className={css({
               display: 'flex',
               flex: '1',
-              gap: '8px',
+              gap: '7px',
               alignItems: 'center',
-              border: '1px solid var(--ink)',
+              minWidth: 0,
               maxWidth: '380px',
               height: '56px',
-              px: '18px',
-              color: 'var(--on-accent)',
+              px: '14px',
+              color: 'var(--ink)',
               fontSize: '17px',
               fontWeight: 800,
-              bg: 'var(--accent)',
+              bg: 'var(--sky)',
               transition: 'transform .12s',
+              whiteSpace: 'nowrap',
               _active: { transform: 'scale(.98)' }
             })}
           >
@@ -467,39 +471,23 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
                   ? t('skills.keep-at')
                   : t('skills.next')}
             </span>
-            <span lang="en">{shown.name}</span>
+            <span lang="en" className={css({ textOverflow: 'ellipsis', overflow: 'hidden' })}>
+              {shown.name}
+            </span>
           </a>
           {next.length > 1 && !whole && (
             <button
-              aria-label={t('skills.another')}
-              className={css({
-                cursor: 'pointer',
-                display: 'grid',
-                border: '1px solid var(--ink)',
-                width: '56px',
-                height: '56px',
-                color: 'var(--ink)',
-                bg: 'var(--paper)',
-                transition: 'transform .12s',
-                placeItems: 'center',
-                _active: { transform: 'scale(.94)' }
-              })}
+              className={cx(
+                press({ main: true }),
+                css({ flexShrink: 0, minHeight: '56px!', px: '16px!' })
+              )}
               onClick={() => {
                 const node = nodes.get(next[(skip + 1) % next.length].id)!;
                 setSkip((skip + 1) % next.length);
                 focus(node.x, node.y);
               }}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-                <path
-                  d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              {t('skills.another')}
             </button>
           )}
         </nav>

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { Hobby } from '../data/types';
 import { nameIn, place } from './place';
 import { useRoute } from './route';
-import { TreePage } from './TreePage';
+import { HobbyPage } from './HobbyPage';
 
 export const Tree = ({ hobby }: { hobby: Hobby }) => {
   const { skill } = useRoute();
@@ -14,5 +14,5 @@ export const Tree = ({ hobby }: { hobby: Hobby }) => {
       other.pathname = location.pathname.replace(/^\/[^/]+/, `/${other.hreflang}`);
     });
   }, [hobby, open]);
-  return <TreePage hobby={hobby} open={open?.id} />;
+  return <HobbyPage hobby={hobby} />;
 };

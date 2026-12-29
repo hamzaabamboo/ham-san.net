@@ -23,7 +23,6 @@
   "count-one": "{n} อีเวนต์",
   "count-other": "{n} อีเวนต์",
   "lead-since": "อีเวนต์ที่ไปมาตั้งแต่ {date}",
-  "lead-next": "อีเวนต์ถัดไป",
   "years-hint": "เลือกปีเพื่อดูเฉพาะปีนั้น",
   "year-submit": "แสดง",
   "recent-periods": "จำนวนตามช่วงเวลา",

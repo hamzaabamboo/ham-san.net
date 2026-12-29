@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Hobby, Skill } from '../data/types';
+import { setLearned } from '../log/log';
 
 export type Mark = 'learning' | 'learned';
 type Store = Record<string, Record<string, Mark>>;
@@ -15,14 +16,15 @@ const read = (): Store => {
   }
 };
 
-let store = read();
+let store = typeof localStorage === 'undefined' ? {} : read();
 const emit = () => listeners.forEach((listener) => listener());
 
-window.addEventListener('storage', (event) => {
-  if (event.key !== KEY) return;
-  store = read();
-  emit();
-});
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY) return;
+    store = read();
+    emit();
+  });
 
 let report = () => {};
 /** Called after each mark made in this window, not after marks that arrive from elsewhere. */
@@ -41,16 +43,29 @@ export const setMarks = (hobby: string, changes: Record<string, Mark | undefined
   localStorage.setItem(KEY, JSON.stringify(store));
   emit();
   report();
+  for (const [id, mark] of Object.entries(changes)) setLearned(hobby, id, mark === 'learned');
 };
 
 const none: Record<string, Mark> = {};
+const nothing: Store = {};
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
 
 export const useMarks = (hobby: string) =>
-  useSyncExternalStore(subscribe, () => store[hobby] ?? none);
+  useSyncExternalStore(
+    subscribe,
+    () => store[hobby] ?? none,
+    () => none
+  );
+/** The marks of every hobby. */
+export const useAllMarks = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => store,
+    () => nothing
+  );
 
 export type Marks = Record<string, Mark>;
 

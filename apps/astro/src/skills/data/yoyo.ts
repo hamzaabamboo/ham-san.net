@@ -1,16 +1,6 @@
-import type { Hobby, Tutorial } from './types';
-
-const yt = (
-  id: string,
-  by: string,
-  title: string,
-  seconds: number,
-  show?: [number, number]
-): Tutorial => ({ url: `https://www.youtube.com/watch?v=${id}`, by, title, seconds, show });
-const tricks = (id: string, title: string, seconds: number, show?: [number, number]) =>
-  yt(id, 'YoTricks', title, seconds, show);
-const expert = (id: string, title: string, seconds: number, show?: [number, number]) =>
-  yt(id, 'YoYoExpert', title, seconds, show);
+import type { Hobby } from './types';
+import { yoyoStringTricks } from './yoyo-string-tricks';
+import { expert, tricks, yt } from './yoyo-tutorial';
 
 export const yoyo: Hobby = {
   id: 'yoyo',
@@ -27,14 +17,31 @@ export const yoyo: Hobby = {
   stages: [
     {
       name: 'First throws',
-      basis: 'SkillAddicts ladder 1 to 4 and Japan Yo-Yo Federation basic set 1'
+      basis:
+        'App grouping, guided by SkillAddicts ladder 1 to 4 and Japan Yo-Yo Federation basic set 1'
     },
-    { name: 'Basics', basis: 'Japan Yo-Yo Federation basic sets 1 and 2 (no bind allowed)' },
-    { name: 'String tricks', basis: 'Japan Yo-Yo Federation basic sets 3 and 4' },
-    { name: 'Combos', basis: 'Japan Yo-Yo Federation 1A and 2A level 1, GIOY list Lv 1 and 2' },
-    { name: 'Whips and hops', basis: 'Japan Yo-Yo Federation level 2, GIOY list Lv 3 and 4' },
-    { name: 'Advanced', basis: 'GIOY list Lv 5 and 6' },
-    { name: 'Pro', basis: 'GIOY list Lv 7 and 8, the end of the 1A Sport Ladder' }
+    {
+      name: 'Basics',
+      basis: 'App grouping, guided by Japan Yo-Yo Federation basic sets 1 and 2 (no bind allowed)'
+    },
+    {
+      name: 'String tricks',
+      basis: 'App grouping, guided by Japan Yo-Yo Federation basic sets 3 and 4'
+    },
+    {
+      name: 'Combos',
+      basis:
+        'App grouping, guided by Japan Yo-Yo Federation 1A and 2A level 1, GIOY list Lv 1 and 2'
+    },
+    {
+      name: 'Whips and hops',
+      basis: 'App grouping, guided by Japan Yo-Yo Federation level 2, GIOY list Lv 3 and 4'
+    },
+    { name: 'Advanced', basis: 'App grouping, guided by GIOY list Lv 5 and 6' },
+    {
+      name: 'Pro',
+      basis: 'App grouping, guided by GIOY list Lv 7 and 8, the end of the 1A Sport Ladder'
+    }
   ],
   sources: {
     jb12: {
@@ -80,6 +87,31 @@ export const yoyo: Hobby = {
     houdini: {
       title: 'SkillAddicts: Gyroscopic Flop from a Houdini mount',
       url: 'https://www.youtube.com/watch?v=gNsUgjckq9g'
+    },
+    magicDrop: {
+      title: 'YoTricks: Magic Drop and Shockwave, including the rejection and back-string catch',
+      url: 'https://yoyotricks.com/yoyo-tricks/magic-drop/'
+    },
+    jadeWhip: {
+      title: 'YoTricks: Jade Whip, the wrist motion recommended by the Iron Whip tutorial',
+      url: 'https://yoyotricks.com/yoyo-tricks/jade-whip/'
+    },
+    kamikazeEntry: {
+      title: 'YoTricks: Kamikaze Sport Ladder entry and thumb release',
+      url: 'https://yoyotricks.com/yoyo-trick-sport-ladder/1a-22-kamikaze/13659/'
+    },
+    milkCow: {
+      title:
+        'YoTricks: Milk the Cow, the two-handed Hop the Fence preparation for Vertical Punches',
+      url: 'https://yoyotricks.com/yoyo-tricks/milk-the-cow/'
+    },
+    houdiniMount: {
+      title: 'YoTricks: Houdini Mount, replacing only the first Double or Nothing pass',
+      url: 'https://yoyotricks.com/yoyo-tricks/houdini-mount/'
+    },
+    wristHelp: {
+      title: 'YoTricks: Wrist Mount, including its opposite-index underpass',
+      url: 'https://www.youtube.com/watch?v=Z87hfaNGEEo'
     }
   },
   skills: [
@@ -214,16 +246,16 @@ export const yoyo: Hobby = {
       stage: 1,
       what: 'Swing it out in front of you and take it back in your upturned hand.',
       steps: [
-        'Arm at your side, back of the hand facing forward.',
-        'Swing forward and let go as your hand passes your hip.',
-        'At the end of the string, give a small tug.',
-        'Turn your palm up and let it drop into your hand.'
+        'Hold your throwing arm at your side with the back of your throwing hand facing forwards.',
+        'Release the yo-yo as your throwing hand swings forwards past your hip.',
+        'Give a small tug at the end of the string.',
+        'Turn your throwing hand palm up. Let the yo-yo drop into your throwing hand.'
       ],
       wrong: [
         ['It goes out and just drops', 'You let go late. Release a bit earlier.'],
         ['It swings off round a circle', 'You let go early. Find the release by your hip.']
       ],
-      needs: { sleeper: 'sa', 'gravity-pull': 'tutorial' },
+      needs: { sleeper: 'own', 'gravity-pull': 'tutorial' },
       levels: [
         ['jb12', 'Set 1, trick 4'],
         ['sa', 'Trick 3'],
@@ -242,16 +274,16 @@ export const yoyo: Hobby = {
       ja: 'ブレイクアウェイ',
       track: 'throws',
       stage: 1,
-      what: 'A sideways throw across your body. It opens most side-on string tricks.',
+      what: 'A sideways throw across your body that opens most side-on string tricks.',
       steps: [
-        'Hold it as for a throw, then turn your hand a little to the right.',
-        'Lift your elbow out to the side.',
-        'Let it roll off the side of your hand and swing across your body.'
+        'Hold the yo-yo as for a throw. Turn your throwing hand a little to the right.',
+        'Lift your throwing elbow out to the side.',
+        'Let the yo-yo roll off the side of your throwing hand and swing across your body.'
       ],
       wrong: [
         [
-          'You turn your whole body to do it',
-          'Stand square and let the angle of your hand send it across.'
+          'Turning your body feels awkward',
+          'Stand square. Let the angle of your throwing hand send the yo-yo across.'
         ],
         ['It leaves crooked', 'Keep the string running over the top of the yo-yo.']
       ],
@@ -372,10 +404,12 @@ export const yoyo: Hobby = {
       stage: 2,
       what: 'Now you can use an unresponsive yo-yo: it ignores a tug and comes back only when you bind it.',
       steps: [
-        'With the yo-yo spinning, land it in a Trapeze.',
-        'Bring your throwing hand under the yo-yo, so that string runs below it.',
-        'Pinch the string on top and lift a little until you feel it grab.',
-        'Drop your other hand, let go of the string and catch.'
+        'Land a Trapeze with the yo-yo still spinning.',
+        'Move your throwing hand under the yo-yo. Its strand now runs below the yo-yo.',
+        'Pinch the top strand with your other hand.',
+        'Lift your other hand slightly until the string starts to grab.',
+        'Lower your other hand. Raise your throwing hand.',
+        'Release the pinch. Catch the yo-yo.'
       ],
       wrong: [
         ['Nothing grabs', 'Lift a touch more, until the string starts winding on the axle.'],
@@ -403,14 +437,21 @@ export const yoyo: Hobby = {
       stage: 1,
       what: 'Weave the string into the shape of a tower while the yo-yo sleeps below.',
       steps: [
-        'Make an L with your throwing hand and lay the string over the thumb.',
-        'With the other hand, pull the string towards you into a loop, like a slingshot.',
-        'Put that whole hand through the loop and pull the hanging string back through.',
-        'Turn the throwing hand down, pinch the hanging string with two fingers and show it.'
+        'Make an L with your throwing hand.',
+        "Lay the string over the far side of your throwing hand's thumb.",
+        'Pull a loop towards your body with your other hand. It should look like a slingshot.',
+        'Pass your other hand through that loop.',
+        "Pinch the hanging strand with your other hand's thumb and index finger.",
+        'Pull that single strand back through the loop.',
+        'Turn your throwing hand down towards your body.',
+        "Pinch the hanging strand with your throwing hand's index and middle fingers."
       ],
       wrong: [
         ['The tower is lopsided', 'Adjust the tension until the parts come out even.'],
-        ['The spin runs out', 'Learn the shape with a still yo-yo, then add a strong sleeper.']
+        [
+          'The spin runs out',
+          'Learn the shape with a still yo-yo. Add a strong Sleeper once it is familiar.'
+        ]
       ],
       needs: { sleeper: 'tutorial' },
       levels: [
@@ -435,9 +476,11 @@ export const yoyo: Hobby = {
       what: 'Make a cradle out of the string and swing the sleeping yo-yo through it.',
       steps: [
         'Grab the string about halfway down with your other hand.',
-        'With your throwing hand, pinch it a little way above the yo-yo.',
-        'Spread the other hand under it into a wide cradle and rock the yo-yo through.',
-        'Let go of the picture and catch.'
+        'Pinch the string just above the yo-yo with your throwing hand.',
+        'Move your other hand below the yo-yo with its fingers pointing forward.',
+        'Spread the fingers of your other hand to open the cradle.',
+        'Rock the yo-yo through the cradle.',
+        'Release the cradle strings. Catch the yo-yo.'
       ],
       wrong: [
         [
@@ -463,13 +506,17 @@ export const yoyo: Hobby = {
       stage: 1,
       what: 'The sleeping yo-yo climbs up its own string.',
       steps: [
-        'Throw a hard sleeper.',
-        'Push your other first finger into the string.',
-        'Lift the yo-yo onto the string just above your throwing finger.',
-        'Pull your hands apart so it climbs, then toss it off at the top.'
+        'Throw a hard Sleeper.',
+        "Push the string forwards with your other hand's index finger, starting on the side nearest your body.",
+        "Lift the yo-yo onto the strand just above your throwing hand's middle finger.",
+        'Pull your hands apart vertically. The yo-yo should climb the string.',
+        'Toss the yo-yo off the string at the top.'
       ],
       wrong: [
-        ['It bounces on the way up', 'Keep your throwing hand a little in front of the other.'],
+        [
+          'It bounces on the way up',
+          'Keep your throwing hand a little in front of your other hand.'
+        ],
         ['It tilts and loses spin', 'Pull straight up and down.']
       ],
       needs: { sleeper: 'tutorial' },
@@ -490,9 +537,9 @@ export const yoyo: Hobby = {
       what: 'Rock the baby, then swing the yo-yo in full circles round the cradle.',
       steps: [
         'Make Rock the Baby.',
-        'Pinch the top of the cradle with thumb and first finger.',
-        'Swing the yo-yo towards you and keep it going round in full circles.',
-        'Drop the picture and catch.'
+        "Pinch the top of the cradle with your throwing hand's thumb and index finger.",
+        'Swing the yo-yo towards your body in full circles around the cradle.',
+        'Release the cradle strings. Catch the yo-yo.'
       ],
       wrong: [
         [
@@ -503,7 +550,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'rock-the-baby': 'tutorial' },
       levels: [['jb34', 'Set 3, trick 2']],
-      goal: ['3 rocks and 3 full turns or more', 'jb34'],
+      goal: ['3 back-and-forth rocks, then 3 full turns or more', 'jb34'],
       tutorial: expert(
         'PZTaZa5OQMs',
         'Learn the "Dizzy Baby" Yoyo trick - YoYoExpert Tutorials',
@@ -512,816 +559,7 @@ export const yoyo: Hobby = {
       )
     },
 
-    {
-      id: 'trapeze',
-      name: 'Man on the flying trapeze',
-      ja: 'トラピーズ',
-      track: 'mounts',
-      stage: 2,
-      what: 'The first side mount: the string wraps your other finger and the yo-yo lands on it. Also called Trapeze.',
-      steps: [
-        'Point your other first finger forward and keep that hand still.',
-        'Throw a breakaway so the string meets that finger.',
-        'Move your throwing hand out, land the yo-yo near the finger, then hands in.',
-        'Pull your hands apart to pop it off, slip the finger out and catch.'
-      ],
-      wrong: [
-        ['It bounces straight off', 'Bring your hands together as it lands.'],
-        [
-          'You keep missing to one side',
-          'Shift only your throwing hand, back or forward, to line it up.'
-        ]
-      ],
-      needs: { breakaway: 'tutorial' },
-      levels: [
-        ['jb34', 'Set 3, trick 4'],
-        ['ladder', '1A trick 7'],
-        ['sa', 'Trick 18']
-      ],
-      tutorial: tricks('3_-zympXLB8', 'Learn Man on the Flying Trapeze Yoyo Trick', 131, [3, 8])
-    },
-    {
-      id: 'brain-twister',
-      name: 'Brain twister',
-      ja: 'ブレインツイスター',
-      track: 'mounts',
-      stage: 2,
-      what: 'A front mount where the yo-yo somersaults over and over between your hands.',
-      steps: [
-        'Hold your other first finger out and throw so the yo-yo swings out and back.',
-        'As the string meets that finger, pull up so the yo-yo lands on it.',
-        'Hands together, throwing finger just under the other, and push it into a flip.',
-        'Flip as often as you like, swing forward and pull the other finger down.'
-      ],
-      wrong: [
-        [
-          'You miss left or right',
-          'Leave the other hand still and correct with the throwing hand.'
-        ],
-        ['The flips never start', 'Give it a swing forward first for some momentum.']
-      ],
-      needs: { elevator: 'own' },
-      levels: [
-        ['jb34', 'Set 3, trick 3'],
-        ['ladder', '1A trick 6'],
-        ['sa', 'Trick 13']
-      ],
-      goal: ['One turn or more', 'jb34'],
-      tutorial: tricks(
-        'q61hZvjt-3I',
-        'The Brain-Scrambler Yoyo Trick (AKA Brain-Twister)',
-        169,
-        [3, 10]
-      )
-    },
-    {
-      id: 'trapeze-brother',
-      name: 'Trapeze and his brother',
-      track: 'mounts',
-      stage: 2,
-      what: 'Hop off the Trapeze, take the string round both hands in turn and land back on it.',
-      steps: [
-        'Land a Trapeze.',
-        'Hop it off and let the string wrap the middle finger of your other hand.',
-        'Catch it on the string after it wraps your throwing first finger.',
-        'Swing it back into a plain Trapeze.'
-      ],
-      wrong: [
-        [
-          'The middle finger wrap is awkward',
-          'Pinch the string there instead. It works as a second version.'
-        ],
-        ['The whole run falls apart', 'Do it one mount at a time and pause on each.']
-      ],
-      needs: { trapeze: 'tutorial' },
-      levels: [['sa', 'Trick 19']],
-      tutorial: tricks(
-        'Xmt8aAQ4g7M',
-        'Learn Man on the Flying Trapeze and his Brother the Yoyo Trick',
-        99,
-        [4, 11]
-      )
-    },
-    {
-      id: 'split-bottom',
-      name: 'Split bottom mount',
-      track: 'mounts',
-      stage: 2,
-      what: 'The one and a half front mount. Most front-style tricks start here.',
-      steps: [
-        'Throw, then lift the string with your other hand.',
-        'Set your throwing first finger just in front of the yo-yo.',
-        'Swing the yo-yo, and as it comes back, lift the other hand a little.',
-        'It flips over your throwing finger and lands on the string.'
-      ],
-      wrong: [
-        [
-          'You chase it with the throwing hand',
-          'Hold that hand still. The other hand does the work.'
-        ]
-      ],
-      needs: { 'brain-twister': 'own' },
-      levels: [],
-      tutorial: tricks('7oISVJvAWFc', 'How to do the Split-Bottom Mount yo-yo trick.', 180, [3, 8])
-    },
-    {
-      id: 'split-the-atom',
-      name: 'Split the atom',
-      ja: 'スプリットジアトム',
-      track: 'mounts',
-      stage: 2,
-      what: 'Two passes under the yo-yo from the split bottom mount, then three flips.',
-      steps: [
-        'From the split bottom mount, pass your other hand under and catch on that string.',
-        'Push your other first finger forward into the two strings.',
-        'Pass your throwing hand under and catch on the same string.',
-        'Push that finger into the strings, do three flips, pull it out and dismount.'
-      ],
-      wrong: [
-        [
-          'The strings turn into a mess',
-          'Add one underpass at a time and check each shape before the next.'
-        ],
-        ['The flips stall', 'Start with a harder throw.']
-      ],
-      needs: { 'split-bottom': 'tutorial' },
-      levels: [
-        ['jb34', 'Set 4, trick 1'],
-        ['ladder', '1A trick 8'],
-        ['gioy', 'Lv 1']
-      ],
-      goal: ['3 somersaults or more at the end', 'jb34'],
-      tutorial: tricks('0k25KK79-E4', 'Split the Atom yoyo trick - Learn how', 108, [4, 10])
-    },
-    {
-      id: 'double-or-nothing',
-      name: 'Double or nothing',
-      ja: 'ダブルオアナッシング',
-      track: 'mounts',
-      stage: 2,
-      what: 'Wrap the string one and a half times round both first fingers and land on the far strand.',
-      steps: [
-        'Throw a strong breakaway.',
-        'Let the string go over your other finger, your throwing one, then the other again.',
-        'Land on the string furthest from you.',
-        'Pull your throwing finger out, swing outwards and pull down so it flips off.'
-      ],
-      wrong: [
-        ['It does not get all the way round', 'Throw a harder breakaway.'],
-        ['The dismount tangles', 'You landed on the wrong strand. Aim for the far one.']
-      ],
-      needs: { trapeze: 'own', breakaway: 'tutorial' },
-      levels: [
-        ['jb34', 'Set 4, trick 2'],
-        ['ladder', '1A trick 9'],
-        ['sa', 'Trick 20'],
-        ['gioy', 'Lv 1']
-      ],
-      goal: ['Mount on the outermost string only', 'jb34'],
-      tutorial: tricks('jKHaKpZ_rGM', 'Double or Nothing Yoyo Trick - Learn How', 96, [3, 7])
-    },
-    {
-      id: 'one-and-a-half',
-      name: '1.5 side mount',
-      ja: '1.5マウント',
-      track: 'mounts',
-      stage: 3,
-      what: 'One wrap further than Trapeze: round both hands and onto the string by the yo-yo.',
-      steps: [
-        'Throw a good breakaway.',
-        'Let the string pass over your other first finger, then your throwing one.',
-        'Land on the far string, the one coming straight from the yo-yo.'
-      ],
-      wrong: [
-        ['It is too fast to land', 'Stop it, swing it gently and pull it on with your other hand.']
-      ],
-      needs: { trapeze: 'own', breakaway: 'tutorial' },
-      levels: [['gioy', 'Lv 1']],
-      tutorial: tricks('DVEuMOiZAk8', 'One-and-a-Half Side Mount Yoyo Trick', 94, [3, 8])
-    },
-    {
-      id: 'wrist-mount',
-      name: 'Wrist mount',
-      ja: 'リストマウント',
-      track: 'mounts',
-      stage: 3,
-      what: 'A 1.5 mount that goes round your throwing wrist instead of your finger.',
-      steps: [
-        'Start as for a 1.5 mount, round your other first finger.',
-        'Take the next wrap round your throwing wrist, with the string behind the thumb.',
-        'Swing over the finger again and drop into the triangle, onto the string.',
-        'Push a finger into the back string and pop the yo-yo out towards you.'
-      ],
-      wrong: [
-        ['You get a knot coming out', 'Pop it towards you, never away.'],
-        [
-          'There is no triangle to drop into',
-          'Keep the string behind your thumb. That holds it open.'
-        ]
-      ],
-      needs: { 'one-and-a-half': 'tutorial' },
-      levels: [
-        ['j1a', 'Level 1, trick 3'],
-        ['gioy', 'Lv 1']
-      ],
-      tutorial: tricks('Z87hfaNGEEo', 'Learn the Wrist Mount 1A Yoyo Trick', 241, [3, 9])
-    },
-    {
-      id: 'barrel-rolls',
-      name: 'Barrel rolls',
-      ja: 'バレルロール',
-      track: 'mounts',
-      stage: 3,
-      what: 'Roll the yo-yo round and round between two strings. Also called Atomic Bomb.',
-      steps: [
-        'Start in a front mount.',
-        'Put your throwing first finger between the two strings.',
-        'Swing a little and hop the yo-yo over that finger.',
-        'Draw your other finger under the yo-yo and keep it rolling.'
-      ],
-      wrong: [
-        ['It stops after one', 'Keep the motion flowing and use the swing you already have.'],
-        ['String gathers on your finger', 'That is normal. Stop before it gets too short.']
-      ],
-      needs: { 'brain-twister': 'own' },
-      levels: [
-        ['j1a', 'Level 1, trick 2'],
-        ['gioy', 'Lv 1'],
-        ['sa', 'Trick 22']
-      ],
-      goal: ['3 rolls or more', 'j1a'],
-      tutorial: tricks('_UBJpJK78Cs', 'Barrel Rolls yoyo trick (AKA Atomic Bomb)', 164, [3, 10])
-    },
-    {
-      id: 'roller-coaster',
-      name: 'Roller coaster',
-      ja: 'ローラーコースター',
-      track: 'mounts',
-      stage: 3,
-      what: 'Trapeze, a toss into Double or Nothing, then forward and reverse flips to get out.',
-      steps: [
-        'Land a Trapeze.',
-        'Toss it off across your body and wrap both first fingers into Double or Nothing.',
-        'Dismount as usual but carry it into a forward flip.',
-        'Add a reverse flip and bring it home.'
-      ],
-      wrong: [
-        [
-          'The toss to the second mount misses',
-          'Practise that toss alone. It is the only new move.'
-        ]
-      ],
-      needs: { 'double-or-nothing': 'tutorial', trapeze: 'tutorial' },
-      levels: [
-        ['j1a', 'Level 1, trick 1'],
-        ['gioy', 'Lv 1']
-      ],
-      tutorial: tricks(
-        '1bujv-T9UEA',
-        'Learn the Roller Coaster Yoyo Trick (as made famous by Arnie Dixon)',
-        128,
-        [3, 10]
-      )
-    },
-    {
-      id: 'green-triangle',
-      name: 'Green triangle',
-      ja: 'グリーントライアングル',
-      track: 'mounts',
-      stage: 3,
-      what: 'A triangle-shaped mount that knots if you leave it the wrong way.',
-      steps: [
-        'Start as for Trapeze and his brother.',
-        'Go behind the string, mount over your hand and let the other wraps fall off.',
-        'Show the triangle with the yo-yo held in it.',
-        'Hook the top string forward and pop the yo-yo out towards you.'
-      ],
-      wrong: [
-        ['You get a knot', 'You popped it out the wrong side. This one comes out towards you.'],
-        ['The yo-yo snags on the way out', 'Move the top string forward out of its path.']
-      ],
-      needs: { 'trapeze-brother': 'tutorial' },
-      levels: [
-        ['j1a', 'Level 1, trick 4'],
-        ['gioy', 'Lv 2']
-      ],
-      tutorial: tricks('bu_2xeBIehg', 'Green Triangle Yoyo Trick - Learn GT Basics', 171, [4, 14])
-    },
-    {
-      id: 'mach-5',
-      name: 'Mach 5',
-      ja: 'マッハファイブ',
-      track: 'mounts',
-      stage: 3,
-      what: 'Your hands circle each other while the yo-yo stays in one spot between them.',
-      steps: [
-        'Start in the split bottom mount.',
-        'Take your other finger under the yo-yo, over your throwing finger, then under again.',
-        'Roll both hands round, keeping the yo-yo still in the middle.',
-        'Bring hands together, pull your throwing finger out and dismount the single mount.'
-      ],
-      wrong: [
-        [
-          'The yo-yo wanders about',
-          'Keep one finger straight above it and the other straight below.'
-        ],
-        ['Your hands get lost', 'Walk through the circle slowly with a still yo-yo.']
-      ],
-      needs: { 'split-the-atom': 'tutorial' },
-      levels: [
-        ['j1a', 'Level 1, trick 5'],
-        ['ladder', '1A trick 10'],
-        ['sa', 'Trick 24'],
-        ['gioy', 'Lv 2']
-      ],
-      goal: ['3 rolls or more', 'j1a'],
-      read: ['mach5'],
-      tutorial: tricks('pncJApHuaN4', 'Learn the Mach 5 Yoyo Trick', 109, [3, 11])
-    },
-    {
-      id: 'cold-fusion',
-      name: 'Cold fusion',
-      ja: 'コールドフュージョン',
-      track: 'mounts',
-      stage: 3,
-      what: 'Underpasses out of Double or Nothing into a 1.5 mount, two turns, and back out.',
-      steps: [
-        'Land Double or Nothing.',
-        'Pass your throwing hand under, push into the strings, pass the other under, pull out.',
-        'In the 1.5 mount, swing over your other hand and back, then keep going two twists.',
-        'Unwrap twice and catch the yo-yo back on the string.'
-      ],
-      wrong: [
-        ['You lose track partway', 'Learn it as far as the 1.5 mount before you add the rest.'],
-        [
-          'You miss the last catch',
-          'Roll it off toward the same string each time. This is the hard bit.'
-        ]
-      ],
-      needs: { 'double-or-nothing': 'tutorial', 'one-and-a-half': 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 11'],
-        ['sa', 'Trick 27'],
-        ['gioy', 'Extra list']
-      ],
-      tutorial: tricks('OFFWnHdSLNc', 'Learn how to do the yoyo trick Cold Fusion', 184, [3, 9])
-    },
-    {
-      id: 'matrix',
-      name: 'Matrix',
-      ja: 'マトリックス',
-      track: 'mounts',
-      stage: 4,
-      what: 'Double or Nothing, a reverse flip and straight back again, as often as the spin lasts.',
-      steps: [
-        'Land Double or Nothing.',
-        'Dismount into a reverse flip on the Trapeze.',
-        'Toss it out to the side and straight back into Double or Nothing.',
-        'Repeat while it still spins.'
-      ],
-      wrong: [
-        [
-          'String stays wrapped on your finger',
-          'Drop that finger to unwrap it, then go round again.'
-        ]
-      ],
-      needs: { 'double-or-nothing': 'tutorial' },
-      levels: [
-        ['sa', 'Trick 26'],
-        ['gioy', 'Lv 3']
-      ],
-      tutorial: tricks('V4QLEtVs4fs', 'The Matrix Yoyo Trick - Learn How', 177, [3, 9])
-    },
-    {
-      id: 'pop-n-fresh',
-      name: "Pop n' Fresh",
-      ja: 'ポッピンフレッシュ',
-      track: 'mounts',
-      stage: 4,
-      what: 'Hop the yo-yo out of the Mach 5 setup while your hands swap places.',
-      steps: [
-        'Set up as for Mach 5: under, over, under, with your throwing hand in front.',
-        'Lift both hands so the yo-yo hops off.',
-        'Swap your hands past each other in straight lines and catch.',
-        'Keep hopping, then leave through a 1.5 mount.'
-      ],
-      wrong: [
-        ['You circle round the yo-yo', 'Keep both hands dead straight as they swap.'],
-        ['The hop is weak', 'Lift with both hands instead of only pulling them apart.']
-      ],
-      needs: { 'mach-5': 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 12'],
-        ['gioy', 'Lv 3']
-      ],
-      goal: ['2 times', 'gioy'],
-      tutorial: tricks('JvI2XRxHYPI', "Learn how to do the Pop N' Fresh Yoyo Trick", 166, [3, 11])
-    },
-    {
-      id: 'gerbil',
-      name: 'Skin the gerbil',
-      ja: 'ジャーブル',
-      track: 'mounts',
-      stage: 4,
-      what: 'A rhythm of rolls and double trapezes, with one miss on purpose.',
-      steps: [
-        'From Trapeze, roll forward twice into a double trapeze and flip off.',
-        'Do a double trapeze over your throwing hand and flip off again.',
-        'Head over the other hand, miss in front on purpose, swing again and land.',
-        'Flip off and bring it back.'
-      ],
-      wrong: [
-        ['You lose your place', 'Count it aloud: two rolls, double, double, miss, double, off.']
-      ],
-      needs: { trapeze: 'tutorial', 'trapeze-brother': 'own' },
-      levels: [
-        ['ladder', '1A trick 13'],
-        ['sa', 'Trick 23'],
-        ['gioy', 'Lv 3'],
-        ['j1a', 'Level 2, trick 2']
-      ],
-      goal: ['All in one go, without stopping', 'j1a'],
-      tutorial: tricks('zmQ_XqYX4Fw', 'Learn how to do the Skin the Gerbil Yoyo Trick', 85, [3, 10])
-    },
-    {
-      id: 'eli-hops',
-      name: 'Eli hops',
-      ja: 'イーライホップ',
-      track: 'mounts',
-      stage: 4,
-      what: 'Pop the yo-yo off the Trapeze and catch it back on the string, again and again.',
-      steps: [
-        'Land a Trapeze.',
-        'Pull your hands apart, then straight back, so it hops and lands on the string.',
-        'For a higher hop, move your other hand further towards your throwing hand.',
-        'Keep hopping while there is spin.'
-      ],
-      wrong: [
-        ['It snaps back to your hand', 'Never let your other finger leave the string.'],
-        ['You keep missing the string', 'Do not push either hand forward or back.']
-      ],
-      needs: { trapeze: 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 15'],
-        ['sa', 'Trick 30'],
-        ['gioy', 'Lv 4']
-      ],
-      goal: ['3 hops, each at least half the string length high', 'gioy'],
-      read: ['eli'],
-      tutorial: tricks('yWpBwpayhPw', 'Learn how to do Eli Hops the yoyo trick', 73, [3, 11])
-    },
-    {
-      id: 'boingy-boing',
-      name: 'Boingy-boing',
-      ja: 'ボヨンボヨン',
-      track: 'mounts',
-      stage: 4,
-      what: 'The yo-yo springs up and down between two strings in the split bottom mount.',
-      steps: [
-        'Get into the split bottom mount with both first fingers parallel.',
-        'Keep the lower hand still and slightly in front.',
-        'Move the top hand straight up and down to bounce the yo-yo between the strings.',
-        'Hands closer as it reaches the far string, apart to send it back.'
-      ],
-      wrong: [
-        [
-          'It twists or misses the strings',
-          'Get the strings dead vertical and your fingers parallel.'
-        ],
-        [
-          'It just rattles off one string',
-          'Bring your hands in on each hit instead of only pulling apart.'
-        ]
-      ],
-      needs: { 'split-bottom': 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 16'],
-        ['sa', 'Trick 28'],
-        ['gioy', 'Lv 4']
-      ],
-      goal: ['5 boings', 'gioy'],
-      tutorial: tricks(
-        'syYF_zV0h5g',
-        'Learn the Yoyo Trick Boingy-Boing + Practice Tips',
-        661,
-        [3, 12]
-      )
-    },
-    {
-      id: 'kwijibo',
-      name: 'Kwijibo',
-      ja: 'クイジボ',
-      track: 'mounts',
-      stage: 5,
-      what: 'A chain of hops from one mount to the next, ending in Double or Nothing.',
-      steps: [
-        'From Trapeze, cross your hands and catch the hop in a 1.5 mount.',
-        'Uncross, then cross the other way and catch in the next mount.',
-        'Toss, uncross and land on the outer string, into Double or Nothing.',
-        'Dismount as you would from Double or Nothing.'
-      ],
-      wrong: [
-        ['The first hop misses', 'As you cross, meet the string close to the yo-yo.'],
-        ['The dismount tangles', 'End on the outside string.']
-      ],
-      needs: { 'double-or-nothing': 'tutorial', 'one-and-a-half': 'own', 'eli-hops': 'own' },
-      levels: [
-        ['ladder', '1A trick 18'],
-        ['gioy', 'Lv 5']
-      ],
-      tutorial: tricks('6E02Bfn4lxg', 'Kwyjibo Yoyo Trick - Learn the skills!', 108, [3, 8])
-    },
-    {
-      id: 'ladder-escape',
-      name: 'Ladder escape',
-      track: 'mounts',
-      stage: 5,
-      what: 'A long combo that starts in a ladder-shaped mount and threads its way out without a knot.',
-      steps: [
-        'Throw round your thumb as if starting a 1.5 mount.',
-        'Hook the string, open the loop with your thumb and mount to make the ladder.',
-        'Hop the yo-yo up and down through the gap that opens under your middle finger.',
-        'Swing a full circle each way, drop into a Green Triangle, then pop out to Trapeze.'
-      ],
-      wrong: [
-        [
-          'You end up in a knot',
-          'Undo one or two strings at a time and find the gap. Do not drop everything.'
-        ],
-        [
-          'It lands on the throwing hand string',
-          'Move that first finger back and the yo-yo usually slides off.'
-        ]
-      ],
-      needs: { 'one-and-a-half': 'tutorial', 'green-triangle': 'tutorial' },
-      levels: [],
-      tutorial: tricks('D4snnRGivpk', 'Learn How to do Ladder Escape Yoyo Trick', 611, [3, 15])
-    },
-    {
-      id: 'spirit-bomb',
-      name: 'Spirit bomb',
-      ja: 'スピリットボム',
-      track: 'mounts',
-      stage: 6,
-      what: 'From a wrist mount, two big hops, the second through a triangle of string.',
-      steps: [
-        'From a wrist mount, roll under the yo-yo and onto the two strings.',
-        'Toss it up, bring your throwing hand under and catch on the single string.',
-        'Toss high, uncross your hands and drop it through the triangle to the bottom string.',
-        'Dismount as from a wrist mount.'
-      ],
-      wrong: [
-        ['The triangle is too small to hit', 'Toss higher and spread your hand wide.'],
-        ['You miss the first catch', 'Try it with your hand turned upside down.']
-      ],
-      needs: { 'wrist-mount': 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 23'],
-        ['gioy', 'Lv 7']
-      ],
-      tutorial: tricks('b5VM3YvoWMQ', 'Learn the Spirit Bomb Yoyo Trick', 228, [3, 14])
-    },
-    {
-      id: 'kamikaze',
-      name: 'Kamikaze',
-      ja: 'カミカゼ',
-      track: 'mounts',
-      stage: 6,
-      what: 'Two long halves of hops and rolls, out of the Houdini and kamikaze mounts.',
-      steps: [
-        'Start in a Houdini mount: Double or Nothing on your thumb, not your other first finger.',
-        'Hit the top string into the kamikaze mount, then roll and hop back to Trapeze.',
-        'Do a magic drop onto the back string and roll over into it twice more.',
-        'Roll out, let one loop go and finish in Trapeze.'
-      ],
-      wrong: [
-        ['It falls apart in the middle', 'Get the first half flowing before you add the second.'],
-        ['The kamikaze mount will not set', 'Practise that mount on its own.']
-      ],
-      needs: { 'double-or-nothing': 'own', 'gyroscopic-flop': 'own' },
-      levels: [
-        ['ladder', '1A trick 22'],
-        ['gioy', 'Lv 7']
-      ],
-      read: ['houdini'],
-      tutorial: tricks('GFJKfB4SsnY', 'How to do the Kamikaze Yoyo Trick', 241, [3, 15])
-    },
-    {
-      id: 'black-hops',
-      name: 'Black hops',
-      ja: 'ブラックホップ',
-      track: 'mounts',
-      stage: 6,
-      what: 'Hops down out of Triple or Nothing and hooks all the way back up. The last ladder trick.',
-      steps: [
-        'Make Triple or Nothing: Double or Nothing with one more pass round your fingers.',
-        'Hop it side to side, dropping a loop each time, down to a Trapeze.',
-        'Hop it up, take a hand past the string, hook it, land outside. Build back to three.',
-        'Drop the loops and twist the yo-yo out twice.'
-      ],
-      wrong: [
-        [
-          'The strings crowd together',
-          'Bend your fingers so each string stays well back on the finger.'
-        ],
-        ['You miss the landing', 'Always aim for the outside string, and drill one half at a time.']
-      ],
-      needs: { 'double-or-nothing': 'tutorial', kwijibo: 'own' },
-      levels: [
-        ['ladder', '1A trick 25'],
-        ['gioy', 'Lv 8']
-      ],
-      tutorial: tricks('4i5U1NQPRn0', 'Black Hops Yoyo Trick - Learn How to Yoyo', 314, [3, 15])
-    },
-
-    {
-      id: 'laceration',
-      name: 'Laceration',
-      ja: 'ラセレーション',
-      track: 'whips',
-      stage: 3,
-      what: 'Whip the string round the spinning yo-yo and catch the loop to make a Trapeze.',
-      steps: [
-        'Throw a breakaway.',
-        'Pop the yo-yo up and whip the string into its gap.',
-        'Stick your first finger into the small loop that opens. That is your Trapeze.'
-      ],
-      wrong: [
-        [
-          'The string misses the gap',
-          'Start the easy way: whip it just under the yo-yo and put your finger in.'
-        ]
-      ],
-      needs: { trapeze: 'tutorial', breakaway: 'tutorial' },
-      levels: [
-        ['j1a', 'Level 1, trick 6'],
-        ['gioy', 'Lv 2']
-      ],
-      tutorial: tricks('zlV7S0f7sro', 'Laceration Yoyo Trick - Learn How', 115, [3, 8])
-    },
-    {
-      id: 'plastic-whip',
-      name: 'Plastic whip',
-      ja: 'プラスチックウィップ',
-      track: 'whips',
-      stage: 4,
-      what: 'Bounce up slack, throw it into a hoop and let it wrap round the yo-yo.',
-      steps: [
-        'Throw a good sleeper and lift the string with your thumb.',
-        'Bounce the yo-yo up to get plenty of slack.',
-        'Throw the slack forward so it opens into a hoop.',
-        'Guide the left side of the hoop all the way round the yo-yo.'
-      ],
-      wrong: [
-        ['No hoop forms', 'Give a bigger bounce for more slack.'],
-        ['The slack misses the yo-yo', 'Watch the left side of the hoop and steer that side on.']
-      ],
-      needs: { laceration: 'own', sleeper: 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 14'],
-        ['sa', 'Trick 31'],
-        ['gioy', 'Lv 2'],
-        ['j1a', 'Level 2, trick 1']
-      ],
-      tutorial: tricks('GGVsL8zFYsw', 'Learn the Plastic Whip Yoyo Trick', 92, [3, 8])
-    },
-    {
-      id: 'gyroscopic-flop',
-      name: 'Gyroscopic flop',
-      ja: 'ジャイロスコーピックフロップ',
-      track: 'whips',
-      stage: 4,
-      what: 'Turn the spinning yo-yo round on a second axis and keep it turning with the strings.',
-      steps: [
-        'Make a Plastic Whip.',
-        'Take the thumb string in your other hand and the other two in your throwing hand.',
-        'Let it off your thumb and pull apart, with the yo-yo in the middle.',
-        'Brush the two strings against its side, the way it turns, to keep it going.'
-      ],
-      wrong: [
-        ['It turns once and stops', 'Keep nudging with the two strings in the direction it turns.'],
-        ['It spins round too fast to manage', 'Keep the strings taut, but not too tight.']
-      ],
-      needs: { 'plastic-whip': 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 17'],
-        ['sa', 'Trick 29'],
-        ['gioy', 'Lv 4'],
-        ['j1a', 'Level 2, trick 8']
-      ],
-      tutorial: tricks('Uxgpo5xaY0M', 'How to do Gyroscopic Flop Yoyo Trick', 420, [5, 17])
-    },
-    {
-      id: 'slack-trapeze',
-      name: 'Slack trapeze',
-      ja: 'スラックトラピーズ',
-      track: 'whips',
-      stage: 5,
-      what: 'Throw a loose loop of string over your wrist and into the gap, then reopen the Trapeze.',
-      steps: [
-        'Land a Trapeze and hop it straight off.',
-        'Pinch the string to open up slack and swing it over your wrist.',
-        'Steer the outer string into the gap, then let go of the pinch.',
-        'Swing the yo-yo round both hands to open back into Trapeze.'
-      ],
-      wrong: [
-        [
-          'Both strings go in the gap',
-          'End with your throwing hand a little behind, so the wrist splits them.'
-        ],
-        ['It comes back wrapped round the axle', 'Swing round both hands, not only the other one.']
-      ],
-      needs: { trapeze: 'tutorial', laceration: 'own' },
-      levels: [['gioy', 'Lv 5']],
-      goal: ['2 times', 'gioy'],
-      tutorial: tricks('13bVvd9b-fA', 'How to do Slack Trapeze Yoyo Trick', 208, [3, 10])
-    },
-    {
-      id: 'hook',
-      name: 'Hook',
-      ja: 'フック',
-      track: 'whips',
-      stage: 5,
-      what: 'A whip that hooks a loop round your finger and into the gap. Needs an unresponsive yo-yo.',
-      steps: [
-        'Throw a breakaway with an unresponsive yo-yo.',
-        'Set your other first finger right beside the yo-yo and lift it up level.',
-        'Whip the string in a smile shape under it, pulling to your chest halfway.',
-        'Let that finger interrupt the string so it hooks round into the gap.'
-      ],
-      wrong: [
-        ['You only get a laceration', 'Pull in halfway through so the string opens into a hoop.'],
-        [
-          'You cannot see the shape',
-          'Practise the whip while holding the yo-yo still in your fingers.'
-        ]
-      ],
-      needs: { laceration: 'own', breakaway: 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 19'],
-        ['sa', 'Trick 37'],
-        ['gioy', 'Lv 5']
-      ],
-      tutorial: tricks(
-        'Ce4PFvTQnF8',
-        'How to do Hook and Hook Repeater Yoyo Tricks - Hidemasa Hook',
-        467
-      )
-    },
-    {
-      id: 'suicide',
-      name: 'Suicide catch',
-      ja: 'スーサイドキャッチ',
-      track: 'whips',
-      stage: 5,
-      what: 'Let go of a whole loop mid-swing and stab your finger back into it.',
-      steps: [
-        'Take the twists out of your string and land a Trapeze.',
-        'Swing the yo-yo towards you and let the loop off your finger just before it arrives.',
-        'The yo-yo passes and the string opens into a small loop.',
-        'Put your finger back through it.'
-      ],
-      wrong: [
-        ['The loop twists shut', 'Untwist the string before you practise.'],
-        [
-          'You catch it only by luck',
-          'Pick one timing, quick or late, and repeat it until it is steady.'
-        ]
-      ],
-      needs: { trapeze: 'tutorial', laceration: 'own' },
-      levels: [
-        ['ladder', '1A trick 20'],
-        ['gioy', 'Lv 6']
-      ],
-      goal: ['1 time', 'gioy'],
-      tutorial: tricks('kYRnfQU8dJc', 'Learn the Suicide Yoyo Trick', 104, [3, 13])
-    },
-    {
-      id: 'iron-whip',
-      name: 'Iron whip',
-      ja: 'アイアンウィップ',
-      track: 'whips',
-      stage: 5,
-      what: 'Pop slack out of a Trapeze and roll your wrist so the whip drops onto the yo-yo.',
-      steps: [
-        'Check your string twist and land a Trapeze.',
-        'Grab the string straight across from your throwing hand, fists facing each other.',
-        'Pull apart to pop it up and push the string forward to make slack.',
-        'Turn your palm up, then roll your wrist so the whip comes down on the yo-yo.'
-      ],
-      wrong: [
-        ['The pop is lopsided', 'Keep both fists level and even.'],
-        ['The whip will not form', 'Check the string twist. Learning the Jade Whip first helps.']
-      ],
-      needs: { 'plastic-whip': 'own', trapeze: 'tutorial' },
-      levels: [
-        ['ladder', '1A trick 21'],
-        ['gioy', 'Lv 6']
-      ],
-      goal: ['1 time', 'gioy'],
-      tutorial: tricks('tyE4NKsYDV8', 'How to do the Iron Whip Yoyo Trick', 93, [2, 8])
-    },
-
+    ...yoyoStringTricks,
     {
       id: 'finger-grind',
       name: 'Finger grind',
@@ -1352,12 +590,12 @@ export const yoyo: Hobby = {
       ja: 'スローハンドグラインド',
       track: 'grinds',
       stage: 5,
-      what: 'Pop the yo-yo from Trapeze onto the back of your hand, twice.',
+      what: 'Pop the yo-yo from Trapeze onto the back of your throwing hand, twice.',
       steps: [
-        'Land a Trapeze and swing it out.',
-        'Pop it over your other middle finger so it tips up onto the back of your hand.',
-        'Let it grind for a moment and drop it back on the string.',
-        'Swing over as in Matrix, grind once more and land in Trapeze.'
+        'Land a Trapeze. Swing the yo-yo out.',
+        "Pop it over your other hand's middle finger onto the back of your throwing hand.",
+        'Let it grind briefly. Drop it back onto the string.',
+        'Swing over as in Matrix. Grind once more. Land a Trapeze.'
       ],
       wrong: [
         [
@@ -1385,19 +623,23 @@ export const yoyo: Hobby = {
       stage: 5,
       what: 'Balance the yo-yo flat on your fingertip while it spins like a plate.',
       steps: [
-        'With a dimpled or bowl-shaped yo-yo, throw hard across your body at a slight tilt.',
-        'Meet the high point of the cup with your fingertip and move down with it.',
-        'Keep that finger soft, not stiff.',
-        'Hold your throwing hand up so the string stays off the lower side.'
+        'Throw hard across your body at a slight tilt with an unresponsive yo-yo that has a dimple or bowl-shaped cup.',
+        "Meet the high point inside the cup with your other hand's index fingertip.",
+        'Move that fingertip down with the yo-yo.',
+        'Keep that finger relaxed.',
+        'Raise your throwing hand so the string stays off the lower side.',
+        'Swing the string over your shoulder for this cross-body throw. Both strands must rest there.',
+        'Feed the string into the gap from the inside.',
+        'Pull your throwing hand outwards to bind.'
       ],
       wrong: [
         ['It dies almost at once', 'Throw much harder. A grind eats spin fast.'],
         [
           'The string winds tight round your finger',
-          'Raise your throwing hand. It can hurt, so keep the string clear.'
+          "Raise your throwing hand to keep the string clear of your other hand's index finger."
         ]
       ],
-      needs: { 'finger-grind': 'own' },
+      needs: { 'finger-grind': 'own', bind: 'own' },
       levels: [['sa', 'Trick 34']],
       tutorial: tricks(
         'srZ1xcE05Dw',
@@ -1413,11 +655,11 @@ export const yoyo: Hobby = {
       ja: 'インサイドループ',
       track: 'loops',
       stage: 1,
-      what: 'Throw it out again and again without catching. Use a narrow yo-yo that snaps back on a tug.',
+      what: 'Use a narrow yo-yo that returns on a tug to loop without a catch.',
       steps: [
-        'Throw a forward pass.',
-        'As it comes back, curl your hand in and pull it past the inside of your wrist.',
-        'Flick it straight back out without catching it, keeping the string tight.'
+        'Throw a Forward Pass.',
+        'Curl your throwing hand in as the yo-yo returns, pulling it past the inside of your throwing wrist.',
+        'Flick the yo-yo straight back out without a catch. Keep the string tight.'
       ],
       wrong: [
         ['It just drops', 'You start late. Begin while it is still on the way back.'],
@@ -1425,7 +667,8 @@ export const yoyo: Hobby = {
       ],
       needs: { 'forward-pass': 'tutorial' },
       levels: [
-        ['jb12', 'Set 1, trick 10'],
+        ['jb12', 'Set 1, trick 10, 1 loop'],
+        ['jb12', 'Set 2, trick 8, 5 loops'],
         ['ladder', '2A trick 5']
       ],
       goal: ['5 loops or more for set 2', 'jb12'],
@@ -1525,15 +768,16 @@ export const yoyo: Hobby = {
       stage: 2,
       what: 'Looping flips that go to one side of your hand and then the other in turn.',
       steps: [
-        'Throw down at the floor with your wrist bent and first finger pointing out.',
-        'As it comes back, flip it over to the side away from the string.',
-        'Flip the other way next time: forward, then back.'
+        "Throw straight down with your throwing wrist bent and your throwing hand's middle finger pointing out.",
+        'Flip backwards as the yo-yo returns if the string winds up the front.',
+        'Flip forwards on the next return if the string winds up the back.',
+        "Keep your throwing hand's middle finger in line with the yo-yo's gap as the flips alternate."
       ],
       wrong: [
         ['It turns into a loop', 'You flipped to the side the string climbs on. Go the other way.'],
-        ['The flips drift off line', 'Keep your finger square to the yo-yo.']
+        ['The flips drift off line', "Keep your throwing hand's middle finger square to the yo-yo."]
       ],
-      needs: { 'inside-loop': 'tutorial' },
+      needs: { 'inside-loop': 'own' },
       levels: [
         ['jb34', 'Set 3, trick 8'],
         ['ladder', '2A trick 9']
@@ -1552,12 +796,12 @@ export const yoyo: Hobby = {
       ja: 'サイドワインダー',
       track: 'loops',
       stage: 2,
-      what: 'Let a sleeping yo-yo spin on its side to tighten or loosen a twisted string.',
+      what: 'Move a sleeping yo-yo to either side so the string spins out, loosening or tightening it.',
       steps: [
-        'Throw a good sleeper.',
-        'Swing it slowly out to one side.',
-        'Near the top, draw it a little towards you so it rises level with your hand.',
-        'Let it spin flat: out to the right loosens the string, to the left tightens it.'
+        'Throw a strong Sleeper.',
+        'Swing the yo-yo slowly out to one side.',
+        'Draw it slightly towards your body near the top so it rises level with your throwing hand.',
+        'Let the string spin out. Right loosens it and left tightens it for a right-handed throw.'
       ],
       wrong: [
         ['The twist gets worse', 'You used the wrong side. Right loosens, left tightens.'],
@@ -1608,12 +852,12 @@ export const yoyo: Hobby = {
       name: 'Shoot the moon',
       track: 'loops',
       stage: 3,
-      what: 'A loop that goes straight up above your hand. Also listed as Reach for the Moon.',
+      what: 'A loop thrown straight up above your hand, also called Reach for the Moon.',
       steps: [
-        'Throw it out and up, about halfway between level and straight up.',
-        'As it comes back, send it just below your hand.',
-        'Lift your hand a little as it passes, so it shoots straight up.',
-        'Cushion it at the top and keep your wrist at a right angle.'
+        'Throw the yo-yo out at about 45 degrees above horizontal.',
+        'Send the returning yo-yo just below your throwing hand.',
+        'Lift your throwing hand a little as the yo-yo passes to send it straight up.',
+        'Lower your throwing hand slightly at the peak to cushion it. Keep your throwing wrist at a right angle.'
       ],
       wrong: [
         [
@@ -1657,24 +901,29 @@ export const yoyo: Hobby = {
       stage: 3,
       what: 'Loops punched straight up with a yo-yo in each hand.',
       steps: [
-        'Get Shoot the Moon going straight up with each hand.',
-        'Enter from it, or throw straight up and slightly behind you.',
-        'Tilt the path by moving your right hand a little right, left hand a little left.',
-        'Keep punching up, one hand first, then both.'
+        'Practise fast, alternating Hop the Fence with both hands. This is Milk the Cow.',
+        'Enter from a straight-up Shoot the Moon, or throw upwards and slightly behind you to the end of the string.',
+        'Move your right hand a little right and your left hand a little left to tilt the path.',
+        'Punch straight up with one hand first, then both.'
       ],
       wrong: [
         ['Gravity beats you', 'Punch faster. Build the speed with one hand first.'],
         [
           'Your back aches from leaning',
-          'Practise lying back in a chair or on the floor, then stand up again.'
+          'Practise lying back in a chair or on the floor. Try standing once the motion is steady.'
         ]
       ],
-      needs: { 'shoot-the-moon': 'tutorial', 'two-handed-loops': 'own' },
+      needs: {
+        'shoot-the-moon': 'tutorial',
+        'hop-the-fence': 'milkCow',
+        'two-handed-loops': 'milkCow'
+      },
       levels: [
         ['j2a', 'Level 1, trick 10'],
         ['ladder', '2A trick 14']
       ],
       goal: ['10 or more, taking turns', 'j2a'],
+      read: ['milkCow'],
       tutorial: tricks(
         'droDL8PLbEY',
         'Vertical Punches Two-Handed 2A Yoyo Trick - Learn How',

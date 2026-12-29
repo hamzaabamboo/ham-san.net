@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { authoredHeadingLevels, makeRankOf } from '../src/utils/heading-rank';
+import { authoredHeadingLevels, makeNesting, makeRankOf } from '../src/utils/heading-rank';
 
 const rank = (content: string) => makeRankOf(authoredHeadingLevels(content));
 
@@ -92,5 +92,21 @@ describe('authored heading levels', () => {
     expect(of(1)).toBe(1);
     expect(of(6)).toBe(3);
     expect(of(1)).toBeLessThanOrEqual(of(2));
+  });
+});
+
+describe('nesting of rendered headings', () => {
+  const depths = (ranks: number[]) => {
+    const nested = makeNesting();
+    return ranks.map((rank) => nested(rank));
+  };
+
+  test('a text that starts below its top level does not skip one', () => {
+    expect(depths([2, 2, 2, 1, 2, 2])).toEqual([1, 1, 1, 1, 2, 2]);
+  });
+
+  test('a jump down closes up and a regular outline is unchanged', () => {
+    expect(depths([1, 3, 3, 2, 3, 1])).toEqual([1, 2, 2, 2, 3, 1]);
+    expect(depths([1, 2, 3, 2, 3, 1, 2])).toEqual([1, 2, 3, 2, 3, 1, 2]);
   });
 });

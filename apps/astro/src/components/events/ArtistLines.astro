@@ -11,17 +11,28 @@ const { lines, format: f } = Astro.props;
 const { t } = f;
 const title = t('common.events-report-cumulative-artist-attendance');
 const strokes = [
-  { color: 'var(--atelier-signal-deep)', dash: 'none' },
-  { color: 'var(--atelier-fg)', dash: '7 4' },
-  { color: 'var(--atelier-accent-soft)', dash: '2 4' },
-  { color: 'var(--atelier-outline)', dash: '12 4 2 4' },
-  { color: 'var(--atelier-fg-muted)', dash: '18 5' }
+  { color: 'var(--atelier-fg)', dash: 'none', width: 5 },
+  { color: 'var(--atelier-blue)', dash: '14 7', width: 4 },
+  { color: 'var(--atelier-fg)', dash: '2 7', width: 4 },
+  { color: 'var(--atelier-blue)', dash: '14 6 2 6', width: 4 },
+  { color: 'var(--atelier-fg)', dash: '26 8', width: 4 }
 ];
 const strokeOf = (index: number) => {
-  const { color, dash } = strokes[index % strokes.length];
-  return `--line: ${color}; --dash: ${dash}`;
+  const { color, dash, width } = strokes[index % strokes.length];
+  return `--line: ${color}; --dash: ${dash}; --thick: ${width}`;
 };
 const last = lines.months.length - 1;
+const ends: number[] = [];
+lines.series
+  .map(({ counts }, index) => ({
+    index,
+    at: 100 - (counts[last] / Math.max(1, lines.maximum)) * 100
+  }))
+  .toSorted((a, b) => a.at - b.at)
+  .reduce((free, { index, at }) => {
+    ends[index] = Math.max(at, free);
+    return ends[index] + 10;
+  }, 0);
 const latest = lines.series.map(({ name, counts }) => `${name} ${f.number(counts[last])}`);
 const data = {
   months: lines.months,
@@ -71,7 +82,7 @@ const data = {
   <ul>
     {
       lines.series.map(({ name, counts }, index) => (
-        <li style={strokeOf(index)}>
+        <li style={`${strokeOf(index)}; --end: ${ends[index].toFixed(1)}%`}>
           <svg viewBox="0 0 28 4" aria-hidden="true">
             <line x1="0" y1="2" x2="28" y2="2" />
           </svg>

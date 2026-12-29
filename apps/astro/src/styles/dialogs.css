@@ -212,8 +212,8 @@ html[data-page-leaving] body:not(:has(.home-experience)) .shell-main {
 }
 
 html[data-page-leaving] body:not(:has(.home-experience)) :is(.shell-main, .shell-footer) {
-  translate: 0 calc(var(--leave-side, 1) * -110vh);
-  transition: translate calc(var(--exit-time, 380ms) - 40ms) cubic-bezier(0.6, 0, 0.9, 0.3);
+  translate: 0 calc(var(--leave-side, 1) * -100vh);
+  transition: translate var(--exit-time, 380ms) cubic-bezier(0.5, 0, 0.8, 0.6);
 }
 
 html[data-page-leaving] body:has(.home-experience) .shell-footer {
@@ -222,7 +222,7 @@ html[data-page-leaving] body:has(.home-experience) .shell-footer {
 }
 
 html[data-page-arriving] :is(.shell-main, .shell-footer) {
-  animation: page-arrives 680ms 260ms var(--ease) backwards;
+  animation: page-arrives 460ms var(--ease) backwards;
 }
 
 html[data-astro-transition] .room-tour[data-room-revealed] .room-stage {
@@ -270,7 +270,7 @@ html[data-astro-transition]::view-transition-old(root) {
 
 @keyframes page-arrives {
   from {
-    transform: translateY(calc(var(--page-side, 1) * 110vh));
+    transform: translateY(calc(var(--page-side, 1) * 100vh));
   }
 }
 

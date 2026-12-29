@@ -1,6 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { scrolledInto } from '~/utils/page-scroll';
-import { cornerPage, openWindow, wantsCorners } from './room-corner';
+import { wantsCorners } from './room-corner';
 import { roomFeed, type RoomFeed } from './room-feed';
 import { flowOf, flowPage } from './room-flows';
 import { homePage, normalPage, pageOf } from './room-pages';
@@ -261,10 +261,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     const still = broken || (!runtime && !toRoom && slowLink());
     root.toggleAttribute('data-room-unavailable', broken);
     root.toggleAttribute('data-room-still', still);
-    const corners = wantsCorners(root);
-    const dock = document.querySelector<HTMLElement>(
-      corners ? '[data-room-dock], [data-room-scene]' : '[data-room-dock]'
-    );
+    wantsCorners(root);
+    const dock = document.querySelector<HTMLElement>('[data-room-dock]');
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     root.toggleAttribute('data-room-live', Boolean(content && !still));
     const flow = content ? flowOf(root) : undefined;
@@ -275,12 +273,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         ? flowPage(flow, root, content, visitLife.signal)
         : homePage(root, content, visitLife.signal)
       : undefined;
-    const corner = corners && dock && !content;
-    if (!corner) openWindow(root);
-    const here = (
-      home ??
-      (corner ? cornerPage(root, dock, visitLife.signal) : normalPage(dock, visitLife.signal))
-    ).target;
+    const here = (home ?? normalPage(dock, visitLife.signal)).target;
     onPage = pageOf(location.pathname);
     const fly = () => {
       held = false;
@@ -302,7 +295,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       return;
     }
     const desk = window.matchMedia('(pointer: fine) and (min-width: 1000px)').matches;
-    const wanted = content || (dock && (desk || corner));
+    const wanted = content || (dock && desk);
     if (runtime && !broken) return;
     if (still || !wanted) return showStills();
     begin(0);

@@ -12,7 +12,7 @@ This page shows everything connected to one technology: the jobs where Ham used 
 
 ```
 ← Tags
-CSS                                   (room corner behind the title)
+CSS                                   (sky-blue head with the room)
 Frontend
 [Experience 3] [Projects 40]          (jump links)
 Experience ───────────────────────────────────────────

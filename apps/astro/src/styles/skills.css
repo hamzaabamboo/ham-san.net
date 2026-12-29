@@ -1,75 +1,82 @@
-@font-face {
-  font-family: 'Sofia Sans Extra Condensed';
-  font-weight: 800;
-  font-display: swap;
-  src: url('../assets/fonts/sofia-sans-extra-condensed-latin-800-normal.woff2') format('woff2');
-}
-
 .skills {
+  --skills-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' fill='%2317130a'%3E%3Ccircle cx='24' cy='4' r='4'/%3E%3Ccircle cx='24' cy='20' r='4'/%3E%3C/svg%3E");
   --above: var(--bar);
   min-height: 100dvh;
   padding-top: var(--bar);
 }
 
+/* The overview as the server sends it, until the marks of this device are read. */
 .skills-head {
-  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2rem);
+  border-bottom: 4px solid;
+  border-image: var(--skills-dots) 8 16 round;
+  background: var(--atelier-tangerine, var(--atelier-bg));
+}
+
+.skills-head > div {
+  box-sizing: border-box;
+  max-width: 760px;
+  min-height: 148px;
+  margin-inline: auto;
+  padding: 10px 20px 86px;
 }
 
 .skills-head h1 {
-  margin-top: 0.5rem;
-  font-size: clamp(2.5rem, 7vw, 4.5rem);
-  font-weight: var(--weight-display);
-  line-height: 1.05;
+  font-size: clamp(58px, 19vw, 110px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
 }
 
-.skills-head p {
-  max-width: 60ch;
-  margin-top: 0.75rem;
-  line-height: 1.6;
+.skills-head h1:is(:lang(ja), :lang(th)) {
+  font-size: 46px;
+  letter-spacing: 0;
+  line-height: 1.2;
 }
 
 .skills-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  column-gap: clamp(1.25rem, 2.5vw, 2rem);
-  padding-bottom: clamp(3rem, 7vw, 6rem);
   list-style: none;
 }
 
+.skills-list li {
+  border-bottom: 4px solid;
+  border-image: var(--skills-dots) 8 16 round;
+  background: var(--atelier-surface);
+}
+
+.skills-list li:nth-child(even) {
+  background: var(--atelier-signal);
+}
+
 .skills-list a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 14px;
   align-items: center;
-  gap: 1.1rem;
-  min-height: 6.5rem;
-  border-top: 1px solid var(--atelier-line);
+  min-height: 108px;
+  padding: 0 20px 0 12px;
   color: var(--atelier-fg);
+  font-size: 26px;
+  letter-spacing: -0.04em;
   text-decoration: none;
 }
 
-.skills-list svg {
-  flex: none;
-  width: 4.5rem;
-  height: 4.5rem;
+.skills-list a:is(:lang(ja), :lang(th)) strong {
+  letter-spacing: 0;
 }
 
-.skills-list strong {
-  flex: 1;
-  font-size: 1.5rem;
-  font-weight: var(--weight-display);
-  line-height: 1.15;
+.skills-list b {
+  font-size: 38px;
 }
 
-.skills-list small {
-  font-size: 1rem;
-  white-space: nowrap;
+.skills-lede {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 1.5rem 20px 2.5rem;
+  line-height: 1.6;
 }
 
-@media (hover: hover) {
-  .skills-list a:hover strong {
-    text-decoration: underline;
-    text-decoration-color: var(--atelier-signal);
-    text-decoration-thickness: 0.35em;
-    text-underline-offset: 0.1em;
-    text-decoration-skip-ink: none;
-  }
+/* The bar continues the printed head, also while the card scrolls below it. */
+body:has(.skills) .shell-nav {
+  background-color: var(--atelier-tangerine);
 }

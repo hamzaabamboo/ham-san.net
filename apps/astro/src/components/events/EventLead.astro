@@ -9,7 +9,7 @@ interface Props {
 
 const { report, format: f } = Astro.props;
 const { t } = f;
-const next = report.nextEvents[0];
+const upcoming = report.nextEvents.slice(0, 3);
 const artist = report.topArtists[0];
 const start = report.dateRange?.slice(0, 7);
 ---
@@ -20,19 +20,21 @@ const start = report.dateRange?.slice(0, 7);
     <span>{t('events.lead-since').replace('{date}', f.month(start))}</span>
   </p>
   <div class="event-lead-next">
-    <h2>{t('events.lead-next')}</h2>
+    <h2>
+      {t('common.events-report-next')}
+      <small>{f.number(report.nextEvents.length)}</small>
+    </h2>
     {
-      next ? (
-        <a href={next.url} target="_blank" rel="noreferrer">
+      upcoming.map((next) => (
+        <a class="ticket" href={next.url} target="_blank" rel="noreferrer">
           <time datetime={next.dateKey}>{f.date(next.dateKey)}</time>
           <strong lang={f.nameLang}>{next.title}</strong>
           <span lang={f.nameLang}>{next.venue}</span>
           <span class="shell-footer-sr">{t('events.opens-new-tab')}</span>
         </a>
-      ) : (
-        <p>{t('common.events-report-empty-next')}</p>
-      )
+      ))
     }
+    {upcoming.length === 0 && <p>{t('common.events-report-empty-next')}</p>}
   </div>
   {
     artist && (

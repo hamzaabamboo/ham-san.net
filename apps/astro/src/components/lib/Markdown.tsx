@@ -1,4 +1,4 @@
-import { authoredHeadingLevels, FRONTMATTER, makeRankOf } from '~/utils/heading-rank';
+import { authoredHeadingLevels, FRONTMATTER, makeNesting, makeRankOf } from '~/utils/heading-rank';
 import { join } from 'path';
 import { type ComponentPropsWithoutRef } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -154,14 +154,15 @@ export const Markdown = ({
   };
 
   const rankOf = makeRankOf(authoredHeadingLevels(normalizedContent));
+  const nested = makeNesting();
 
   const headingSize = (level: number) =>
     (HEADING_SIZES[Math.min(2, headingLevelOffset)] ?? HEADING_SIZES[0])[
       Math.min(6, rankOf(level) + headingLevelOffset) - 1
     ];
 
-  const headingAs = (level: number) =>
-    `h${Math.min(6, Math.max(1, rankOf(level) + headingLevelOffset))}` as
+  const headingAs = (depth: number) =>
+    `h${Math.min(6, Math.max(1, depth + headingLevelOffset))}` as
       | 'h1'
       | 'h2'
       | 'h3'
@@ -176,7 +177,7 @@ export const Markdown = ({
       if (!childrenToText(props.children).trim()) return null;
       return (
         <Heading
-          as={headingAs(level)}
+          as={headingAs(nested(rankOf(level)))}
           data-rank={rankOf(level)}
           id={id}
           fontSize={headingSize(level)}

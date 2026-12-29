@@ -64,7 +64,7 @@ Posted by @HamP_punipuni · Updated Sep 27, 2026
 ## Responsive
 
 - Rows aim for 22rem on desktop and 11rem at widths up to 720 px.
-- The first photo of each post shows the name and event. Other photos show them on hover or keyboard focus.
+- The photos lie on film strips. The first photo of each post shows name, date and event, the others show them on hover or keyboard focus. Posts with more than one photo show the place of each, for example 1/2. On phones only name and place are shown.
 - The gallery filters as you type. Without JavaScript a Search button submits the form. A Clear link appears for active filters and a Back to top link ends the grid.
 - When failed images hide tiles, the result line and the viewer's previous/next skip them, and the empty message shows if none remain.
 - Keep the viewer controls available in both orientations. Place the caption beside the photo on wide and short landscape screens and below it on narrow screens. At large text sizes, let the link and arrows occupy separate rows.

@@ -22,8 +22,11 @@ export type Sizes = {
   side: number;
   font: number;
   leading: number;
-  /** Do the smaller skills carry names too? */
+  /** Do the leading skills carry names, and the smaller ones too? */
+  names: boolean;
   sideNames: boolean;
+  /** Room for the name of the level at the top of its band. */
+  title: number;
   gap: number;
   /** Free width between names of neighbouring columns. */
   clear: number;
@@ -38,25 +41,45 @@ export const near: Sizes = {
   side: 30,
   font: 17,
   leading: 1.14,
+  names: true,
   sideNames: true,
+  title: 30,
   gap: 8,
   clear: 22,
   head: 50,
   pad: 24
 };
-/** The whole tree, in real pixels. */
-export const whole = (column: number): Sizes => ({
-  column,
-  main: 13,
-  side: 10,
-  font: column > 90 ? 14 : 12,
-  leading: 1.04,
-  sideNames: false,
-  gap: 4,
-  clear: 8,
-  head: 24,
-  pad: 9
-});
+/** The whole tree, in real pixels. A phone has no room for names here, the pictures are larger instead. */
+export const whole = (column: number): Sizes =>
+  column > 90
+    ? {
+        column,
+        main: 16,
+        side: 12,
+        font: 13,
+        leading: 1.1,
+        names: true,
+        sideNames: false,
+        title: 24,
+        gap: 4,
+        clear: 8,
+        head: 24,
+        pad: 9
+      }
+    : {
+        column,
+        main: Math.min(19, column * 0.31),
+        side: Math.min(13, column * 0.215),
+        font: 12,
+        leading: 1,
+        names: false,
+        sideNames: false,
+        title: 22,
+        gap: 3,
+        clear: 4,
+        head: 29,
+        pad: 7
+      };
 
 /** Breaks a name into the fewest lines that fit, as even as possible. A long word may break at a hyphen or before an inner capital. */
 const wrap = (text: string, size: number, room: number, measure: Measure): Label => {
@@ -87,7 +110,20 @@ const wrap = (text: string, size: number, room: number, measure: Measure): Label
  * branch line in pairs. Lines only run down the middle of a column or level with a row, so they cannot cross.
  */
 export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => {
-  const { column, main, side, font, leading, sideNames, gap, clear, head, pad } = sizes;
+  const {
+    column,
+    main,
+    side,
+    font,
+    leading,
+    names: named,
+    sideNames,
+    title,
+    gap,
+    clear,
+    head,
+    pad
+  } = sizes;
   const trunk = hobby.skills.filter((skill) => skill.stage === 0);
   const tracks = hobby.tracks.filter((track) =>
     hobby.skills.some((skill) => skill.track === track.id && skill.stage > 0)
@@ -104,13 +140,14 @@ export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => 
     (skill, index): Node => ({
       skill,
       x: space * (index + 0.5),
-      y: pad + main,
+      y: pad + title + main,
       r: main,
-      label: wrap(skill.name, font, space - clear, measure)
+      label: named ? wrap(skill.name, font, space - clear, measure) : undefined
     })
   );
   nodes.push(...start);
-  const bus = pad + main * 2 + gap + Math.max(...start.map((node) => tall(node.label))) + pad * 0.8;
+  const bus =
+    pad + title + main * 2 + gap + Math.max(...start.map((node) => tall(node.label))) + pad * 0.8;
   start.slice(1).forEach((node, index) =>
     lines.push({
       d: `M${start[index].x + main} ${node.y}H${node.x - main}`,
@@ -128,9 +165,12 @@ export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => 
     { d: `M${column / 2} ${bus}H${width - column / 2}`, ends: [last.skill.id] }
   );
   tracks.forEach((_, index) =>
-    lines.push({ d: `M${(index + 0.5) * column} ${bus}V${bus + pad * 0.7}`, ends: [last.skill.id] })
+    lines.push({
+      d: `M${(index + 0.5) * column} ${bus}V${bus + pad * 0.7 + title}`,
+      ends: [last.skill.id]
+    })
   );
-  const names = bus + pad * 0.7 + 3;
+  const names = bus + pad * 0.7 + 3 + title;
   bands.push({ name: hobby.stages[0].name, from: 0, to: bus });
 
   const tail = tracks.map(() => names + head);
@@ -149,11 +189,11 @@ export const mapOf = (hobby: Hobby, measure: Measure, sizes: Sizes): TreeMap => 
       const lead = ranked.find(fits) ?? ranked[0];
       return {
         lead,
-        label: lead && wrap(lead.name, font, column - clear, measure),
+        label: lead && named ? wrap(lead.name, font, column - clear, measure) : undefined,
         rest: skills.filter((skill) => skill !== lead)
       };
     });
-    const first = level === 1 ? names + head + pad : top + pad;
+    const first = level === 1 ? names + head + pad : top + pad + title;
     let y = first + main * 2 + gap + Math.max(...cells.map(({ label }) => tall(label))) + pad;
     const rows = Array.from(
       { length: Math.max(...cells.map(({ rest }) => Math.ceil(rest.length / 2))) },

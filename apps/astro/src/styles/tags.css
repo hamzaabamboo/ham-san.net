@@ -37,7 +37,7 @@
   align-items: baseline;
   gap: 0.25rem 2rem;
   padding-block: 1.1rem 1.35rem;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .tag-group[hidden] {
@@ -138,7 +138,7 @@
   grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   gap: 1rem clamp(2rem, 4vw, 4rem);
   padding-block: 1.75rem 2.25rem;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .tag-job h3 {
@@ -176,7 +176,8 @@
 }
 
 .tag-chip-here {
-  border-color: var(--atelier-accent);
+  color: var(--atelier-on-accent);
+  background: var(--atelier-fg);
   cursor: default;
 }
 
@@ -205,7 +206,7 @@
   flex-direction: row;
   align-items: center;
   gap: 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .linked-project-row .project-row {

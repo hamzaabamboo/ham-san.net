@@ -1,35 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
-import { css, cva, cx } from 'styled-system/css';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { css, cx } from 'styled-system/css';
 import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
 import { place, t } from './place';
-import { Player, videoOf } from './Player';
+import { grain, press } from './parts';
+import { LogPanel } from './LogPanel';
+import { Player, speed, videoOf } from './Player';
 import { setMarks, unlearnedBefore, type Mark, type Marks } from './progress';
 import { go, href, link } from './route';
+import { Steps } from './Steps';
+import { examsOf } from '../exams';
+import { dayOf, useLog } from '../log/log';
+import { triesOn } from '../log/read';
+import { isWide as isBeside } from '../tree/theme';
 
 const panel = css({
   display: 'flex',
   zIndex: 5,
   position: 'fixed',
+  top: 'calc(var(--above, 0px) + 10px)',
   left: 0,
   right: 0,
   bottom: 0,
   flexDirection: 'column',
-  maxHeight: '66dvh',
+  borderTop: '4px solid',
   color: 'var(--ink)',
   fontFamily: 'var(--text)',
-  bg: 'var(--paper)',
-  boxShadow: '0 -8px 40px rgb(0 0 0 / .28)',
-  _short: { top: 'calc(var(--above, 0px) + 8px)', right: '8px', bottom: '8px' },
+  bg: 'var(--sky)',
+  borderImage: 'var(--dots) 8 16 round',
   animation: 'rise .32s cubic-bezier(.2,.9,.3,1)',
+  _short: { top: 'calc(var(--above, 0px) + 8px)', right: '8px', bottom: '8px' },
   _wide: {
     top: 'calc(var(--above, 0px) + 20px)',
     left: 'auto',
     right: '20px',
     bottom: '20px',
-    width: '400px',
-    maxHeight: 'none'
-  }
+    width: '400px'
+  },
+  '--ticket': 'var(--cream)',
+  '--dim': 'var(--ink)',
+  '--rule': 'color-mix(in srgb, var(--ink) 30%, transparent)'
 });
 const scroll = css({
   flex: '1',
@@ -40,28 +50,13 @@ const scroll = css({
 });
 const title = css({
   fontFamily: 'var(--display)',
-  fontSize: '26px',
+  fontSize: '31px',
   fontWeight: 800,
-  lineHeight: '1.15',
-  '&&': { outline: 'none' }
+  letterSpacing: '-.045em',
+  lineHeight: '1.05',
+  '&&': { outline: 'none', boxShadow: 'none' }
 });
 const heading = css({ mt: '18px', mb: '6px', fontSize: '15px', fontWeight: 800 });
-const button = cva({
-  base: {
-    cursor: 'pointer',
-    flex: '1',
-    border: '1px solid var(--ink)',
-    minHeight: '52px',
-    color: 'var(--ink)',
-    fontFamily: 'var(--text)',
-    fontSize: '17px',
-    fontWeight: 800,
-    bg: 'var(--soft)',
-    transition: 'transform .12s',
-    _active: { transform: 'scale(.96)' }
-  },
-  variants: { on: { true: { color: 'var(--on-accent)', bg: 'var(--accent)' } } }
-});
 const jump = css({
   display: 'inline-flex',
   alignItems: 'center',
@@ -90,13 +85,59 @@ const SourceName = ({ title: name, url, bare }: Source) =>
     </a>
   );
 
+/** While the sheet covers the page, nothing behind it can be reached. The bar of the site above it stays free. */
+const useCover = (sheet: RefObject<HTMLElement | null>) =>
+  useLayoutEffect(() => {
+    const shut = new Set<Element>();
+    const free = () => {
+      shut.forEach((part) => part.removeAttribute('inert'));
+      shut.clear();
+    };
+    const cover = () => {
+      free();
+      if (isBeside()) return;
+      const close = (part: Element) => {
+        if (part.hasAttribute('inert') || part.hasAttribute('data-over')) return;
+        part.setAttribute('inert', '');
+        shut.add(part);
+      };
+      for (
+        let part: Element = sheet.current!;
+        part !== document.body && part.parentElement;
+        part = part.parentElement
+      ) {
+        if (part.matches('main')) {
+          for (let next = part.nextElementSibling; next; next = next.nextElementSibling)
+            close(next);
+          break;
+        }
+        for (const other of part.parentElement.children) if (other !== part) close(other);
+      }
+    };
+    cover();
+    addEventListener('resize', cover);
+    return () => {
+      removeEventListener('resize', cover);
+      free();
+    };
+  }, [sheet]);
+
 export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; marks: Marks }) => {
   const body = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const drag = useRef<number | null>(null);
   const root = useRef<HTMLElement>(null);
+  useCover(root);
   const [asked, setAsked] = useState<string>();
+  const [logging, setLogging] = useState(false);
+  const [moment, setMoment] = useState<[number, number]>();
+  const entry = useLog(hobby.id).skills[skill.id];
   const mark = marks[skill.id];
+  const inExams = examsOf(hobby.id).flatMap((exam) =>
+    exam.grades
+      .filter((grade) => grade.tasks.some((task) => task.skill === skill.id))
+      .map((grade) => ({ exam, grade }))
+  );
   const before = unlearnedBefore(hobby, skill, marks);
   const name = (id: string) => hobby.skills.find((entry) => entry.id === id)!;
   const opens = hobby.skills
@@ -107,12 +148,18 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
   const figure = figureOf(hobby.id, skill.id);
   const video = videoOf(skill.tutorial);
   const beside = figure && !isWide(hobby.id);
+  /** Slots, flight paths and boards say more than the video. */
+  const stays = hobby.id !== 'kendama';
   const close = () => go(href(hobby.id));
 
   useEffect(() => {
-    body.current!.scrollTop = 0;
+    setLogging(false);
+    setMoment(undefined);
     head.current!.focus({ preventScroll: true });
   }, [skill.id]);
+  useEffect(() => {
+    body.current!.scrollTop = 0;
+  }, [skill.id, logging]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
@@ -121,21 +168,29 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
     return () => window.removeEventListener('keydown', key);
   });
 
+  const [today, tried] = triesOn(entry, dayOf());
+  const logButton = (
+    <button className={speed} data-log onClick={() => setLogging(true)}>
+      {t('skills.log')}
+      {tried > 0 && ` ${today}/${tried}`}
+    </button>
+  );
+
   const toggle = (value: Mark) => {
     setMarks(hobby.id, { [skill.id]: mark === value ? undefined : value });
     setAsked(value === 'learned' && mark !== value && before.length ? skill.id : undefined);
   };
 
   return (
-    <section ref={root} className={panel} aria-label={skill.name}>
+    <section ref={root} className={cx(panel, grain)} aria-label={skill.name}>
       <header
         className={css({
           display: 'flex',
           gap: '12px',
           alignItems: 'flex-start',
           px: '20px',
-          pt: '18px',
-          pb: '10px',
+          pt: '14px',
+          pb: '8px',
           touchAction: 'none',
           _short: { pt: '10px', pb: '4px' }
         })}
@@ -156,7 +211,16 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
           if (far) close();
         }}
       >
-        <div className={css({ flex: '1', minWidth: 0 })}>
+        <div
+          className={css({
+            display: 'flex',
+            flex: '1',
+            alignItems: 'baseline',
+            columnGap: '10px',
+            minWidth: 0,
+            flexWrap: 'wrap'
+          })}
+        >
           <h2 ref={head} tabIndex={-1} lang="en" className={title}>
             {skill.name}
           </h2>
@@ -189,225 +253,241 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
         </a>
       </header>
       <div ref={body} className={scroll}>
-        <div className={css({ display: 'flex', gap: '14px', alignItems: 'center' })}>
-          <p lang="en" className={css({ flex: '1', fontSize: '17px', fontWeight: 500 })}>
+        {logging && (
+          <LogPanel
+            key={skill.id}
+            hobby={hobby}
+            skill={skill}
+            onBack={() => {
+              setLogging(false);
+              requestAnimationFrame(() =>
+                root.current
+                  ?.querySelector<HTMLElement>('[data-log]')
+                  ?.focus({ preventScroll: true })
+              );
+            }}
+          />
+        )}
+        <div hidden={logging}>
+          {video && !logging && (
+            <Player
+              key={skill.id}
+              tutorial={moment ? { ...skill.tutorial, show: moment } : skill.tutorial}
+              beside={logButton}
+            >
+              {figure && !stays && <div className={css({ mb: '10px' })}>{figure}</div>}
+            </Player>
+          )}
+          {!video && <div className={css({ display: 'flex' })}>{logButton}</div>}
+          <Steps skill={skill} onPhase={video && !skill.tutorial.only ? setMoment : undefined} />
+          {figure && (stays || !video) && (
+            <div className={css({ maxWidth: beside ? '240px' : undefined, mt: '14px' })}>
+              {figure}
+            </div>
+          )}
+          <p lang="en" className={css({ mt: '14px', fontSize: '16px' })}>
             {skill.what}
           </p>
-          {beside && <div className={css({ flexShrink: 0, width: '150px' })}>{figure}</div>}
-        </div>
-        {video ? (
-          <div className={css({ mt: '12px' })}>
-            <Player key={skill.id} tutorial={skill.tutorial}>
-              {figure && !beside && <div className={css({ mb: '12px' })}>{figure}</div>}
-            </Player>
-          </div>
-        ) : (
-          figure && !beside && <div className={css({ mt: '10px' })}>{figure}</div>
-        )}
-        <ol
-          lang="en"
-          className={css({
-            display: 'grid',
-            gap: '8px',
-            mt: '12px',
-            fontSize: '16px',
-            fontWeight: 500
-          })}
-        >
-          {skill.steps.map((step, index) => (
-            <li
-              key={step}
-              className={css({ display: 'grid', gridTemplateColumns: '22px minmax(0, 1fr)' })}
-            >
-              <b>{index + 1}</b>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-        <h3 className={heading}>{t('skills.wrong')}</h3>
-        {skill.wrong.map(([problem, fix]) => (
-          <p key={problem} lang="en" className={css({ mb: '6px', fontSize: '15px' })}>
-            <b>{problem}.</b> {fix}
-          </p>
-        ))}
-        {!video && (
-          <a
-            href={skill.tutorial.url}
-            target="_blank"
-            rel="noreferrer"
-            className={css({
-              display: 'flex',
-              gap: '12px',
-              alignItems: 'center',
-              minHeight: '48px',
-              mt: '14px',
-              fontSize: '16px',
-              fontWeight: 800
-            })}
-          >
-            <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
-              <circle cx="17" cy="17" r="17" fill="var(--accent)" />
-              <path d="M10 11h14v3H10zM10 16h14v3H10zM10 21h9v3h-9z" fill="var(--on-accent)" />
-            </svg>
-            <span>
-              {t('skills.read')}
-              <span
-                className={css({
-                  display: 'block',
-                  color: 'var(--dim)',
-                  fontSize: '14px',
-                  fontWeight: 500
-                })}
-              >
-                {skill.tutorial.lang === 'ja'
-                  ? t('skills.in-japanese', { by: skill.tutorial.by })
-                  : skill.tutorial.by}
-              </span>
-            </span>
-          </a>
-        )}
-        {skill.practice && (
-          <a
-            href={skill.practice.url}
-            target="_blank"
-            rel="noreferrer"
-            className={css({
-              display: 'flex',
-              gap: '12px',
-              alignItems: 'center',
-              minHeight: '48px',
-              mt: '6px',
-              fontSize: '16px',
-              fontWeight: 800
-            })}
-          >
-            <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
-              <circle cx="17" cy="17" r="17" fill="var(--accent)" />
-              <path
-                d="M10 17.5l5 5 9.5-11"
-                fill="none"
-                stroke="var(--on-accent)"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>
-              {t('skills.practise')}
-              <span
-                className={css({
-                  display: 'block',
-                  color: 'var(--dim)',
-                  fontSize: '14px',
-                  fontWeight: 500
-                })}
-              >
-                {skill.practice.label}
-              </span>
-            </span>
-          </a>
-        )}
-        {Object.keys(skill.needs).length > 0 && (
-          <>
-            <h3 className={heading}>{t('skills.learn-first')}</h3>
-            {Object.keys(skill.needs).map((id) => (
-              <a key={id} {...link(href(hobby.id, id))} className={jump}>
-                <span lang="en">{name(id).name}</span>
-                {marks[id] === 'learned' && ' ✓'}
-              </a>
-            ))}
-          </>
-        )}
-        {opens.length > 0 && (
-          <>
-            <h3 className={heading}>{t('skills.opens')}</h3>
-            {listed.map((entry) => (
-              <a key={entry.id} {...link(href(hobby.id, entry.id))} lang="en" className={jump}>
-                {entry.name}
-              </a>
-            ))}
-            {listed.length < opens.length && (
-              <button
-                className={cx(jump, css({ cursor: 'pointer', color: 'var(--dim)' }))}
-                onClick={() => setAllOf(skill.id)}
-              >
-                {t('skills.more', { count: opens.length - listed.length })}
-              </button>
-            )}
-          </>
-        )}
-        {place.words.english && (
-          <p className={css({ mt: '14px', color: 'var(--dim)', fontSize: '14px' })}>
-            {t('skills.english')}
-          </p>
-        )}
-        <details className={css({ mt: '14px', color: 'var(--dim)', fontSize: '14px' })}>
-          <summary
-            className={css({
-              cursor: 'pointer',
-              display: 'flex',
-              gap: '8px',
-              alignItems: 'center',
-              minHeight: '44px',
-              fontWeight: 800
-            })}
-          >
-            {t('skills.levels')}
-            <svg
-              className={css({ '[open] &': { transform: 'rotate(180deg)' } })}
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              aria-hidden
-            >
-              <path
-                d="M2 4l4 4 4-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </summary>
-          <p>
-            {t('skills.level-basis', {
-              level: hobby.stages[skill.stage].name,
-              basis: hobby.stages[skill.stage].basis
-            })}
-          </p>
-          {!skill.levels.length && <p>{t('skills.level-own')}</p>}
-          {skill.goal && <p>{t('skills.pass-mark', { mark: skill.goal[0] })}</p>}
-          {skill.levels.map(([source, place]) => (
-            <p key={source}>
-              <SourceName {...hobby.sources[source]} />: {place}
+          <h3 className={heading}>{t('skills.wrong')}</h3>
+          {skill.wrong.map(([problem, fix]) => (
+            <p key={problem} lang="en" className={css({ mb: '6px', fontSize: '15px' })}>
+              <b>{problem}.</b> {fix}
             </p>
           ))}
-          {Object.entries(skill.needs).map(([need, origin]) => (
-            <p key={need}>
-              {t('skills.before', {
-                skill: name(need).name,
-                why:
-                  origin === 'own'
-                    ? t('skills.own')
-                    : origin === 'tutorial'
-                      ? t('skills.tutorial-says')
-                      : hobby.sources[origin].title
+          {!video && (
+            <a
+              href={skill.tutorial.url}
+              target="_blank"
+              rel="noreferrer"
+              className={css({
+                display: 'flex',
+                gap: '12px',
+                alignItems: 'center',
+                minHeight: '48px',
+                mt: '14px',
+                fontSize: '16px',
+                fontWeight: 800
               })}
-            </p>
-          ))}
-          {!!skill.read?.length && (
-            <p>
-              {t('skills.also-read')}:{' '}
-              {skill.read.map((source, index) => (
-                <span key={source}>
-                  {index > 0 && ', '}
-                  <SourceName {...hobby.sources[source]} />
+            >
+              <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
+                <circle cx="17" cy="17" r="17" fill="var(--band)" />
+                <path d="M10 11h14v3H10zM10 16h14v3H10zM10 21h9v3h-9z" fill="var(--ink)" />
+              </svg>
+              <span>
+                {t('skills.read')}
+                <span
+                  className={css({
+                    display: 'block',
+                    color: 'var(--dim)',
+                    fontSize: '14px',
+                    fontWeight: 500
+                  })}
+                >
+                  {skill.tutorial.lang === 'ja'
+                    ? t('skills.in-japanese', { by: skill.tutorial.by })
+                    : skill.tutorial.by}
                 </span>
+              </span>
+            </a>
+          )}
+          {skill.practice && (
+            <a
+              href={skill.practice.url}
+              target="_blank"
+              rel="noreferrer"
+              className={css({
+                display: 'flex',
+                gap: '12px',
+                alignItems: 'center',
+                minHeight: '48px',
+                mt: '6px',
+                fontSize: '16px',
+                fontWeight: 800
+              })}
+            >
+              <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
+                <circle cx="17" cy="17" r="17" fill="var(--band)" />
+                <path
+                  d="M10 17.5l5 5 9.5-11"
+                  fill="none"
+                  stroke="var(--ink)"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>
+                {t('skills.practise')}
+                <span
+                  className={css({
+                    display: 'block',
+                    color: 'var(--dim)',
+                    fontSize: '14px',
+                    fontWeight: 500
+                  })}
+                >
+                  {skill.practice.label}
+                </span>
+              </span>
+            </a>
+          )}
+          {Object.keys(skill.needs).length > 0 && (
+            <>
+              <h3 className={heading}>{t('skills.learn-first')}</h3>
+              {Object.keys(skill.needs).map((id) => (
+                <a key={id} {...link(href(hobby.id, id))} className={jump}>
+                  <span lang="en">{name(id).name}</span>
+                  {marks[id] === 'learned' && ' ✓'}
+                </a>
               ))}
+            </>
+          )}
+          {inExams.length > 0 && (
+            <>
+              <h3 className={heading}>{t('skills.for-grade')}</h3>
+              {inExams.map(({ exam, grade }) => (
+                <a
+                  key={exam.id + grade.id}
+                  {...link(href(hobby.id, 'exam', exam.id, grade.id))}
+                  lang="ja"
+                  className={jump}
+                >
+                  {exam.short} {grade.name}
+                </a>
+              ))}
+            </>
+          )}
+          {opens.length > 0 && (
+            <>
+              <h3 className={heading}>{t('skills.opens')}</h3>
+              {listed.map((entry) => (
+                <a key={entry.id} {...link(href(hobby.id, entry.id))} lang="en" className={jump}>
+                  {entry.name}
+                </a>
+              ))}
+              {listed.length < opens.length && (
+                <button
+                  className={cx(jump, css({ cursor: 'pointer', color: 'var(--dim)' }))}
+                  onClick={() => setAllOf(skill.id)}
+                >
+                  {t('skills.more', { count: opens.length - listed.length })}
+                </button>
+              )}
+            </>
+          )}
+          {place.words.english && (
+            <p className={css({ mt: '14px', color: 'var(--dim)', fontSize: '14px' })}>
+              {t('skills.english')}
             </p>
           )}
-        </details>
+          <details className={css({ mt: '14px', color: 'var(--dim)', fontSize: '14px' })}>
+            <summary
+              className={css({
+                cursor: 'pointer',
+                display: 'flex',
+                gap: '8px',
+                alignItems: 'center',
+                minHeight: '44px',
+                fontWeight: 800
+              })}
+            >
+              {t('skills.levels')}
+              <svg
+                className={css({ '[open] &': { transform: 'rotate(180deg)' } })}
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                aria-hidden
+              >
+                <path
+                  d="M2 4l4 4 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </summary>
+            <p>
+              {t('skills.level-basis', {
+                level: hobby.stages[skill.stage].name,
+                basis: hobby.stages[skill.stage].basis
+              })}
+            </p>
+            {!skill.levels.length && <p>{t('skills.level-own')}</p>}
+            {skill.goal && <p>{t('skills.pass-mark', { mark: skill.goal[0] })}</p>}
+            {skill.levels.map(([source, place]) => (
+              <p key={source}>
+                <SourceName {...hobby.sources[source]} />: {place}
+              </p>
+            ))}
+            {Object.entries(skill.needs).map(([need, origin]) => (
+              <p key={need}>
+                {t('skills.before', {
+                  skill: name(need).name,
+                  why:
+                    origin === 'own'
+                      ? t('skills.own')
+                      : origin === 'tutorial'
+                        ? t('skills.tutorial-says')
+                        : hobby.sources[origin].title
+                })}
+              </p>
+            ))}
+            {!!skill.read?.length && (
+              <p>
+                {t('skills.also-read')}:{' '}
+                {skill.read.map((source, index) => (
+                  <span key={source}>
+                    {index > 0 && ', '}
+                    <SourceName {...hobby.sources[source]} />
+                  </span>
+                ))}
+              </p>
+            )}
+          </details>
+        </div>
       </div>
       <footer
         className={css({
@@ -437,20 +517,26 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
             {t('skills.mark-before', { count: before.length })}
           </button>
         )}
-        <div className={css({ display: 'flex', gap: '10px' })}>
+        <div
+          className={css({
+            display: 'grid',
+            gap: '8px',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))'
+          })}
+        >
           <button
-            className={button({ on: mark === 'learning' })}
+            className={press({ main: mark === 'learning' })}
             aria-pressed={mark === 'learning'}
             onClick={() => toggle('learning')}
           >
             {t('skills.learning')}
           </button>
           <button
-            className={button({ on: mark === 'learned' })}
+            className={press({ main: mark === 'learned' })}
             aria-pressed={mark === 'learned'}
             onClick={() => toggle('learned')}
           >
-            {t('skills.learned')}
+            {mark === 'learned' ? t('skills.stamped') : t('skills.stamp-it')}
           </button>
         </div>
       </footer>

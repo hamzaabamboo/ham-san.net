@@ -23,7 +23,6 @@
   "count-one": "{n} event",
   "count-other": "{n} events",
   "lead-since": "events since {date}",
-  "lead-next": "Next event",
   "years-hint": "Choose a year to see only that year.",
   "year-submit": "Show",
   "recent-periods": "Events by period",

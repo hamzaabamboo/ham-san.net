@@ -6,45 +6,74 @@ import { t } from './place';
 const HOST = 'https://www.youtube-nocookie.com';
 export const videoOf = ({ url }: Tutorial) => url.match(/(?:v=|youtu\.be\/)([\w-]{11})/)?.[1];
 
-const speed = css({
+export const speed = css({
   cursor: 'pointer',
-  border: '1px solid var(--ink)',
   minHeight: '44px',
-  px: '14px',
-  color: 'var(--ink)',
+  px: '12px',
+  color: 'var(--cream)',
+  fontFamily: 'var(--text)',
   fontSize: '15px',
   fontWeight: 800,
-  bg: 'var(--soft)',
+  bg: 'var(--ink)',
   transition: 'transform .12s',
+  _focusVisible: { zIndex: 1, position: 'relative' },
   _active: { transform: 'scale(.96)' },
-  '&[aria-pressed=true]': { color: 'var(--on-accent)', bg: 'var(--accent)' }
+  '&[aria-pressed=true]': { color: 'var(--ink)', bg: 'var(--band)' }
 });
 
 const STUCK_AFTER = 2000;
 const ENDED = 0;
+const PLAYING = 1;
 const PAUSED = 2;
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`;
 
-/** The tutorial in YouTube's own player. Nothing loads before the tap; then it takes the place of the drawing and repeats the moment of the trick. */
-export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: ReactNode }) => {
+/** Somebody who wants less motion or less data starts the video themselves. */
+const startsAlone = () =>
+  !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+  !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+
+/** The tutorial in YouTube's own player, at the top of an open sheet. It runs without sound and repeats the moment of the trick. Without a connection the drawing takes its place. */
+export const Player = ({
+  tutorial,
+  children,
+  beside
+}: {
+  tutorial: Tutorial;
+  children?: ReactNode;
+  /** Goes into the row below the video. */ beside?: ReactNode;
+}) => {
   const frame = useRef<HTMLIFrameElement>(null);
-  const half = useRef<HTMLButtonElement>(null);
   const elsewhere = useRef<HTMLParagraphElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(startsAlone);
+  const [online, setOnline] = useState(navigator.onLine);
   const [slow, setSlow] = useState(false);
   const [stuck, setStuck] = useState(false);
+  /** Stopped by the visitor. The moment is not repeated then. */
+  const [paused, setPaused] = useState(false);
+  const held = useRef(false);
+  held.current = paused;
   const rate = useRef(1);
   rate.current = slow ? 0.5 : 1;
   const video = videoOf(tutorial)!;
   const [from, to] = tutorial.show ?? [0, undefined];
+
+  useEffect(() => {
+    const change = () => setOnline(navigator.onLine);
+    window.addEventListener('online', change);
+    window.addEventListener('offline', change);
+    return () => {
+      window.removeEventListener('online', change);
+      window.removeEventListener('offline', change);
+    };
+  }, []);
 
   const tell = (message: object) =>
     frame.current?.contentWindow?.postMessage(JSON.stringify(message), HOST);
   const command = (func: string, ...args: unknown[]) => tell({ event: 'command', func, args });
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !online) return;
     let heard = false;
     let resting = false;
     let last: number | undefined;
@@ -67,12 +96,14 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
           info.playerState === PAUSED || (info.playerState === ENDED && to === undefined);
         if (resting && !rests) movedAt = Date.now();
         resting = rests;
+        if (info.playerState === PAUSED) setPaused(true);
+        if (info.playerState === PLAYING) setPaused(false);
       }
       if (info.currentTime !== undefined) {
         if (last !== undefined && last >= from && info.currentTime !== last) movedAt = Date.now();
         last = info.currentTime;
       }
-      if (to === undefined) return;
+      if (to === undefined || held.current) return;
       if (info.playerState === ENDED || (info.currentTime ?? 0) >= to - 0.15) {
         command('seekTo', from, true);
         command('playVideo');
@@ -84,23 +115,28 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
       clearInterval(watch);
       window.removeEventListener('message', hear);
     };
-  }, [playing, video, from, to]);
+  }, [playing, online, video, from, to]);
 
   useEffect(() => {
     if (playing) command('setPlaybackRate', slow ? 0.5 : 1);
   }, [slow, playing]);
 
-  /** The player is lower than the drawing it replaces, so it would open above the visible part of the sheet. */
-  useEffect(() => {
-    if (!playing) return;
-    half.current!.focus({ preventScroll: true });
-    frame.current!.scrollIntoView({ block: 'nearest' });
-  }, [playing]);
+  useEffect(() => setPaused(false), [from]);
 
   useEffect(() => {
     if (stuck) elsewhere.current?.scrollIntoView({ block: 'nearest' });
   }, [stuck]);
 
+  if (!online)
+    return (
+      <>
+        {children}
+        <p className={css({ color: 'var(--dim)', fontSize: '15px' })}>
+          {t('skills.offline-video')}
+        </p>
+        {beside && <div className={css({ display: 'flex', mt: '2px' })}>{beside}</div>}
+      </>
+    );
   if (!playing) {
     return (
       <>
@@ -111,7 +147,6 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
             display: 'flex',
             gap: '12px',
             alignItems: 'center',
-            border: '1px solid var(--ink)',
             width: '100%',
             minHeight: '56px',
             px: '12px',
@@ -119,15 +154,15 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
             fontSize: '17px',
             fontWeight: 800,
             textAlign: 'left',
-            bg: 'var(--soft)',
+            bg: 'var(--cream)',
             transition: 'transform .12s',
             _active: { transform: 'scale(.98)' }
           })}
           onClick={() => setPlaying(true)}
         >
           <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden>
-            <circle cx="17" cy="17" r="17" fill="var(--accent)" />
-            <path d="M13 10.5v13l11-6.5z" fill="var(--on-accent)" />
+            <circle cx="17" cy="17" r="17" fill="var(--band)" />
+            <path d="M13 10.5v13l11-6.5z" fill="var(--ink)" />
           </svg>
           <span>
             {tutorial.show ? t('skills.see-trick') : t('skills.watch')}
@@ -143,6 +178,7 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
             </span>
           </span>
         </button>
+        {beside && <div className={css({ display: 'flex', mt: '2px' })}>{beside}</div>}
       </>
     );
   }
@@ -152,7 +188,7 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
     mute: '1',
     playsinline: '1',
     rel: '0',
-    controls: tutorial.only ? '0' : '1',
+    controls: tutorial.show ? '0' : '1',
     hl: 'en',
     cc_lang_pref: 'en',
     start: String(Math.floor(from)),
@@ -160,8 +196,10 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
   });
   return (
     <div>
+      {/* The player has 48 stops for the keyboard. The buttons below do what is needed here, and the whole video is one of them. */}
       <iframe
         ref={frame}
+        tabIndex={-1}
         src={`${HOST}/embed/${video}?${query}`}
         title={tutorial.title}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -170,11 +208,23 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
           display: 'block',
           aspectRatio: '16 / 9',
           width: '100%',
-          bg: 'var(--toy-black)'
+          maxHeight: '29dvh',
+          bg: 'var(--toy-black)',
+          _short: { maxHeight: '52dvh' },
+          _wide: { maxHeight: 'none' }
         })}
       />
-      <div className={css({ display: 'flex', gap: '8px', mt: '8px' })}>
-        <button ref={half} className={speed} aria-pressed={slow} onClick={() => setSlow(!slow)}>
+      <div className={css({ display: 'flex', gap: '2px', flexWrap: 'wrap' })}>
+        <button
+          className={speed}
+          onClick={() => {
+            setPaused(!paused);
+            command(paused ? 'playVideo' : 'pauseVideo');
+          }}
+        >
+          {paused ? t('skills.play') : t('skills.pause')}
+        </button>
+        <button className={speed} aria-pressed={slow} onClick={() => setSlow(!slow)}>
           {t('skills.half-speed')}
         </button>
         {!tutorial.only && (
@@ -188,6 +238,7 @@ export const Player = ({ tutorial, children }: { tutorial: Tutorial; children?: 
             {t('skills.whole-video')}
           </a>
         )}
+        {beside}
       </div>
       {stuck && !tutorial.only && (
         <p ref={elsewhere} role="status" className={css({ mt: '4px', fontSize: '15px' })}>

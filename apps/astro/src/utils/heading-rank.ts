@@ -253,3 +253,11 @@ export const makeRankOf = (levels: number[]) => (level: number) => {
   const shallower = levels.filter((candidate) => candidate < level).length;
   return Math.max(1, shallower === 0 ? 1 : shallower + 1);
 };
+
+export const makeNesting = () => {
+  const open: number[] = [];
+  return (rank: number) => {
+    while (open.length && open[open.length - 1] >= rank) open.pop();
+    return open.push(rank);
+  };
+};

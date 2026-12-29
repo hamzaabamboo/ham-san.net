@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react';
+import { css } from 'styled-system/css';
+import type { Hobby, Skill } from '../data/types';
+import { Icon, stateOf } from '../icon/Icon';
+import { t } from './place';
+import type { Mark } from './progress';
+import { href, link } from './route';
+
+const row = css({
+  display: 'grid',
+  gap: '12px',
+  alignItems: 'center',
+  gridTemplateColumns: '46px minmax(0, 1fr) auto',
+  borderTop: '1px solid var(--rule)',
+  minHeight: '64px',
+  py: '9px',
+  transition: 'padding .16s',
+  _hover: { pl: '6px' }
+});
+
+/** One trick in a list: its toy shows the mark. */
+export const SkillRow = ({
+  hobby,
+  skill,
+  mark,
+  side,
+  what = true,
+  plain
+}: {
+  hobby: Hobby;
+  skill: Skill;
+  mark?: Mark;
+  side?: ReactNode;
+  what?: boolean;
+  /** A real page change, from the overview. */ plain?: boolean;
+}) => {
+  const to = href(hobby.id, skill.id);
+  return (
+    <a {...(plain ? { href: to } : link(to))} className={row} data-row={skill.id}>
+      <Icon hobby={hobby.id} skill={skill.id} state={stateOf(mark)} size={46} />
+      <span className={css({ minWidth: 0 })}>
+        <span
+          className={css({
+            display: 'block',
+            fontSize: '17px',
+            fontWeight: 800,
+            lineHeight: '1.25'
+          })}
+        >
+          <span lang="en">{skill.name}</span>
+          {skill.ja && (
+            <span
+              lang="ja"
+              className={css({ ml: '8px', color: 'var(--dim)', fontSize: '14px', fontWeight: 500 })}
+            >
+              {skill.ja}
+            </span>
+          )}
+        </span>
+        {what && (
+          <span
+            lang="en"
+            className={css({ display: 'block', mt: '1px', fontSize: '14.5px', lineHeight: '1.35' })}
+          >
+            {skill.what}
+          </span>
+        )}
+      </span>
+      {side ??
+        (mark === 'learning' ? (
+          <span className={css({ fontSize: '14px', fontWeight: 800 })}>{t('skills.learning')}</span>
+        ) : mark ? (
+          <span className={css({ srOnly: true })}>{t('skills.stamped')}</span>
+        ) : (
+          <span />
+        ))}
+    </a>
+  );
+};

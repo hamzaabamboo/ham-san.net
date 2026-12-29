@@ -56,7 +56,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--atelier-surface-low);
-  border-bottom: 1px solid var(--atelier-line);
+  border-bottom: 2px dotted var(--atelier-line);
 }
 
 .reader-rail {

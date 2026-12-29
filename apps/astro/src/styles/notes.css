@@ -135,7 +135,7 @@
   padding-block: 1.1rem;
   color: var(--atelier-fg);
   text-decoration: none;
-  border-top: 1px solid color-mix(in srgb, var(--atelier-line) 70%, transparent);
+  border-top: 2px dotted var(--atelier-line);
 }
 
 .note-row h3 {

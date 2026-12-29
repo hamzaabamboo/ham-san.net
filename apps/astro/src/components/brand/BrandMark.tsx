@@ -1,8 +1,8 @@
 import { Box } from 'styled-system/jsx';
 
 // A block H held between two framing corners: the builder's initial inside a viewfinder.
-// Drawn on a 32-unit grid with crisp edges so it stays sharp at 16px. The signal colour is
-// spent on the frame, not the letter.
+// Drawn on a 32-unit grid with crisp edges so it stays sharp at 16px. The frame may take a
+// colour of its own.
 export const BrandMark = () => {
   return (
     <Box
@@ -25,7 +25,7 @@ export const BrandMark = () => {
         shapeRendering="crispEdges"
         style={{ display: 'block', flexShrink: 0 }}
       >
-        <path d="M2 2h9v2H4v7H2zM28 21h2v9h-9v-2h7z" fill="var(--atelier-signal)" />
+        <path d="M2 2h9v2H4v7H2zM28 21h2v9h-9v-2h7z" fill="var(--brand-frame, currentColor)" />
         <path d="M9 8h4v6h6V8h4v16h-4v-6h-6v6H9z" fill="currentColor" />
       </svg>
       <Box as="span" display={{ base: 'none', sm: 'inline' }}>

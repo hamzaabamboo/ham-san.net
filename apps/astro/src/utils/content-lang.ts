@@ -11,6 +11,11 @@ export const detectContentLang = (text: string) => {
   return share(/[A-Za-z]/) > 0.5 ? 'en' : undefined;
 };
 
+export const foreignLang = (text: string | null | undefined, locale: string) => {
+  const lang = detectContentLang(text ?? '');
+  return lang === locale ? undefined : lang;
+};
+
 const scriptOf = (character: string) =>
   thai.test(character)
     ? 'th'

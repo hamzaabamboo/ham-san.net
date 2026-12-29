@@ -6,7 +6,7 @@
 
 ## Purpose
 
-The home page is Ham's room (ADR 0008). It opens on the whole room seen from outside, like a model on a flat tangerine field, with "Ham" as big sky-blue letters lying on the ground beside it. Scrolling moves the camera from corner to corner, from a wide view into a close one. The content is on the real things, so nothing floats over the 3D picture.
+The home page is Ham's room (ADR 0008). It opens on the whole room seen from outside, like a model on tangerine ground under a sky-blue sky, with "Ham" as big sky-blue letters lying on the ground beside it. Scrolling moves the camera from corner to corner, from a wide view into a close one. The content is on the real things, so nothing floats over the 3D picture.
 
 ## What each stop shows
 
@@ -31,6 +31,11 @@ On short phones the room comes first. Place the introduction and both actions be
 ## Life in the room
 
 The room keeps moving when nobody scrolls, but never more than two acts at once (`together` in `things/party.ts`): three plushies cross the letters, one bounces on the beanbag, the cat plays the keyboard. The others bob and turn to the visitor. Nothing moves with motion off. Without input for 25 seconds, and on phones that are not being scrolled, it draws 30 frames a second.
+
+## Sky and ground
+
+- The two fields are drawn behind the transparent canvas (`styles/print.css`, `--horizon`). The horizon lies above the shadow of the room, so the shadow falls on the ground only. It moves away with the room at the end of the page.
+- The dots at the edge are plain. On portrait screens they appear with the first scroll, and the Projects link leaves the bar while "My projects" stands below the greeting.
 
 ## Rules for the things
 

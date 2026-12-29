@@ -25,21 +25,20 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--atelier-on-signal);
+  color: var(--atelier-on-accent);
   text-decoration: none;
-  background: var(--atelier-signal);
-  border: 1px solid var(--atelier-ink);
+  background: var(--atelier-fg);
   cursor: pointer;
-  transition:
-    background-color var(--quick) ease-out,
-    border-color var(--quick) ease-out,
-    color var(--quick) ease-out;
+  mask: var(--notch);
+}
+
+.action:focus-visible {
+  mask: none;
 }
 
 .action-quiet {
-  color: var(--atelier-fg);
-  background: transparent;
-  border-color: var(--atelier-line);
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
 }
 
 .action:disabled {
@@ -56,14 +55,13 @@
   font-size: 0.9375rem;
   line-height: 1.2;
   white-space: nowrap;
+  font-weight: 700;
   color: var(--atelier-fg);
   text-decoration: none;
   background: transparent;
-  border: 1px solid var(--atelier-line);
   cursor: pointer;
   transition:
     background-color var(--quick) ease-out,
-    border-color var(--quick) ease-out,
     color var(--quick) ease-out,
     opacity var(--quick) ease-out;
 }
@@ -75,9 +73,8 @@
 }
 
 .chip:is([aria-current='true'], [aria-pressed='true']) {
-  color: var(--atelier-on-signal);
-  background: var(--atelier-signal);
-  border-color: var(--atelier-ink);
+  color: var(--atelier-on-accent);
+  background: var(--atelier-fg);
 }
 
 .chip:is([aria-current='true'], [aria-pressed='true']) > [data-facet-count] {
@@ -96,8 +93,8 @@
   padding-inline: 1rem;
   color: var(--atelier-fg-muted);
   background: var(--atelier-surface);
-  border: 1px solid var(--atelier-line);
-  transition: border-color var(--quick) ease-out;
+  border-bottom: 4px solid var(--atelier-fg);
+  border-image: var(--dots);
 }
 
 .field > svg {
@@ -106,7 +103,7 @@
 }
 
 .field:focus-within {
-  border-color: var(--atelier-accent);
+  border-image: none;
 }
 
 .field input {
@@ -146,7 +143,7 @@
 .text-link {
   color: var(--atelier-accent-soft);
   text-decoration: underline;
-  text-decoration-color: var(--atelier-signal);
+  text-decoration-color: var(--atelier-mark);
   text-decoration-thickness: var(--mark-tall);
   text-decoration-skip-ink: none;
   text-underline-offset: var(--mark-drop);
@@ -155,15 +152,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .action:not(:disabled, .action-quiet):hover {
-    color: var(--atelier-bg);
-    background: var(--atelier-fg);
-    border-color: var(--atelier-fg);
+    color: var(--atelier-paper);
+    background: var(--atelier-blue);
   }
   .action-quiet:not(:disabled):hover,
   .chip:not([aria-current='true'], [aria-pressed='true']):hover {
     color: var(--atelier-on-signal);
-    background-color: var(--atelier-signal);
-    border-color: var(--atelier-accent);
+    background-color: var(--atelier-surface-highest);
   }
   .chip:not([aria-current='true'], [aria-pressed='true']):hover > [data-facet-count] {
     color: inherit;
@@ -175,25 +170,19 @@
   .back-link:hover svg {
     translate: -0.25rem 0;
   }
-  .field:hover {
-    border-color: var(--atelier-outline);
-  }
-  .field:focus-within:hover {
-    border-color: var(--atelier-accent);
-  }
   .text-link:hover {
     text-decoration-color: currentColor;
   }
 }
 
 :where(button, .action, .chip) {
-  transition-property: background-color, border-color, color, opacity, scale;
+  transition-property: background-color, border-color, color, opacity, translate;
   transition-duration: var(--quick);
   transition-timing-function: ease-out;
 }
 
 :where(button, .action, .chip):not(:disabled, [data-static]):active {
-  scale: 0.96;
+  translate: 0 2px;
 }
 
 [data-pending] {

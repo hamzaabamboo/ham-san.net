@@ -1,18 +1,29 @@
-# Interface: every page has the room in its header
+# Interface: a printed head with the room, then paper
 
 This is the contract for every page outside the 3D scene. It replaces the older chrome rules in `README.md` wherever they differ. Projects (`pages/[locale]/projects/index.astro`, `styles/projects.css`) is the model page.
 
 ## Idea
 
-The home page is Ham's real room. Every other page keeps that same room in its header, turned to the wall that belongs to the page, then gets out of the way of the content. The room and the title are the only bold elements on a page. Everything below them is calm, legible and quick.
+The home page is Ham's real room. Every other page keeps that same room in its head, turned to the wall that belongs to the page. The head is printed: a field in tangerine or sky, or an overprinted title on paper. Below it the page is paper. Tickets, stamps and film carry the content where they fit; long text stands on plain paper.
+
+| Page | Head | Below |
+| --- | --- | --- |
+| Home | sky above, tangerine ground, the room on both | the room |
+| Projects | warm paper, overprinted title | tickets in paper, sky and tangerine |
+| Events | sky with the total, tangerine with the next tickets | paper and pale sky, printed charts |
+| Photography | paper, overprinted title | contact sheet |
+| Skill trees | tangerine with level and exams, no room | stamp card on paper and pale sky |
+| Hobbies | paper, overprinted title | things in two inks |
+| About, a note, a hobby, a project | tangerine | plain paper |
+| Notes, contact, tags, not found | sky | plain paper |
 
 ## Kept from the brand
 
-Square corners, the H mark, real content only, EN/JA/TH. Colours and type are in `README.md`.
+Square corners, the H mark, real content only, EN/JA/TH, every filter, search and link that exists today. Colours and type are in `README.md`.
 
 ## Dropped
 
-The sidebar, amber label chips above headings, uppercase tracked labels, monospace for small data (keep it for code and chord sheets), boxes inside boxes, stat strips in bordered grids, hard offset shadows, greyed-out images that colour on hover, arrows appended to link text, metadata joined with dots.
+The sidebar, amber label chips above headings, uppercase tracked labels, monospace for small data (keep it for code and chord sheets), boxes inside boxes, stat strips in bordered grids, hard offset shadows, black frames around buttons and chips, hairline rules, one flat orange field for a whole page, condensed type, objects drawn in SVG code, greyed-out images that colour on hover, arrows appended to link text, metadata joined with dots.
 
 ## Building blocks (`styles/interface.css`, which imports `shell`, `controls` and `dialogs`)
 
@@ -22,11 +33,13 @@ The sidebar, amber label chips above headings, uppercase tracked labels, monospa
 | Column | `.page` (max 1360px plus gutters); long text 60–72ch |
 | Section heading | `h2.section-title`, optional `<small>` for a count |
 | Main and secondary action | `.action`, `.action.action-quiet` |
+| Ticket, row of dots, grain | `.ticket`, `.perforation`, `.printed` (`styles/print.css`, new) |
+| Overprinted title | `.overprint` with `data-text`, set by `PageMasthead` |
 | Filter or toggle | `.chip` with `aria-pressed` or `aria-current`, `[data-facet-count]`; row `.chip-row` scrolls sideways on phones |
 | Text input | `.field` wrapping icon and input |
 | Inline link | `.text-link` |
 | Empty or unavailable | `.notice` with `h2`, `p`, `.notice-actions` |
-| The room in a header | `<RoomModel model>`, already part of `PageMasthead` |
+| The room in a header | `<RoomModel model>`, already part of `PageMasthead`. The whole room, free-standing, never a cut-out |
 | Close-up of the room elsewhere | `hobbyStill` and `missingStill` in `utils/stills.ts` (hobbies, not found) |
 | Live filtering | `scripts/instant-list.ts`: `[data-instant-list]`, `[data-instant-search]`, `[data-facet][data-value]`, `[data-item][data-words]`, `[data-instant-group]`, `[data-instant-status][data-template]`, `[data-instant-empty]`, `[data-instant-clear]` |
 | Motion | `--ease`, `--quick` 150ms, `--steady` 250ms, `--slow` 420ms |
@@ -34,7 +47,7 @@ The sidebar, amber label chips above headings, uppercase tracked labels, monospa
 ## Reactivity
 
 1. Filtering, sorting, searching and paging happen in place, keep the address shareable, and announce the new count. Without JavaScript the same links still work.
-2. Every control answers hover (fine pointers only), keyboard focus and press (`scale: 0.96`, already global). Images and titles inside a link answer together.
+2. Every control answers hover (fine pointers only), keyboard focus and press (2 px down, replaces the global `scale: 0.96`). Images and titles inside a link answer together.
 3. Anything that waits shows it on the control itself: internal links get `data-pending` automatically.
 4. Motion explains a change. Typing never animates. No entrance animation on scroll. Name the properties in a transition, never `all`.
 5. Reduced motion keeps the change and drops the movement.

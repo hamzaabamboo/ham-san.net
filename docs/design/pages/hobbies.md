@@ -15,7 +15,7 @@ Photography comes first and opens the photo gallery ([photos.md](photos.md)) wit
 ## Anatomy
 
 ```
-Hobbies                                     (h1, amber eyebrow chip above)
+Hobbies                                     (h1, printed twice)
 Camera, music, typing, puzzles, darts, maps, and reference notes.
 ──────────────────────────────────────────────────────────────
 [C] Camera                      [UPDATED …] [12 LINKS · 3 PAGES]
@@ -48,4 +48,4 @@ Each tile starts with its picture (the note's own banner, or the close-up from t
 
 - A banner that cannot be loaded falls back to the close-up from the room, never to an empty box.
 - Hobbies without source content show the `hobbies.overview-empty-page` description.
-- Row hover: a faint amber wash and underlined title, both driven from `hobbyRow` and `hobbyCardTitle`.
+- Hover enlarges the picture slightly.
