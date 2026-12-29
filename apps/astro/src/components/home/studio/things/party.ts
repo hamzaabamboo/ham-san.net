@@ -171,7 +171,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
       const guest = named(`plush-${name}`, {
         act: 0,
         late: i * 2,
-        returnHeight: [0.62, 0.25, 0.04][i],
+        returnHeight: [0.72, 0.35, 0.04][i],
         shelf: name === 'raven' ? 'lower' : 'upper'
       });
       if (guest) guest.route = () => ringLetters(guest);
