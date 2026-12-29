@@ -1,0 +1,50 @@
+name: Room comparison
+on:
+  push:
+    branches: [room-lab-30]
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  ASTRO_TELEMETRY_DISABLED: '1'
+  STRAPI_TELEMETRY_DISABLED: 'true'
+  PUBLIC_URL: https://ham-san.net
+  PUBLIC_API_URL: https://api.ham-san.net
+  UV_THREADPOOL_SIZE: '2'
+  RAYON_NUM_THREADS: '2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - tag: live
+            revision: 5c3cca0cc47b06e505592c9633e46e938e7b1877
+          - tag: skirts
+            revision: 6428137b3a7572e4b7701fa977f6312bc93543bd
+          - tag: room
+            revision: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - uses: ./.github/composite-actions/setup
+      - run: sha256sum apps/astro/src/assets/room/soft.bin
+      - name: Check the shelf, taps and interrupted jumps
+        if: matrix.tag == 'room'
+        run: bun apps/astro/scripts/room-motion.mjs
+      - run: bun run codegen:prod
+      - run: bun run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.tag }}-dist
+          path: apps/astro/dist
+          if-no-files-found: error
+          retention-days: 1
