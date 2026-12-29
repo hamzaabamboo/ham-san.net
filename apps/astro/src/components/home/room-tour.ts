@@ -8,7 +8,7 @@ import { flowOf, flowPage } from './room-flows';
 import { homePage, normalPage, pageOf } from './room-pages';
 import type { RoomRuntime } from './room-runtime';
 import { motionSwitch, slowLink } from './room-settings';
-import { fetchEarly, readsRoomPictures } from './studio/files';
+import { fetchFurnishings, fetchShell, readsRoomPictures } from './studio/files';
 import type { SpinWords } from './studio/spin-types';
 import type { Target } from './studio/turn';
 
@@ -221,10 +221,11 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       ]);
       feed = roomFeed(root.dataset.locale!, life.signal);
       feed.visit(waiting ? undefined : seen());
-      fetchEarly(feed.soft, life.signal);
+      fetchShell(daylightAt());
       const [{ initRoom }, , able] = await code;
       if (life.signal.aborted || broken) return;
       if (!able) throw new Error('This browser cannot read AVIF pictures');
+      fetchFurnishings(feed.soft, life.signal);
       runtime = initRoom(root, context, {
         target: seen,
         land() {

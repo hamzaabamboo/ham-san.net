@@ -186,20 +186,25 @@ export const createLens = (
         await pause();
         if (disposed) return;
       }
-      const programs = new Set(
-        [...asked].map(
-          (material) =>
-            (renderer.properties.get(material) as { currentProgram?: Program }).currentProgram
-        )
-      );
+      const programs = new Set<Program>();
+      for (const material of asked) {
+        const { currentProgram } = renderer.properties.get(material) as {
+          currentProgram?: Program;
+        };
+        if (currentProgram && !met.has(currentProgram)) programs.add(currentProgram);
+      }
+      if (!programs.size) return;
+      for (const program of programs) while (!disposed && !program.isReady()) await rest(6);
+      if (disposed) return;
+      await drained();
+      if (disposed) return;
       for (const program of programs) {
-        if (!program || met.has(program)) continue;
-        while (!disposed && !program.isReady()) await rest(6);
-        await drained();
-        if (disposed) return;
+        if (met.has(program)) continue;
         met.add(program);
         program.getUniforms();
         program.getAttributes();
+        await pause();
+        if (disposed) return;
       }
     },
     prime(scene: THREE.Scene, preview: THREE.PerspectiveCamera) {

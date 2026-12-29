@@ -1,3 +1,5 @@
+import type { Daylight } from '~/utils/corners';
+
 export const roomFile = (name: string) =>
   new URL(`../../../assets/room/${name}`, import.meta.url).href;
 
@@ -26,8 +28,12 @@ const preload = (name: string, priority: RequestPriority) => {
   early.set(name, file);
 };
 
-export const fetchEarly = (soft: Promise<void>, signal: AbortSignal) => {
+export const fetchShell = (light: Daylight) => {
   first.forEach((name) => preload(name, 'high'));
+  preload(`light-${light}.bin`, 'high');
+};
+
+export const fetchFurnishings = (soft: Promise<void>, signal: AbortSignal) => {
   heavy.forEach((name) => preload(name, 'low'));
   void soft.then(() => {
     if (!signal.aborted) preload('soft.bin', 'low');
