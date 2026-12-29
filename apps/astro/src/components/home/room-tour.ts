@@ -1,5 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { scrolledInto } from '~/utils/page-scroll';
+import { focusVisible, plainRoom, roomFailure } from './room-access';
 import { cornerPage, openWindow, wantsCorners } from './room-corner';
 import { roomFeed, type RoomFeed } from './room-feed';
 import { flowOf, flowPage } from './room-flows';
@@ -14,6 +15,7 @@ const wordsLeave = 380;
 const minExitTime = 260;
 const calmFrame = 32;
 const calmBy = 500;
+const loadDeadline = 30000;
 
 const onceCalm = (signal: AbortSignal, go: () => void, since = 0, last = 0) =>
   requestAnimationFrame((now) => {
@@ -70,6 +72,9 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const life = new AbortController();
   let visitLife = new AbortController();
   const moving = motionSwitch(root, life.signal);
+  const failure = roomFailure(root, life.signal);
+  let deadline = 0;
+  let delayed = false;
   let runtime: RoomRuntime | undefined;
   let feed: RoomFeed | undefined;
   let starting = false;
@@ -114,7 +119,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   };
   root.addEventListener(
     'room-entering',
-    () => {
+    (event) => {
+      enterFrom = (event as CustomEvent<HTMLElement | null>).detail;
       feed?.visit();
       takeOff();
     },
@@ -125,24 +131,55 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const showButtons = () =>
     enterButtons().forEach((button) => {
       button.hidden = broken;
-      button.disabled = waiting;
+      if (waiting) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
     });
   const wait = (on: boolean) => {
     waiting = on;
+    window.clearTimeout(deadline);
+    if (on)
+      deadline = window.setTimeout(() => {
+        failed();
+        runtime?.leave();
+        runtime?.dispose();
+        runtime = undefined;
+      }, loadDeadline);
     root.toggleAttribute('data-entry-pending', on);
     showButtons();
   };
 
   const failed = () => {
-    if (broken) return;
-    const asked = waiting || root.hasAttribute('data-room-entered');
+    if (broken || life.signal.aborted) return;
+    window.clearTimeout(deadline);
+    const focused = document.activeElement;
+    const button = enterButtons().find((item) => item === focused);
+    const inside = root.hasAttribute('data-room-entered');
+    const asked = waiting || inside || Boolean(button);
+    const opener = button ?? (asked ? enterFrom : null);
+    const anchor = opener?.matches('button[data-room-enter]') ? opener : null;
+    const next = anchor?.parentElement?.querySelector<HTMLElement>('a[href]') ?? opener;
     broken = true;
     wait(false);
     delete root.dataset.roomFlying;
     delete root.dataset.roomLeaping;
     root.toggleAttribute('data-room-refused', asked);
     arrive(true);
-    status.textContent = root.dataset.roomError ?? '';
+    status.textContent = '';
+    if (!asked) return;
+    failure.show(root.dataset.roomError ?? '', inside ? null : anchor, next, () => {
+      history.replaceState(history.state, '', location.pathname + location.search + '#room');
+      location.reload();
+    });
+    if (button || inside || focused === document.body)
+      requestAnimationFrame(() => {
+        if (!broken || life.signal.aborted || document.activeElement !== document.body) return;
+        const visible = [...document.querySelectorAll<HTMLElement>('main a[href]')].find((link) => {
+          if (link.closest('.room-failure, [inert]')) return false;
+          const rect = link.getBoundingClientRect();
+          return rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
+        });
+        focusVisible(next, visible, document.querySelector<HTMLElement>('main'));
+      });
   };
   const showStills = () => {
     document
@@ -157,22 +194,30 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (runtime || starting || broken) return;
     starting = true;
     status.textContent = root.dataset.roomLoading ?? '';
-    const context = document.createElement('canvas').getContext('webgl2', {
-      alpha: true,
-      antialias: false,
-      powerPreference: 'high-performance'
-    });
-    if (!context) return failed();
-    const code = Promise.all([import('./room-runtime'), import('./studio/indoors')]);
-    code.catch(() => undefined);
-    const able = readsRoomPictures();
-    feed = roomFeed(root.dataset.locale!, life.signal);
-    feed.visit(waiting ? undefined : seen());
-    fetchEarly(feed.soft, life.signal);
+    if (!waiting)
+      deadline = window.setTimeout(() => {
+        if (life.signal.aborted || broken || waiting) return;
+        delayed = true;
+        arrive(true);
+      }, loadDeadline);
     try {
-      const [{ initRoom }] = await code;
-      if (!(await able)) throw new Error('This browser cannot read AVIF pictures');
-      if (life.signal.aborted) return;
+      const context = document.createElement('canvas').getContext('webgl2', {
+        alpha: true,
+        antialias: false,
+        powerPreference: 'high-performance'
+      });
+      if (!context) return failed();
+      const code = Promise.all([
+        import('./room-runtime'),
+        import('./studio/indoors'),
+        readsRoomPictures()
+      ]);
+      feed = roomFeed(root.dataset.locale!, life.signal);
+      feed.visit(waiting ? undefined : seen());
+      fetchEarly(feed.soft, life.signal);
+      const [{ initRoom }, , able] = await code;
+      if (life.signal.aborted || broken) return;
+      if (!able) throw new Error('This browser cannot read AVIF pictures');
       runtime = initRoom(root, context, {
         target: seen,
         land() {
@@ -189,11 +234,14 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         reducedMotion: () => !moving(),
         failed,
         restored() {
+          failure.clear();
           broken = false;
           delete root.dataset.roomRefused;
           arrive(true);
         },
         ready() {
+          window.clearTimeout(deadline);
+          delayed = false;
           status.textContent = '';
           if (!broken && root.hasAttribute('data-room-still')) arrive(true);
           wait(false);
@@ -214,6 +262,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   };
 
   const enter = (from: HTMLElement | null) => {
+    if (waiting || broken) return;
     enterFrom = from;
     feed?.visit();
     if (!root.hasAttribute('data-room-tour-ready')) wait(true);
@@ -221,6 +270,30 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     if (runtime) runtime.enter(from);
     else void start();
   };
+  const cancelEntry = () => {
+    if (!waiting) return;
+    wait(false);
+    runtime?.leave();
+    delete root.dataset.roomFlying;
+  };
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (waiting && event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        event.preventDefault();
+        cancelEntry();
+      }
+    },
+    { signal: life.signal }
+  );
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      if (waiting && event.target !== enterFrom && !root.contains(event.target as Node))
+        cancelEntry();
+    },
+    { signal: life.signal }
+  );
   document.addEventListener(
     'click',
     (event) => {
@@ -258,7 +331,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     stay();
     const content = document.querySelector<HTMLElement>('.room-tour-content');
     const toRoom = location.hash === '#room' && !broken;
-    const still = broken || (!runtime && !toRoom && slowLink());
+    const still = broken || delayed || (!runtime && !toRoom && slowLink());
     root.toggleAttribute('data-room-unavailable', broken);
     root.toggleAttribute('data-room-still', still);
     const corners = wantsCorners(root);
@@ -267,6 +340,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     );
     root.dataset.roomPage = content ? 'home' : dock ? 'dock' : 'away';
     root.toggleAttribute('data-room-live', Boolean(content && !still));
+    if (content && still) plainRoom(root, content, visitLife.signal);
     const flow = content ? flowOf(root) : undefined;
     const intro = content?.querySelector<HTMLElement>('.front-words');
     if (intro) fitIntroduction(intro, visitLife.signal);
@@ -341,6 +415,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     },
     depart() {
       window.clearTimeout(idle);
+      failure.clear();
       if (waiting) wait(false);
       delete root.dataset.roomRefused;
       runtime?.leave();
@@ -352,6 +427,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     },
     dispose() {
       window.clearTimeout(idle);
+      window.clearTimeout(deadline);
       visitLife.abort();
       life.abort();
       runtime?.dispose();

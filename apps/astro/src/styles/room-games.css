@@ -47,15 +47,26 @@
 
 .room-game-field {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  font-size: 1rem;
-  border: 0;
+  z-index: 64;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: var(--room-inset);
+  width: min(27rem, calc(100% - 2 * var(--room-inset)));
+  height: 3rem;
+  padding: 0.5rem;
+  font: 1rem var(--font-code);
+  color: var(--atelier-ink);
+  background: var(--atelier-paper);
+  border: 2px solid var(--atelier-ink);
+}
+
+.room-game-field:not(:focus) {
   opacity: 0;
   pointer-events: none;
+}
+
+.room-game-field:focus {
+  outline: 3px solid var(--atelier-paper);
+  box-shadow: 0 0 0 5px var(--atelier-ink);
 }
 
 .room-play-controls .room-play-sound[aria-pressed='true'] {

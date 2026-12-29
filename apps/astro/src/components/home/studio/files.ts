@@ -2,7 +2,11 @@ export const roomFile = (name: string) =>
   new URL(`../../../assets/room/${name}`, import.meta.url).href;
 
 const read = async (name: string, priority: RequestPriority = 'auto') => {
-  const response = await fetch(roomFile(name), { priority });
+  const optional = name === 'soft.bin' || name === 'dog.bin';
+  const response = await fetch(roomFile(name), {
+    priority,
+    signal: optional ? AbortSignal.timeout(12000) : undefined
+  });
   if (!response.ok) throw new Error(`Room file ${name} answered ${response.status}`);
   return response.blob();
 };
