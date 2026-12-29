@@ -78,7 +78,14 @@ export const Player = ({
     let resting = false;
     let last: number | undefined;
     let movedAt = Date.now();
-    const watch = setInterval(() => setStuck(!resting && Date.now() - movedAt > STUCK_AFTER), 250);
+    const watch = setInterval(() => {
+      if (held.current) movedAt = Date.now();
+      const silent = Date.now() - movedAt;
+      setStuck(!resting && silent > STUCK_AFTER);
+      // Nothing outside a restricted moment may run on when YouTube no longer says where it is.
+      if (tutorial.only && last !== undefined && last + (silent / 1000) * rate.current > to! + 0.5)
+        setPlaying(false);
+    }, 250);
     const greet = setInterval(
       () => (heard ? clearInterval(greet) : tell({ event: 'listening', id: video })),
       250
@@ -107,6 +114,8 @@ export const Player = ({
       if (info.playerState === ENDED || (info.currentTime ?? 0) >= to - 0.15) {
         command('seekTo', from, true);
         command('playVideo');
+        last = from;
+        movedAt = Date.now();
       }
     };
     window.addEventListener('message', hear);
@@ -115,7 +124,7 @@ export const Player = ({
       clearInterval(watch);
       window.removeEventListener('message', hear);
     };
-  }, [playing, online, video, from, to]);
+  }, [playing, online, video, from, to, tutorial.only]);
 
   useEffect(() => {
     if (playing) command('setPlaybackRate', slow ? 0.5 : 1);
@@ -192,7 +201,8 @@ export const Player = ({
     hl: 'en',
     cc_lang_pref: 'en',
     start: String(Math.floor(from)),
-    origin: location.origin
+    origin: location.origin,
+    ...(tutorial.only && { end: String(Math.floor(to!)), disablekb: '1' })
   });
   return (
     <div>
