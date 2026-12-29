@@ -69,6 +69,7 @@ export const yoyoStringTricks: Skill[] = [
   {
     id: 'trapeze-brother',
     name: 'Trapeze and his brother',
+    ja: 'トラピーズ＆ブラザー',
     track: 'mounts',
     stage: 2,
     what: 'Hop off the Trapeze, take the string round both hands in turn and land back on it.',
@@ -97,12 +98,13 @@ export const yoyoStringTricks: Skill[] = [
   {
     id: 'split-bottom',
     name: 'Split bottom mount',
+    ja: 'スプリットボトムマウント',
     track: 'mounts',
     stage: 2,
     what: 'The one and a half front mount. Most front-style tricks start here.',
     steps: [
-      'Throw, then lift the string with your other hand.',
-      'Set your throwing first finger just in front of the yo-yo.',
+      "Throw. Put your other hand's index finger between the string and your body and lift the string.",
+      "Hold your throwing hand's first finger just above the yo-yo, not on the string.",
       'Swing the yo-yo, and as it comes back, lift the other hand a little.',
       'It flips over your throwing finger and lands on the string.'
     ],
@@ -444,7 +446,7 @@ export const yoyoStringTricks: Skill[] = [
     steps: [
       'Land a Trapeze.',
       'Pull your hands apart, then straight back, so it hops and lands on the string.',
-      'For a higher hop, move your other hand further towards your throwing hand.',
+      'For a higher hop, bring your hands closer together while the yo-yo rises. Pull them apart to land it.',
       'Keep hopping while there is spin.'
     ],
     wrong: [
@@ -568,7 +570,11 @@ export const yoyoStringTricks: Skill[] = [
     phases: [
       { text: 'Make the ladder mount.', through: 6, show: [3, 5] },
       { text: 'Hop through the gap beside your other hand.', through: 9, show: [4, 6] },
-      { text: 'Circle both ways to reach the thumb wrap.', through: 14, show: [5, 10] },
+      {
+        text: 'Circle once each way, until only the thumb wrap is left.',
+        through: 14,
+        show: [5, 10]
+      },
       { text: 'Drape the wrist loop and pass through the next gap.', through: 25, show: [9, 14] },
       {
         text: 'Drop into a Green Triangle and pop out away from your body.',
@@ -635,14 +641,14 @@ export const yoyoStringTricks: Skill[] = [
       "Enter a Houdini Mount by making the first Double or Nothing pass around your other hand's thumb.",
       "Pop the yo-yo onto the top strand. Release your other hand's thumb.",
       'Roll the yo-yo over your throwing hand.',
-      "Roll over your other hand's index finger onto the back of the two outer strands.",
+      "Roll over your other hand's index finger onto the back one of the two outer strands.",
       "Hook your other hand's index finger inward. Let the top strand fall off that finger.",
       "Hop onto that top strand. Roll over your other hand's index finger.",
       "Free your throwing hand's index finger to return to a Trapeze.",
       "Wrap the Trapeze strand behind your throwing hand's thumb and over the tip of its index finger.",
       'Roll the yo-yo closely over your throwing hand. The bottom strand should reject from the gap.',
       'Land on the back strand.',
-      'Roll back onto the top strand. Roll onto that same strand twice more.',
+      'Roll back onto the top strand, then over and onto it twice more: three landings in all.',
       "Roll out. Slip the loop off your throwing hand's index finger to finish in a Trapeze."
     ],
     phases: [

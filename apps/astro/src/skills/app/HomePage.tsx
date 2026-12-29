@@ -248,7 +248,7 @@ export const HomePage = ({ hobbies: untranslated }: { hobbies: Hobby[] }) => {
         </section>
       ) : (
         <>
-          {(learning.length > 0 || next.length > 0) && (
+          {active.length > 0 && (
             <div
               className={cx(
                 grain,

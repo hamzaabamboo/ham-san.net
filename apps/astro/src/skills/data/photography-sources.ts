@@ -106,7 +106,125 @@ export const photoSources = {
   export: {
     title: 'Saving Pictures in Other Formats',
     url: `${nx}saving_pictures_in_other_formats_61.html`
-  }
+  },
+  focusdslr: {
+    title: 'D850 Online Manual: Autofocus',
+    url: 'https://onlinemanual.nikonimglib.com/d850/en/08_focus_01.html'
+  },
+  focusz: {
+    title: 'Z6III Reference Guide: Focus',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/focus_35.html'
+  },
+  priorityz: {
+    title: 'Z6III Reference Guide: a1 AF-C Priority Selection',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/csma_af-c_priority_selection_214.html'
+  },
+  afon850: {
+    title: 'D850 Online Manual: a8 AF Activation',
+    url: 'https://onlinemanual.nikonimglib.com/d850/en/18_menu_guide_05_a08.html'
+  },
+  afon7500: {
+    title: 'D7500 Online Manual: a6 AF Activation',
+    url: 'https://onlinemanual.nikonimglib.com/d7500/en/24_menu_guide_05_a06.html'
+  },
+  role7500: {
+    title: 'D7500 Online Manual: f1 Custom Control Assignment',
+    url: 'https://onlinemanual.nikonimglib.com/d7500/en/24_menu_guide_05_f01.html'
+  },
+  menuz8: {
+    title: 'Z8 Reference Guide: Custom Settings and Defaults',
+    url: 'https://onlinemanual.nikonimglib.com/z8/en/csm_menu_items_and_initial_setting_199.html'
+  },
+  autoisoz: {
+    title: 'Z6III Reference Guide: ISO Sensitivity Settings',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/psm_iso_sensitivity_settings_134.html'
+  },
+  autoisostage: {
+    title: 'D7500 Digitutor: Auto ISO Sensitivity Control',
+    url: 'https://imaging.nikon.com/imaging/support/digitutor/d7500/functions/autoisocontrol.html'
+  },
+  livehouse: {
+    title: 'D850デジチューター: ライブハウスで撮影する',
+    url: 'https://nij.nikon.com/support/manual/digitutor/d850/techniques/201501_12_01_sl.html'
+  },
+  compensationz: {
+    title: 'Z6III Reference Guide: Exposure',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/exposure_38.html'
+  },
+  highlight: {
+    title: 'Using the Highlight-Weighted Metering Mode',
+    url: 'https://www.nikonusa.com/learn-and-explore/c/products-and-innovation/using-the-highlight-weighted-metering-mode'
+  },
+  spot850: {
+    title: 'D850 Online Manual: Metering',
+    url: 'https://onlinemanual.nikonimglib.com/d850/en/11_exposure_01.html'
+  },
+  spotz: {
+    title: 'Z6III Reference Guide: Metering',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/psm_metering_150.html'
+  },
+  flickerz: {
+    title: 'Z8 Reference Guide: High-Frequency Flicker Reduction',
+    url: 'https://onlinemanual.nikonimglib.com/z8/en/psm_high_frequency_flicker_reduction_139.html'
+  },
+  silentz: {
+    title: 'Z6III Reference Guide: Silent Mode',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/sum_silent_mode_340.html'
+  },
+  wbz: {
+    title: 'Z6III Reference Guide: White Balance',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/white_balance_39.html'
+  },
+  ledcolour: {
+    title: 'How to Fix Red and Blue LED Color Casts in Concert Photos',
+    url: 'https://www.woutervellekoop.com/blog/fix-led-color-casts-in-concert-photos'
+  },
+  concertguide: {
+    title: 'How to Photograph Concerts (ShutterCoach)',
+    url: 'https://shuttercoach.app/learn/how-to-photograph-concerts/'
+  },
+  thirdsguide: {
+    title: 'The Rule of Thirds (Photography Icon)',
+    url: 'https://photographyicon.com/rule-of-thirds/'
+  },
+  portraitguide: {
+    title: 'Portrait Photography (Photography Icon)',
+    url: 'https://photographyicon.com/portrait-photography/'
+  },
+  dof: { title: 'Depth of field (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Depth_of_field' },
+  sb700: {
+    title: 'SB-700 User’s Manual',
+    url: 'https://cdn-10.nikon-cdn.com/pdf/manuals/Speedlights/SB-700.pdf'
+  },
+  syncz: {
+    title: 'Z6III Reference Guide: e1 Flash Sync Speed',
+    url: 'https://onlinemanual.nikonimglib.com/z6III/en/csme_flash_sync_speed_257.html'
+  },
+  sync7500: {
+    title: 'D7500 Online Manual: e1 Flash Sync Speed',
+    url: 'https://onlinemanual.nikonimglib.com/d7500/en/24_menu_guide_05_e01.html'
+  },
+  sync850: {
+    title: 'D850 Online Manual: e1 Flash Sync Speed',
+    url: 'https://onlinemanual.nikonimglib.com/d850/en/18_menu_guide_05_e01.html'
+  },
+  mini9: {
+    title: 'instax mini 9 User’s Guide',
+    url: 'https://www.instax.com/support/pdf/instaxmini9_manual_01.pdf'
+  },
+  mini99: {
+    title: 'instax mini 99 Product Specifications',
+    url: 'https://www.instax.com/mini99/en/spec/'
+  },
+  minievo: {
+    title: 'instax mini Evo Specifications',
+    url: 'https://www.instax.com/mini_evo/en/spec.html'
+  },
+  histogram850: {
+    title: 'D850 Online Manual: Photo Information',
+    url: 'https://onlinemanual.nikonimglib.com/d850/en/17_more_about_playback_02.html'
+  },
+  nxcolour: { title: 'Color Management', url: `${nx}color_management_69.html` }
 };
 
 export const photoPage = (key: keyof typeof photoSources): Tutorial => ({

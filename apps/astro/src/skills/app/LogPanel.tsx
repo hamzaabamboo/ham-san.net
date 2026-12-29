@@ -100,7 +100,7 @@ export const LogPanel = ({
   const entry = useLog(hobby.id).skills[skill.id];
   const today = dayOf();
   const [landed, all] = triesOn(entry, today);
-  const [recent, setRecent] = useState<boolean[]>([]);
+  const [recent, setRecent] = useState<(() => void)[]>([]);
   const [text, setText] = useState('');
   const [took, setTook] = useState('');
   const [draft, setDraft] = useState<string>();
@@ -127,8 +127,8 @@ export const LogPanel = ({
     };
   }, []);
   const add = (yes: boolean) => {
-    addTry(hobby.id, skill.id, yes);
-    setRecent([...recent, yes]);
+    const takeBack = addTry(hobby.id, skill.id, yes);
+    setRecent([...recent, takeBack]);
   };
   return (
     <div className={css({ display: 'flex', flexDirection: 'column', minHeight: '100%' })}>
@@ -186,7 +186,7 @@ export const LogPanel = ({
         className={cx(inked, css({ alignSelf: 'flex-start' }))}
         style={{ visibility: recent.length ? undefined : 'hidden' }}
         onClick={() => {
-          addTry(hobby.id, skill.id, recent.at(-1)!, -1);
+          recent.at(-1)!();
           setRecent(recent.slice(0, -1));
         }}
       >

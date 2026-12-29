@@ -89,7 +89,7 @@ const shotDate = (line: string, postedAt: string) => {
     `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T00:00:00+09:00`
   );
   const posted = Date.parse(postedAt);
-  const postedYear = new Date(posted).getUTCFullYear();
+  const postedYear = postedJst.getUTCFullYear();
   const shifted = Date.parse(
     `${postedYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T00:00:00+09:00`
   );

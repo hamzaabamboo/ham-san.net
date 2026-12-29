@@ -135,7 +135,7 @@ export const kendamaBalances: Skill[] = [
     steps: [
       'Hold the ball in your right fingertips; set the big cup on it by hand at about 45°.',
       'With your left hand, hold the ken with its cups to the left and right.',
-      'Swing it out with a clockwise quarter turn, big cup towards you.',
+      'Swing it out and add a quarter turn as you let go, so the big cup comes round towards you.',
       'At the end of the string, pull it towards you and cushion the big cup on the ball.'
     ],
     wrong: [

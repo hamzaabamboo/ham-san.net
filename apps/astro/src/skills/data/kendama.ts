@@ -406,7 +406,7 @@ export const kendama: Hobby = {
       steps: [
         'Pull up to frying pan on the side without the string, hole down and its rim touching the spike.',
         'Pause, keeping the hole rim against the spike.',
-        'Tilt the spike upward to slide the ball towards its tip.',
+        'Slide the ball along the spike towards the tip. The rim of the hole never leaves the spike.',
         'As the hole reaches the tip, turn the spike upright to catch it.'
       ],
       wrong: [['The ball falls off at the tip', 'Keep it touching the spike all the way.']],

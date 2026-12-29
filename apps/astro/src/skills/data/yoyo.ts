@@ -118,6 +118,7 @@ export const yoyo: Hobby = {
     {
       id: 'string',
       name: 'String length and slipknot',
+      ja: 'ストリングカット',
       track: 'throws',
       stage: 0,
       what: 'Cut the string to your height and tie the loop that goes on your middle finger.',
@@ -141,6 +142,7 @@ export const yoyo: Hobby = {
     {
       id: 'wind',
       name: 'Wind it up',
+      ja: 'ハンドワインド',
       track: 'throws',
       stage: 0,
       what: 'Wind the string onto the axle without it slipping round.',
@@ -331,7 +333,7 @@ export const yoyo: Hobby = {
     {
       id: 'side-throw',
       name: 'Side throw (World tour)',
-      ja: 'サイドスロー',
+      ja: 'サイドアラウンド',
       track: 'throws',
       stage: 1,
       what: 'A breakaway that goes once round in a sideways circle and ends in a sleeper.',
@@ -354,6 +356,7 @@ export const yoyo: Hobby = {
     {
       id: 'walk-the-dog',
       name: 'Walk the dog',
+      ja: 'ウォーク・ザ・ドッグ',
       track: 'throws',
       stage: 1,
       what: 'Set a sleeping yo-yo on the floor and it rolls along on its own spin.',
@@ -443,7 +446,7 @@ export const yoyo: Hobby = {
         'Pass your other hand through that loop.',
         "Pinch the hanging strand with your other hand's thumb and index finger.",
         'Pull that single strand back through the loop.',
-        'Turn your throwing hand down towards your body.',
+        'Turn your throwing hand until its thumb points straight down. The strings cross.',
         "Pinch the hanging strand with your throwing hand's index and middle fingers."
       ],
       wrong: [
@@ -508,7 +511,7 @@ export const yoyo: Hobby = {
       steps: [
         'Throw a hard Sleeper.',
         "Push the string forwards with your other hand's index finger, starting on the side nearest your body.",
-        "Lift the yo-yo onto the strand just above your throwing hand's middle finger.",
+        'Your throwing hand is now the lower one. Lift the yo-yo onto the string just above its middle finger.',
         'Pull your hands apart vertically. The yo-yo should climb the string.',
         'Toss the yo-yo off the string at the top.'
       ],
@@ -619,11 +622,13 @@ export const yoyo: Hobby = {
     {
       id: 'finger-spin',
       name: 'Fingerspin',
+      ja: 'フィンガースピン',
       track: 'grinds',
       stage: 5,
       what: 'Balance the yo-yo flat on your fingertip while it spins like a plate.',
       steps: [
-        'Throw hard across your body at a slight tilt with an unresponsive yo-yo that has a dimple or bowl-shaped cup.',
+        'Use an unresponsive yo-yo with a bowl or a dimple in its cup. On a flat cup your finger wanders.',
+        'Throw hard across your body at a slight tilt.',
         "Meet the high point inside the cup with your other hand's index fingertip.",
         'Move that fingertip down with the yo-yo.',
         'Keep that finger relaxed.',
@@ -854,16 +859,13 @@ export const yoyo: Hobby = {
       stage: 3,
       what: 'A loop thrown straight up above your hand, also called Reach for the Moon.',
       steps: [
-        'Throw the yo-yo out at about 45 degrees above horizontal.',
+        'Throw the yo-yo out at 45 to 60 degrees above horizontal.',
         'Send the returning yo-yo just below your throwing hand.',
         'Lift your throwing hand a little as the yo-yo passes to send it straight up.',
         'Lower your throwing hand slightly at the peak to cushion it. Keep your throwing wrist at a right angle.'
       ],
       wrong: [
-        [
-          'It goes forward instead of up',
-          'Your first throw was too steep. Aim about 45 to 60 degrees.'
-        ],
+        ['It goes forward instead of up', 'Your first throw was too steep. Stay below 60 degrees.'],
         ['You cannot push it up', 'Your first throw was too flat. Start it higher.']
       ],
       needs: { 'planet-hops': 'tutorial' },
