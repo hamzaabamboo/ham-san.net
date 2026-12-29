@@ -24,6 +24,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/setup
+      - name: Check the shelf, taps and interrupted jumps
+        run: bun apps/astro/scripts/room-motion.mjs
       - run: bun run codegen:prod
       - run: bun run build
       - uses: actions/upload-artifact@v4
@@ -32,6 +34,3 @@ jobs:
           path: apps/astro/dist
           if-no-files-found: error
           retention-days: 1
-      - name: Check the shelf, taps and interrupted jumps
-        if: success() || failure()
-        run: bun apps/astro/scripts/room-motion.mjs
