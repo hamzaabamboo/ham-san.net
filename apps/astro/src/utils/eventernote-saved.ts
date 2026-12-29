@@ -30,6 +30,7 @@ const isComplete = ({ format, savedAt, calendar, profile }: SavedEvents) =>
       Boolean(id && title) && /^\d{4}-\d{2}-\d{2}$/.test(dateKey) && Array.isArray(artists)
   ) &&
   Boolean(profile.username) &&
+  profile.favoriteArtists.length > 0 &&
   profile.favoriteArtists.every(
     ({ name, href, eventDates }) => name && (!href || Array.isArray(eventDates))
   );
@@ -48,11 +49,15 @@ export const readSavedEvents = (path = process.env.EVENTS_FILE): SavedEvents | u
 export async function collectEvents(tries = 2, pause = 60_000): Promise<SavedEvents | undefined> {
   let calendar: EventernoteCalendar | undefined;
   let profile: EventernoteProfile | undefined;
+  let savedAt = Date.now();
   for (let left = tries; left > 0; left -= 1) {
     try {
-      const savedAt = Date.now();
-      if (!calendar?.complete) calendar = await fetchEventernoteCalendar(calendar);
-      profile ??= parseEventernoteProfile(await fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL));
+      if (!calendar?.complete) {
+        savedAt = Date.now();
+        calendar = await fetchEventernoteCalendar(calendar);
+      }
+      if (!profile?.favoriteArtists.length)
+        profile = parseEventernoteProfile(await fetchEventernoteHtml(EVENTERNOTE_PROFILE_URL));
       const dates = await fetchFavoriteArtistEvents(
         profile.favoriteArtists.filter((artist) => !artist.eventDates)
       );
