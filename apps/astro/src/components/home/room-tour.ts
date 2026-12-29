@@ -179,16 +179,17 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       history.replaceState(history.state, '', location.pathname + location.search + '#room');
       location.reload();
     });
-    if (button || inside || focused === document.body)
-      requestAnimationFrame(() => {
-        if (!broken || life.signal.aborted || document.activeElement !== document.body) return;
-        const visible = [...document.querySelectorAll<HTMLElement>('main a[href]')].find((link) => {
-          if (link.closest('.room-failure, [inert]')) return false;
-          const rect = link.getBoundingClientRect();
-          return rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
-        });
-        focusVisible(retry, next, visible, document.querySelector<HTMLElement>('main'));
+    requestAnimationFrame(() => {
+      if (!broken || life.signal.aborted || !retry.isConnected) return;
+      const current = document.activeElement;
+      if (current !== document.body && current !== focused) return;
+      const visible = [...document.querySelectorAll<HTMLElement>('main a[href]')].find((link) => {
+        if (link.closest('.room-failure, [inert]')) return false;
+        const rect = link.getBoundingClientRect();
+        return rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
       });
+      focusVisible(retry, next, visible, document.querySelector<HTMLElement>('main'));
+    });
   };
   const showStills = () => {
     document
