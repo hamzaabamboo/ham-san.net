@@ -26,6 +26,7 @@ const toLetters: [number, number][] = [
   [-0.98, 0.92],
   [-1.42, 1.28]
 ];
+const [aisleX, aisleZ] = toLetters[toLetters.length - 1];
 const toBeanbag: [number, number][] = [
   [1.26, -0.72],
   [1.42, -0.28],
@@ -49,7 +50,7 @@ type Guest = {
   late: number;
   called?: number;
   out?: { trip: Hopping; from: number; pose?: Pose };
-  back?: { from: Pose; t: number };
+  back?: { from: Pose; t: number; viaAisle: boolean };
   cheered: number;
   joy: number;
   view: number;
@@ -265,7 +266,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     if (!guest.out) return;
     const { pose } = guest.out;
     guest.out = undefined;
-    guest.back = pose && { from: pose, t: 0 };
+    guest.back = pose && { from: pose, t: 0, viaAisle: guest.act === 0 && pose.at.x < aisleX };
     guest.who.rest();
   };
   const reset = () => {
@@ -327,7 +328,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
         if (guest.out && !welcome) bring(guest);
         if (guest.back) {
           const { back } = guest;
-          const duration = guest.shelf === 'lying' ? 0.28 : hurryTime;
+          const duration = back.viaAisle ? 0.64 : guest.shelf === 'lying' ? 0.28 : hurryTime;
           back.t = Math.min(1, back.t + delta / duration);
           const t = smootherstep(back.t, 0, 1);
           const { from } = back;
@@ -335,6 +336,12 @@ export const party = (room: THREE.Object3D, title: Letters) => {
             ? Math.sin(Math.PI * back.t) * guest.returnHeight
             : Math.sin(Math.PI * t) * 0.2;
           seat.lerpVectors(from.at, who.home, t).y += arc;
+          if (back.viaAisle) {
+            seat.x = lerp(from.at.x, who.home.x, smootherstep(back.t, 0.25, 1));
+            const across = clamp((seat.x - aisleX) / (who.home.x - aisleX), 0, 1);
+            const along = lerp(from.at.z, aisleZ, smootherstep(back.t, 0, 0.35));
+            seat.z = lerp(along, who.home.z, across);
+          }
           place(guest, {
             at: seat,
             yaw: lerp(from.yaw, nearestTurn(from.yaw, who.yaw), t),
