@@ -71,6 +71,7 @@ const branch = css({
   fontSize: '15px',
   fontWeight: 800,
   lineHeight: '1.1',
+  textAlign: 'center',
   whiteSpace: 'nowrap',
   '[data-open] &': { top: '6px!' },
   '[data-whole] &': {
@@ -130,6 +131,14 @@ const useMaps = (hobby: Hobby, root: RefObject<HTMLElement | null>) => {
 
 /** Width the sheet takes from the map on wide screens. */
 const SHEET = 420;
+
+/** The parts of a name that stay on one line. Japanese and Thai have no spaces between them. */
+const wordsOf = (name: string, lang?: string) =>
+  lang
+    ? [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(name)].map(
+        ({ segment }) => segment
+      )
+    : name.split(' ');
 
 export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
   const marks = useMarks(hobby.id);
@@ -233,7 +242,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     return Math.min(
       14,
       ...map.columns.flatMap(({ track }) =>
-        track.name.split(' ').map((word) => (sizes.column - 3) / measure(word, 1))
+        wordsOf(track.name, hobby.names).map((word) => (sizes.column - 3) / measure(word, 1))
       )
     );
   }, [map, sizes.column]);
@@ -349,7 +358,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           <span
             key={track.id}
             className={branch}
-            lang="en"
+            lang={hobby.names ?? 'en'}
             data-map-text
             style={{
               left: `calc(var(--x) + var(--k) * ${x}px)`,
@@ -357,7 +366,16 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
               ...(whole ? { width: sizes.column, fontSize: branchSize } : {})
             }}
           >
-            {track.name}
+            {hobby.names
+              ? track.name.match(/[^・ ]+[・ ]?/g)!.map((part) => (
+                  <span
+                    key={part}
+                    className={css({ display: 'inline-block', whiteSpace: 'inherit' })}
+                  >
+                    {part}
+                  </span>
+                ))
+              : track.name}
             {(() => {
               const value = percentOf(
                 hobby.skills.filter((entry) => entry.track === track.id),
@@ -398,7 +416,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
           <span
             key={name}
             className={level}
-            lang="en"
+            lang={hobby.names ?? 'en'}
             data-map-text
             style={{
               top: `min(max(calc(var(--y) + var(--k) * ${from}px + 6px), 6px), calc(var(--y) + var(--k) * ${to}px - 26px))`

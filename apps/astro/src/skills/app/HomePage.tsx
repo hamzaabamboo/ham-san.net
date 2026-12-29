@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { css, cx } from 'styled-system/css';
+import { translate } from '../data/translate';
 import type { Hobby } from '../data/types';
 import { coverOf, examsOf, nextGrade } from '../exams';
 import { find } from '../find/find';
@@ -97,7 +98,7 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
               })}
             >
               {level ? (
-                <LevelName name={stands[level - 1].name}>
+                <LevelName name={stands[level - 1].name} lang={hobby.names}>
                   {(name) => t('skills.level', { n: level, name })}
                 </LevelName>
               ) : (
@@ -137,11 +138,18 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
 };
 
 /** What the overview shows of the visitor: what is going on, what comes next, every hobby. Somebody new sees the hobbies and the search. */
-export const HomePage = ({ hobbies }: { hobbies: Hobby[] }) => {
+export const HomePage = ({ hobbies: untranslated }: { hobbies: Hobby[] }) => {
+  const [hobbies, setHobbies] = useState(untranslated);
   const all = useAllMarks();
   const logs = useAllLogs(hobbies.map(({ id }) => id));
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const searching = query.trim() !== '';
+  // Only the results show a text of a sheet, so the translations wait for the first search.
+  useEffect(() => {
+    if (searching)
+      void Promise.all(untranslated.map((hobby) => translate(hobby, place.lang))).then(setHobbies);
+  }, [searching, untranslated]);
   const today = dayOf();
   const marksOf = (hobby: Hobby) => all[hobby.id] ?? none;
   const logOf = (hobby: Hobby) => logs[hobby.id] ?? blank;

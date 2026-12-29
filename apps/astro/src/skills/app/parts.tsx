@@ -179,16 +179,20 @@ export const pair = css({ display: 'flex', gap: '10px', '& > *': { flex: '1' } }
 /** The name of a level is English in every language, the words around it are not. */
 export const LevelName = ({
   name,
+  lang = 'en',
   children
 }: {
   name: string;
+  lang?: string;
   children: (name: string) => string;
 }) => {
   const [before, after] = children('\n').split('\n');
   return (
     <>
       {before}
-      <span lang="en">{name}</span>
+      <span lang={lang} className={css({ display: 'inline-block' })}>
+        {name}
+      </span>
       {after}
     </>
   );

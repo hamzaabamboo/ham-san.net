@@ -434,7 +434,7 @@ const kentei: Exam = {
       part('Moshikame 10 or more, spike', 'もしかめ10回以上〜けん', 'moshikame'),
       once('Swing spike', 'ふりけん', 'swing-spike'),
       once('Around the world', '世界一周', 'around-the-world'),
-      once('Scoop spike', 'すくいけん'),
+      once('Stuntplane', 'すくいけん', 'stuntplane'),
       part('Lighthouse in', '灯台〜さかおとし', 'lighthouse')
     ]),
     level('advance-2', 'アドバンス2級', 'Advance 2', [
@@ -452,7 +452,7 @@ const kentei: Exam = {
       once('Legend', 'レジェンド')
     ]),
     level('expert-3', 'エキスパート3級', 'Expert 3', [
-      once('Whirlwind spike', '風車けん'),
+      once('Gunslinger spike', '風車けん', 'gunslinger'),
       part('Juggle big cup, spike', 'ジャグル大皿〜けん', 'juggle'),
       part('Lunar, 1-turn in', '月面着陸〜1回転さかおとし', 'lunar'),
       part('Turntable, spike', 'ターンテーブル〜けん', 'turntable'),
@@ -476,7 +476,7 @@ const kentei: Exam = {
       once('Sweets special', 'スイーツスペシャル'),
       once('Airplane, 1.5 swap spike', '飛行機〜1.5回転スワップけん', 'swap-spike'),
       once('Kenflip downspike', 'けんフリップダウンスパイク'),
-      once('2-turn lighthouse, scoop spike fasthand', '2回転灯台〜すくいけんファストハンド'),
+      once('2-turn lighthouse, stuntplane fasthand', '2回転灯台〜すくいけんファストハンド'),
       once('Double whirlwind', 'ダブルワールウィンド')
     ]),
     level('master-2', 'マスター2級', 'Master 2', [
@@ -487,7 +487,7 @@ const kentei: Exam = {
       part('Lightning drop swap spike', '稲妻おとしスワップけん', 'lightning-drop')
     ]),
     level('master-1', 'マスター1級', 'Master 1', [
-      once('Engetsu hayate spike', '円月はやてけん'),
+      once('Gooncircle', '円月はやてけん', 'gooncircle'),
       part('Stilt flip, 1-turn in', 'たけうまとんぼ返り〜1回転さかおとし', 'stilt-flip'),
       part(
         'Bird, juggle bird, turning spike',

@@ -81,12 +81,16 @@ export const names: Record<string, Record<string, string>> = {
     'bird-over-the-valley': 'uguisu no taniwatari',
     'lunar-flip': 'getsumen chakuriku tonbogaeri',
     'stilt-flip': 'takeuma tonbogaeri',
-    'double-lighthouse-flip': 'nikaiten todai tonbogaeri',
+    'double-lighthouse-flip': 'todai nikaiten tonbogaeri',
     'lunar-barrel-roll': 'getsumen',
     'around-denmark': 'denmaku isshu',
     'multiple-juggles': 'renzoku',
     spacewalk: 'uchu yuei',
-    'lightning-drop': 'inazuma otoshi'
+    'lightning-drop': 'inazuma otoshi',
+    stuntplane: 'スタントプレーン sutantopuren',
+    'stuntplane-fasthand': 'スタントプレーンファストハンド sukui ken',
+    gunslinger: 'ガンマン kazaguruma ken',
+    'double-gunslinger': 'ダブルガンマン nikaiten kazaguruma ken'
   },
   yoyo: {
     sleeper: 'sleep',

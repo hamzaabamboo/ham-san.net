@@ -83,7 +83,7 @@ export const ListPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
         >
           <option value="">{t('skills.every-branch')}</option>
           {hobby.tracks.map(({ id, name }) => (
-            <option key={id} value={id} lang="en">
+            <option key={id} value={id} lang={hobby.names ?? 'en'}>
               {name}{' '}
               {t('skills.percent', {
                 n: percentOf(
@@ -108,7 +108,11 @@ export const ListPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             rows.length > 0 && (
               <section key={name} aria-labelledby={`level-${stage}`}>
                 <div className={css({ display: 'flex', gap: '10px', alignItems: 'baseline' })}>
-                  <h2 id={`level-${stage}`} className={cx(heading, css({ flex: '1' }))} lang="en">
+                  <h2
+                    id={`level-${stage}`}
+                    className={cx(heading, css({ flex: '1' }))}
+                    lang={hobby.names ?? 'en'}
+                  >
                     {stage + 1}. {name}
                   </h2>
                   <a

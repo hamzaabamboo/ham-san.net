@@ -17,6 +17,16 @@ export type Tutorial = {
   /** The rest of the video shows a live blade: no link and no controls. */ only?: true;
 };
 
+/** The words of a sheet in one language. */
+export type Texts = {
+  lang: 'en' | 'ja' | 'th';
+  what: string;
+  steps: string[];
+  phases?: string[];
+  wrong: [problem: string, fix: string][];
+  goal?: string;
+};
+
 export type Skill = {
   id: string;
   name: string;
@@ -40,6 +50,8 @@ export type Skill = {
   read?: string[];
   /** A lesson for this in one of Ham's own apps. */
   practice?: { url: string; label: string };
+  /** The sheet in the language of the visitor, once it is translated. Read it with `textsOf`. */
+  texts?: Texts;
 };
 
 export type Track = { id: string; name: string; ja?: string };
@@ -51,6 +63,8 @@ export type Hobby = {
   ja?: string;
   tracks: Track[];
   stages: Stage[];
+  /** Language of the level and branch names, when it is not English. */
+  names?: 'ja' | 'th';
   sources: Record<string, Source>;
   skills: Skill[];
 };

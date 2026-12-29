@@ -12,7 +12,7 @@ export const SkillTree = ({ hobby: id, lang, base, assets, words }: Props) => {
     standAt({ lang, base, assets, words });
     const open = async () => {
       const [hobby, { Tree }, { account }] = await Promise.all([
-        loadHobby(id),
+        loadHobby(id, lang),
         import('./Tree'),
         import('./account')
       ]);

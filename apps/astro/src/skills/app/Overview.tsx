@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { hobbies } from '../data';
+import { named } from '../data/names';
 import { theme } from '../tree/theme';
 import { account } from './account';
 import { HomePage } from './HomePage';
@@ -20,6 +21,7 @@ type Props = {
 /** The overview and the total view as pages of ham-san.net. */
 export const Overview = ({ page, lang, base, assets, words, children }: Props) => {
   const [ready, setReady] = useState(false);
+  const shown = useMemo(() => hobbies.map((hobby) => named(hobby, lang)), [lang]);
   useEffect(() => {
     standAt({ lang, base, assets, words });
     void Promise.resolve(account?.open())
@@ -32,9 +34,9 @@ export const Overview = ({ page, lang, base, assets, words, children }: Props) =
   if (!ready) return children;
   return page === 'home' ? (
     <div data-field className={theme} style={grainOf()}>
-      <HomePage hobbies={hobbies} />
+      <HomePage hobbies={shown} />
     </div>
   ) : (
-    <TotalPage hobbies={hobbies} />
+    <TotalPage hobbies={shown} />
   );
 };

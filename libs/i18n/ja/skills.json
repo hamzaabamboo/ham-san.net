@@ -35,7 +35,7 @@
   "start": "始め",
   "catch": "キャッチ",
   "start-catch": "始めとキャッチ",
-  "english": "技の説明は今のところ英語です。",
+  "english": "まだ翻訳のない技は、説明が英語です。",
   "entry": "スキルツリーを見る",
   "level-own": "レベル：このサイトの判断",
   "level-basis": "{level}：{basis}",

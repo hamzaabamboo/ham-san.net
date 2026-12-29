@@ -77,7 +77,7 @@ export const LevelUp = ({ hobby, marks, page }: { hobby: Hobby; marks: Marks; pa
               <b className={css({ display: 'block', fontSize: '25px', lineHeight: '1.15' })}>
                 {t('skills.level-up', { n: shown })}
               </b>
-              <span lang="en" className={css({ fontSize: '17px' })}>
+              <span lang={hobby.names ?? 'en'} className={css({ fontSize: '17px' })}>
                 {hobby.stages[shown - 1].name}
               </span>
             </span>
