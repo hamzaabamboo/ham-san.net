@@ -178,15 +178,13 @@ export const pair = css({ display: 'flex', gap: '10px', '& > *': { flex: '1' } }
 
 /** The name of a level is English in every language, the words around it are not. */
 export const LevelName = ({
-  words = 'skills.level',
-  n,
-  name
+  name,
+  children
 }: {
-  words?: 'skills.level' | 'skills.to-next';
-  n: number;
   name: string;
+  children: (name: string) => string;
 }) => {
-  const [before, after] = t(words, { n, name: '\n' }).split('\n');
+  const [before, after] = children('\n').split('\n');
   return (
     <>
       {before}

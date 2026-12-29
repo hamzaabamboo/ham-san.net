@@ -37,7 +37,9 @@ const row = css({
 export const ToNext = ({ hobby, stand }: { hobby: Hobby; stand: Stand }) => (
   <section>
     <h2 className={heading}>
-      <LevelName words="skills.to-next" n={stand.stage + 1} name={stand.name} />
+      <LevelName name={stand.name}>
+        {(name) => t('skills.to-next', { n: stand.stage + 1, name })}
+      </LevelName>
     </h2>
     {stand.keysLeft.length > 0 && <p className={css({ mb: '4px' })}>{t('skills.keys-left')}</p>}
     {stand.keysLeft.map((skill) => (
@@ -72,7 +74,13 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
           badge={<LevelBadge hobby={hobby.id} level={level} of={hobby.stages.length} size={92} />}
         >
           <h1 className={title}>
-            {level ? <LevelName n={level} name={stands[level - 1].name} /> : t('skills.level-none')}
+            {level ? (
+              <LevelName name={stands[level - 1].name}>
+                {(name) => t('skills.level', { n: level, name })}
+              </LevelName>
+            ) : (
+              t('skills.level-none')
+            )}
           </h1>
           <p>
             {t('skills.count', {

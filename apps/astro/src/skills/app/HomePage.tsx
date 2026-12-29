@@ -97,7 +97,9 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
               })}
             >
               {level ? (
-                <LevelName n={level} name={stands[level - 1].name} />
+                <LevelName name={stands[level - 1].name}>
+                  {(name) => t('skills.level', { n: level, name })}
+                </LevelName>
               ) : (
                 t('skills.level-none')
               )}
