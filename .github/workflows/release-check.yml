@@ -18,7 +18,7 @@ env:
 jobs:
   check:
     name: Check in the browser
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       PUBLIC_API_URL: https://api.ham-san.net
@@ -40,9 +40,10 @@ jobs:
           other=$(ls $icons | grep '^cube\.')
           new="darts.$(shasum -a 256 $icons/$other | cut -c1-8).webp"
           cp $icons/$other $icons/$new && rm $icons/$old
-          sed -i '' "s/$old/$new/" src/skills/icon/sheets.json
+          sed -i "s/$old/$new/" src/skills/icon/sheets.json
           bunx astro build --outDir dist-b > "$RUNNER_TEMP/b.log" 2>&1
           git checkout -- . && git clean -fdq public/images
+          git status --porcelain
       - name: Build what is live
         run: |
           git worktree add -q "$RUNNER_TEMP/live" origin/main
@@ -61,7 +62,7 @@ jobs:
       - name: Browser
         run: |
           mkdir "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y > /dev/null && npm i --silent playwright-core@1.66.1
-          npx playwright-core install webkit
+          npx playwright-core install --with-deps webkit > /dev/null
       - name: Try everything
         env:
           APP: ${{ github.workspace }}/apps/astro
