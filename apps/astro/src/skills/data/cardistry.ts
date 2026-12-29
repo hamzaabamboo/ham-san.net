@@ -186,7 +186,7 @@ export const cardistry: Hobby = {
       steps: [
         'Hold the deck in right Biddle grip and swing cut half into your left hand; square both packets.',
         'Grip each half with middle and ring fingers, then press your index fingers down to bow the cards.',
-        'Release cards off both thumbs so the inner top corners weave together.',
+        'Release cards off both thumbs, one at a time, so the corners at the thumb ends weave together.',
         'Hold the top card down with a thumb and bend the interlocked deck into a bridge.',
         'Ease the fingers supporting the bridge from below and slowly move your hands apart so the cards fall together.'
       ],
@@ -517,7 +517,7 @@ export const cardistry: Hobby = {
       steps: [
         'Left hand in mechanic’s grip, right hand over it in Biddle grip.',
         'Lift the upper two-thirds with your right thumb, pivoting on your left index.',
-        'Split that raised portion with your right index, making three packets of about equal size.',
+        'Split that raised part with your right index or middle finger, making three packets of about equal size.',
         'Hold the middle packet near your fingertips, not at the joints.'
       ],
       wrong: [
@@ -569,7 +569,12 @@ export const cardistry: Hobby = {
         'Pivot the packet between the two index fingers.',
         'Bring it to rest in mechanic’s grip.'
       ],
-      wrong: [['The pivot stalls or drops', 'Watch which way you push, and push gently.']],
+      wrong: [
+        [
+          'The pivot stalls or drops',
+          'Keep the packet lightly pinched between both index fingers and push gently.'
+        ]
+      ],
       needs: { 'swing-cut': 'tutorial' },
       levels: [
         ['cb', 'Level 1'],
@@ -838,7 +843,7 @@ export const cardistry: Hobby = {
       name: 'Freestyle',
       track: 'two',
       stage: 6,
-      what: 'Make up your own ways through the moves you know. Dan and Dave put this last.',
+      what: 'Make up your own ways through the moves you know. The last of 22 levels in the WIRED video of Dan and Dave.',
       steps: [
         'Take one move you own and try doing a part of it another way.',
         'Join it to the next move, so one grip leads into the other.',
@@ -898,7 +903,7 @@ export const cardistry: Hobby = {
         'Reverse thumb and finger motions to close, then transfer the squared packet into your left hand.'
       ],
       wrong: [['The fan is narrow', 'Push the thumb as far as it goes.']],
-      needs: { 'thumb-fan': 'own' },
+      needs: { straddle: 'tutorial' },
       levels: [
         ['cb', 'Level 1'],
         ['crd', 'Getting started'],
@@ -1255,7 +1260,7 @@ export const cardistry: Hobby = {
         'Use your middle-finger pad to drag the top card to the right at an angle.',
         'Hold that card with your index while withdrawing your middle finger and tucking it underneath.',
         'Press down with your index and up with your middle to flex the card and build tension.',
-        'Extend your middle finger quickly to shoot; point it towards where you want the card to fly.'
+        'Extend your middle finger quickly to shoot; point it where the card should fly, never at a face.'
       ],
       wrong: [['The card barely flies', 'Build more tension and push up faster.']],
       needs: { mechanics: 'tutorial' },

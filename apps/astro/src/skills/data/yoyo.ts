@@ -278,7 +278,7 @@ export const yoyo: Hobby = {
       stage: 1,
       what: 'A sideways throw across your body that opens most side-on string tricks.',
       steps: [
-        'Hold the yo-yo as for a throw. Turn your throwing hand a little to the right.',
+        'Hold the yo-yo as for a throw. Turn your hand a little right if right-handed, left if left-handed.',
         'Lift your throwing elbow out to the side.',
         'Let the yo-yo roll off the side of your throwing hand and swing across your body.'
       ],
@@ -384,7 +384,7 @@ export const yoyo: Hobby = {
       steps: [
         'Throw a long sleeper.',
         'While it spins, take the loop off your finger and hold the string.',
-        'Tug, and let the yo-yo fly up past your hand.',
+        'Tug; as the yo-yo nears your hand, release the string and let it fly past.',
         'Catch it as it comes down.'
       ],
       wrong: [
@@ -442,12 +442,12 @@ export const yoyo: Hobby = {
       steps: [
         'Make an L with your throwing hand.',
         "Lay the string over the far side of your throwing hand's thumb.",
-        'Pull a loop towards your body with your other hand. It should look like a slingshot.',
+        'With your other hand, pull out the string between that thumb and the middle finger, like a slingshot.',
         'Pass your other hand through that loop.',
         "Pinch the hanging strand with your other hand's thumb and index finger.",
-        'Pull that single strand back through the loop.',
+        'Pull that single strand back through the loop and keep hold of it. Let the other strands go.',
         'Turn your throwing hand until its thumb points straight down. The strings cross.',
-        "Pinch the hanging strand with your throwing hand's index and middle fingers."
+        "Pinch the hanging strand with your throwing hand's index and middle fingers. Turn both hands sideways."
       ],
       wrong: [
         ['The tower is lopsided', 'Adjust the tension until the parts come out even.'],
@@ -570,16 +570,16 @@ export const yoyo: Hobby = {
       stage: 4,
       what: 'Rest the spinning yo-yo on your fingertip. Only with an unresponsive yo-yo.',
       steps: [
-        'Use a yo-yo that never comes back on a tug, and throw a hard breakaway.',
-        'Catch it on the edge of your first finger, finger tipped slightly down.',
-        'Keep the finger in line with the gap.',
-        'Slide it off and back onto the string.'
+        'Use a fully unresponsive yo-yo. Throw a hard breakaway and land a Trapeze.',
+        'Hop it off. Hook the string with your other index finger and let the yo-yo hang.',
+        'Extend your throwing index and middle fingers. Catch on the index edge, tipped down and in line with the gap.',
+        'Slide onto the string below. Straighten your other index finger to return to Trapeze.'
       ],
       wrong: [
         ['It shoots up your arm', 'Tip your finger down a little more.'],
         ['It leans and falls', 'Line your finger up with the gap and correct with small turns.']
       ],
-      needs: { bind: 'own', breakaway: 'tutorial' },
+      needs: { bind: 'own', breakaway: 'tutorial', trapeze: 'tutorial' },
       levels: [['sa', 'Trick 32']],
       tutorial: tricks(
         '67I7h-lPFBQ',
@@ -598,7 +598,7 @@ export const yoyo: Hobby = {
         'Land a Trapeze. Swing the yo-yo out.',
         "Pop it over your other hand's middle finger onto the back of your throwing hand.",
         'Let it grind briefly. Drop it back onto the string.',
-        'Swing over as in Matrix. Grind once more. Land a Trapeze.'
+        'Do the reverse flip from Matrix. Its swing throws the yo-yo up into a second grind. Land a Trapeze.'
       ],
       wrong: [
         [
@@ -633,7 +633,7 @@ export const yoyo: Hobby = {
         'Move that fingertip down with the yo-yo.',
         'Keep that finger relaxed.',
         'Raise your throwing hand so the string stays off the lower side.',
-        'Swing the string over your shoulder for this cross-body throw. Both strands must rest there.',
+        'To bind, bring the yo-yo towards your neck and swing the string over your shoulder, both strands on it.',
         'Feed the string into the gap from the inside.',
         'Pull your throwing hand outwards to bind.'
       ],
@@ -676,7 +676,7 @@ export const yoyo: Hobby = {
         ['jb12', 'Set 2, trick 8, 5 loops'],
         ['ladder', '2A trick 5']
       ],
-      goal: ['5 loops or more for set 2', 'jb12'],
+      goal: ['5 loops or more for set 2 of the federation test; set 1 asks for one', 'jb12'],
       tutorial: tricks(
         'dFBKNwssCio',
         'Learn to Loop - Beginner Looping Yoyo Trick',
@@ -776,11 +776,14 @@ export const yoyo: Hobby = {
         "Throw straight down with your throwing wrist bent and your throwing hand's middle finger pointing out.",
         'Flip backwards as the yo-yo returns if the string winds up the front.',
         'Flip forwards on the next return if the string winds up the back.',
-        "Keep your throwing hand's middle finger in line with the yo-yo's gap as the flips alternate."
+        "Keep your middle finger perpendicular to the yo-yo's motion, its string loop in line with the gap."
       ],
       wrong: [
         ['It turns into a loop', 'You flipped to the side the string climbs on. Go the other way.'],
-        ['The flips drift off line', "Keep your throwing hand's middle finger square to the yo-yo."]
+        [
+          'The flips drift off line',
+          "Line up the string loop on your middle finger with the yo-yo's gap."
+        ]
       ],
       needs: { 'inside-loop': 'own' },
       levels: [
@@ -863,11 +866,15 @@ export const yoyo: Hobby = {
         'Throw the yo-yo out at 45 to 60 degrees above horizontal.',
         'Send the returning yo-yo just below your throwing hand.',
         'Lift your throwing hand a little as the yo-yo passes to send it straight up.',
-        'Lower your throwing hand slightly at the peak to cushion it. Keep your throwing wrist at a right angle.'
+        'At the peak, lower your hand a little to cushion it, then repeat from step 2. Keep your wrist bent at 90°.'
       ],
       wrong: [
         ['It goes forward instead of up', 'Your first throw was too steep. Stay below 60 degrees.'],
-        ['You cannot push it up', 'Your first throw was too flat. Start it higher.']
+        ['You cannot push it up', 'Your first throw was too flat. Start it higher.'],
+        [
+          'It comes down on your face',
+          'Hold your hand a little above and in front of your head, and be ready to move your head aside.'
+        ]
       ],
       needs: { 'planet-hops': 'tutorial' },
       levels: [['ladder', '2A trick 12']],
@@ -914,7 +921,7 @@ export const yoyo: Hobby = {
         ['Gravity beats you', 'Punch faster. Build the speed with one hand first.'],
         [
           'Your back aches from leaning',
-          'Practise lying back in a chair or on the floor. Try standing once the motion is steady.'
+          'Practise leaning back in a chair. Keep the yo-yo clear of your face and stop when it slows down.'
         ]
       ],
       needs: {

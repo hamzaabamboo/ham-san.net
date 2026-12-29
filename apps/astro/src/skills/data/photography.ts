@@ -282,7 +282,7 @@ export const photography: Hobby = {
       ja: '焦点距離',
       track: 'frame',
       stage: 1,
-      what: 'Choose a wider view or a tighter crop with the lens.',
+      what: 'Choose with the lens how much fits into the picture and how large the subject looks.',
       steps: [
         'Keep your position fixed and compare short and long focal lengths.',
         'Notice the change in field of view.',
@@ -853,7 +853,7 @@ export const photography: Hobby = {
       stage: 4,
       what: 'Read repeating movement and light cues before the next photograph.',
       steps: [
-        'Watch a passage before shooting continuously.',
+        'Watch a passage before you shoot. Then keep the camera on Continuous High for the moment.',
         'Notice repeated gestures, positions and light changes.',
         'Prepare framing and focus before the next occurrence.'
       ],
@@ -1018,7 +1018,7 @@ export const photography: Hobby = {
       what: 'Control the portrait’s main light and background light separately.',
       steps: [
         'Use the tested camera and flash settings from Balancing flash & ambient.',
-        'Put the main light in a softbox ahead of the model, aimed at a flat reflector in front.',
+        'Main light: softbox high in front of the model, pointing down onto a flat reflector that lights the face.',
         'Place the second Speedlight behind the model to light the background.',
         'Test the lights separately before checking the combined frame.'
       ],

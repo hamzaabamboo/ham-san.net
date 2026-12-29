@@ -212,7 +212,7 @@ export const jumpRope: Hobby = {
         ['tt', 'Level 1'],
         ['jjru1', 'Cat course']
       ],
-      goal: ['5 jumps for 10級', 'nerima'],
+      goal: ['5 jumps for 10級, the same for years 1 to 6.', 'nerima'],
       read: ['konamiMae'],
       tutorial: yt(
         'knhqqXCtoEU',
@@ -270,8 +270,8 @@ export const jumpRope: Hobby = {
       stage: 2,
       what: 'Turn half way round and go from forward jumping to backward, and back again.',
       steps: [
-        'Jump forwards, then swing the rope beside your body instead of jumping it.',
-        'Turn your body halfway round with the swing, then open into backward jumps.',
+        'For a right turn, jump forwards, then side swing on your right. Mirror both directions for a left turn.',
+        'Turn right halfway round with the swing, then open into backward jumps.',
         'To return, turn as the rope rises overhead and scoop it forwards into forward jumps.'
       ],
       wrong: [
@@ -299,14 +299,14 @@ export const jumpRope: Hobby = {
       what: 'A whole turn: round to jump backwards once, then round to the front again.',
       steps: [
         'To turn left, make one side swing on your left, then two on your right.',
-        'As the second right swing rises overhead, turn left and keep the rope upright.',
+        'As the second right swing rises overhead, turn left, away from the swing, the rope still in a vertical plane.',
         'Open your arms and make one backward jump.',
         'Keep turning left to face the front again, then resume forward jumps.'
       ],
       wrong: [
         [
           'The rope comes round crooked',
-          'Let the side swings buy you time and keep the rope upright.'
+          'Let the side swings buy you time and keep the rope turning in a vertical plane.'
         ]
       ],
       needs: { 'half-turn': 'tt', 'side-swing': 'tutorial' },
@@ -584,8 +584,8 @@ export const jumpRope: Hobby = {
       what: 'Tap a heel in front and a toe behind in a repeating pattern.',
       steps: [
         'Practise without the rope first. From a two-foot bounce, tap your left heel in front.',
-        'Shift both feet back and tap your right toe behind you.',
-        'Bring your right foot forward to a heel tap, then repeat the pattern with the feet reversed.',
+        'On the next hop, move both feet back at once and tap your right toe behind you.',
+        'On the next hop, bring your right foot forward to a heel tap, then repeat with the feet reversed.',
         'Add the rope slowly once the footwork feels familiar.'
       ],
       wrong: [
@@ -737,7 +737,7 @@ export const jumpRope: Hobby = {
         'Without the rope, practise opening with your palms up and turning them down as you cross.',
         'Start with the rope taut behind your calves and swing it up and over.',
         'Cross your arms and catch the loop beneath both toes without jumping.',
-        'Keep your crossed hands low by your hips, with the handles pointing backwards.',
+        'Keep crossed hands low by your hips, with the rope ends of the handles angled slightly backwards.',
         'Add a small jump through the crossed loop, then open your arms for the next jump.',
         'Alternate crossed and open jumps, keeping your wrists turning through both.'
       ],
@@ -852,7 +852,7 @@ export const jumpRope: Hobby = {
       steps: [
         'Practise steady backward jumps with your body upright and your hands beside your hips.',
         'Start with the rope in front. Swing it backwards over your head and cross deeply at your navel.',
-        'Let the crossed loop stop behind your heels, then repeat after one open backward jump.',
+        'Without jumping, stop the crossed loop against the backs of your heels; repeat after one open backward jump.',
         'Next, jump through the crossed loop, then open your arms for another backward jump.',
         'Alternate one open backward jump and one crossed backward jump.'
       ],
@@ -995,7 +995,7 @@ export const jumpRope: Hobby = {
           'Guide the rope off and bring that leg a little more to the front.'
         ]
       ],
-      needs: { aya: 'tt' },
+      needs: { aya: 'tt', 'side-swing': 'tutorial' },
       levels: [
         ['tt', 'Level 1'],
         ['jjru3', 'Sekiwake course'],
@@ -1248,9 +1248,9 @@ export const jumpRope: Hobby = {
       steps: [
         'Practise crossing both arms between your legs and behind your knees, with your wrists behind your knees.',
         'Take two basic jumps, then straddle your feet on the third and stop the rope in front.',
-        'Cross between your legs and swing the rope round your body, bringing your feet together without jumping.',
+        'Cross between your legs, close your feet and swing the rope backwards round your body without jumping it.',
         'On the next turn, jump high through the loop with your feet close together.',
-        'Swing the rope out backwards, open your arms and continue backward jumps.',
+        'As the rope comes out in front, pull your arms out, open them and go on with backward jumps.',
         'For the crossed exit, keep your arms crossed as you come out and make a backward crossed jump.'
       ],
       wrong: [
