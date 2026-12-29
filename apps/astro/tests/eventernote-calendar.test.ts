@@ -156,7 +156,10 @@ describe('incomplete personal calendar', () => {
         now += 60_000;
         await getEventernoteSummary();
         await getEventernoteReport();
-        await Bun.sleep(0);
+        const deadline = performance.now() + 2000;
+        while (Date.parse((await getEventernoteReport()).fetchedAt) !== now && performance.now() < deadline)
+          await Bun.sleep(10);
+        assert.equal(Date.parse((await getEventernoteReport()).fetchedAt), now);
         assert.equal(reads, attempt);
       }
       const report = await getEventernoteReport();
