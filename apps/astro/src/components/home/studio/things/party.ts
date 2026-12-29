@@ -12,7 +12,6 @@ const program = [
   { opens: 24, rests: 14 }
 ];
 const hurryTime = 0.42;
-const edge = -1.86;
 const spot = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const floor = (path: [number, number][], high = 0.13): Hop[] =>
   path.map(([x, z]) => ({ to: spot(x, 0.012, z), high }));
@@ -187,7 +186,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
       'white-round',
       'striped-dog',
       'chick'
-    ].map((name) => named(`plush-${name}`));
+    ].map((name) => named(`plush-${name}`, name === 'ginger' ? { shelf: 'lower' } : {}));
     const others = room.children
       .filter(({ name }) => name === 'Item plush-twintail' || name === 'Item lucky-cat')
       .map((holder) => {
@@ -232,12 +231,16 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     const cheer = clamp(guest.cheered, 0, 1);
     const glad = Math.sin(cheer * Math.PI) * guest.joy;
     const spin = longBody || guest.joy < 1 ? 0 : (cheer * cheer * (3 - 2 * cheer)) % 1;
+    const lift =
+      longBody || guest.shelf === 'lower'
+        ? Math.max(jump, glad * (longBody ? 0.08 : 0.045))
+        : jump + glad * 0.13;
     guest.cheered += delta / 0.55;
     who.sway(
       1 - 0.045 * down + 0.08 * glad,
       lean * (1 - glad),
       guest.view + spin * Math.PI * 2,
-      longBody ? Math.max(jump, glad * 0.08) : jump + glad * 0.13
+      lift
     );
   };
 
@@ -260,7 +263,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
     if (!guest.out) return;
     const { pose } = guest.out;
     guest.out = undefined;
-    guest.back = pose && pose.at.x >= edge ? { from: pose, t: 0 } : undefined;
+    guest.back = pose && { from: pose, t: 0 };
     guest.who.rest();
   };
   const reset = () => {
