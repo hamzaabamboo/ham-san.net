@@ -52,6 +52,10 @@
   scroll-margin-block: 1rem;
 }
 
+.room-list [data-room-choice]:lang(ja) {
+  word-break: keep-all;
+}
+
 .room-list [aria-pressed]::after {
   content: '';
   display: inline-block;
@@ -100,6 +104,7 @@ button[data-room-enter][hidden] {
 .room-tour > .room-failure {
   position: fixed;
   inset: calc(var(--bar) + 1rem) var(--gutter) auto auto;
+  max-height: calc(100dvh - var(--bar) - 2rem);
 }
 
 .room-failure button {
