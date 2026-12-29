@@ -1,10 +1,11 @@
 {
-  "Tricks go in order from 1 to 4. All of them have to land on the same day.": "技は1番から4番まで順番にやる。4つとも同じ日に決めること。",
+  "Tricks go in the order of the table, and all of them have to land. What you landed does not carry over to the next try.": "技は表の順番にやり、全部決めれば合格。途中まで決まっていても、次回には持ち越せない。",
   "Start with Challenge 初級 or Basic 3級. After that no grade may be skipped.": "最初はチャレンジ初級かベーシック3級から。そのあとは飛び級できない。",
   "Each grade once a day. Whoever passes may go on to the next.": "どの級も1日に1回だけ。合格したら、続けて次の級を受けられる。",
   "Bring your own pens. You may change pens between tricks.": "ペンは自分で用意する。技と技のあいだで替えてもいい。",
   "Choose the starting fingers yourself unless the trick names a finger.": "指が決まっている技でなければ、どの指から始めてもいい。",
-  "At events of the association. Announced: 16 January 2027 in Kami-Nagaya (Kanagawa) and 6 March 2027 in Osaka. The first pass earns a card.": "協会のイベントで受ける。発表されているのは、2027年1月16日の上永谷（神奈川）と、2027年3月6日の大阪。最初に合格するとカードがもらえる。",
+  "Two grades above these, エキスパート2級 and 1級, are announced. Their tricks are not out yet.": "この上にエキスパート2級と1級が設けられる。課題技はまだ発表されていない。",
+  "At events of the association. Its page announces a class in Kami-Nagaya (Kanagawa) on 16 January 2027, with reservation, and the West Japan tournament in Osaka on 6 March 2027. The first pass earns a card.": "日本ペンスピニング協会のイベントで受けられる。2027年1月16日はヨークカルチャーセンター上永谷（神奈川県）のペン回し教室で、要予約。3月6日は大阪の西日本ペン回し大会で実施。初めて合格すると認定カードがもらえる。",
   "Once within the time. Misses do not matter.": "時間内に1回決める。途中で失敗してもいい。",
   "Charge": "フェイクトソニック",
   "Triangle pass": "トライアングルパス",

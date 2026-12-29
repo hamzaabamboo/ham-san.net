@@ -1,10 +1,11 @@
 {
-  "Tricks go in order from 1 to 4. All of them have to land on the same day.": "ทำท่าตามลำดับ 1 ถึง 4 ต้องผ่านครบทุกท่าในวันเดียวกัน",
+  "Tricks go in the order of the table, and all of them have to land. What you landed does not carry over to the next try.": "ทำท่าเรียงตามตาราง ต้องผ่านครบทุกท่า ท่าที่ผ่านแล้วยกไปใช้รอบหน้าไม่ได้",
   "Start with Challenge 初級 or Basic 3級. After that no grade may be skipped.": "เริ่มที่ Challenge ระดับแรก หรือ Basic 3 จากนั้นห้ามข้ามระดับ",
   "Each grade once a day. Whoever passes may go on to the next.": "แต่ละระดับสอบได้วันละครั้ง ใครผ่านแล้วสอบระดับถัดไปต่อได้",
   "Bring your own pens. You may change pens between tricks.": "เอาปากกามาเอง เปลี่ยนปากการะหว่างท่าได้",
   "Choose the starting fingers yourself unless the trick names a finger.": "เลือกนิ้วเริ่มเองได้ ยกเว้นท่าที่ระบุนิ้วไว้",
-  "At events of the association. Announced: 16 January 2027 in Kami-Nagaya (Kanagawa) and 6 March 2027 in Osaka. The first pass earns a card.": "สอบในงานของสมาคม ที่ประกาศแล้วคือ 16 มกราคม 2027 ที่คามินากายะ (คานากาวะ) และ 6 มีนาคม 2027 ที่โอซากะ ผ่านครั้งแรกจะได้การ์ด",
+  "Two grades above these, エキスパート2級 and 1級, are announced. Their tricks are not out yet.": "สมาคมประกาศเพิ่มอีกสองระดับคือ Expert 2 และ Expert 1 แต่ยังไม่ประกาศท่าที่ใช้สอบ",
+  "At events of the association. Its page announces a class in Kami-Nagaya (Kanagawa) on 16 January 2027, with reservation, and the West Japan tournament in Osaka on 6 March 2027. The first pass earns a card.": "สอบได้ในงานของสมาคม วันที่ 16 มกราคม 2027 มีสอนควงปากกาที่คามินางายะ จังหวัดคานางาวะ ต้องจองล่วงหน้า วันที่ 6 มีนาคม 2027 สอบได้ที่งานแข่งควงปากกาภาคตะวันตกของญี่ปุ่นในโอซาก้า สอบผ่านครั้งแรกจะได้บัตรรับรอง",
   "Once within the time. Misses do not matter.": "ทำให้ได้หนึ่งครั้งในเวลาที่กำหนด พลาดระหว่างทางไม่เป็นไร",
   "Charge": "Charge",
   "Triangle pass": "Triangle pass",

@@ -17,7 +17,8 @@
       "mounts": "ストリング",
       "whips": "ウィップ",
       "grinds": "グラインド",
-      "loops": "ループ"
+      "loops": "ループ",
+      "styles": "3A, 4A, 5A"
     },
     "stages": [
       "はじめてのスロー",
@@ -47,7 +48,9 @@
       "cross": "交差・側振",
       "multi": "多回旋",
       "release": "リリース",
-      "power": "パワー"
+      "power": "パワー",
+      "group": "集団",
+      "contest": "競技"
     },
     "stages": [
       "はじめてのジャンプ",
@@ -66,7 +69,8 @@
       "shower": "シャワー",
       "arms": "腕の動き",
       "numbers": "数字技",
-      "more": "4個以上"
+      "more": "4個以上",
+      "body": "体の技"
     },
     "stages": [
       "はじめて投げる",

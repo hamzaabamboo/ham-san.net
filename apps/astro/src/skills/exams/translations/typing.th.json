@@ -2,11 +2,11 @@
   "Copy a text for 10 minutes, straight through.": "พิมพ์ตามข้อความ 10 นาทีต่อเนื่อง",
   "Net keystrokes are all keystrokes minus 2 for every mistake.": "จำนวนกดสุทธิคือจำนวนครั้งที่กดทั้งหมด หักออก 2 ครั้งต่อที่ผิดหนึ่งแห่ง",
   "Every grade has the same text. The result decides the grade.": "ทุกระดับใช้ข้อความเดียวกัน ผลที่ทำได้เป็นตัวบอกระดับ",
-  "Four times a year at schools that hold it, online or with an app. ¥1,500.": "ปีละสี่ครั้ง สอบที่โรงเรียนที่จัดสอบ ทางออนไลน์ หรือในแอป ค่าสอบ ¥1,500",
+  "Four times a year at schools that hold it, online or with an app. The next one is on 28 February 2027. ¥1,500.": "สอบที่โรงเรียนที่จัดสอบปีละสี่ครั้ง ทำข้อสอบออนไลน์หรือผ่านแอป ครั้งต่อไปวันที่ 28 กุมภาพันธ์ 2027 ค่าสอบ 1,500 เยน",
   "Copy a text for 10 minutes, straight through, with kanji.": "พิมพ์ตามข้อความ 10 นาทีต่อเนื่อง โดยแปลงเป็นคันจิด้วย",
   "Net characters are what counts after mistakes are taken off.": "ตัวอักษรสุทธิคือจำนวนที่เหลือหลังหักที่ผิดออกแล้ว",
   "Type the characters shown for 10 minutes. The cursor waits until the key is right.": "พิมพ์ตัวอักษรที่ขึ้นมาบนจอ 10 นาที เคอร์เซอร์จะไม่ขยับจนกว่าจะกดถูกปุ่ม",
   "There is no pass or fail: the certificate states your number of characters.": "ไม่มีผ่านหรือตก ใบรับรองจะบอกจำนวนตัวอักษรที่พิมพ์ได้",
-  "All 2,000 characters within the time earn the Gold Holder certificate.": "ถ้าพิมพ์ครบ 2,000 ตัวอักษรในเวลา จะได้ใบรับรอง Gold Holder",
+  "All 2,000 characters within the time earn the Gold Holder certificate, which is digital.": "พิมพ์ครบ 2,000 ตัวภายในเวลาที่กำหนด จะได้ใบรับรอง Gold Holder แบบดิจิทัล",
   "At a net test centre of the chamber, on dates the centre sets. ¥2,200.": "สอบที่ศูนย์สอบออนไลน์ของหอการค้า ตามวันที่ศูนย์กำหนด ค่าสอบ ¥2,200"
 }

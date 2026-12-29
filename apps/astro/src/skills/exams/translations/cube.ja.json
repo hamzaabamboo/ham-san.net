@@ -1,9 +1,9 @@
 {
-  "One attempt at each venue, either one side or the whole cube.": "挑戦は1つの会場で1回だけ。1面か6面のどちらかを選ぶ。",
-  "級 is for one side, 段 for the whole cube.": "1面なら級、6面なら段。",
+  "One attempt a day for each person. The next day you may enter again.": "挑戦は1人1日1回。翌日になればまた受けられる。",
+  "級 is for one side, 段 for the whole cube. Say which of the two before you start.": "級位は1面完成、段位は6面完成。始める前にどちらを受けるか伝える。",
   "Bring your own 3x3x3 or use one of theirs.": "3x3x3のキューブを自分で持っていくか、会場のものを使う。",
-  "No certificate over 10 minutes. It is valid for a year.": "10分を超えると認定証は出ない。認定証の有効期限は1年。",
-  "The table is the one published for 2024. Ask on the day whether it has changed.": "ここの表は2024年のもの。変わっていないか、当日に聞く。",
+  "No certificate over 10 minutes.": "10分を超えると認定証はもらえない。",
+  "Whoever holds the day sets how to enter and what it costs.": "申し込み方法と参加費は、認定会ごとに主催者が決める。",
   "At grading days (段級位認定会) of Speedcubing Japan, several times a year, often together with a cube meeting. Each notice names place and entry fee.": "スピードキュービングジャパンの段級位認定会で受ける。年に数回あり、キューブの集まりと一緒に開かれることが多い。場所と参加費は、毎回のお知らせに書いてある。",
   "Any colour. The rows around it do not have to match.": "色はどれでもいい。まわりの列はそろっていなくていい。"
 }

@@ -2,6 +2,7 @@
   "Tricks go in the order of the table, up to 10 tries each. A trick is done as soon as the number is reached.": "技は表の順にやる。1つの技につき10回まで。決められた回数が入ったところで、その技は終わり。",
   "The exam ends at the first trick that misses its number.": "回数に届かない技が出たら、そこで終わり。",
   "As a guide, start within 15 seconds of the call and finish within 40. The examiners may be more generous.": "目安は、合図から15秒以内に始めて、40秒以内に終えること。審査員の判断で、もう少し待ってくれることもある。",
+  "You may start at any 級, as long as you have the skill of the one below it.": "1つ下の級の技ができれば、どの級から受けてもいい。",
   "After a fail in 級 or 準初段, try again from the next day.": "級と準初段は、落ちても次の日からまた受けられる。",
   "No practice tries between the first try of a trick and its end.": "1つの技を始めてから終わるまで、練習はできない。",
   "Moshikame at 135 or more a minute, without a break. Moshikame and the timed event come first when you have no earlier record. A registered record that reaches the number of the grade you take replaces them.": "もしかめは毎分135回以上の速さで、途切れずに続ける。前の記録がなければ、もしかめとタイム競技を最初にやる。受ける級や段の回数に届いた公認記録があれば、その記録で代えられる。",
@@ -18,7 +19,9 @@
   "On the side without the string.": "糸のついていない側で。",
   "Your first dan is always this one. After a fail, wait a month.": "最初に受ける段は必ず初段。落ちたら1か月あける。",
   "Starts with a swing spike.": "ふりけんから始める。",
+  "The lighthouse has to stand still first.": "まず灯台を静止させる。",
   "Ken and ball stay within the width of your shoulders.": "けんと玉が、肩幅から外へ出ないようにする。",
+  "Spike and cups, spike, small cup, spike, big cup, spike, base cup, spike.": "けん先と大小の皿に玉を乗せる。そこから、けん、小皿、けん、大皿、けん、中皿、けんの順。",
   "One hand only.": "片手だけでやる。",
   "You need the dan below, and a month of practice since then. After a fail, wait a month.": "1つ下の段を持っていて、取ってから1か月練習していること。落ちたら1か月あける。",
   "A miss does not end it: repeat that trick until it lands.": "失敗しても終わりにはならない。同じ技を、決まるまでくり返す。",
@@ -44,5 +47,6 @@
   "Any kendama is fine.": "けん玉はどれでもいい。",
   "The Master tricks change every year.": "マスターの技は毎年変わる。",
   "At a Kentei day or with an examiner, on the map of places. The pass sticker comes from the examiner. A certificate is optional: ¥3,300 as a PDF, ¥8,800 on paper with an ID card.": "検定会か、検定員のいるところで受ける。場所はサイトの地図に載っている。合格ステッカーは検定員からもらう。認定証はほしい人だけ。PDFは¥3,300、IDカードつきの紙は¥8,800。",
+  "For small children and first tries. The tries are not counted strictly, and there is no registration and no certificate.": "小さな子や初めて挑戦する人向け。挑戦回数は厳密には数えない。登録はなく、認定証も出ない。",
   "A spinning ball is allowed.": "玉は回っていてもいい。"
 }
