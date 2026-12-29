@@ -220,7 +220,7 @@ html:has(.photo-viewer[open]) {
   }
   .photo-viewer-words {
     flex: 0 0 100%;
-    height: min(7.25rem, 21dvh);
+    height: min(8rem, 23dvh);
   }
   .photo-viewer-name {
     font-size: 1.375rem;

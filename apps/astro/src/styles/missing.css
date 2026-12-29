@@ -111,10 +111,6 @@
   margin-top: 1.75rem;
 }
 
-.missing-links .action-quiet {
-  background: color-mix(in srgb, var(--atelier-surface-lowest) 60%, transparent);
-}
-
 .missing-wall {
   display: grid;
   grid-area: 1 / 2;
