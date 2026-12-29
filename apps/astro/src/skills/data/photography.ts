@@ -1,4 +1,5 @@
 import type { Hobby } from './types';
+import { photographyMore } from './photography-more';
 import {
   bounceVideo,
   exposureVideo,
@@ -1337,6 +1338,7 @@ export const photography: Hobby = {
       levels: [['workflow', 'NX Studio workflow: export after enhancement']],
       tutorial: nxVideo([523, 548]),
       read: ['export', 'nxcolour']
-    }
+    },
+    ...photographyMore
   ]
 };

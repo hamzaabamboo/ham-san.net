@@ -1,4 +1,5 @@
 import type { Exam, Grade, Task } from './types';
+import { yoyoKentei } from './yoyo-kentei';
 
 const JYYF = 'https://www.jyyf.org/trick-test';
 const trick = (
@@ -15,8 +16,12 @@ const common = {
   by: 'Japan Yo-Yo Federation',
   read: '2026-12-29',
   take: {
-    text: 'At yo-yo clubs, meetings and shops recognised by the federation. The site lists them. It names no fee.',
-    url: `${JYYF}`
+    text: 'This test is no longer held. Take the yo-yo grades (ヨーヨー検定) instead.',
+    url: 'https://www.jyyf.org/kentei'
+  },
+  closed: {
+    text: 'The federation replaced this test with the yo-yo grades (ヨーヨー検定) in 2021. Its tables stay here to look up tricks.',
+    url: 'https://www.jyyf.org/kentei'
   }
 } as const;
 const rules = [
@@ -101,8 +106,13 @@ const basic: Exam = {
           is('rock-the-baby'),
           '5 swings there and back or more.'
         ),
-        trick('Side throw pinwheel', 'サイドスローピンホイール', {}, '3 turns or more.'),
-        trick('Pinwheel', 'ピンホイール', {}, '3 turns or more, forwards.'),
+        trick(
+          'Side throw pinwheel',
+          'サイドスローピンホイール',
+          is('pinwheel'),
+          '3 turns or more.'
+        ),
+        trick('Pinwheel', 'ピンホイール', near('pinwheel'), '3 turns or more, forwards.'),
         trick(
           'Power sleeper',
           'パワースリーパー',
@@ -172,15 +182,25 @@ const basic: Exam = {
         ),
         trick('Switchback', 'スイッチバック', {}, '4 hits or more, twice there and back.'),
         trick('Velvet mount', 'ベルベットマウント', {}, 'Mount, then undo it the same way back.'),
-        trick('Forward pass mount', 'フォワードパスマウント'),
+        trick('Forward pass mount', 'フォワードパスマウント', is('forward-pass-mount')),
         trick(
           'Toss and catch',
           'トスアンドキャッチ',
           {},
           'Throw the ring and catch it on the same string, twice or more.'
         ),
-        trick('Trapeze switch', 'トラピーズスイッチ', {}, 'Once there and back or more.'),
-        trick('360', '360（スリーシックスティ）', {}, 'One turn or more after the trapeze.')
+        trick(
+          'Trapeze switch',
+          'トラピーズスイッチ',
+          is('trapeze-switch'),
+          'Once there and back or more.'
+        ),
+        trick(
+          '360',
+          '360（スリーシックスティ）',
+          is('three-sixty'),
+          'One turn or more after the trapeze.'
+        )
       ],
       [
         'Winding up with a bind counts, except for the tricks printed in red on the official page.',
@@ -223,8 +243,13 @@ const oneA: Exam = {
         ),
         trick('Mach 5', 'マッハファイブ', is('mach-5'), '3 or more.'),
         trick('Laceration', 'ラセレーション', is('laceration'), 'One circle or more.'),
-        trick('Rip cord', 'リップコード', {}, 'To the front and to the back.'),
-        trick('Tajima bound', 'タジマバウンド', {}, '3 times there and back or more.'),
+        trick('Rip cord', 'リップコード', is('ripcord'), 'To the front and to the back.'),
+        trick(
+          'Tajima bound',
+          'タジマバウンド',
+          is('tajima-bound'),
+          '3 times there and back or more.'
+        ),
         trick('Atomic revolution', 'アトミックレボリューション'),
         trick('Crossed-arm trapeze', 'クロスアームトラピーズ', near('trapeze'))
       ]
@@ -343,7 +368,7 @@ const twoA: Exam = {
       name: 'Level 2',
       notes: ['You need Level 1 and a membership of the federation.'],
       tasks: [
-        trick('Two-handed warp drive', '2ハンドワープドライブ', {}, '3 or more.'),
+        trick('Two-handed warp drive', '2ハンドワープドライブ', near('warp-drive'), '3 or more.'),
         trick(
           'Windshield wiper',
           'ウインドシールドワイパー',
@@ -387,4 +412,4 @@ const twoA: Exam = {
     }
   ]
 };
-export const yoyoExams = [basic, oneA, twoA];
+export const yoyoExams = [...yoyoKentei, basic, oneA, twoA];

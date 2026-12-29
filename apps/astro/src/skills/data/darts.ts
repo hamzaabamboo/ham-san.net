@@ -1,3 +1,4 @@
+import { dartsSources } from './darts-sources';
 import type { Hobby, Tutorial } from './types';
 
 const yt = (
@@ -50,121 +51,7 @@ export const darts: Hobby = {
     { name: 'Strong', basis: 'DARTSLIVE Flight AA; the other skills placed by this app' },
     { name: 'Pro', basis: 'DARTSLIVE Flight SA and the JAPAN pro tour format' }
   ],
-  sources: {
-    wdf: {
-      title: 'World Darts Federation: Playing and Tournament Rules, 20th edition',
-      url: 'https://dartswdf.com/storage/uploads/fb05b306-c92c-4f08-b512-affb092a1b3d/2018-02-28_WDF_Playing_and_Tournament_Rules_rev20.pdf'
-    },
-    japan: {
-      title: 'Soft Darts Professional Tour JAPAN: pro rulebook',
-      url: 'https://japanprodarts.jp/img/license/rulebook.pdf'
-    },
-    dlbeg: { title: 'DARTSLIVE beginner guide', url: 'https://www.dartslive.com/jp/beginner/' },
-    dlgrip: {
-      title: 'DARTSLIVE: how to hold the dart',
-      url: 'https://www.dartslive.com/jp/beginner/grip/'
-    },
-    dlstance: {
-      title: 'DARTSLIVE: how to stand',
-      url: 'https://www.dartslive.com/jp/beginner/stance/'
-    },
-    dlthrow: {
-      title: 'DARTSLIVE: how to throw',
-      url: 'https://www.dartslive.com/jp/beginner/throwing/'
-    },
-    dlcountup: {
-      title: 'DARTSLIVE beginner guide: count-up',
-      url: 'https://www.dartslive.com/jp/beginner/countup/'
-    },
-    dlcricket: {
-      title: 'DARTSLIVE beginner guide: cricket',
-      url: 'https://www.dartslive.com/jp/beginner/cricket/'
-    },
-    dllevel: {
-      title: 'DARTSLIVE beginner guide: your level',
-      url: 'https://www.dartslive.com/jp/beginner/level/'
-    },
-    countup: {
-      title: 'DARTSLIVE2 game guide: count-up',
-      url: 'https://www.dartslive.com/jp/service/dartslive2/gameguide/countup/'
-    },
-    zeroone: {
-      title: 'DARTSLIVE2 game guide: 01',
-      url: 'https://www.dartslive.com/jp/service/dartslive2/gameguide/01games/'
-    },
-    cutthroat: {
-      title: 'DARTSLIVE2 game guide: cut throat',
-      url: 'https://www.dartslive.com/jp/service/dartslive2/gameguide/cutthroat/'
-    },
-    ccountup: {
-      title: 'DARTSLIVE2 game guide: cricket count-up',
-      url: 'https://www.dartslive.com/jp/service/dartslive2/gameguide/c_countup/'
-    },
-    rating: { title: 'DARTSLIVE: rating table', url: 'https://www.dartslive.com/us/guide/rating/' },
-    jdathrow: {
-      title: 'Japan Darts Association: ダーツの投げ方',
-      url: 'https://www.darts.or.jp/darts/throwing/'
-    },
-    jdapractice: {
-      title: 'Japan Darts Association: ダーツの練習方法',
-      url: 'https://www.darts.or.jp/darts/practice/'
-    },
-    jdarule: {
-      title: 'Japan Darts Association: rules and manners',
-      url: 'https://www.darts.or.jp/darts/rule/'
-    },
-    jdaboard: {
-      title: 'Japan Darts Association: reading the board',
-      url: 'https://www.darts.or.jp/darts/board1/'
-    },
-    jdagames: {
-      title: 'Japan Darts Association: games',
-      url: 'https://www.darts.or.jp/darts/enjoy/'
-    },
-    a1: { title: 'GoDartsPro: the A1 routine', url: 'https://www.godartspro.com/gameon/a1/' },
-    bob: { title: "GoDartsPro: Bob's 27", url: 'https://www.godartspro.com/app/bobs-27/' },
-    gdp: {
-      title: 'GoDartsPro: practice games',
-      url: 'https://www.godartspro.com/all-our-applications/'
-    },
-    gran: {
-      title: 'GRAN DARTS: 121 checkout rules',
-      url: 'https://www.gran-darts.com/grandartsapp/game/121-checkout'
-    },
-    jdc: {
-      title: 'Aim Darts: JDC Challenge with the JDC grades',
-      url: 'https://aimdarts.co.uk/practice/jdc-challenge/'
-    },
-    average: {
-      title: 'Wikipedia: three-dart average',
-      url: 'https://en.wikipedia.org/wiki/Three-dart_average'
-    },
-    right: {
-      title: 'Mission Darts: Darts Going Right? How To Stop It!',
-      url: 'https://www.youtube.com/watch?v=FPh26rh2JQE'
-    },
-    perfect: {
-      title: 'PERFECT: rules of the Japanese pro tour',
-      url: 'https://www.prodarts.jp/about/rule/'
-    },
-    switch: {
-      title: 'CleverDarts: treble 20 or treble 19',
-      url: 'https://cleverdarts.com/treble-20-vs-treble-19/'
-    },
-    technique: {
-      title: 'DartsPro Academy: how to throw a dart',
-      url: 'https://trydartspro.com/academy/technique/how-to-throw-a-dart'
-    },
-    second: {
-      title: 'Enjoy Darts: 01 or cricket at the choice',
-      url: 'https://enjoy-darts.com/2018/04/19/%E3%82%B3%E3%83%BC%E3%82%AF%E3%83%81%E3%83%A7%E3%82%A4%E3%82%B9%E3%81%A7%EF%BC%90%EF%BC%91%E3%82%92%E9%81%B8%E3%81%B6%E3%81%A8%E3%81%84%E3%81%86%E5%8B%87%E6%B0%97/'
-    },
-    manner: { title: 'DARTSLIVE: manners', url: 'https://search.dartslive.com/feature/manner_lp' },
-    terms: {
-      title: 'DARTSLIVE: where darts words come from',
-      url: 'https://www.dartslive.com/jp/news/141123/'
-    }
-  },
+  sources: dartsSources,
   skills: [
     {
       id: 'board',
@@ -368,6 +255,45 @@ export const darts: Hobby = {
         281,
         [160, 168]
       )
+    },
+    {
+      id: 'dartitis',
+      name: 'When the throw sticks',
+      ja: 'イップス',
+      track: 'throw',
+      stage: 4,
+      what: 'Dartitis: you want to let go and the arm will not. Nobody has a proven cure, but you can rebuild.',
+      steps: [
+        'Put the darts down when the throw sticks. Do not force it.',
+        'Stand closer than usual and throw without a target and without counting.',
+        'Stop after five to ten minutes, while it still goes well.',
+        'Give the throw a rhythm: breathe in as you draw back, out as you let go.',
+        'Step back towards the line every few sessions, once the dart leaves freely.',
+        'Then go from half the board to a big single, then to trebles. Count again last of all.',
+        'If you change grip, stance or take-back, change one thing and keep it for two weeks.'
+      ],
+      wrong: [
+        [
+          'It comes back in front of people',
+          'Go one step back: alone, then with a friend, then for points.'
+        ],
+        [
+          'Your hand cramps, shakes or hurts',
+          'See a doctor, above all when it also happens as you write or lift a cup.'
+        ],
+        [
+          'You had a bad week',
+          'That is not dartitis. It is dartitis when you cannot start or let go.'
+        ]
+      ],
+      needs: { release: 'own', rhythm: 'own' },
+      levels: [],
+      read: ['yips'],
+      tutorial: {
+        url: 'https://trydartspro.com/academy/technique/dartitis',
+        by: 'DartsPro Academy',
+        title: 'What Is Dartitis? Symptoms, Causes and What Helps'
+      }
     },
     {
       id: 'rhythm',
@@ -636,6 +562,39 @@ export const darts: Hobby = {
       levels: [],
       read: ['switch'],
       tutorial: yt('kioX21Dg0T8', 'Edgar TV Darts', '19s is not the ideal cover shot', 195)
+    },
+    {
+      id: 'shoot-out',
+      name: 'Shoot out',
+      ja: 'シュートアウト',
+      track: 'score',
+      stage: 5,
+      what: 'Every number once in 24 darts, and each new one counts for more. The first test of the JAPAN pros.',
+      steps: [
+        'A dart scores its number, times two or three in the rings, times how many numbers you have hit so far.',
+        'A number you already have scores nothing.',
+        'Go upwards: 1, 2, 3, and so on. The big numbers then get the big factor.',
+        'Aim at the treble from 15 on. All six trebles there bring 5,565.',
+        'After all twenty numbers the bull opens for the darts you have left: 525 outside, 1,050 inside.',
+        'Upwards, twenty singles make 2,870 and twenty doubles 5,740. The way to the 5,500 of the test is big trebles.'
+      ],
+      wrong: [
+        ['You run out of darts', 'You have 24 for 20 numbers. Four misses are all you can afford.'],
+        [
+          'You start with the 20',
+          'With factor 1 a treble 20 brings 60. As the twentieth number it brings 1,200.'
+        ]
+      ],
+      needs: { 'round-the-clock': 'own', 'treble-20': 'own' },
+      levels: [],
+      goal: ['5,500 points for JAPAN, 4,500 for JAPAN LADIES', 'japanTest'],
+      read: ['shootOut', 'shootOutBlog', 'japanTest'],
+      tutorial: {
+        url: 'https://www.dartslive.com/jp/service/dartslive2/gameguide/shootout/',
+        by: 'DARTSLIVE',
+        title: 'シュートアウト',
+        lang: 'ja'
+      }
     },
     {
       id: 'maximum',
@@ -1072,6 +1031,37 @@ export const darts: Hobby = {
         [535, 545]
       )
     },
+    {
+      id: 'nine-darter',
+      name: 'Nine-darter',
+      ja: '9ダーツ',
+      track: 'finish',
+      stage: 6,
+      what: 'A leg of 501 in nine darts, the fewest possible. 180, 180, then 141.',
+      steps: [
+        'Throw six treble 20s. That leaves 141.',
+        'Take it out with treble 20, treble 19, double 12.',
+        'A treble 20 is blocked? The 19s keep it alive: 180, 177, then 144.',
+        '144 goes with treble 20, treble 20, double 12.',
+        'All 22 sets of darts that work need eight big ones and a double or the bull at the end.',
+        'Practise the 141 alone, until the way to it needs no thought.'
+      ],
+      wrong: [
+        [
+          'You notice after six perfect darts',
+          'Go on in the same rhythm. The board has not changed.'
+        ],
+        ['You hunt it in matches', 'It comes out of good scoring. Win the leg first.']
+      ],
+      needs: { maximum: 'own', 'three-dart': 'own' },
+      levels: [],
+      read: ['nineSets', 'nineWiki'],
+      tutorial: {
+        url: 'https://dartspal.com/tools/nine-dart-finish',
+        by: 'DartsPal',
+        title: 'Nine-Dart Finish: All 3,944 Ways to Throw a Nine-Darter'
+      }
+    },
 
     {
       id: 'cricket',
@@ -1163,6 +1153,37 @@ export const darts: Hobby = {
       needs: { 'cricket-count-up': 'own' },
       levels: [],
       tutorial: yt('UbeOdvV8ffI', 'Ten Minutes of Your Time', 'Darts Tactics for Cricket', 755)
+    },
+    {
+      id: 'mpr',
+      name: 'Marks a round',
+      ja: 'クリケットスタッツ',
+      track: 'cricket',
+      stage: 4,
+      what: 'The average of cricket: how many marks you make with three darts.',
+      steps: [
+        'A single is one mark, a double two, a treble three. Outer bull one, inner bull two.',
+        'Divide all your marks by the rounds you threw. Nine is the most a round can bring.',
+        'Compare on DARTSLIVE: 1.70 is Rating 4, 2.90 is Rating 10, 3.50 is Rating 13.',
+        '4.25 is Rating 16, the SA flight. The top, Rating 18, starts at 4.75.',
+        'A single treble and two misses already make 3. So aim at the treble with every dart.',
+        'Find your weakest number with the cricket count-up and train that one.'
+      ],
+      wrong: [
+        [
+          'You compare numbers from two makes of machine',
+          'They count differently. DARTSLIVE stops counting as soon as one player has six numbers open.'
+        ]
+      ],
+      needs: { 'cricket-count-up': 'own' },
+      levels: [],
+      goal: ['3.50, the cricket half of Rating 13', 'rating'],
+      read: ['rating', 'throwAverages', 'plala'],
+      tutorial: {
+        url: 'https://throw.maz-ui.com/en/blog/darts-averages-explained',
+        by: 'Throw',
+        title: 'Darts averages explained: 3-dart average, first 9 and MPR'
+      }
     },
 
     {
@@ -1278,6 +1299,35 @@ export const darts: Hobby = {
       levels: [],
       read: ['average'],
       tutorial: yt('E6zCJkMADoQ', 'Darts Decoded', 'If You Play Under 47 Average [Do THIS]!', 476)
+    },
+    {
+      id: 'first-nine',
+      name: 'First nine average',
+      track: 'match',
+      stage: 5,
+      what: 'Your average over the first nine darts of a leg. It shows your scoring without the finishing.',
+      steps: [
+        'Write down the points of the first three visits of every leg.',
+        'Add them up, divide by nine and take that times three.',
+        'Compare it with your average over the whole leg. The first nine is usually higher.',
+        'A big gap? Then train doubles and routes.',
+        'Hardly any gap, but both are low? Then train the treble 20.',
+        'Top professionals average about 90 to 100 over whole matches.'
+      ],
+      wrong: [
+        [
+          'You only look at the whole average',
+          'It mixes two skills. Split it before you decide what to train.'
+        ]
+      ],
+      needs: { average: 'own' },
+      levels: [],
+      read: ['throwAverages', 'average'],
+      tutorial: {
+        url: 'https://throw.maz-ui.com/en/blog/darts-averages-explained',
+        by: 'Throw',
+        title: 'Darts averages explained: 3-dart average, first 9 and MPR'
+      }
     },
     {
       id: 'jdc-challenge',

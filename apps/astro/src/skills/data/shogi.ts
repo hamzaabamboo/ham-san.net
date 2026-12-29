@@ -34,6 +34,26 @@ export const shogi: Hobby = {
     { name: 'Beyond', basis: '四段 and up: long mates, exact endgames' }
   ],
   sources: {
+    notationrules: {
+      title: 'Japan Shogi Association: 棋譜の表記方法, how moves are written',
+      url: 'https://www.shogi.or.jp/faq/kihuhyouki/'
+    },
+    handicaps: {
+      title: 'Japan Shogi Association: rule questions, with the table of handicaps',
+      url: 'https://www.shogi.or.jp/faq/rules/'
+    },
+    handicapwiki: {
+      title: 'Wikipedia: 将棋の手合割',
+      url: 'https://ja.wikipedia.org/wiki/%E5%B0%86%E6%A3%8B%E3%81%AE%E6%89%8B%E5%90%88%E5%89%B2'
+    },
+    sixoff: {
+      title: 'ゼロから始める将棋研究所: 6枚落ち定跡',
+      url: 'https://shogi-joutatsu.com/archives/4779'
+    },
+    rangingbase: {
+      title: 'ゼロから始める将棋研究所: 対振り飛車の基本、最初の駒組み',
+      url: 'https://shogi-joutatsu.com/archives/7238'
+    },
     ranks: {
       title: 'shogi.numberplace20.com: what each rank can do',
       url: 'https://shogi.numberplace20.com/learn/ranks'
@@ -195,6 +215,41 @@ export const shogi: Hobby = {
       levels: [['ranks', '15級 to 10級']],
       read: ['gym', 'jsa'],
       tutorial: read(813, '禁じ手って？将棋の反則負けの一覧')
+    },
+    {
+      id: 'notation',
+      name: 'Squares and game records',
+      ja: '棋譜の読み方',
+      track: 'rules',
+      stage: 0,
+      what: 'Every square has a name of two signs: its file and its row. The sheets here use it too.',
+      steps: [
+        'Files run from 1 to 9. File 1 is at the right hand of the player who starts.',
+        'Rows run from the far side to that player: 一 to 九 in Japanese, a to i here. So 7六 is 7f.',
+        'Read ▲7六歩 in order: the player who starts, square 7f, pawn. △ is the other player.',
+        '同 means the square of the move before: a piece takes there.',
+        'Could two golds go there? 右, 左 and 直 name the piece, 上, 寄 and 引 its way: up, sideways, back.',
+        '打 is a drop, 成 a promotion, 不成 a move that could promote and does not.'
+      ],
+      wrong: [
+        [
+          'Your squares are the wrong way round',
+          'Count from the right of the player who starts. That player’s bishop begins on 8h, the rook on 2h.'
+        ],
+        [
+          'You turn the numbers round for the other player',
+          'The board keeps its names. Both players use the same ones.'
+        ]
+      ],
+      needs: { moves: 'own', drops: 'own', promotion: 'own' },
+      levels: [],
+      read: ['gym'],
+      tutorial: {
+        url: 'https://www.shogi.or.jp/faq/kihuhyouki/',
+        by: '日本将棋連盟',
+        title: '棋譜の表記方法',
+        lang: 'ja'
+      }
     },
 
     {
@@ -404,6 +459,39 @@ export const shogi: Hobby = {
       levels: [['ranks', '四段 and up']],
       tutorial: read(2418, '詰将棋の効果とは？読みの力を鍛える勉強法'),
       practice: tsume
+    },
+    {
+      id: 'counter-tsumero',
+      name: 'Defend with a threat',
+      ja: '詰めろ逃れの詰めろ',
+      track: 'mate',
+      stage: 5,
+      what: 'One move that stops the mate against you and threatens mate against them.',
+      steps: [
+        'Name their threat: which move mates you, and which piece do they need for it?',
+        'Try a rook or bishop drop whose line covers your king and points into their camp.',
+        'Or take the piece that they need for the mate and use it yourself.',
+        'Or bring an attacker closer so that it opens a way out for your king.',
+        'Check both sides: you are no longer mated, and you mate if they do nothing.'
+      ],
+      wrong: [
+        [
+          'You only defend',
+          'They renew the threat, and you are a move behind. Look for the move that does both.'
+        ],
+        [
+          'Your threat is none',
+          'Read the mate to its end before you trust it. If it is not there, they simply mate you.'
+        ]
+      ],
+      needs: { 'long-mate': 'own', race: 'own' },
+      levels: [],
+      tutorial: {
+        url: 'https://xn--pet04dr1n5x9a.com/%E5%B0%86%E6%A3%8B%E7%94%A8%E8%AA%9E/%E8%A9%B0%E3%82%81%E3%82%8D%E9%80%83%E3%82%8C%E3%81%AE%E8%A9%B0%E3%82%81%E3%82%8D.html',
+        by: '将棋講座ドットコム',
+        title: '詰めろ逃れの詰めろ',
+        lang: 'ja'
+      }
     },
 
     {
@@ -642,6 +730,39 @@ export const shogi: Hobby = {
       practice: tesuji
     },
     {
+      id: 'early-escape',
+      name: 'Move the king in time',
+      ja: '玉の早逃げ',
+      track: 'tesuji',
+      stage: 3,
+      what: 'Step out of the net before the first check. The proverb says that it gains eight moves.',
+      steps: [
+        'Ask before every attack of your own: how would they close in on my king?',
+        'Find your last way out. They will shut it before they give check.',
+        'Go there now, or away from their nearest gold, while no check forces you.',
+        'Before you trade rooks, leave the back row: from 7i step up to 8h.',
+        'After the step, count again who mates first.'
+      ],
+      wrong: [
+        [
+          'You wait for the check',
+          'Then they win a piece or shut the last exit with every check. Move one turn earlier.'
+        ],
+        [
+          'The king runs into their pieces',
+          'Step away from their strongest attacker, towards your own golds.'
+        ]
+      ],
+      needs: { tsumero: 'own', yose: 'own' },
+      levels: [],
+      tutorial: {
+        url: 'https://xn--pet04dr1n5x9a.com/%E6%89%8B%E7%AD%8B/%E6%97%A9%E9%80%83%E3%81%92.html',
+        by: '将棋講座ドットコム',
+        title: '早逃げ',
+        lang: 'ja'
+      }
+    },
+    {
       id: 'pin',
       name: 'Pin',
       ja: 'ピン',
@@ -752,7 +873,7 @@ export const shogi: Hobby = {
         'Left gold to 7h.',
         'Pawn to 6f. Right gold over 5h to 6g.',
         'Bishop out of the way, over 7i to 6h.',
-        'King over 7i into 8h.'
+        'King by 6i and 7i to 8h.'
       ],
       wrong: [
         [
@@ -933,6 +1054,33 @@ export const shogi: Hobby = {
       practice: gym('openings', 'Openings')
     },
     {
+      id: 'handicap',
+      name: 'Handicap games',
+      ja: '駒落ち',
+      track: 'opening',
+      stage: 2,
+      what: 'The stronger player leaves pieces in the box, so that both have to think.',
+      steps: [
+        'Count the gap in grades. 1: the weaker player starts. 2: the stronger one leaves out the left lance.',
+        '3: without the bishop. 4: without the rook. 5: without rook and lance.',
+        '6 or 7: without rook and bishop. 8 or 9: the lances go as well. 10 or more: the knights too.',
+        'The stronger player makes the first move.',
+        'Six pieces off: aim bishop, lance and rook at an edge. Nobody guards it.',
+        'Two pieces off: push pawns to 4e and 3e early, bring a silver to 4g behind them, then attack there.'
+      ],
+      wrong: [
+        [
+          'Your edge attack dies',
+          'Leave the bishop a way back first: pawn to 5f, so that it can go from 6f to 5g.'
+        ],
+        ['They block your bishop', 'With two pieces off, take 4e before their pawn reaches 4d.']
+      ],
+      needs: { 'first-moves': 'own', 'dangling-pawn': 'sixoff' },
+      levels: [],
+      read: ['handicaps', 'handicapwiki', 'sixoff'],
+      tutorial: read(4878, '2枚落ち定跡')
+    },
+    {
       id: 'climbing-silver',
       name: 'Climbing Silver',
       ja: '棒銀',
@@ -956,6 +1104,40 @@ export const shogi: Hobby = {
       read: ['gym'],
       tutorial: read(2676, '棒銀戦法の基本と定跡まとめ'),
       practice: gym('openings/bougin', 'Climbing Silver')
+    },
+    {
+      id: 'against-ranging-rook',
+      name: 'Against a ranging rook',
+      ja: '対振り飛車',
+      track: 'opening',
+      stage: 2,
+      what: 'Their rook swings to your side of the board. You castle small and attack with the right silver.',
+      steps: [
+        'They close the bishop’s line with a pawn on 4d? Expect the rook to swing. Play your right silver to 4h.',
+        'Boat castle: king over 6h to 7h, pawn to 5f, right gold to 5h.',
+        'Pawn to 2e, silver to 5g, pawn to 3f.',
+        'Their silver stands on 4c: silver to 4f first, then push the pawn to 3e.',
+        'Their silver is still on 3b: push the pawn to 3e first, then the silver to 4f.',
+        'Once they take your pawn on 3e, take back with the silver. From there it attacks with the rook behind it.'
+      ],
+      wrong: [
+        [
+          'Your silver is chased back',
+          'The order was wrong. Look where their silver stands before you start.'
+        ],
+        [
+          'You are mated in the middle',
+          'Castle first. The attack without a castle is the usual failure.'
+        ],
+        [
+          'You do not like quick fights',
+          'Keep the Boat and build on: a Left Mino or an Anaguma grows out of it.'
+        ]
+      ],
+      needs: { 'climbing-silver': 'own', boat: 'tutorial' },
+      levels: [['ranks', '10級 to 5級, one strategy']],
+      read: ['rangingbase'],
+      tutorial: read(7254, '対振り棒銀')
     },
     {
       id: 'fourth-file-rook',
@@ -1037,7 +1219,7 @@ export const shogi: Hobby = {
       stage: 4,
       what: 'The silver sits in front of the centre pawn. The classic line is the Kimura joseki.',
       steps: [
-        'From the Bishop Exchange, bring the right silver over 4g to 5f.',
+        'From the Bishop Exchange, bring the right silver by 4h and 4g to 5f.',
         'Castle fully first: king on 8h, silver on 7g, golds on 7h and 5h.',
         'Give up pawns one after another. The first, on 4e, opens the knight’s road.'
       ],

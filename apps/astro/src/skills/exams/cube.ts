@@ -39,17 +39,21 @@ export const cubeExams: Exam[] = [
     read: '2026-12-29',
     sources: [
       {
-        title: 'Grade table of the 2024 tour',
-        url: 'https://www.megahouse.co.jp/rubikcube/challengetour_2024/scj-certification/'
+        title: 'The grades, with the table and the rules as PDF files',
+        url: 'https://speedcubing.or.jp/?page_id=45'
+      },
+      {
+        title: 'Table, version 2.0 of 1 February 2024',
+        url: 'https://speedcubing.or.jp/wp-content/uploads/2025/09/段級位基準_ver2.0.pdf'
       },
       { title: 'Grading days in 2026', url: 'https://speedcubing.or.jp/?p=714' }
     ],
     rules: [
-      'One attempt at each venue, either one side or the whole cube.',
-      '級 is for one side, 段 for the whole cube.',
+      'One attempt a day for each person. The next day you may enter again.',
+      '級 is for one side, 段 for the whole cube. Say which of the two before you start.',
       'Bring your own 3x3x3 or use one of theirs.',
-      'No certificate over 10 minutes. It is valid for a year.',
-      'The table is the one published for 2024. Ask on the day whether it has changed.'
+      'No certificate over 10 minutes.',
+      'Whoever holds the day sets how to enter and what it costs.'
     ],
     take: {
       text: 'At grading days (段級位認定会) of Speedcubing Japan, several times a year, often together with a cube meeting. Each notice names place and entry fee.',

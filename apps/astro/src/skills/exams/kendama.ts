@@ -20,7 +20,12 @@ const jka = {
   spike: trick('Spike', 'とめけん', 'spike', 'The ball must not spin.'),
   airplane: trick('Airplane', '飛行機', 'airplane'),
   swing: trick('Swing spike', 'ふりけん', 'swing-spike'),
-  prefecture: trick('Around the prefecture', '県一周', undefined, 'Base cup, then spike.'),
+  prefecture: trick(
+    'Around the prefecture',
+    '県一周',
+    'around-prefecture',
+    'Base cup, then spike.'
+  ),
   japan: trick('Around Japan', '日本一周', 'around-japan'),
   world: trick('Around the world', '世界一周', 'around-the-world'),
   lighthouse: trick(
@@ -31,14 +36,24 @@ const jka = {
   ),
   slip: trick('Slip on stick', 'けん先すべり', 'slip-on-stick', 'On the side without the string.'),
   earth: trick('Earth turn', '地球まわし', 'earth-turn', 'Starts with a swing spike.'),
-  fall: { ...trick('Lighthouse in', 'さか落とし'), near: 'lighthouse' },
+  fall: trick(
+    'Lighthouse in',
+    'さか落とし',
+    'lighthouse-in',
+    'The lighthouse has to stand still first.'
+  ),
   inward: trick(
     'Inward swing spike',
     'うらふりけん',
-    undefined,
+    'inward-swing-spike',
     'Ken and ball stay within the width of your shoulders.'
   ),
-  universe: trick('Around the universe', '宇宙一周'),
+  universe: trick(
+    'Around the universe',
+    '宇宙一周',
+    'around-the-universe',
+    'Spike and cups, spike, small cup, spike, big cup, spike, base cup, spike.'
+  ),
   bird: trick(
     'Bird',
     'うぐいす',
@@ -54,7 +69,7 @@ const jka = {
     'one-turn-lighthouse',
     'Hold still about 3 seconds.'
   ),
-  slipGrip: trick('Slip grip stall', 'すべり止め極意', undefined, 'Hold still about 3 seconds.'),
+  slipGrip: trick('Slip grip stall', 'すべり止め極意', 'slip-grip', 'Hold still about 3 seconds.'),
   valley: trick(
     'Bird over the valley',
     'うぐいすの谷渡り',
@@ -70,13 +85,13 @@ const jka = {
   hangingAirplane: trick(
     'Hanging 1-turn airplane',
     'つるし一回転飛行機',
-    undefined,
+    'hanging-airplane',
     'One hand only.'
   ),
   twoTurnLighthouse: trick(
     '2-turn lighthouse',
     '二回転灯台',
-    undefined,
+    'two-turn-lighthouse',
     'Hold still about 3 seconds.'
   )
 };
@@ -162,6 +177,7 @@ const jkaExam: Exam = {
     'Tricks go in the order of the table, up to 10 tries each. A trick is done as soon as the number is reached.',
     'The exam ends at the first trick that misses its number.',
     'As a guide, start within 15 seconds of the call and finish within 40. The examiners may be more generous.',
+    'You may start at any 級, as long as you have the skill of the one below it.',
     'After a fail in 級 or 準初段, try again from the next day.',
     'No practice tries between the first try of a trick and its end.',
     'Moshikame at 135 or more a minute, without a break. Moshikame and the timed event come first when you have no earlier record. A registered record that reaches the number of the grade you take replaces them.',
@@ -383,6 +399,9 @@ const level = (id: string, name: string, en: string, tasks: Task[], notes?: stri
   notes
 });
 
+const medal =
+  'For small children and first tries. The tries are not counted strictly, and there is no registration and no certificate.';
+
 const kentei: Exam = {
   id: 'kentei',
   hobby: 'kendama',
@@ -395,6 +414,10 @@ const kentei: Exam = {
   sources: [
     { title: 'Trick list', url: 'https://kendamakentei.com/trick' },
     { title: 'Rules', url: 'https://kendamakentei.com/' },
+    {
+      title: 'Trick list and rules on paper',
+      url: 'https://kendamakentei.com/wp-content/uploads/2024/07/kendamakentei_trick.pdf'
+    },
     { title: 'Certificates and prices', url: 'https://kendamakentei.com/apply' }
   ],
   rules: [
@@ -409,6 +432,45 @@ const kentei: Exam = {
     url: 'https://kendamakentei.com/#howto'
   },
   grades: [
+    level(
+      'medal-3',
+      'けん玉メダルチャレンジ3級',
+      'Medal Challenge 3',
+      [
+        part('Big cup, ball set on by hand', '手のせ大皿', 'big-cup'),
+        once('Kendama blocks, spike', 'けん玉つみき とめけん'),
+        once('Ball on the big cup, squats', '手のせ大皿 スクワット'),
+        once('Ball on the big cup, walk 5 steps', '手のせ大皿 ウォーク5歩'),
+        once('Big cup, ball dropped from above', '大皿おとし玉')
+      ],
+      [medal]
+    ),
+    level(
+      'medal-2',
+      'けん玉メダルチャレンジ2級',
+      'Medal Challenge 2',
+      [
+        once('Loach scooping', 'どじょうすくい'),
+        once('Kendama blocks, lighthouse', 'けん玉つみき 灯台'),
+        once('Base cup, ball dropped from above', '中皿おとし玉'),
+        once('Hang it, catch with both hands', 'つるし〜両手キャッチ'),
+        once('Ball on the big cup, hop', '手のせ大皿ホップ')
+      ],
+      [medal]
+    ),
+    level(
+      'medal-1',
+      'けん玉メダルチャレンジ1級',
+      'Medal Challenge 1',
+      [
+        once('Takoyaki', 'たこやき'),
+        once('Ball on the candlestick, squats', '手のせろうそく スクワット'),
+        once('Ball on the big cup, hopscotch twice', '手のせ大皿 けんけんぱ2回'),
+        once('Hang it, catch with one hand', 'つるし〜片手キャッチ'),
+        once('Ball on the big cup, 3 hops', '手のせ大皿ホップ3回')
+      ],
+      [medal]
+    ),
     level('basic-3', 'ベーシック3級', 'Basic 3', [
       once('Big cup', '大皿', 'big-cup'),
       once('Small cup', '小皿', 'small-cup'),
@@ -435,7 +497,7 @@ const kentei: Exam = {
       once('Swing spike', 'ふりけん', 'swing-spike'),
       once('Around the world', '世界一周', 'around-the-world'),
       once('Stuntplane', 'すくいけん', 'stuntplane'),
-      part('Lighthouse in', '灯台〜さかおとし', 'lighthouse')
+      once('Lighthouse in', '灯台〜さかおとし', 'lighthouse-in')
     ]),
     level('advance-2', 'アドバンス2級', 'Advance 2', [
       part('Bird, spike', 'うぐいす〜けん', 'bird'),
@@ -476,7 +538,11 @@ const kentei: Exam = {
       once('Sweets special', 'スイーツスペシャル'),
       once('Airplane, 1.5 swap spike', '飛行機〜1.5回転スワップけん', 'swap-spike'),
       once('Kenflip downspike', 'けんフリップダウンスパイク'),
-      once('2-turn lighthouse, stuntplane fasthand', '2回転灯台〜すくいけんファストハンド'),
+      part(
+        '2-turn lighthouse, stuntplane fasthand',
+        '2回転灯台〜すくいけんファストハンド',
+        'two-turn-lighthouse'
+      ),
       once('Double whirlwind', 'ダブルワールウィンド')
     ]),
     level('master-2', 'マスター2級', 'Master 2', [

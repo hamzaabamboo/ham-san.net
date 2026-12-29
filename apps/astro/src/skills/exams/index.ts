@@ -58,19 +58,28 @@ export const isCovered = (
   log: Record<string, Entry>
 ) => {
   const entry = log[taskId(exam, grade, task)];
-  if (task.kind === 'count') return (bestOf(entry, false, task.perMinute)?.[0] ?? 0) >= task.count;
+  const beforeSheet = task.skill
+    ? log[taskId(exam, grade, { ...task, skill: undefined })]
+    : undefined;
+  const learned = task.skill
+    ? marks[task.skill] === 'learned' || !!beforeSheet?.learned
+    : !!entry?.learned;
+  if (task.kind === 'count')
+    return [entry, beforeSheet].some(
+      (each) => (bestOf(each, false, task.perMinute)?.[0] ?? 0) >= task.count
+    );
   if (task.kind === 'clock')
     return (
-      (task.skill ? marks[task.skill] === 'learned' : !!entry?.learned) ||
-      (bestOf(entry, true)?.[0] ?? Infinity) <= task.seconds
+      learned ||
+      [entry, beforeSheet].some((each) => (bestOf(each, true)?.[0] ?? Infinity) <= task.seconds)
     );
   if (task.kind === 'score') {
-    const best = [entry, ...(task.from ?? []).map((id) => log[id])]
+    const best = [entry, beforeSheet, ...(task.from ?? []).map((id) => log[id])]
       .map((each) => bestOf(each, task.less)?.[0])
       .filter((value) => value !== undefined);
     return best.some((value) => (task.less ? value < task.score : value >= task.score));
   }
-  return task.skill ? marks[task.skill] === 'learned' : !!entry?.learned;
+  return learned;
 };
 
 export const coverOf = (exam: Exam, grade: Grade, marks: Marks, log: Record<string, Entry>) => {

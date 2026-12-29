@@ -1,10 +1,6 @@
-import type { Hobby, Tutorial } from './types';
-
-const lib = (path: string, title: string): Tutorial => ({
-  url: `https://libraryofjuggling.com/Tricks/${path}.html`,
-  by: 'Library of Juggling, with animations',
-  title
-});
+import { jugglingTest } from './juggling-test';
+import { lib } from './juggling-tutorial';
+import type { Hobby } from './types';
 
 export const juggling: Hobby = {
   id: 'juggling',
@@ -16,16 +12,37 @@ export const juggling: Hobby = {
     { id: 'shower', name: 'Showers' },
     { id: 'arms', name: 'Arms' },
     { id: 'numbers', name: 'Siteswaps' },
-    { id: 'more', name: 'More balls' }
+    { id: 'more', name: 'More balls' },
+    { id: 'body', name: 'Body' }
   ],
   stages: [
     { name: 'First throws', basis: 'SkillAddicts, first four steps' },
-    { name: 'Three balls', basis: 'Library of Juggling, difficulty 2' },
-    { name: 'First tricks', basis: 'Library of Juggling, difficulty 3' },
-    { name: 'Variations', basis: 'Library of Juggling, difficulty 4' },
-    { name: 'Big patterns', basis: 'Library of Juggling, difficulty 5' },
-    { name: 'Advanced', basis: 'Library of Juggling, difficulty 6 and 7' },
-    { name: 'Pro', basis: 'Library of Juggling, difficulty 8 and 9' }
+    {
+      name: 'Three balls',
+      basis: 'Library of Juggling, difficulty 2; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'First tricks',
+      basis: 'Library of Juggling, difficulty 3; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Variations',
+      basis: 'Library of Juggling, difficulty 4; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Big patterns',
+      basis: 'Library of Juggling, difficulty 5; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Advanced',
+      basis:
+        'Library of Juggling, difficulty 6 and 7; the tricks of the Japanese test placed by this app'
+    },
+    {
+      name: 'Pro',
+      basis:
+        'Library of Juggling, difficulty 8 and 9; the tricks of the Japanese test placed by this app'
+    }
   ],
   sources: {
     lib: {
@@ -51,6 +68,62 @@ export const juggling: Hobby = {
     threeOne: {
       title: 'Library of Juggling: Three In One',
       url: 'https://libraryofjuggling.com/Tricks/3balltricks/ThreeInOne.html'
+    },
+    jja: {
+      title: 'Japan Juggling Association: conditions of the juggling test (PDF)',
+      url: 'https://juggling.jp/certification/criteria_2020.pdf'
+    },
+    gohUp: {
+      title: '日々是ジャグリング: 1アップ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/one-up'
+    },
+    gohTop: {
+      title: '日々是ジャグリング: オーバーザトップ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2018/05/09/080000'
+    },
+    gohUnder: {
+      title: '日々是ジャグリング: アンダージアーム',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2019/01/12/073000'
+    },
+    gohTurn: {
+      title: '日々是ジャグリング: カスケード回転',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/slowturn'
+    },
+    gohClaw: {
+      title: '日々是ジャグリング: クローキャッチ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2019/03/21/200000'
+    },
+    gohLeg: {
+      title: '日々是ジャグリング: アンダーザレッグ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/2019/01/07/073000'
+    },
+    gohKick: {
+      title: '日々是ジャグリング: キックアップスタート',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/kickup'
+    },
+    gohAll: {
+      title: '日々是ジャグリング: オールリリーススタート',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/allrelease'
+    },
+    gohClap: {
+      title: '日々是ジャグリング: フラッシュ1クラップ',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/flash1clap'
+    },
+    gohBack: {
+      title: '日々是ジャグリング: ビハインドザバック',
+      url: 'https://juggling-gohcho.hateblo.jp/entry/behindtheback'
+    },
+    thompson360: {
+      title: 'Phil Thompson: 360s',
+      url: 'https://www.youtube.com/watch?v=-5Os55kSBLo'
+    },
+    duinkerPenguin: {
+      title: 'Niels Duinker: Penguin',
+      url: 'https://www.youtube.com/watch?v=ZmFyssFh9uA'
+    },
+    limaNeck: {
+      title: 'José Lima: behind the neck',
+      url: 'https://www.youtube.com/watch?v=Qd3--F_noVQ'
     },
     taylorRR: {
       title: 'Taylor Tries: Rubensteins Revenge tutorial',
@@ -181,7 +254,7 @@ export const juggling: Hobby = {
       wrong: [
         ['A different ball goes over each time', 'Use one ball in another colour and follow it.']
       ],
-      needs: { cascade: 'lib' },
+      needs: { cascade: 'lib', 'over-the-top': 'gohTop' },
       levels: [
         ['lib', 'Difficulty 2'],
         ['ladder', 'Trick 24']
@@ -488,8 +561,8 @@ export const juggling: Hobby = {
         'Catch the ball with the left hand that threw it. Practise both sides.',
         'Add a third ball with two in the lower left hand and one in the upper right.',
         'Throw left, orbit the right arm over and under, then throw the second left ball up. Catch and stop.',
-        'Before catching the centre ball in your now lower right hand, throw its held ball straight up.',
-        'As you do, orbit the upper left arm over and under; catch the incoming centre ball with your right.',
+        'That second ball is now the middle one. Before it lands, throw the ball of your lower right hand straight up.',
+        'Catch the middle ball with that right hand. The left arm goes over the ball you just threw and back under.',
         'Repeat the mirrored cycle, alternating which arm makes the orbit.'
       ],
       wrong: [['There is no time for the circle', 'Throw the middle ball higher.']],
@@ -829,7 +902,7 @@ export const juggling: Hobby = {
         ],
         ['It takes weeks', 'That is normal. A month or more.']
       ],
-      needs: { cascade: 'lib' },
+      needs: { cascade: 'lib', 'behind-the-back': 'gohBack' },
       levels: [
         ['lib', 'Difficulty 7'],
         ['ladder', 'Trick 30']
@@ -1171,9 +1244,10 @@ export const juggling: Hobby = {
       ],
       wrong: [['The sides mix', 'Throw from the middle outwards, both hands at the same height.']],
       read: ['threeOne'],
-      needs: { fountain: 'lib' },
+      needs: { fountain: 'lib', 'three-in-one': 'lib' },
       levels: [['lib', 'Difficulty 9']],
       tutorial: lib('6balltricks/SixBallFountain', 'Six Ball Fountain')
-    }
+    },
+    ...jugglingTest
   ]
 };

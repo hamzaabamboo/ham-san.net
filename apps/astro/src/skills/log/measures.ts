@@ -47,7 +47,7 @@ const measures: Record<string, Record<string, Measure>> = {
     quad: { unit: 'jumps' }
   },
   juggling: each(
-    'cascade tennis backcrosses two-in-one half-shower reverse-cascade 441 shower 531 mills-mess windmill box fountain sync-fountain reverse-fountain 552 534 four-shower four-mills-mess five-cascade five-half-shower five-reverse five-shower six-fountain',
+    'cascade tennis backcrosses two-in-one half-shower claw reverse-cascade 441 shower 531 mills-mess windmill box overheads penguin fountain sync-fountain reverse-fountain 552 534 four-shower four-half-shower four-mills-mess five-cascade five-half-shower five-reverse five-shower six-fountain',
     { unit: 'catches' }
   ),
   cube: {
@@ -62,6 +62,7 @@ const measures: Record<string, Record<string, Measure>> = {
     'cricket-count-up': { unit: 'points', goal: 250 },
     'jdc-challenge': { unit: 'points', goal: 450 },
     'bobs-27': { unit: 'points' },
+    'shoot-out': { unit: 'points' },
     'rating-4': { unit: 'rating', goal: 4 },
     'flight-aa': { unit: 'rating', goal: 13 },
     'flight-sa': { unit: 'rating', goal: 16 },

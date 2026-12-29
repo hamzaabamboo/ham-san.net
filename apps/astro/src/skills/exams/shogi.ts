@@ -33,12 +33,12 @@ export const shogiExams: Exam[] = [
     ],
     rules: [
       'Somebody has to confirm your strength first. Then you may apply for the diploma.',
-      'Ways named by the association: a professional or a certified instructor recommends you, the dojos in Tokyo and Osaka, membership in a branch, the course in 将棋世界, problems in newspapers, problems in the NHK textbook or on the shogi channel (both up to 三段), 将棋ウォーズ and 81Dojo (5級 to 六段).',
+      'Ways named by the association: a professional or a certified instructor recommends you, the dojos in Tokyo and Osaka, membership in a branch, the course in 将棋世界 (初段 to 六段), problems in newspapers, problems in the NHK textbook or on the shogi channel (both up to 三段), 将棋ウォーズ, 将棋倶楽部24 and 81Dojo (5級 to 六段).',
       '段 diplomas are signed by hand by the president, the Meijin and the Ryuo. 級 certificates are printed.'
     ],
     take: {
-      text: 'Choose one of the ways above, then apply to the association by post, phone, fax or in its shop.',
-      url: `${JSA}/howto.php`
+      text: 'Choose one of the ways above. Then apply online, by post with the recommendation, or through the professional, branch or dojo that rated you.',
+      url: `${JSA}/payment.php`
     },
     grades: [
       ...[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((number) =>

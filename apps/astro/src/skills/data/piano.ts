@@ -1,5 +1,6 @@
 import type { Hobby } from './types';
 
+import { pianoPlaying } from './piano-playing';
 import {
   chordVideo,
   inversionVideo,
@@ -1204,6 +1205,7 @@ export const piano: Hobby = {
       needs: { harmonize: 'own', 'chords-by-ear': 'own', diatonic: 'own' },
       levels: [],
       tutorial: page('arrange')
-    }
+    },
+    ...pianoPlaying
   ]
 };

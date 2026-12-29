@@ -1,33 +1,7 @@
+import { cubeEvents } from './cube-events';
 import { cubeSources } from './cube-sources';
-import type { Hobby, Tutorial } from './types';
-const yt = (
-  id: string,
-  by: string,
-  title: string,
-  seconds?: number,
-  show?: [number, number]
-): Tutorial => ({ url: `https://www.youtube.com/watch?v=${id}`, by, title, seconds, show });
-const jp = (id: string, title: string, seconds?: number, show?: [number, number]) =>
-  yt(id, 'J Perm', title, seconds, show);
-const shi = (id: string, title: string, seconds: number, show?: [number, number]) =>
-  yt(id, 'Mike Shi', title, seconds, show);
-const coach = (path: string, label: string) => ({
-  url: `https://hamproductions.github.io/smartcube-coach/#/${path}`,
-  label
-});
-const beginner = (show: [number, number]) =>
-  jp(
-    '7Ron6MN45LY',
-    "Learn How to Solve a Rubik's Cube in 10 Minutes (Beginner Tutorial)",
-    603,
-    show
-  );
-const fingerTricks = (show: [number, number]) =>
-  jp('wLuVF9Dk3AQ', "Rubik's Cube: Finger Tricks Tutorial (Beginner to Advanced)", 483, show);
-const intuitive = (show: [number, number]) =>
-  jp('Ar_Zit1VLG0', 'Learn F2L in 6 minutes (Full Intuitive F2L Tutorial)', 509, show);
-const allPll = () =>
-  jp('9r_HqG4zSbk', "[New] Rubik's Cube: All 21 PLL Algorithms & Finger Tricks", 482);
+import { allPll, beginner, coach, fingerTricks, intuitive, jp, shi, yt } from './cube-tutorial';
+import type { Hobby } from './types';
 
 export const cube: Hobby = {
   id: 'cube',
@@ -44,11 +18,20 @@ export const cube: Hobby = {
   stages: [
     { name: 'Read the cube', basis: 'J Perm, move notation' },
     { name: 'First solve', basis: 'J Perm beginner method, steps 1 to 7' },
-    { name: 'First CFOP', basis: 'J Perm CFOP, recommended at any level' },
-    { name: 'Full PLL', basis: 'J Perm CFOP, recommended for sub-45 and sub-40' },
-    { name: 'Full OLL', basis: 'J Perm CFOP, recommended for sub-30 and sub-25' },
+    { name: 'First CFOP', basis: 'J Perm CFOP, recommended at any level; the rest by this app' },
+    {
+      name: 'Full PLL',
+      basis: 'J Perm CFOP, recommended for sub-45 and sub-40; the rest by this app'
+    },
+    {
+      name: 'Full OLL',
+      basis: 'J Perm CFOP, recommended for sub-30 and sub-25; the rest by this app'
+    },
     { name: 'No pauses', basis: 'J Perm CFOP, recommended for sub-20 and sub-15' },
-    { name: 'Pro', basis: 'J Perm sub-12 next steps and the CubeSkills advanced modules' }
+    {
+      name: 'Pro',
+      basis: 'J Perm sub-12 next steps and the CubeSkills advanced modules; the rest by this app'
+    }
   ],
   sources: cubeSources,
   skills: [
@@ -122,6 +105,33 @@ export const cube: Hobby = {
       )
     },
     {
+      id: 'cube-setup',
+      name: 'Set up your cube',
+      track: 'hands',
+      stage: 2,
+      what: 'Tension and a drop of lube decide whether the cube follows your fingers or locks up.',
+      steps: [
+        'Turn one layer about 45 degrees and push the layer next to it. A well-set cube still cuts through.',
+        'Stiff, with many lock-ups: too tight. Wobbly, or pieces pop out: too loose.',
+        'Take off the centre caps. Clockwise tightens. Turn all six by the same amount, a quarter turn at most.',
+        'Test before you turn any further.',
+        'Put one or two drops of silicone lube for cubes on the core or the pieces, no more.',
+        'Turn the cube a few hundred times. Then check the tension once more.'
+      ],
+      wrong: [
+        ['It is slow straight after the lube', 'That is normal. It spreads while you turn.'],
+        [
+          'It feels scratchy',
+          'Dust. Take the pieces out, wipe them dry and put them back in the same places.'
+        ],
+        ['You only have household oil', 'Leave it. WD-40 and cooking oil attack the plastic.']
+      ],
+      needs: { 'twist-corners': 'own' },
+      levels: [],
+      read: ['setup1', 'setup2'],
+      tutorial: jp('WLczkv7VpwQ', "How To Setup & Customize a Rubik's Cube")
+    },
+    {
       id: 'finger-basics',
       name: 'Right, left and top finger tricks',
       track: 'hands',
@@ -130,12 +140,12 @@ export const cube: Hobby = {
       steps: [
         'Turn right and left sides with your whole wrist.',
         "Flick U with the right index finger and U' with the left.",
-        "Keep your thumbs on the front and do R U R' without moving your grip."
+        'Start with both thumbs on the front. When you turn R, the right thumb goes along with the hand.'
       ],
       wrong: [
         [
           'You regrip before every top turn',
-          'Leave the thumbs on the front and let the index fingers work.'
+          "Do not let go of the cube. Only the index finger moves for the flick. Practise it with R U R'."
         ]
       ],
       needs: { 'twist-corners': 'jpbeg', 'face-turns': 'own' },
@@ -205,8 +215,8 @@ export const cube: Hobby = {
       steps: [
         'Use the middle finger when your index finger has just flicked.',
         "Drag U with a ring finger after R' leaves your hand high.",
-        'Flick F with an index finger, its pinky touching the second layer.',
-        'Roll R2 to end with your thumb on top when the next moves need it.'
+        'Flick F with an index finger. The pinky of that hand touches the layer behind the front, so it stays put.',
+        'Need your thumb on top next? Let go with it halfway through R2 and finish with the other fingers.'
       ],
       wrong: [
         [
@@ -307,7 +317,7 @@ export const cube: Hobby = {
       stage: 3,
       what: 'Deal early with bad edges, those on top with white facing sideways, and save moves and cube turns.',
       steps: [
-        "Put a bad edge right above a good one in the middle layer: F inserts the good one, R' the bad one.",
+        "Good edge at front right, bad one at the front of the top layer: F puts in the good one, R' the bad one.",
         'Leave the one-move edge for last.',
         'A wrong edge in the cross: insert the right one over it.',
         'Of two equal solutions, take the one that flows better.'
@@ -438,7 +448,7 @@ export const cube: Hobby = {
         'Get both pieces into the top layer and keep the cross.',
         'White on a side: turn the top until the corner sits beside its empty slot, not above it.',
         'Turn that side so the corner goes down. Set the edge by turning the top, then turn the side back.',
-        'Insert with one of the four basic inserts. None fits? Try the other side, or send the edge down instead.'
+        'Use one of the four basic inserts. None fits? Try the other face of that slot, or send the edge down instead.'
       ],
       wrong: [
         ['You break a finished slot', 'Lift only slots that are still empty.'],
@@ -1170,6 +1180,35 @@ export const cube: Hobby = {
       practice: coach('sheets/pll-two-sides', 'PLL from two sides')
     },
     {
+      id: 'splits',
+      name: 'Find your slowest part',
+      track: 'speed',
+      stage: 4,
+      what: 'Film your solves and cut them into cross, pairs, OLL and PLL. Then train the part that stands out.',
+      steps: [
+        'Film twelve normal solves with cube and timer in the picture.',
+        'Note four moments: cross done, fourth pair in, OLL done, last turn.',
+        'Take the middle value of each part and work out its share of the whole.',
+        'Compare: cross 10 to 15%, pairs 45 to 55%, last layer 30 to 40%.',
+        'In the part that stands out look for the cause: a pause, a turn of the whole cube, a lock-up.',
+        'Train that one cause for two weeks, 15 minutes at a time. Then film again in the same way.'
+      ],
+      wrong: [
+        [
+          'You leave out the bad solves',
+          'Count them too. Drop one only when the recording failed.'
+        ],
+        ['You copy the seconds of a faster cuber', 'Compare the shares, not the seconds.']
+      ],
+      needs: { timing: 'own', 'intuitive-f2l': 'own' },
+      levels: [],
+      tutorial: {
+        url: 'https://www.cuberpal.com/blog/cfop-solve-splits',
+        by: 'CuberPal',
+        title: 'CFOP Solve Splits: Cross, F2L, OLL, PLL Targets by Speed'
+      }
+    },
+    {
       id: 'untimed',
       name: 'Untimed solves',
       track: 'speed',
@@ -1319,241 +1358,39 @@ export const cube: Hobby = {
       practice: coach('browse/guides/last-turn', 'The last top turn')
     },
     {
-      id: 'compete',
-      name: 'Go to a contest',
-      track: 'events',
-      stage: 2,
-      what: 'Solve under official rules: inspect, start the timer, stop it flat-handed.',
-      steps: [
-        'Inspect for under 15 seconds. Turn nothing.',
-        'Fingers on the pads, wait for the green light, then lift to start.',
-        'Let go of the cube, then stop the timer with both hands, palms down.',
-        'Do not touch it until the judge has looked, then check and sign.'
-      ],
-      wrong: [
-        ['You get +2 for one move off', 'Finish the last turn before you let go.'],
-        ['Inspection runs over', 'The judge calls 8 and 12 seconds. Start at 12.']
-      ],
-      needs: { timing: 'own' },
-      levels: [['cssets', 'Intermediate: Competition Advice']],
-      read: ['wca'],
-      tutorial: jp('1t39SkeEZ5g', '5+ Things To Know Before a Cubing Competition', 499, [54, 63]),
-      practice: coach('browse/guides/competition-rules', 'Competition rules')
-    },
-    {
-      id: 'oh-grip',
-      name: 'One-handed turning',
-      ja: '片手',
-      track: 'events',
-      stage: 3,
-      what: 'Hold and turn with one hand, most often the left, where R and U turns come easiest.',
-      steps: [
-        'Thumb in front, middle and ring finger behind.',
-        'Turn the right side with your little or ring finger, the top with your index finger.',
-        "Learn just R, R', U and U' first. For other sides, turn the whole cube.",
-        'Inspect with two hands, then solve with one only.'
-      ],
-      wrong: [
-        ['Layers lock up', 'Turn slower and finish each turn before the next.'],
-        ['Your hand hurts', 'Stop, stretch and keep sessions short.']
-      ],
-      needs: { 'pll-corners': 'csoh', 'intuitive-f2l': 'csoh' },
-      levels: [['csoh', 'Beginner, after F2L and 4-look last layer']],
-      read: ['ohgrip', 'ohturn', 'wca'],
-      tutorial: jp('mUF3aPDTO-4', "Rubik's Cube: How To Solve One Handed (OH)", 652, [133, 143])
-    },
-    {
-      id: 'oh-algs',
-      name: 'One-handed algorithms',
-      track: 'events',
+      id: 'pro-solves',
+      name: 'Learn from world-class solves',
+      track: 'speed',
       stage: 6,
-      what: 'Swap the last layer algorithms that are awkward with one hand.',
+      what: 'Turn through the written-out solve of a champion and compare it with yours.',
       steps: [
-        'Keep the ones that already flow.',
-        'Replace the awkward ones, the V perm for a start.',
-        'Favour ones made mostly of side and top turns.'
-      ],
-      wrong: [['Two-handed versions stall', 'Look for a one-handed version of that one case.']],
-      needs: { 'oh-grip': 'jpoh', 'pll-jft': 'own' },
-      levels: [['cssets', 'Intermediate: One-Handed PLL Algorithms']],
-      read: ['jpoh', 'ohtips'],
-      tutorial: jp('DcG-89-PD0k', "Rubik's Cube PLL Algorithms One-handed (OH)", 446, [24, 38])
-    },
-    {
-      id: 'bld-letters',
-      name: 'Blindfold letters and memory',
-      ja: '目隠し',
-      track: 'events',
-      stage: 3,
-      what: 'Give every sticker a letter and store a scramble as a short story.',
-      steps: [
-        'Learn the first letter of each side: A, E, I, M, Q, U. Then go clockwise round it.',
-        'Trace where the buffer piece goes, then the next, letter by letter.',
-        'Pair the letters into words and tie them into a story.'
-      ],
-      wrong: [
-        ['You miss a flipped or unvisited piece', 'Count that every unsolved piece is in the list.']
-      ],
-      needs: { 'pll-corners': 'own' },
-      levels: [],
-      read: ['jpbld'],
-      tutorial: yt(
-        'Wwcw1_JQSQE',
-        'Jack Cai',
-        'HOW TO MEMORISE YOUR LETTER SCHEME FOR 3BLD',
-        417,
-        [83, 98]
-      ),
-      practice: coach('train/blindfold', 'Memo trainer')
-    },
-    {
-      id: 'bld-edges',
-      name: 'Blind edges',
-      track: 'events',
-      stage: 4,
-      what: 'Solve one edge at a time: set it up, swap it, undo the setup.',
-      steps: [
-        'White on top, green in front. The buffer is the top right edge.',
-        'Move the target to the top left with L, Lw, D or Dw turns only.',
-        'Swap with the T perm, then undo the setup.'
-      ],
-      wrong: [['Other pieces get scrambled', 'Never set up with R, U, F or B.']],
-      needs: { 'bld-letters': 'jpbld' },
-      levels: [],
-      read: ['jpbld'],
-      tutorial: jp(
-        'A64Sy4WKiWY',
-        "(v.2) How to Solve the Rubik's Cube Blindfolded Tutorial [Pochmann Method]",
-        881,
-        [114, 128]
-      )
-    },
-    {
-      id: 'bld-corners',
-      name: 'Blind corners and parity',
-      track: 'events',
-      stage: 4,
-      what: 'The same idea for corners, plus one fix when the letter count is odd.',
-      steps: [
-        'Buffer: top back left. Bring the target to bottom front right with D, F or R only.',
-        "Swap with R U' R' U' R U R' F' R U R' U' R' F R, then undo the setup.",
-        "Odd number of letters? After the edges do R U' R' U' R U R D R' U' R D' R' U2 R' U'."
-      ],
-      wrong: [['A corner ends up twisted', 'You aimed at the wrong sticker of that piece.']],
-      needs: { 'bld-edges': 'jpbld' },
-      levels: [],
-      read: ['jpbld'],
-      tutorial: jp(
-        'ZZ41gWvltT8',
-        "(New) How to Solve the Rubik's Cube Blindfolded Tutorial [Pochmann Method]",
-        602,
-        [265, 280]
-      )
-    },
-    {
-      id: 'bld-solve',
-      name: 'A full blind solve',
-      track: 'events',
-      stage: 4,
-      what: 'Memorise, put the blindfold on and solve without looking again.',
-      steps: [
-        'Memorise corners first, then edges. No turning, no notes.',
-        'Blindfold fully on before your first move.',
-        'Solve edges, parity if needed, then corners.',
-        'Release the cube and stop the timer.'
-      ],
-      wrong: [
-        ['You get lost in a setup move', 'Always undo the setup before you read the next letter.']
-      ],
-      needs: { 'bld-corners': 'jpbld' },
-      levels: [],
-      read: ['jpbld', 'wca'],
-      tutorial: jp(
-        'BnCHARaCoi4',
-        "Rubik's Cube Blindfolded: Example Solve (Old Pochmann)",
-        596,
-        [552, 569]
-      ),
-      practice: coach('train/blindfold', 'Memo trainer')
-    },
-    {
-      id: 'm2',
-      name: 'M2 edges',
-      track: 'events',
-      stage: 6,
-      what: 'A faster blind edge method where the swap is the single move M2.',
-      steps: [
-        'Buffer at the bottom front, target at the top back. The swap is just M2.',
-        'Set up without touching the middle slice, do M2, undo the setup.',
-        'C, I, S and W sit in that slice: each has its own algorithm.',
-        'When one comes second in a pair, use its opposite: C and W, I and S.'
+        'Take a written-out solve. Scramble your cube the same way and do the turns slowly.',
+        'Stop after each stage and ask why this pair came first and where the next one was.',
+        'Compare the cross. World-class crosses take about 6 turns.',
+        'Compare the pairs: about 8 turns each. The first is the fastest, because it was planned with the cross.',
+        'Compare the shares: cross 16%, pairs 45%, OLL 17%, PLL 22%.',
+        'Look for an XCross. It is in about a fifth of these solves, and in half of those under 4 seconds.',
+        'Take one idea at a time into your own untimed solves.'
       ],
       wrong: [
         [
-          'The middle slice gets mixed up',
-          "Your setup went through it. U' L' U keeps it whole, L' U does not."
-        ]
-      ],
-      needs: { 'bld-solve': 'jpbld' },
-      levels: [],
-      read: ['jpbld2', 'm2page'],
-      tutorial: jp('JTkSQxWk_u8', "Rubik's Cube Blindfolded: M2 Method Tutorial", 874, [203, 213])
-    },
-    {
-      id: 'three-style',
-      name: '3-style',
-      track: 'events',
-      stage: 6,
-      what: 'Cycle three pieces at once with short sequences you work out yourself.',
-      steps: [
-        'Memorise as before, then solve two letters with one commutator.',
-        'Find one turn that swaps two of the three spots. Insert the third piece by hand.',
-        'Do that turn, then undo the insert and the turn.',
-        'If nothing lines up, add one setup move first.'
-      ],
-      wrong: [
+          'You collect rare tricks',
+          'Plain inserts do the job in most of these solves. The analysis ends with "keep it simple".'
+        ],
         [
-          'It is slower than your old method',
-          'Keep the old one for cases you have not learned yet.'
+          'You measure yourself by a record',
+          'About a fifth of these solves skip a step of the last layer. The fastest ones need luck too.'
         ]
       ],
-      needs: { 'bld-solve': 'tutorial', m2: 'own' },
+      needs: { splits: 'own', xcross: 'own' },
       levels: [],
-      read: ['jpbld2'],
-      tutorial: jp(
-        '9KPqwwKNldc',
-        '3x3 Blindfolded: 3-Style Method Tutorial (3BLD)',
-        613,
-        [173, 186]
-      )
+      read: ['recon'],
+      tutorial: {
+        url: 'https://speedcubing.org/blogs/news/yiheng-wang-breaks-world-record-3x3-single-with-3-08',
+        by: 'Speedcubing.org',
+        title: 'YiHeng Wang breaks world record 3x3 single with 3.08'
+      }
     },
-    {
-      id: 'fewest-moves',
-      name: 'A fewest moves attempt',
-      ja: '最少手数競技',
-      track: 'events',
-      stage: 6,
-      what: 'Find a short solution on paper for one scramble within an hour.',
-      steps: [
-        'You get 60 minutes, paper, a pen and up to three of your own cubes.',
-        'Write your name first. Then look for a short solution in any way you like.',
-        'Write wide turns as Rw. A small r counts as a plain R. M, S and E are not allowed.',
-        'Keep five minutes to copy it out and check it. The sheet holds 80 moves.'
-      ],
-      wrong: [
-        ['One move off', 'There is no +2 here. The attempt does not count, so check it twice.'],
-        ['Time is up while you write', 'Pens go down at once. Start copying earlier.']
-      ],
-      needs: { 'advanced-f2l': 'own' },
-      levels: [],
-      read: ['wca'],
-      tutorial: yt(
-        't4QgdA7YWzc',
-        'SpeedCubeReview',
-        'What You Need To Know Before Doing FMC Fewest Moves at a WCA Cube Competition',
-        342,
-        [116, 130]
-      )
-    }
+    ...cubeEvents
   ]
 };

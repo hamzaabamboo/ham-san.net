@@ -13,7 +13,7 @@ const nikken = {
   by: 'Japan Data Processing Certification Association',
   read: '2026-12-29',
   take: {
-    text: 'Four times a year at schools that hold it, online or with an app. ¥1,500.',
+    text: 'Four times a year at schools that hold it, online or with an app. The next one is on 28 February 2027. ¥1,500.',
     url: 'https://www.goukaku.ne.jp/'
   }
 } as const;
@@ -74,7 +74,7 @@ export const typingExams: Exam[] = [
     rules: [
       'Type the characters shown for 10 minutes. The cursor waits until the key is right.',
       'There is no pass or fail: the certificate states your number of characters.',
-      'All 2,000 characters within the time earn the Gold Holder certificate.'
+      'All 2,000 characters within the time earn the Gold Holder certificate, which is digital.'
     ],
     take: {
       text: 'At a net test centre of the chamber, on dates the centre sets. ¥2,200.',

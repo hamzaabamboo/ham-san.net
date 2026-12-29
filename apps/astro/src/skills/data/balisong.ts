@@ -385,7 +385,7 @@ export const balisong: Hobby = {
       wrong: [
         [
           'The comb comes at your fingers',
-          'Practise the wrist pass alone first, and never tilt upwards.'
+          'Practise the wrist pass alone first, and never tilt your hand upwards.'
         ]
       ],
       needs: { y2k: 'bigZen', 'wrist-pass': 'bigZen' },
@@ -521,7 +521,7 @@ export const balisong: Hobby = {
         'From the safe handle do one full reverse thumb roll.',
         'Stop the safe handle with your little finger and the edge of your palm.',
         'Turn your wrist over, make a ring with thumb and index, and roll once round the index.',
-        'Stop the safe handle inside with your middle finger, then twist it over and close.'
+        'Stop the safe handle on its inside with your middle finger. Twist it over and swing the bite handle to it.'
       ],
       wrong: [
         [
@@ -679,7 +679,7 @@ export const balisong: Hobby = {
         'Swing the free end back over your index and grip the safe handle between index and middle.',
         "Put your thumb on the middle finger's side of that handle, below both fingers.",
         'Turn your hand around the held handle, lifting your middle finger away as you turn.',
-        'Keep the handle between index and thumb, shifting your index onto its side and clear of the gap.',
+        'Keep the handle between index and thumb. Move your index onto its side, out from between the two handles.',
         'Swing the bite handle up beside the safe handle and catch both open.'
       ],
       wrong: [
@@ -876,7 +876,7 @@ export const balisong: Hobby = {
         'Reach over the top with your left hand and take the bite handle.',
         'Use your right hand to push the safe handle up so the free end fans around the bite handle in your left.',
         'Open your right hand after that push and let the safe handle swing back into its palm.',
-        'Keep your right grip loose and use your left hand to push the bite handle into a forward palm fan.',
+        'Keep your right grip loose. Your left hand pushes the bite handle into a palm fan, turning as in step 1.',
         'Release your left hand and let it fan in your right, then clear your fingers and catch the bite handle open.'
       ],
       wrong: [
@@ -1038,7 +1038,7 @@ export const balisong: Hobby = {
       what: 'Catch a scissor, flick it into another turn, and make the same catch again.',
       steps: [
         'Throw a scissor straight, at a speed you are comfortable with.',
-        'Catch it near the pivot and fling it up again at about the same speed.',
+        'Catch it as in the scissor, a little below the pivots, and fling it up again at about the same speed.',
         'Catch it in exactly the same place and end there. Add the full twirl later.'
       ],
       wrong: [

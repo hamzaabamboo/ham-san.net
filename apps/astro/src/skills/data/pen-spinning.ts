@@ -1,4 +1,5 @@
 import type { Hobby } from './types';
+import { penSpinningSpreads } from './pen-spinning-spreads';
 import { penSpinningTricks } from './pen-spinning-tricks';
 import { ja, kay, stock, yt } from './pen-spinning-tutorial';
 
@@ -21,10 +22,26 @@ export const penSpinning: Hobby = {
       name: 'Both ways',
       basis: 'LimeZzje First Steps: reverses and more slots. ペン回し資料室, difficulty 1.0 to 1.5'
     },
-    { name: 'Basics', basis: 'LimeZzje First Steps, basics' },
-    { name: 'Middle', basis: 'LimeZzje First Steps, intermediate' },
-    { name: 'Advanced', basis: 'LimeZzje First Steps, advanced' },
-    { name: 'Pro', basis: 'LimeZzje First Steps, expert, and the World Tournament 2025 criteria' }
+    {
+      name: 'Basics',
+      basis:
+        'LimeZzje First Steps, basics; the rest by this app, after the stars of ペン回しのプロKay'
+    },
+    {
+      name: 'Middle',
+      basis:
+        'LimeZzje First Steps, intermediate; the rest by this app, after the stars of ペン回しのプロKay'
+    },
+    {
+      name: 'Advanced',
+      basis:
+        'LimeZzje First Steps, advanced; the rest by this app, after the stars of ペン回しのプロKay'
+    },
+    {
+      name: 'Pro',
+      basis:
+        'LimeZzje First Steps, expert, the World Tournament 2025 criteria, and the stars of ペン回しのプロKay'
+    }
   ],
   sources: {
     lime: {
@@ -112,6 +129,34 @@ export const penSpinning: Hobby = {
     fenPalm: {
       title: 'Fen Spinner Wiki: Palm Spin',
       url: 'https://wiki.fenspinner.net/index.php/Palm_Spin'
+    },
+    shiryoSpread: {
+      title: 'ペン回し資料室: spreads',
+      url: 'https://www.penspinning.info/normal/combo/spread.html'
+    },
+    kuukan122: {
+      title: 'ペン回しの空間: 1,2,2 spread',
+      url: 'https://pen-spinning.appspot.com/technique/detail/122sp'
+    },
+    kuukanStorm: {
+      title: 'ペン回しの空間: Storm',
+      url: 'https://pen-spinning.appspot.com/technique/detail/storm'
+    },
+    kuukanBak: {
+      title: 'ペン回しの空間: BackAround combos',
+      url: 'https://pen-spinning.appspot.com/combo/backaround.html'
+    },
+    kayList: {
+      title: 'ペン回しのプロKay: trick list with levels in stars',
+      url: 'https://shop.spinnovation.jp/pages/tricks'
+    },
+    kayPalm: {
+      title: 'ペン回しのプロKay: continuous PalmSpin how-to',
+      url: 'https://www.youtube.com/watch?v=CJLdXJNdBZY'
+    },
+    kayHurricane: {
+      title: 'ペン回しのプロKay: Hurricane how-to',
+      url: 'https://www.youtube.com/watch?v=Yh15UKdPvy0'
     },
     kayArm: {
       title: 'ペン回しのプロKay: Pun Kan how-to',
@@ -575,7 +620,7 @@ export const penSpinning: Hobby = {
       steps: [
         'Hold the pen in 12 and push with your middle finger as for a ThumbAround.',
         'Join your index finger to your thumb as the pen passes behind it. Turn your palm down.',
-        'Keep your middle finger bent and your index straight so the pen passes under your index.',
+        'The pen turns round your straight index finger. Keep the middle finger bent until it comes back underneath.',
         'Lift your middle finger to catch in 12.'
       ],
       wrong: [
@@ -661,6 +706,7 @@ export const penSpinning: Hobby = {
     },
 
     ...penSpinningTricks,
+    ...penSpinningSpreads,
     {
       id: 'fingerpass',
       name: 'FingerPass',
@@ -869,7 +915,7 @@ export const penSpinning: Hobby = {
       what: 'Tap a resting pen into a spin on your thumb: half a turn, then a full one.',
       steps: [
         'Rest one cap in the thumb flap and the other end on your middle finger near its cap.',
-        'Tap near the cap with your index finger. Slip your thumb under the pen as it starts turning.',
+        'With your index finger, tap the end that lies on the middle finger. Slip your thumb under the pen.',
         'Let it make half a turn on your thumb.',
         'Open the thumb-index gap so the pen drops onto your middle finger. Close the gap to catch.',
         'For a full Tap, push slightly harder and curve your thumb so the pen makes a full turn.'
@@ -976,24 +1022,36 @@ export const penSpinning: Hobby = {
     {
       id: 'palmspin-fl',
       name: 'PalmSpin into Fingerless ThumbAround',
+      ja: 'コンティニュアスパームスピン',
       track: 'power',
       stage: 6,
       what: 'Keep a PalmSpin alive by flicking it back round your thumb, again and again.',
       steps: [
-        'Practise landing a PalmSpin on the same small spot below your index and middle fingers.',
-        'Flick forwards with your thumb as the pen spins. Turn your palm slightly sideways.',
-        'Let the Fingerless ThumbAround return the pen to your palm.'
+        'Land the PalmSpin on the same small spot at the root of your index finger. The thumb reaches it there.',
+        'Wait until the pen has turned past your thumb.',
+        'Then curl your thumb fully, from its root, and move your hand a little towards the pen.',
+        'The Fingerless ThumbAround takes the pen once round the thumb. Catch it there at first.',
+        'Next, open your hand after the catch, sooner each time, until there is no catch any more.',
+        'Open the palm wide as the pen comes off the thumb. It lands in the next PalmSpin.',
+        'Add one part at a time: thumb, palm, thumb, palm.'
       ],
       wrong: [
         [
           'The pen wanders over the palm',
-          'Fix the PalmSpin first: keep its centre on the thumb all the way round.'
+          'Fix the PalmSpin first. In the middle of the palm it is too far from the thumb.'
         ],
-        ['The flick misses', 'Only the timing is left. Repeat it until the two feel like one move.']
+        [
+          'The thumb misses the pen',
+          'You curled it too early or too little. Later and deeper works.'
+        ],
+        ['Your hand tips sideways', 'Keep the palm up. The thumb does the work.']
       ],
       needs: { palmspin: 'tutorial', 'fingerless-thumbaround': 'tutorial' },
-      levels: [['lime', 'Expert']],
-      read: ['fenPalm'],
+      levels: [
+        ['lime', 'Expert'],
+        ['kayList', '★6']
+      ],
+      read: ['fenPalm', 'kayPalm'],
       tutorial: yt(
         'SGuizEs3ED8',
         'DawaSmood',

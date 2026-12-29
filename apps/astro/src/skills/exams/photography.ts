@@ -74,7 +74,7 @@ export const photographyExams: Exam[] = [
           {
             name: 'Judged print portfolio',
             kind: 'judged',
-            near: 'export',
+            near: 'portfolio',
             note: 'Specialist: 5 A4 or quarter-cut glossy prints in one subject genre. General: 15 prints, 5 in each of 3 distinct subject genres. Technique categories do not qualify as subject genres.'
           },
           {

@@ -1,3 +1,4 @@
+import { cardistryMore } from './cardistry-more';
 import type { Hobby, Tutorial } from './types';
 
 const yt = (
@@ -29,9 +30,9 @@ export const cardistry: Hobby = {
     { name: 'First hold', basis: 'Cardistry Base, level 1: Basic Grips' },
     { name: 'Beginner', basis: 'Cardistry Base level 1 and CRDSTRY, Getting started' },
     { name: 'Easy', basis: 'Cardistry Base, level 2' },
-    { name: 'Medium', basis: 'Cardistry Base, level 3' },
-    { name: 'Advanced', basis: 'Cardistry Base, level 4' },
-    { name: 'Expert', basis: 'Cardistry Base, levels 5 and 6' },
+    { name: 'Medium', basis: 'Cardistry Base, level 3; the rest by this app' },
+    { name: 'Advanced', basis: 'Cardistry Base, level 4; the rest by this app' },
+    { name: 'Expert', basis: 'Cardistry Base, levels 5 and 6; the rest by this app' },
     { name: 'Pro', basis: 'Cardistry Base, level 7 and up' }
   ],
   sources: {
@@ -82,6 +83,19 @@ export const cardistry: Hobby = {
       url: 'https://52kards.com/blogs/tutorials/ribbon-spread'
     },
     fall: { title: '52Kards: Waterfall', url: 'https://52kards.com/blogs/tutorials/waterfall' },
+    cbGuide: { title: 'Cardistry Base: beginner’s guide', url: 'https://cardistrybase.com/guide' },
+    selfish: {
+      title: 'SQUAREUP: The Selfish Creator',
+      url: 'https://squareup.substack.com/p/the-selfish-creator'
+    },
+    dilemma: {
+      title: 'Who Shuffles Like That?: learn new moves or make your own',
+      url: 'https://whoshuffleslikethat.com/p/the-cardists-dilemma-should-you-learn'
+    },
+    phoneFilm: {
+      title: 'RecruitMyGame: filming fast movement with a phone',
+      url: 'https://www.recruitmygame.com/blog/how-to-film-sports-highlights-with-a-smartphone-settings-positioning-and-the-mistakes-that-ruin-footage-how-to-make-a-highlight-video'
+    },
     hot: { title: '52Kards: Hot Shot Cut', url: 'https://52kards.com/blogs/tutorials/hot-shot-cut' }
   },
   skills: [
@@ -279,7 +293,7 @@ export const cardistry: Hobby = {
         'In left straddle grip, lift the top half with your thumb, as for a Charlier.',
         'Turn it over your ring finger with thumb and index; lift slightly to leave room for the ring finger.',
         'When your ring finger grips the packet’s edge, release your thumb.',
-        'Extend your middle finger; use your index to turn the top packet while lifting the bottom packet.',
+        'Your index turns the top packet and lifts the bottom one at once. Stretch your middle finger out of the way.',
         'Finish the half-turn, curl your index down and let the original bottom packet close on top.'
       ],
       wrong: [
@@ -333,7 +347,7 @@ export const cardistry: Hobby = {
         'Open your hand so the packet against your index nail slides down, then keep opening until it falls.',
         'Press that packet against the other two with your thumb to form the triangle.',
         'Relax your index on the top packet; push the bottom packet towards the far end with your little finger.',
-        'Push the bottom packet up with your index as in a Charlier; clear the ledge, let the other fall and close.'
+        'Push the bottom packet up with your index until it clears the edge of the one above. That one falls in. Close.'
       ],
       wrong: [['Cards fall out of the back', 'Keep your little finger against the back end.']],
       needs: { charlier: 'tutorial' },
@@ -426,7 +440,7 @@ export const cardistry: Hobby = {
         'Hold left straddle grip. Lift with your thumb while your index pulls a second packet down.',
         'As three packets separate, slide your thumb down the long edge to regrip the raised packet.',
         'Slide the upper packet down your index nail until it is clipped between index and middle.',
-        'Rotate the raised thumb/index packet as in Revolution until your ring finger reaches its long edge.',
+        'Now the other one, still between thumb and index: turn it as in Revolution until your ring finger reaches it.',
         'Release your thumb; keep turning until middle reaches that edge, little finger supporting the short end.',
         'Keep the turned packet above the bottom packet’s corner; straighten your index to let it fall back on top.',
         'Curl your index to clamp that packet; press with ring and little fingers to pivot the lowest packet up.',
@@ -616,7 +630,7 @@ export const cardistry: Hobby = {
       steps: [
         'From left mechanic’s grip, lift a third with right middle, then another third with right thumb for Z grip.',
         'Move your right hand out until the middle packet stands up; pinch it with right ring finger and thumb.',
-        'Keep moving out; pinch the bottom packet’s outer corner with left thumb and index, opening the other fingers.',
+        'Keep moving out; pinch the bottom packet’s far-left corner with left thumb and index. Open the other fingers.',
         'Let the middle packet fold under your left index, then bring your left fingers under to catch it.',
         'Turn your right hand from palm up to palm down, drop its cards onto your left hand and square.'
       ],
@@ -683,7 +697,7 @@ export const cardistry: Hobby = {
         'Lift half that packet with right thumb and index; carry it left, crossing your right hand over left.',
         'Split the middle packet again between your right little finger and the base of your right palm.',
         'Cross right further left until three face-up packets line up; open all four together, keeping them parallel.',
-        'Stack the middle two in your left fingers, then curl those fingers into your palm so that stack faces up.',
+        'Stack the middle two in your left fingers and curl those into your palm. The stack lies face up on the base.',
         'Press left thumb down and left ring up to flip that stack face down onto the base.',
         'Place the last right-hand packet face up on left fingertips; flip it face down the same way and square.'
       ],
@@ -764,7 +778,7 @@ export const cardistry: Hobby = {
       what: 'Jaspas’s Sybil where one packet spins down between your two middle fingers.',
       steps: [
         'Start in Z grip; lower a packet with your right middle finger as in Sybil.',
-        'Take it with left thumb and middle, then pass it back right as in Sybil’s first two phases.',
+        'Take it with left thumb and middle, then pass it back right, as in steps 2 and 3 of Sybil.',
         'Rotate that packet down between your left and right middle fingers.',
         'Replace your right middle finger with your left thumb to take the spinning packet.',
         'Drop it onto the base packet in your left hand.',
@@ -787,7 +801,7 @@ export const cardistry: Hobby = {
       steps: [
         'Hold left mechanic’s grip, the deck’s near-left corner against the fleshy base of your thumb.',
         'Lift four or five top cards with your left little finger; pinch them against that thumb base.',
-        'Turn left upwards; nudge the thin packet aside with the deck’s corner and take the rest right.',
+        'Nudge the thin packet aside with the deck’s corner, and take the rest into your right hand.',
         'Split the rest with right thumb and index; pin the thin packet between right middle and left thumb base.',
         'Pull its short edge through 180° with your right ring finger, then its long edge through another 180°.',
         'Repeat that pair three more times with light pressure so the packet keeps spinning.',
@@ -824,7 +838,7 @@ export const cardistry: Hobby = {
         'Lift another packet by opposite corners with your right thumb and middle finger.',
         'Turn the middle packet face up, then face down with your ring fingers as in Tornado.',
         'Unfold your left index as you extend the display; keep the small middle packet gripped.',
-        'Bring the hands back, curl your left index and bring your thumb against the packet’s back.',
+        'Bring the hands back, curl your left index and bring your left thumb against the packet’s back.',
         'Roll it onto the left-hand packet and gather the deck.'
       ],
       wrong: [
@@ -1095,7 +1109,7 @@ export const cardistry: Hobby = {
       what: 'The deck bends and shoots card by card across to your other hand.',
       steps: [
         'Hold opposite corners in your right hand: thumb at the near-left, four fingers at the far-right.',
-        'Bend the deck into your right hand, little finger as a stopper.',
+        'Bend the deck into your right hand. Its little finger is the stopper that keeps the cards in.',
         'Slowly straighten your right thumb so the cards spring off the bottom.',
         'Catch in your left hand as for a dribble. Start with a short gap.'
       ],
@@ -1120,7 +1134,7 @@ export const cardistry: Hobby = {
       what: 'Cards peel off the squeezed deck and fall straight down into your other hand.',
       steps: [
         'Take the deck from above in your right hand: thumb at the near short end, fingers at the far end.',
-        'Set that far edge on your fingers’ middle joints, just beyond the palm knuckles; keep the palm clear.',
+        'Set that far edge on the creases where your fingers leave the palm. The palm itself stays off the cards.',
         'Squeeze the ends together until the cards bow and even air gaps appear.',
         'Turn the bowed deck upright above your left hand, its face towards the catching hand.',
         'Cup left as for dealing, tilted forwards so cards land on your fingertips and slide into the hand.',
@@ -1145,9 +1159,9 @@ export const cardistry: Hobby = {
       stage: 2,
       what: 'Daryl’s cut that fires a spinning card out of the deck into your other hand.',
       steps: [
-        'Hold the deck clear of your left palm, index at the left long edge and middle at the right.',
+        'Hold the deck clear of your left palm: index at the left long edge, middle at the right, thumb free for now.',
         'Curl middle slightly to turn the deck clockwise; use your thumb to pull the upper half round your index.',
-        'Lift with middle and ring until the halves clear; keep little finger at the near end for support.',
+        'Lift the lower half with middle and ring until the halves clear. The little finger supports the near end.',
         'Close this Knuckle Cut, leaving your left index between the two packets.',
         'Pivot one card out 90° with the index tip; leave only a sixth to an eighth of it inside the squared deck.',
         'Clamp the deck with your left thumb; reach left middle to the exposed card’s lower-right corner.',
@@ -1200,7 +1214,7 @@ export const cardistry: Hobby = {
       what: 'Bone Ho’s giant dribble: a long curved column of cards in mid air.',
       steps: [
         'Hold in your right hand: thumb at a lower short-end corner, middle at the upper end, index on the backs.',
-        'Start close to your cupped left hand, its little finger forming a stopper as in a spring.',
+        'Start close to your left hand. Cup it as for catching a spring, its little finger low as a stopper.',
         'Build firm right-index pressure, aiming for a bowed stream without bursting the cards out.',
         'Release one card at a time from your right thumb as the pressing index moves towards it.',
         'Lift right middle, ring and little clear as the deck empties; keep index pressure steady.',
@@ -1308,7 +1322,7 @@ export const cardistry: Hobby = {
       what: 'Roll one card between your fingers, showing its face as you open and its back as you close.',
       steps: [
         'Hold one card in left mechanic’s grip.',
-        'Curl middle under a corner and extend: index and ring hold the top, middle supports underneath.',
+        'Curl middle under the far-right corner and extend: index and ring hold the top, middle supports underneath.',
         'Release your index, leaving the card clipped between middle and ring fingers.',
         'Replace your ring finger with your thumb, so thumb and middle now hold the card.',
         'Return to mechanic’s grip, turning your hand to show the card’s back.'
@@ -1365,6 +1379,7 @@ export const cardistry: Hobby = {
         346,
         [3, 11]
       )
-    }
+    },
+    ...cardistryMore
   ]
 };

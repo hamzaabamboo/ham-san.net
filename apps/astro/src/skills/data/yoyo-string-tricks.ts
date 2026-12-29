@@ -1,5 +1,5 @@
 import type { Skill } from './types';
-import { tricks } from './yoyo-tutorial';
+import { film, tricks } from './yoyo-tutorial';
 
 export const yoyoStringTricks: Skill[] = [
   {
@@ -24,11 +24,42 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { breakaway: 'tutorial' },
     levels: [
+      ['kentei', '1A, 7級'],
       ['jb34', 'Set 3, trick 4'],
       ['ladder', '1A trick 7'],
       ['sa', 'Trick 18']
     ],
     tutorial: tricks('3_-zympXLB8', 'Learn Man on the Flying Trapeze Yoyo Trick', 131, [3, 8])
+  },
+  {
+    id: 'pinwheel',
+    name: 'Side throw pinwheel',
+    ja: 'サイドスローピンホイール',
+    track: 'mounts',
+    stage: 2,
+    what: 'Pinch the string and let the sleeping yo-yo turn in circles in front of you, like a windmill.',
+    steps: [
+      'Throw a breakaway and hold out your other hand as for a Trapeze.',
+      'As the yo-yo passes under that hand, drop the finger and pinch the string.',
+      'Open the fingers again so that the yo-yo can go on round.',
+      'Keep the circle on the line of your throw, and let it turn the way it came.',
+      'Go on into a Trapeze, or bind.'
+    ],
+    wrong: [
+      [
+        'The spin dies at once',
+        'It turns the wrong way, or the circle has left the line of the throw.'
+      ],
+      ['It lands back on the string', 'Pull your other hand back a little.']
+    ],
+    needs: { trapeze: 'tutorial' },
+    levels: [
+      ['jb12', 'Set 2, trick 3'],
+      ['kentei', '3A, 6級, with each hand']
+    ],
+    goal: ['3 turns or more', 'jb12'],
+    read: ['pinwheelHelp'],
+    tutorial: film('zLghtef6N8s', 'YoTricks', 'Pinwheel Yoyo Trick - Learn how')
   },
   {
     id: 'brain-twister',
@@ -54,6 +85,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { elevator: 'own' },
     levels: [
+      ['kentei', '1A, 7級'],
       ['jb34', 'Set 3, trick 3'],
       ['ladder', '1A trick 6'],
       ['sa', 'Trick 13']
@@ -139,6 +171,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { 'split-bottom': 'tutorial' },
     levels: [
+      ['kentei', '1A, 6級'],
       ['jb34', 'Set 4, trick 1'],
       ['ladder', '1A trick 8'],
       ['gioy', 'Lv 1']
@@ -165,6 +198,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { trapeze: 'own', breakaway: 'tutorial' },
     levels: [
+      ['kentei', '1A, 6級'],
       ['jb34', 'Set 4, trick 2'],
       ['ladder', '1A trick 9'],
       ['sa', 'Trick 20'],
@@ -189,7 +223,10 @@ export const yoyoStringTricks: Skill[] = [
       ['It is too fast to land', 'Stop it, swing it gently and pull it on with your other hand.']
     ],
     needs: { trapeze: 'own', breakaway: 'tutorial' },
-    levels: [['gioy', 'Lv 1']],
+    levels: [
+      ['kentei', '1A, 5級'],
+      ['gioy', 'Lv 1']
+    ],
     tutorial: tricks('DVEuMOiZAk8', 'One-and-a-Half Side Mount Yoyo Trick', 94, [3, 8])
   },
   {
@@ -215,6 +252,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { 'one-and-a-half': 'tutorial' },
     levels: [
+      ['kentei', '1A, 4級'],
       ['j1a', 'Level 1, trick 3'],
       ['gioy', 'Lv 1']
     ],
@@ -239,6 +277,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { 'brain-twister': 'own' },
     levels: [
+      ['kentei', '1A, 5級'],
       ['j1a', 'Level 1, trick 2'],
       ['gioy', 'Lv 1'],
       ['sa', 'Trick 22']
@@ -257,13 +296,15 @@ export const yoyoStringTricks: Skill[] = [
       'Land a Trapeze.',
       'Toss it off across your body and wrap both first fingers into Double or Nothing.',
       'Dismount, then push your throwing index finger into the string for a forward flip.',
-      'For a reverse flip, bend that hand over the front, swing the yo-yo towards you and tug down. Bring it home.'
+      'Reverse flip: throwing hand forwards over the other index finger, so that its string rests on that finger.',
+      'Swing the yo-yo towards you, between arms and body, and tug down lightly. Bring it home.'
     ],
     wrong: [
       ['The toss to the second mount misses', 'Practise that toss alone before you add the flips.']
     ],
     needs: { 'double-or-nothing': 'tutorial', trapeze: 'tutorial' },
     levels: [
+      ['kentei', '1A, 5級'],
       ['j1a', 'Level 1, trick 1'],
       ['gioy', 'Lv 1']
     ],
@@ -272,6 +313,77 @@ export const yoyoStringTricks: Skill[] = [
       'Learn the Roller Coaster Yoyo Trick (as made famous by Arnie Dixon)',
       128,
       [3, 10]
+    )
+  },
+  {
+    id: 'ripcord',
+    name: 'Ripcord',
+    ja: 'リップコード',
+    track: 'mounts',
+    stage: 3,
+    what: 'Two rolls over the double string open a front mount into a Trapeze, and two more close it again.',
+    steps: [
+      'Land a Split Bottom Mount. Two strings now run on your side of the yo-yo.',
+      "Put your other hand's index finger against those two strings from the inside.",
+      'Roll the yo-yo round that finger towards you and land it on the two strings. Do it twice.',
+      "Right after the second landing, let the string go from your throwing hand's index finger.",
+      'A Trapeze opens. With the same finger, take its near string and move the yo-yo onto the front string.',
+      'Roll twice away from you round your other index finger, then let go with the throwing hand again.',
+      'Undo it as in Brain Twister, and catch.'
+    ],
+    wrong: [
+      [
+        'The spin dies halfway',
+        'Move briskly, and use a new string on an unresponsive yo-yo. It has to slide.'
+      ],
+      [
+        'The strings do not open',
+        'Let go straight after the second landing. Waiting costs all the spin.'
+      ]
+    ],
+    needs: { 'split-bottom': 'tutorial', trapeze: 'tutorial' },
+    levels: [
+      ['kentei', '1A, 4級'],
+      ['j1a', 'Level 1, trick 7'],
+      ['list1a', 'Level 3']
+    ],
+    goal: ['Both ways: open it towards you, close it away from you', 'kentei'],
+    read: ['ripcordHelp'],
+    tutorial: film('onNlmfbmmRI', 'YoTricks', 'Learn the Ripcord Yoyo Trick - Yoyo String Trick')
+  },
+  {
+    id: 'tajima-bound',
+    name: 'Tajima bound',
+    ja: 'タジマバウンド',
+    track: 'mounts',
+    stage: 3,
+    what: 'Bounce the yo-yo off a single upright string, from the front and from the back in turn.',
+    steps: [
+      "Throw a hard Sleeper. Put the string on your other hand's index finger and pull the yo-yo up.",
+      'Hold that finger at about chest height, so that the string stands upright.',
+      'Swing the yo-yo a little and send it towards you against the string.',
+      'Use the rebound: hit the string from the front and from the back in turn, without a pause.',
+      'After three times there and back, bring the yo-yo home.'
+    ],
+    wrong: [
+      ['You miss the string', 'Watch the yo-yo closely and do not let your hands change height.'],
+      ['The beat is uneven', 'Hold your throwing hand still and the string upright.'],
+      ['The yo-yo tilts', 'The string touches its side. Aim the gap at the string.']
+    ],
+    needs: { elevator: 'tajimaHelp' },
+    levels: [
+      ['kentei', '1A, 4級'],
+      ['j1a', 'Level 1, trick 8'],
+      ['list1a', 'Level 3']
+    ],
+    goal: ['3 times there and back or more', 'kentei'],
+    read: ['tajimaHelp'],
+    tutorial: film(
+      'y0wFUCEGuK8',
+      'Yo-Yo Store REWIND',
+      '【みんなのも教えて】あれ？意外とむずくね？ってなったトリック3選【ヨーヨー】',
+      [91, 106],
+      'ja'
     )
   },
   {
@@ -370,7 +482,8 @@ export const yoyoStringTricks: Skill[] = [
     what: 'Double or Nothing, a reverse flip and straight back again, as often as the spin lasts.',
     steps: [
       'Land Double or Nothing.',
-      'Dismount into a Trapeze and do a reverse flip: hand over the front, swing towards you, light tug down.',
+      'Dismount into a Trapeze. Throwing hand forwards over the other index finger: its string rests on that finger.',
+      'Reverse flip: swing the yo-yo towards you, between arms and body, and tug down lightly.',
       'Toss it out to the side and straight back into Double or Nothing.',
       'Repeat while it still spins.'
     ],
@@ -404,6 +517,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { 'mach-5': 'tutorial' },
     levels: [
+      ['kentei', '1A, 3級'],
       ['ladder', '1A trick 12'],
       ['gioy', 'Lv 3']
     ],
@@ -420,7 +534,7 @@ export const yoyoStringTricks: Skill[] = [
     steps: [
       'From Trapeze, do two forward flips into a double trapeze and flip off.',
       'Do a double trapeze over your throwing hand and flip off again.',
-      'Head over the other hand, miss in front on purpose, swing again and land.',
+      'Go over your other hand for one more, but let the yo-yo pass in front of the string. Swing again and land.',
       'Flip off and bring it back.'
     ],
     wrong: [
@@ -428,6 +542,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { trapeze: 'tutorial', 'trapeze-brother': 'own', 'roller-coaster': 'own' },
     levels: [
+      ['kentei', '1A, 3級'],
       ['ladder', '1A trick 13'],
       ['sa', 'Trick 23'],
       ['gioy', 'Lv 3'],
@@ -645,7 +760,7 @@ export const yoyoStringTricks: Skill[] = [
       "Wrap the Trapeze strand behind your throwing hand's thumb and over the tip of its index finger.",
       'Roll the yo-yo closely over your throwing hand. The bottom strand should reject from the gap.',
       'Land on the back strand.',
-      "Roll over your throwing hand's index finger and back, hitting the top strand each time: three times in all.",
+      "Roll back onto the top strand. Roll over your throwing hand's index finger to hit it twice more: three hits.",
       "Roll out. Slip the loop off your throwing hand's index finger to finish in a Trapeze."
     ],
     phases: [
@@ -742,6 +857,7 @@ export const yoyoStringTricks: Skill[] = [
     ],
     needs: { laceration: 'own', sleeper: 'tutorial' },
     levels: [
+      ['kentei', '1A, 3級'],
       ['ladder', '1A trick 14'],
       ['sa', 'Trick 31'],
       ['gioy', 'Lv 2, from a side throw'],

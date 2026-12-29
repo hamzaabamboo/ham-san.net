@@ -1,5 +1,5 @@
 import type { Skill } from './types';
-import { sweets, yt } from './kendama-tutorial';
+import { jkaFilm, sweets, yt } from './kendama-tutorial';
 
 export const kendamaBalances: Skill[] = [
   {
@@ -28,6 +28,39 @@ export const kendamaBalances: Skill[] = [
     goal: ['1 of 10 tries for 1級; hold still at least 3 seconds, until the success signal', 'jka'],
     read: ['rules'],
     tutorial: yt('CbjFaR87InU', 'YoTricks', 'How to do Lighthouse', 179, [1, 7])
+  },
+  {
+    id: 'lighthouse-in',
+    name: 'Lighthouse in',
+    ja: 'さか落とし',
+    track: 'stall',
+    stage: 2,
+    what: 'From lighthouse, turn the ken half over and catch its spike in the ball.',
+    steps: [
+      'Hold the lighthouse still, with the big or the small cup facing you.',
+      'Bend your knees, then rise and toss the ken softly off the ball.',
+      'Move your hand slightly forwards on the toss, so that the ken turns half over towards you.',
+      'Watch the spike come round and catch it in the hole.'
+    ],
+    wrong: [
+      [
+        'It turns too fast or too slowly',
+        'Set the speed with your knees. A soft toss gives you time.'
+      ],
+      [
+        'You cannot tell where the spike will be',
+        'Turn a cup towards you before the toss. The spike then comes down in front of you.'
+      ]
+    ],
+    needs: { lighthouse: 'dan', airplane: 'own' },
+    levels: [
+      ['dan', '初段'],
+      ['kwc', 'Level 2, after lighthouse'],
+      ['kentei', 'Advance, 3rd class']
+    ],
+    goal: ['2 of 10 tries for 初段, from a lighthouse that stands still', 'dan'],
+    read: ['rules', 'tenTricks'],
+    tutorial: jkaFilm('WnMOiSticKY', '〜さか落(お)とし〜けん玉の技にチャレンジ！')
   },
   {
     id: 'trade-spike',
@@ -223,6 +256,71 @@ export const kendamaBalances: Skill[] = [
     ],
     read: ['rules'],
     tutorial: sweets('_SUcCQGXKYE', 'How to Handle Stall', 145, [25, 32])
+  },
+  {
+    id: 'slip-grip',
+    name: 'Slip grip stall',
+    ja: 'すべり止め極意',
+    track: 'stall',
+    stage: 4,
+    what: 'Rest the ball hole on the ridge of the handle, while you hold the ken by its two cups.',
+    steps: [
+      'Hold the ken by the small and the big cup, spike towards your palm, the string side of the cups down.',
+      'Keep your hand off the handle. Touching the spike is allowed.',
+      'Pull the ball straight up without a turn, as for a spike. Watch the small string hole.',
+      'At its highest point bring the ridge under the hole and stand still.'
+    ],
+    wrong: [
+      [
+        'It shakes off',
+        'Aim for one second first, then two. Wanting three at once makes you tense.'
+      ],
+      [
+        'You have no feeling for the balance',
+        'Set the ball on the ridge by hand and walk through the room with it.'
+      ]
+    ],
+    needs: { handlestall: 'own' },
+    levels: [['dan', '五段']],
+    goal: [
+      '3 of 10 tries for 五段; hold still at least 3 seconds, until the success signal',
+      'dan'
+    ],
+    read: ['rules', 'slipHelp'],
+    tutorial: jkaFilm('BXRN4oVIL6Q', '23すべり止め極意')
+  },
+  {
+    id: 'two-turn-lighthouse',
+    name: '2-turn lighthouse',
+    ja: '二回転灯台',
+    track: 'stall',
+    stage: 4,
+    what: 'The ken turns twice before it lands standing on the ball.',
+    steps: [
+      'Tama grip. Draw the ken back with your other hand, big cup turned a little towards your right side.',
+      'Let it swing out, then snap your wrist back towards the pit of your stomach.',
+      'Let the ken turn twice, end over end.',
+      'Watch the base cup, meet it with the ball, sink with it and stand still.'
+    ],
+    wrong: [
+      ['It turns only once', 'Make the snap quicker, not bigger.'],
+      [
+        'The ken turns sideways',
+        'Check the start: big cup towards your right side. Left-handed: towards your left side.'
+      ]
+    ],
+    needs: { 'one-turn-lighthouse': 'own' },
+    levels: [
+      ['dan', '五段'],
+      ['kwc', 'Level 4, followed by trade spike'],
+      ['kentei', 'Master, 3rd class, before stuntplane fasthand']
+    ],
+    goal: [
+      '1 of 10 tries for 五段; hold still at least 3 seconds, until the success signal',
+      'dan'
+    ],
+    read: ['rules', 'twoTurnHelp'],
+    tutorial: jkaFilm('uHGEeQwTyKs', '二回転灯台001')
   },
   {
     id: 'bird-over-the-valley',

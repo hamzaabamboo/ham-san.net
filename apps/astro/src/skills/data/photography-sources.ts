@@ -66,6 +66,34 @@ export const photoSources = {
     title: 'Is Shooting RAW or JPEG better for you?',
     url: `${learn}is-shooting-raw-or-jpeg-better-for-you`
   },
+  movingwater: {
+    title: 'How to Use Long Exposures to Create Compelling Photos of Moving Water',
+    url: `${learn}how-to-use-long-exposures-to-create-compelling-photos-of-moving-water`
+  },
+  naturegear: {
+    title: 'Nature Photo Gear: long exposure step by step, with the 500 rule',
+    url: 'https://naturephotogear.com/long-exposure-photography-best-gear-filters-techniques-2026/'
+  },
+  milkyway: {
+    title: 'How to Photograph the Milky Way',
+    url: `${learn}how-to-photograph-the-milky-way`
+  },
+  macrosg: {
+    title: 'Nikon Singapore: Macro Photography Guide',
+    url: 'https://www.nikon.com.sg/articles/macro-photography-complete-guide'
+  },
+  shotkit: {
+    title: 'Shotkit: a 3-2-1 backup for photographers',
+    url: 'https://shotkit.com/how-to-build-a-3-2-1-backup-system-for-your-photography-workflow/'
+  },
+  shozoken: {
+    title: 'デジタルアーカイブ学会: 肖像権ガイドライン (PDF)',
+    url: 'https://archive.digitalarchivejapan.org/wp-content/uploads/2021/04/Shozokenguideline-20210419.pdf'
+  },
+  fstoppers: {
+    title: 'Fstoppers: Build a Photography Portfolio That Gets You Hired',
+    url: 'https://fstoppers.com/business/how-build-photography-portfolio-gets-hired-902136'
+  },
   instax: {
     title: 'instax mini 12 User’s Guide',
     url: 'https://www.instax.com/mini_12/assets/pdf/manual_wwen.pdf'

@@ -1,7 +1,7 @@
 import type { Hobby } from './types';
 import { kendamaBalances } from './kendama-balances';
 import { kendamaFreestyle } from './kendama-freestyle';
-import { sweets, yt } from './kendama-tutorial';
+import { jkaFilm, sweets, yt } from './kendama-tutorial';
 
 export const kendama: Hobby = {
   id: 'kendama',
@@ -68,6 +68,30 @@ export const kendama: Hobby = {
     lunarHelp: {
       title: 'YoTricks: Lunar Flip, with the upward and forward pop explained',
       url: 'https://yoyotricks.com/kendama-tricks/lunar-flip/198761/'
+    },
+    tenTricks: {
+      title: 'GLOKEN: ten basic tricks and how to do them, with 灯台〜さかおとし',
+      url: 'https://www.gloken.net/jp/tricks/201706291430/'
+    },
+    universeHelp: {
+      title: 'かごしまのけん玉おじさん, JKA: 宇宙一周',
+      url: 'https://note.com/kagoshimakendama/n/na1923d2c9cd2'
+    },
+    inwardHelp: {
+      title: 'かごしまのけん玉おじさん, JKA: うらふりけん',
+      url: 'https://note.com/kagoshimakendama/n/nb55842789086'
+    },
+    slipHelp: {
+      title: 'かごしまのけん玉おじさん, JKA: すべり止め極意',
+      url: 'https://note.com/kagoshimakendama/n/nde1daefc3a12'
+    },
+    hangHelp: {
+      title: 'かごしまのけん玉おじさん, JKA: つるし一回転飛行機',
+      url: 'https://note.com/kagoshimakendama/n/n63153b1a6c1e'
+    },
+    twoTurnHelp: {
+      title: 'かごしまのけん玉おじさん, JKA: 二回転灯台',
+      url: 'https://note.com/kagoshimakendama/n/nea6d95f16de7'
     },
     kco: {
       title: 'Kendama Co: beginner to pro',
@@ -335,6 +359,35 @@ export const kendama: Hobby = {
       tutorial: sweets('4a91vgQPX5g', 'How to Big Cup Spike', 207, [114, 122])
     },
     {
+      id: 'around-prefecture',
+      name: 'Around the prefecture',
+      ja: '県一周',
+      track: 'spike',
+      stage: 1,
+      what: 'Base cup, then spike.',
+      steps: [
+        'Ken grip. Pull the ball straight up and catch it on the base cup.',
+        'Find the hole. The next toss is easiest when it faces you.',
+        'Toss the ball up and turn the ken until the spike points up.',
+        'Put the spike under the hole and sink with the ball.'
+      ],
+      wrong: [
+        [
+          'The ball sits crooked on the cup',
+          'The whole rim has to touch the ball. Level the cup before you toss.'
+        ],
+        ['You lose the hole', 'Pull straight, so that the ball does not turn on the way up.']
+      ],
+      needs: { 'base-cup': 'own', spike: 'own' },
+      levels: [
+        ['jka', '準初段'],
+        ['dan', 'Second trick of time attack B, from 三段']
+      ],
+      goal: ['4 of 10 tries for 準初段', 'jka'],
+      read: ['rules'],
+      tutorial: jkaFilm('StB_R4dUpdE', '〜県一周(けんいっしゅう)〜けん玉の技にチャレンジ！')
+    },
+    {
       id: 'frying-pan',
       name: 'Frying pan',
       ja: 'フライパン',
@@ -455,6 +508,36 @@ export const kendama: Hobby = {
       tutorial: sweets('4h6F_xLTcLs', 'How to Earthturn', 144, [47, 56])
     },
     {
+      id: 'inward-swing-spike',
+      name: 'Inward swing spike',
+      ja: 'うらふりけん',
+      track: 'spike',
+      stage: 2,
+      what: 'A swing spike the other way: the ball comes up close to your body and turns away from you.',
+      steps: [
+        'Ken grip. Let the ball hang in front of you and do not pull on the string.',
+        'Swing the ball towards your body.',
+        'Straighten your knees and move the ken forwards, turning your wrist inwards as if you stirred a bowl.',
+        'The ball rises between you and the ken and turns once, away from you.',
+        'Follow the hole and put the spike under it.'
+      ],
+      wrong: [
+        [
+          'The ball does not turn',
+          'The string was tight. Keep it loose, and let wrist and knees move together.'
+        ],
+        [
+          'The ball swings out to the side',
+          'Swing it straight. In the JKA test ball and ken have to stay within the width of your shoulders.'
+        ]
+      ],
+      needs: { 'swing-spike': 'own' },
+      levels: [['dan', '初段']],
+      goal: ['2 of 10 tries for 初段, within the width of your shoulders', 'dan'],
+      read: ['rules', 'inwardHelp'],
+      tutorial: jkaFilm('Q6I-0atKD2A', '16うらふりけん')
+    },
+    {
       id: 'hanging-spike',
       name: 'Hanging spike',
       ja: 'つるしとめけん',
@@ -525,6 +608,33 @@ export const kendama: Hobby = {
         ['kentei', 'Advance, 2nd class']
       ],
       tutorial: sweets('Z_El3mNijzA', 'How to do Around Europe', 128, [16, 32])
+    },
+    {
+      id: 'around-the-universe',
+      name: 'Around the universe',
+      ja: '宇宙一周',
+      track: 'spike',
+      stage: 3,
+      what: 'Around Europe with one more stop at the start: the ball rests on the spike and cups first.',
+      steps: [
+        'Ken grip, ken lying flat. Pull the ball up with a small push forwards, so that its hole turns to you.',
+        'Catch it on top of the spike and the cups, on the side without the string.',
+        'Toss it up and spike.',
+        'Small cup, spike. Big cup, spike. The big cup may come first.',
+        'Base cup, spike.'
+      ],
+      wrong: [
+        [
+          'The hole turns away',
+          'Keep it facing you from the first catch to the last. That is the whole trick.'
+        ],
+        ['The string winds up', 'Lift the ball off the spike without a turn.']
+      ],
+      needs: { 'around-europe': 'own', 'frying-pan': 'own' },
+      levels: [['dan', '初段']],
+      goal: ['1 of 10 tries for 初段', 'dan'],
+      read: ['rules', 'universeHelp'],
+      tutorial: jkaFilm('x9hMHQfhBw8', '17宇宙一周')
     },
     {
       id: 'around-usa',
@@ -705,6 +815,33 @@ export const kendama: Hobby = {
         ['kentei', 'Master, 3rd class']
       ],
       tutorial: sweets('_PFhVbpHKZs', 'How to 1.5 Flip Trade Spike', 229, [11, 18])
+    },
+    {
+      id: 'hanging-airplane',
+      name: 'Hanging 1-turn airplane',
+      ja: 'つるし一回転飛行機',
+      track: 'plane',
+      stage: 4,
+      what: 'Hold only the string, turn the ken one and a half times, take the ball and catch the spike in it.',
+      steps: [
+        'Practise on grass. Pinch the middle of the string with two fingers: ken on the left, ball on the right.',
+        'Swing both forwards on the string.',
+        'Pull on the string, so that the ken turns end over end towards you.',
+        'Let go of the string and take the ball with that same hand, hole up.',
+        'Let the ken finish one and a half turns and catch the spike in the hole.'
+      ],
+      wrong: [
+        [
+          'The ken wobbles',
+          'You hurried for the ball. Watch the ken turn and take the ball in passing.'
+        ],
+        ['The ken comes round too fast', 'Slow it down with your knees.']
+      ],
+      needs: { 'hanging-spike': 'own', 'one-turn-airplane': 'own' },
+      levels: [['dan', '五段']],
+      goal: ['2 of 10 tries for 五段, with one hand only', 'dan'],
+      read: ['rules', 'hangHelp'],
+      tutorial: jkaFilm('2yqECa7YXrg', '27つるしー一回転飛行機')
     },
     {
       id: 'ufo',

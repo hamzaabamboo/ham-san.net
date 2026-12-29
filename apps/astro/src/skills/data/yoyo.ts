@@ -1,6 +1,7 @@
 import type { Hobby } from './types';
 import { yoyoStringTricks } from './yoyo-string-tricks';
-import { expert, tricks, yt } from './yoyo-tutorial';
+import { yoyoStyles } from './yoyo-styles';
+import { expert, film, tricks, yt } from './yoyo-tutorial';
 
 export const yoyo: Hobby = {
   id: 'yoyo',
@@ -12,7 +13,8 @@ export const yoyo: Hobby = {
     { id: 'mounts', name: 'Strings', ja: 'ストリングトリック' },
     { id: 'whips', name: 'Whips' },
     { id: 'grinds', name: 'Grinds' },
-    { id: 'loops', name: 'Loops', ja: 'ルーピングトリック' }
+    { id: 'loops', name: 'Loops', ja: 'ルーピングトリック' },
+    { id: 'styles', name: '3A, 4A, 5A' }
   ],
   stages: [
     {
@@ -112,6 +114,110 @@ export const yoyo: Hobby = {
     wristHelp: {
       title: 'YoTricks: Wrist Mount, including its opposite-index underpass',
       url: 'https://www.youtube.com/watch?v=Z87hfaNGEEo'
+    },
+    kentei: {
+      title: 'Japan Yo-Yo Federation: yo-yo grades (ヨーヨー検定), 10級 to 3級',
+      url: 'https://www.jyyf.org/kentei'
+    },
+    list1a: {
+      title: 'REWIND trick database: 1A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/1a/'
+    },
+    list2a: {
+      title: 'REWIND trick database: 2A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/2a/'
+    },
+    list3a: {
+      title: 'REWIND trick database: 3A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/3a/'
+    },
+    list4a: {
+      title: 'REWIND trick database: 4A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/4a/'
+    },
+    list5a: {
+      title: 'REWIND trick database: 5A tricks by level',
+      url: 'https://trick.yoyorewind.com/en/5a/'
+    },
+    ripcordHelp: {
+      title: 'REWIND trick database: Ripcord, both ways',
+      url: 'https://trick.yoyorewind.com/en/ripcord/'
+    },
+    tajimaHelp: {
+      title: "REWIND trick database: Tajima's Bound",
+      url: 'https://trick.yoyorewind.com/en/tajimabound/'
+    },
+    pinwheelHelp: {
+      title: 'YoTricks: Pinwheel, with the pinch and the line of the throw',
+      url: 'https://yoyotricks.com/yoyo-tricks/pinwheel/1007/'
+    },
+    warpHelp: {
+      title: 'REWIND trick database: Warp Drive',
+      url: 'https://trick.yoyorewind.com/en/warpdrive/'
+    },
+    warpText: {
+      title: 'YoTricks: Warp Drive, where to stop the circle',
+      url: 'https://yoyotricks.com/yoyo-tricks/warp-drive/4540/'
+    },
+    twoSleepers: {
+      title: 'REWIND trick database: 2H Sleeper',
+      url: 'https://trick.yoyorewind.com/en/2hsleeper/'
+    },
+    start3a: {
+      title: 'REWIND: getting started with 3A',
+      url: 'https://yoyorewind.com/en/yo-yo-knowledge/try/3a/'
+    },
+    passMount: {
+      title: 'REWIND trick database: Forward Pass Mount',
+      url: 'https://trick.yoyorewind.com/en/forwardpassmount/'
+    },
+    start4a: {
+      title: 'REWIND: getting started with 4A',
+      url: 'https://yoyorewind.com/en/yo-yo-knowledge/try/4a/'
+    },
+    throw4a: {
+      title: 'YoTricks: the basic throw for off-string yo-yos',
+      url: 'https://yoyotricks.com/yoyo-tricks/basic-throw-for-offstring-yoyos/2845/'
+    },
+    tilt4a: {
+      title: 'REWIND trick database: OS Tilt Correction',
+      url: 'https://trick.yoyorewind.com/en/ostiltcorrection/'
+    },
+    switch5a: {
+      title: 'REWIND trick database: Trapeze Switch',
+      url: 'https://trick.yoyorewind.com/en/trapezeswitch/'
+    },
+    start5a: {
+      title: 'REWIND: getting started with the counterweight',
+      url: 'https://yoyorewind.com/en/yo-yo-knowledge/try/5a/'
+    },
+    hold5a: {
+      title: 'YoTricks: how to hold, throw and catch a freehand yo-yo',
+      url: 'https://yoyotricks.com/yoyo-tricks/freehand-fundamentals/holding-a-freehand-yoyo/2923/'
+    },
+    brother5a: {
+      title: 'YoTricks: Switch Trapeze and his Brother, with the plain switch first',
+      url: 'https://yoyotricks.com/yoyo-tricks/switch-trapeze-brother/166725/'
+    },
+    turn5a: {
+      title: 'REWIND trick database: Three-Sixty',
+      url: 'https://trick.yoyorewind.com/en/5a360/'
+    },
+    fsrule: {
+      title: 'Japan Yo-Yo Federation: freestyle rules and scoring, 2019 to 2026',
+      url: 'https://www.jyyf.org/fsrule'
+    },
+    music: {
+      title: 'Japan Yo-Yo Federation: songs for the preliminary round',
+      url: 'https://www.jyyf.org/competition/jyyfmusic'
+    },
+    league: {
+      title: 'Japan Yo-Yo League 2026: 1A to 5A divisions',
+      url: 'https://jl26.yoyocontest.jp/contest/fs-a/'
+    },
+    worlds: {
+      title: 'International Yo-Yo Federation: freestyle rules, World Contest 2026',
+      url: 'https://iyyf.org/wyyc2026-rules/2026-freestyle-rules/'
     }
   },
   skills: [
@@ -162,7 +268,10 @@ export const yoyo: Hobby = {
         ]
       ],
       needs: { string: 'own' },
-      levels: [['sa', 'Trick 1']],
+      levels: [
+        ['kentei', '10級'],
+        ['sa', 'Trick 1']
+      ],
       tutorial: tricks(
         'UxTiFFkEkIs',
         'How to Wind A Yoyo - 4 Easy Beginner Yoyo Tricks',
@@ -226,6 +335,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'gravity-pull': 'sa' },
       levels: [
+        ['kentei', '9級'],
         ['jb12', 'Set 1, trick 3'],
         ['ladder', '1A trick 1'],
         ['sa', 'Trick 4']
@@ -259,6 +369,7 @@ export const yoyo: Hobby = {
       ],
       needs: { sleeper: 'own', 'gravity-pull': 'tutorial' },
       levels: [
+        ['kentei', '9級'],
         ['jb12', 'Set 1, trick 4'],
         ['sa', 'Trick 3'],
         ['ladder', '2A trick 1']
@@ -317,6 +428,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'forward-pass': 'tutorial', sleeper: 'tutorial' },
       levels: [
+        ['kentei', '9級'],
         ['jb12', 'Set 1, trick 6'],
         ['sa', 'Trick 5'],
         ['ladder', '2A trick 2']
@@ -420,6 +532,7 @@ export const yoyo: Hobby = {
       ],
       needs: { trapeze: 'tutorial', sleeper: 'own' },
       levels: [
+        ['kentei', '1A, 7級'],
         ['jb34', 'Set 3, trick 1'],
         ['sa', 'Trick 21']
       ],
@@ -524,6 +637,7 @@ export const yoyo: Hobby = {
       ],
       needs: { sleeper: 'tutorial' },
       levels: [
+        ['kentei', '8級'],
         ['jb12', 'Set 2, trick 1'],
         ['ladder', '1A trick 5'],
         ['sa', 'Trick 10']
@@ -563,6 +677,7 @@ export const yoyo: Hobby = {
     },
 
     ...yoyoStringTricks,
+    ...yoyoStyles,
     {
       id: 'finger-grind',
       name: 'Finger grind',
@@ -672,6 +787,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'forward-pass': 'tutorial' },
       levels: [
+        ['kentei', '2A, 7級'],
         ['jb12', 'Set 1, trick 10, 1 loop'],
         ['jb12', 'Set 2, trick 8, 5 loops'],
         ['ladder', '2A trick 5']
@@ -701,6 +817,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'tutorial' },
       levels: [
+        ['kentei', '2A, 7級'],
         ['jb12', 'Set 2, trick 9'],
         ['ladder', '2A trick 6']
       ],
@@ -731,6 +848,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'around-the-world': 'tutorial' },
       levels: [
+        ['kentei', '2A, 5級'],
         ['jb12', 'Set 2, trick 10'],
         ['ladder', '2A trick 7']
       ],
@@ -759,6 +877,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'own' },
       levels: [
+        ['kentei', '2A, 7級'],
         ['jb34', 'Set 3, trick 6'],
         ['ladder', '2A trick 8']
       ],
@@ -787,6 +906,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'own' },
       levels: [
+        ['kentei', '2A, 5級'],
         ['jb34', 'Set 3, trick 8'],
         ['ladder', '2A trick 9']
       ],
@@ -829,6 +949,37 @@ export const yoyo: Hobby = {
       )
     },
     {
+      id: 'warp-drive',
+      name: 'Warp drive',
+      ja: 'ワープドライブ',
+      track: 'loops',
+      stage: 3,
+      what: 'Loops with an Around the World in between, all without a catch.',
+      steps: [
+        'Check that nobody stands in front of you or behind you.',
+        'Loop until the loops run straight.',
+        'Send the next one out hard, and give a little with your hand at the end so that it sleeps.',
+        'Let it go once all the way round.',
+        'Stop it slowly only when it is in front of you again. There it comes back.',
+        'Catch it at first. Later flip it straight into the next loop or the next circle.'
+      ],
+      wrong: [
+        [
+          'It comes back halfway round',
+          'It returns wherever you stop it. Do not slow it down before it is in front of you.'
+        ],
+        ['It does not sleep', 'Soften the end of the throw with your hand.']
+      ],
+      needs: { 'inside-loop': 'tutorial', 'around-the-world': 'tutorial' },
+      levels: [
+        ['kentei', '2A, 4級, out of a forward pass'],
+        ['list2a', 'Level 2']
+      ],
+      goal: ['Once or more', 'kentei'],
+      read: ['warpText', 'warpHelp'],
+      tutorial: film('3yLT3IqALt4', 'YoTricks', 'Warp Drive Looping Yoyo Trick')
+    },
+    {
       id: 'two-handed-loops',
       name: 'Two-handed loops',
       ja: '2ハンドインサイドループ',
@@ -849,6 +1000,7 @@ export const yoyo: Hobby = {
       ],
       needs: { 'inside-loop': 'tutorial' },
       levels: [
+        ['kentei', '2A, 3級'],
         ['jb34', 'Set 4, trick 4'],
         ['ladder', '2A trick 16']
       ],
@@ -877,7 +1029,10 @@ export const yoyo: Hobby = {
         ]
       ],
       needs: { 'planet-hops': 'tutorial' },
-      levels: [['ladder', '2A trick 12']],
+      levels: [
+        ['kentei', '2A, 3級'],
+        ['ladder', '2A trick 12']
+      ],
       tutorial: tricks('Sx8EDfel-Dw', 'Shoot the Moon Yoyo Trick', 185, [3, 9])
     },
     {
