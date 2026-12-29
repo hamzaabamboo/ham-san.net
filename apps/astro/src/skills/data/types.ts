@@ -67,6 +67,8 @@ export type Hobby = {
   ja?: string;
   tracks: Track[];
   stages: Stage[];
+  /** Rules and notes of the exams in the language of the visitor, by their English text. */
+  said?: Record<string, string>;
   /** Language of the level and branch names, when it is not English. */
   names?: 'ja' | 'th';
   sources: Record<string, Source>;

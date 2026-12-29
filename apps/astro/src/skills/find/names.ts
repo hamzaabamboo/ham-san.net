@@ -61,7 +61,7 @@ export const names: Record<string, Record<string, string>> = {
     'small-cup': 'kozara',
     'base-cup': 'chuzara',
     'around-the-block': 'kozara ozara chuzara',
-    'cup-spike': 'ozara ken',
+    'cup-spike': 'mura isshu ozara ken 大皿〜けん',
     'around-japan': 'nihon isshu',
     'around-the-world': 'sekai isshu',
     'slip-on-stick': 'kensaki suberi',

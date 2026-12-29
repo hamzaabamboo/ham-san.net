@@ -21,7 +21,7 @@ import {
 import { place, t, taskName } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
-import { Words } from './Words';
+import { Said, Words } from './Words';
 
 const row = css({
   display: 'grid',
@@ -77,10 +77,10 @@ export const wanted = (
 export const Rules = ({ exam }: { exam: Exam }) => (
   <>
     <h2 className={heading}>{t('skills.rules')}</h2>
-    <ul lang="en" className={css({ display: 'grid', gap: '4px', pl: '1.2em', listStyle: 'disc' })}>
+    <ul className={css({ display: 'grid', gap: '4px', pl: '1.2em', listStyle: 'disc' })}>
       {exam.rules.map((rule) => (
         <li key={rule}>
-          <Words>{rule}</Words>
+          <Said>{rule}</Said>
         </li>
       ))}
     </ul>
@@ -98,9 +98,7 @@ const Closed = ({ closed }: { closed: Exam['closed'] }) =>
       })}
     >
       {isClosed(closed) && `${t('skills.closed')}. `}
-      <span lang="en">
-        <Words>{closed.text}</Words>
-      </span>{' '}
+      <Said>{closed.text}</Said>{' '}
       <a
         href={closed.url}
         target="_blank"
@@ -115,8 +113,8 @@ const Closed = ({ closed }: { closed: Exam['closed'] }) =>
 const Take = ({ exam }: { exam: Exam }) => (
   <>
     <h2 className={heading}>{t('skills.take-it')}</h2>
-    <p lang="en">
-      <Words>{exam.take.text}</Words>
+    <p>
+      <Said>{exam.take.text}</Said>
     </p>
     <a href={exam.take.url} target="_blank" rel="noreferrer" className={inked}>
       {t('skills.official')}
@@ -160,11 +158,11 @@ export const ExamPage = ({ hobby, exam }: { hobby: Hobby; exam: Exam }) => {
     <Page
       head={
         <Title back={<BackToHobby hobby={hobby} />}>
-          <h1 className={title} lang="en">
-            {exam.name}
+          <h1 className={title} lang={taskName(exam).lang}>
+            {taskName(exam).name}
           </h1>
-          <p lang="ja" className={css({ mt: '4px' })}>
-            {exam.ja}
+          <p lang={taskName(exam).alsoLang} className={css({ mt: '4px' })}>
+            {taskName(exam).also}
           </p>
         </Title>
       }
@@ -179,7 +177,7 @@ export const ExamPage = ({ hobby, exam }: { hobby: Hobby; exam: Exam }) => {
               <b lang="ja" className={css({ fontSize: '19px' })}>
                 {grade.name}
               </b>
-              {grade.en && (
+              {grade.en && place.lang !== 'ja' && (
                 <span lang="en" className={cx(dim, css({ ml: '8px' }))}>
                   <Words>{grade.en}</Words>
                 </span>
@@ -297,8 +295,8 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
                     )}
                     <p>{wanted(task, !!grade.misses)}</p>
                     {task.note && (
-                      <p lang="en" className={dim}>
-                        <Words>{task.note}</Words>
+                      <p className={dim}>
+                        <Said>{task.note}</Said>
                       </p>
                     )}
                     {task.kind === 'run' && (
@@ -310,12 +308,11 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
                       </p>
                     )}
                     {task.kind === 'clock' && task.run.length > 1 && (
-                      <ol
-                        lang="en"
-                        className={css({ pl: '1.4em', fontSize: '15px', listStyle: 'decimal' })}
-                      >
+                      <ol className={css({ pl: '1.4em', fontSize: '15px', listStyle: 'decimal' })}>
                         {task.run.map((step) => (
-                          <li key={step}>{step}</li>
+                          <li key={step}>
+                            <Said>{step}</Said>
+                          </li>
                         ))}
                       </ol>
                     )}
@@ -404,7 +401,7 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
                   {mock.passed ? t('skills.mock-passed') : t('skills.mock-failed')}
                   {!mock.passed &&
                     mock.at !== undefined &&
-                    `. ${t('skills.mock-ended', { task: grade.tasks[mock.at].name })}`}
+                    `. ${t('skills.mock-ended', { task: taskName(grade.tasks[mock.at]).name })}`}
                 </span>
                 <span>{fullDay(mock.day)}</span>
               </li>
@@ -414,10 +411,10 @@ export const GradePage = ({ hobby, exam, grade }: { hobby: Hobby; exam: Exam; gr
       )}
       <Rules exam={exam} />
       {(grade.fee || grade.notes) && (
-        <div className={css({ mt: '10px' })} lang="en">
+        <div className={css({ mt: '10px' })}>
           {grade.notes?.map((note) => (
             <p key={note}>
-              <Words>{note}</Words>
+              <Said>{note}</Said>
             </p>
           ))}
           {grade.fee && <p>{t('skills.fee', { fee: grade.fee })}</p>}
