@@ -51,3 +51,10 @@ export const gradeOf = (exam: Exam, grade: Grade, lang = place.lang) => {
 
 export const t = (key: `skills.${keyof Words}`, values: Record<string, string | number> = {}) =>
   place.words[key.slice(7) as keyof Words].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+
+const JOINTS: Record<string, Record<',' | '.' | ':', string>> = {
+  ja: { ',': '、', '.': '。', ':': '：' },
+  th: { ',': ', ', '.': ' ', ':': ': ' }
+};
+/** The mark between two short texts, with its space, in the visitor's language. Thai has no full stop. */
+export const joint = (mark: ',' | '.' | ':') => JOINTS[place.lang]?.[mark] ?? `${mark} `;

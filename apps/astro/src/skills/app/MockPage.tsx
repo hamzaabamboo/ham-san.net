@@ -8,7 +8,7 @@ import { addMock, addResult, addTry, dayOf, dropMock, dropResult } from '../log/
 import { wanted } from './ExamPage';
 import { parseAmount } from '../log/amount';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
-import { gradeOf, t, taskName } from './place';
+import { gradeOf, joint, t, taskName } from './place';
 import { href, link } from './route';
 import { Said, Words } from './Words';
 
@@ -450,7 +450,9 @@ const Mock = ({
             >
               <Back to={back}>{t('skills.stop')}</Back>
               <span className={css({ fontWeight: 800 })}>
-                {t('skills.mock')}, <Words>{gradeOf(exam, grade)}</Words>
+                {t('skills.mock')}
+                {joint(',')}
+                <Words>{gradeOf(exam, grade)}</Words>
               </span>
             </div>
           }
