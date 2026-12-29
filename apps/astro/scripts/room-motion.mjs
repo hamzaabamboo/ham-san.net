@@ -175,6 +175,16 @@ let checked = 0,
   maxZ = -10,
   minZ = 10,
   minPost = 500;
+const block = (x, y, z, X, Y, Z) => new T.Box3(new T.Vector3(x, y, z), new T.Vector3(X, Y, Z));
+const obstacles = {
+  desk: block(-1.783, 0.694, -1.553, -1.067, 0.72, -0.017),
+  legs: block(-1.76, 0.006, -1.405, -1.14, 0.693, -0.165),
+  monitor: block(-1.73, 0.855, -1.164, -1.58, 1.343, -0.516),
+  stand: block(-1.76, 0.719, -1.385, -1.54, 0.854, -0.285),
+  keyboard: block(-1.579, 0.737, 0.095, -1.377, 0.805, 1.065),
+  chair: block(-0.932, 0.018, -1.071, -0.304, 0.858, -0.51)
+};
+const visits = new Set();
 const inspect = (scenario, frame) => {
   const active = {};
   const get = (id) => {
@@ -261,6 +271,19 @@ const inspect = (scenario, frame) => {
     if (b.points.some((p) => p.z < -1.49 && p.y < 0.42)) fail(id + '-bottom');
   }
   for (const [i, id] of chosen.entries()) {
+    const { box, points } = get(id);
+    if (scenario === 'normal' && box.max.x < -2.15) visits.add(id);
+    for (const [obstacle, bounds] of Object.entries(obstacles)) {
+      if (!box.intersectsBox(bounds)) continue;
+      const ix = rack[id].indices;
+      for (let j = 0; j < ix.length; j += 3) {
+        const triangle = new T.Triangle(points[ix[j]], points[ix[j + 1]], points[ix[j + 2]]);
+        if (bounds.intersectsTriangle(triangle)) {
+          fail(id + '-' + obstacle);
+          break;
+        }
+      }
+    }
     for (const other of chosen.slice(i + 1)) check(id, other);
     const gap = clearance(rack[id], get(id).points);
     minPost = Math.min(minPost, gap);
@@ -301,7 +324,7 @@ for (const cutoff of cutoffs) {
     if (cutoff === 1140 || i === cutoff - 1) measure('normal', i);
     if (cutoff === 1140) inspect('normal', i);
   }
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 42; i++) {
     tick();
     measure('return', cutoff + '+' + i);
     inspect('return' + cutoff, i);
@@ -329,3 +352,6 @@ for (const id of ['ginger', 'raven', 'sleepy', 'pink-bear', 'peach', 'tealeye', 
 console.log({ angular });
 console.log({ checked, hops, minZ, maxZ, maxHeight, minPost, contacts });
 assert.deepEqual(contacts, {});
+assert.deepEqual([...visits].sort(), ['peach', 'pink-bear', 'raven']);
+assert(hops > 0 && maxZ > 0.5 && minZ < -1.6);
+for (const [who, [degrees]] of Object.entries(angular)) assert(degrees < 90, who);
