@@ -142,10 +142,10 @@ export const piano: Hobby = {
       stage: 1,
       what: 'Read the signs that raise, lower or restore a note.',
       steps: [
-        'A sharp moves the named note up one half step, a flat moves it down one.',
+        'A sharp raises a note by half a step. A flat lowers it by half a step.',
         'A natural cancels either sign.',
-        'A sign before a note counts to the end of the bar, on that line or space only.',
-        'The signs of the key signature count for every octave, through the whole piece.'
+        'A sign before a note lasts on its line or space until changed or the bar ends. Tied notes keep their pitch.',
+        'The key signature applies in every octave until a new one appears or the piece ends.'
       ],
       wrong: [['A sharp always means a black key', 'E sharp and B sharp land on white keys.']],
       needs: { 'half-steps': 'own' },
@@ -606,8 +606,8 @@ export const piano: Hobby = {
       stage: 3,
       what: 'Carry a broken chord across an octave with a moving arm.',
       steps: [
-        'For a first A minor arpeggio, play A-C-E-A ascending.',
-        'Right hand 1-2-3-5, left hand 5-4-2-1, separately at first. Some teachers use 5-3-2-1.',
+        'Play the A minor arpeggio A-C-E-A from low to high, one hand at a time.',
+        'Going up, use 1-2-3-5 with your right hand. With your left, use 5-4-2-1 or 5-3-2-1.',
         'Release old notes as the arm travels towards the next ones.',
         'For longer arpeggios, cross or tuck fingers without holding a stretched hand.'
       ],

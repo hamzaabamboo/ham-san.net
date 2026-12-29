@@ -118,7 +118,7 @@ export const kendama: Hobby = {
         ['jka', '10級, sara grip'],
         ['kwc', 'Level 1']
       ],
-      goal: ['1 of 10 tries in sara grip for 10級', 'jka'],
+      goal: ['1 of 10 tries for 10級; that test wants sara grip instead of ken grip', 'jka'],
       read: ['rules'],
       tutorial: sweets('xSKYv5BcdQE', 'How to Big Cup', 151, [99, 107])
     },
@@ -140,7 +140,7 @@ export const kendama: Hobby = {
       ],
       needs: { 'big-cup': 'jka' },
       levels: [['jka', '9級, sara grip']],
-      goal: ['1 of 10 tries in sara grip for 9級', 'jka'],
+      goal: ['1 of 10 tries for 9級; that test wants sara grip instead of ken grip', 'jka'],
       read: ['rules'],
       tutorial: sweets('WDQzNMNibXY', 'How to Small Cup', 107, [73, 81])
     },
@@ -163,7 +163,7 @@ export const kendama: Hobby = {
       ],
       needs: { 'small-cup': 'jka' },
       levels: [['jka', '8級, sara grip']],
-      goal: ['1 of 10 tries in sara grip for 8級', 'jka'],
+      goal: ['1 of 10 tries for 8級; that test wants sara grip instead of ken grip', 'jka'],
       read: ['rules'],
       tutorial: sweets('nrh2a5_Iras', 'How to Base/Bottom Cup', 107, [61, 69])
     },
@@ -197,7 +197,7 @@ export const kendama: Hobby = {
       stage: 1,
       what: 'Small cup, big cup, base cup in one run. Finish on the base cup.',
       steps: [
-        'Pull up to the small cup.',
+        'Ken grip. Pull up to the small cup.',
         'Lift it over to the big cup.',
         'Lift again and turn over to the base cup.'
       ],
@@ -293,7 +293,7 @@ export const kendama: Hobby = {
       stage: 1,
       what: 'Swing the ball out, make it turn once, and catch it on the spike.',
       steps: [
-        'Pull the ball back and let it swing forward.',
+        'Ken grip. Pull the ball back with your other hand and let it swing forward.',
         'At the far end, pull back with a small downward flick.',
         'Follow the hole as it comes round.',
         'Put the spike under it.'
@@ -301,7 +301,7 @@ export const kendama: Hobby = {
       wrong: [
         [
           'The ball turns too much or too little',
-          'Pull later or earlier. Timing decides the turn.'
+          'The moment of the pull decides the turn. Change it a little at a time.'
         ],
         ['You lose the hole', 'Use a ball with a stripe or a clear mark.']
       ],
@@ -342,8 +342,8 @@ export const kendama: Hobby = {
       stage: 1,
       what: 'Rest the ball on top of the cups, against the side of the spike.',
       steps: [
-        'Pull straight up with the hole at the bottom.',
-        'Catch it above the cups, leaning on the spike.',
+        'Ken grip. Pull straight up with the hole at the bottom.',
+        'Lay the ken flat and catch the ball above the cups, leaning on the spike.',
         'Sink with it and hold.'
       ],
       wrong: [['The ball rolls off', 'Pull straighter, so the hole stays at the bottom.']],
@@ -362,7 +362,7 @@ export const kendama: Hobby = {
       stage: 1,
       what: 'Small cup, big cup, spike.',
       steps: [
-        'Pull straight up to the small cup with the hole facing you.',
+        'Ken grip. Pull straight up to the small cup with the hole facing you.',
         'Turn your wrist and toss over to the big cup.',
         'Find the hole, toss up and spike.'
       ],
@@ -383,7 +383,7 @@ export const kendama: Hobby = {
       stage: 2,
       what: 'Small cup, big cup, base cup, spike.',
       steps: [
-        'Small cup, then big cup, with the hole in view.',
+        'Ken grip. Small cup, then big cup, with the hole in view.',
         'Move calmly to the base cup.',
         'Toss straight up and bring the spike under the hole.'
       ],
@@ -406,8 +406,8 @@ export const kendama: Hobby = {
       steps: [
         'Pull up to frying pan on the side without the string, hole down and its rim touching the spike.',
         'Pause, keeping the hole rim against the spike.',
-        'Slide the ball along the spike towards the tip. The rim of the hole never leaves the spike.',
-        'As the hole reaches the tip, turn the spike upright to catch it.'
+        'As you straighten your knees, draw the ken back and raise its tip, sliding the hole rim towards it.',
+        'As the hole reaches the tip, quickly turn the spike upright and bend your knees to cushion the catch.'
       ],
       wrong: [['The ball falls off at the tip', 'Keep it touching the spike all the way.']],
       needs: { 'frying-pan': 'own' },
@@ -512,9 +512,9 @@ export const kendama: Hobby = {
       stage: 3,
       what: 'All three cups, with a spike after each.',
       steps: [
-        'Big cup, spike.',
+        'Ken grip. Big cup with the hole facing you, then spike.',
         'Toss it nearly like an earth turn to the small cup, then spike.',
-        'Half a turn to the base cup, then spike.'
+        'Let the ball make almost half a turn to the base cup, then spike.'
       ],
       wrong: [
         ['The hole lands facing away', 'Turn your wrist a little on the toss to bring it round.']
@@ -578,7 +578,7 @@ export const kendama: Hobby = {
       what: 'Hold the ball, swing the ken out and catch its spike in the hole.',
       steps: [
         'Tama grip, thumb and index finger beside the hole.',
-        'With your left hand, draw the ken back towards you, then release it to swing forwards.',
+        'With your other hand, draw the ken back towards you, then release it to swing forwards.',
         'When the string is straight, tug it back towards you.',
         'Watch the spike and guide the hole onto it.'
       ],
@@ -627,10 +627,10 @@ export const kendama: Hobby = {
       stage: 2,
       what: 'Pull the hanging ken up and push the ball down onto the spike.',
       steps: [
-        'Hold the ball with the hole down, middle finger beside it.',
+        'Hold the ball with the hole down, fingers round its side, middle finger right beside the hole.',
         'Let the ken hang still, then pull straight up.',
-        'Aim with that finger and slide the hole over the spike.',
-        'Turn your hand inwards in the same moment.'
+        'Aim with that finger and push the hole down over the spike.',
+        'In the same moment turn your hand inwards until the ken stands on top. Do not touch the ken.'
       ],
       wrong: [
         ['The ken falls out', 'Turn the ken up as you spike it.'],
@@ -682,8 +682,8 @@ export const kendama: Hobby = {
       steps: [
         'Start in airplane.',
         'Throw it like a jumping stick, slightly harder.',
-        'When the ken comes round, toss the ball so it turns half.',
-        'Grab the ken and spike.'
+        'When the ken has come round once, toss the ball up over your thumb for half a turn.',
+        'With the same hand, grab the ken and spike.'
       ],
       wrong: [
         [
@@ -707,12 +707,12 @@ export const kendama: Hobby = {
       what: 'From airplane, spin the ken flat like a saucer and catch it again.',
       steps: [
         "Start in airplane, the ball's hole facing left (right if left-handed).",
-        'Bend your knees and slide the ball away from under the ken.',
-        'Keep the ken flat as it spins.',
-        'Jab at the spike when it points at you, then swoop.'
+        'Bend your knees, then move the ball out, away from you, so that the ken slides off and spins flat.',
+        'When the spike points at you, jab the ball towards it.',
+        'Sweep the ball down under the ken, turning the hole upward to keep the spike seated in airplane.'
       ],
       wrong: [
-        ['It tumbles like a jumping stick', 'Slide it out sideways, and flatter.'],
+        ['It tumbles like a jumping stick', 'Slide it out flatter. The ken spins like a plate.'],
         ['You arrive late', 'Go when the spike points at you, not at the hole.']
       ],
       needs: { airplane: 'tutorial', 'jumping-stick': 'tutorial' },
@@ -727,7 +727,7 @@ export const kendama: Hobby = {
       stage: 5,
       what: 'Drop the ball onto the rising ken and catch the ken instead.',
       steps: [
-        'Hold the ball, hole down, finger over the hole.',
+        'Hold the ball, hole straight down, with one finger over the hole until the ken comes.',
         'Pull the ken straight up to its highest point.',
         'As the hole covers the spike, open your hand and let both fall into it.'
       ],
@@ -753,7 +753,7 @@ export const kendama: Hobby = {
         'Cover the ball hole with your index finger; pop the ken as for a 1-turn airplane.',
         'When the ken is horizontal, tap the base cup edge with the smooth side of the ball.',
         'Toss the ball clear of the ken, then catch the ken in ken grip as it turns once.',
-        'Catch big cup first; once consistent, try the spike or add a juggle.'
+        'Let the ball land in the big cup. That is the trick; later go to the spike or add a juggle.'
       ],
       wrong: [['The tap goes sideways', 'Hit with the smooth side, not the edge of the hole.']],
       needs: { 'one-turn-airplane': 'tutorial', 'trade-spike': 'own' },
@@ -783,7 +783,7 @@ export const kendama: Hobby = {
         ],
         [
           'The ball hits the ken on the swap',
-          'Practise the 1.5 swap into juggle spike, tossing the ball to the other side.'
+          'Practise the 1.5 swap into juggle spike, tossing the ball up on the other side of the ken.'
         ]
       ],
       needs: {
