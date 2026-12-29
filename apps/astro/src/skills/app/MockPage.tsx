@@ -15,7 +15,7 @@ import { Words } from './Words';
 const big = css({ minHeight: '112px!', fontSize: '24px!' });
 type Run = { landed: boolean; seconds?: number; late?: { seconds: number; limit: number } };
 /** `result` is what the step wrote into the log, so that taking it back takes that along. */
-type Taken = Step & { result?: { skill: string; id: string } };
+type Taken = Step & { result?: { skill: string; id: string }; takeBack?: () => void };
 
 /** A run against the clock: a number without a break, or a sequence. */
 const Clock = ({
@@ -320,9 +320,10 @@ const Mock = ({
 
   const step = (landed: boolean) => {
     if (!inTime()) return;
-    if (task.kind === 'tries' && task.skill) addTry(hobby.id, task.skill, landed);
+    const takeBack =
+      task.kind === 'tries' && task.skill ? addTry(hobby.id, task.skill, landed) : undefined;
     setLate(undefined);
-    setSteps([...steps, { landed }]);
+    setSteps([...steps, { landed, takeBack }]);
   };
   const write = (value: number, perMinute?: number) => {
     const skill = taskId(exam, grade, task);
@@ -346,10 +347,8 @@ const Mock = ({
     setSteps([...steps, { landed, result }]);
   };
   const undo = () => {
-    const before = stateOf(grade, steps.slice(0, -1));
-    const last = grade.tasks[before.task];
-    const { landed, result } = steps.at(-1)!;
-    if (last.kind === 'tries' && last.skill) addTry(hobby.id, last.skill, landed, -1);
+    const { result, takeBack } = steps.at(-1)!;
+    takeBack?.();
     if (result) dropResult(hobby.id, result.skill, result.id);
     if (saved.current) dropMock(hobby.id, saved.current);
     saved.current = undefined;

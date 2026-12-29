@@ -168,7 +168,7 @@ export const kendamaFreestyle: Skill[] = [
       'Pull up to the big cup.',
       'Kenflip over to the small cup, hole facing up.',
       'Toss both in a crescent and catch airplane.',
-      'Let go of the ball, take the base cup in sara grip, then downspike.'
+      'Let go of the ball, hold the ken in sara grip, land the ball on the base cup, then downspike.'
     ],
     wrong: [['You cannot reach airplane', 'Land the small cup with the hole straight up.']],
     needs: {
@@ -301,7 +301,7 @@ export const kendamaFreestyle: Skill[] = [
     ja: '宇宙遊泳',
     track: 'release',
     stage: 3,
-    what: 'Let everything go, catch the ball behind the ken, and pull in to airplane.',
+    what: 'Let everything go, catch the ball instead of the ken, and pull in to airplane.',
     steps: [
       'Practise over grass: ball in your left hand, ken in a loose sara grip in your right.',
       'Release the ball and swing it out and up, then let go of the ken as the string reaches horizontal.',

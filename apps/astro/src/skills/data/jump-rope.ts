@@ -1208,6 +1208,7 @@ export const jumpRope: Hobby = {
     {
       id: 'elephant',
       name: 'Elephant',
+      ja: 'エレファントトード',
       track: 'cross',
       stage: 4,
       what: 'A cross with both arms under the same leg.',
@@ -1237,7 +1238,7 @@ export const jumpRope: Hobby = {
     {
       id: 'caboose',
       name: 'Caboose',
-      ja: 'カブース',
+      ja: 'カブースクロス',
       track: 'cross',
       stage: 4,
       what: 'A cross between your legs and behind your knees that turns into backward jumping.',

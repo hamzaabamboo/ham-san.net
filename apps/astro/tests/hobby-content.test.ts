@@ -16,6 +16,30 @@ describe('parseHobbyContent', () => {
     expect(bare.description || undefined).toBeUndefined();
   });
 
+  test('keeps descriptions in Japanese and Thai', () => {
+    expect(
+      parseHobbyContent({ title: '写真', text: '電車の写真を撮るのが好きです。' }).description
+    ).toBe('電車の写真を撮るのが好きです。');
+    expect(parseHobbyContent({ title: 'กล้อง', text: 'ชอบถ่ายรูปรถไฟ' }).description).toBe(
+      'ชอบถ่ายรูปรถไฟ'
+    );
+    const authored = '---\ndescription: 週末はカメラを持って出かけます\n---\nGear and lens notes.';
+    expect(parseHobbyContent({ title: 'Camera', text: authored }).description).toBe(
+      '週末はカメラを持って出かけます'
+    );
+  });
+
+  test('tells names with a dot from addresses', () => {
+    const hrefs = (text: string) =>
+      parseHobbyContent({ title: 'Code', text }).links.map(({ href }) => href);
+    expect(hrefs('Built with Next.js, p5.js and ASP.NET on weekends.')).toEqual([]);
+    expect(hrefs('See ham-san.net, cstimer.net/ and example.xyz/a for more.')).toEqual([
+      'https://ham-san.net',
+      'https://cstimer.net/',
+      'https://example.xyz/a'
+    ]);
+  });
+
   test('keeps prose descriptions that merely contain a url', () => {
     const result = parseHobbyContent({
       title: 'Camera',
