@@ -19,10 +19,7 @@ const floor = (path: [number, number][], high = 0.13): Hop[] =>
 const reversed = (path: [number, number][]) => [...path].reverse();
 
 const toLetters: [number, number][] = [
-  [2.02, -1.08],
-  [1.6, -0.98],
-  [1.16, -0.9],
-  [0.74, -0.8],
+  [0.72, -1.02],
   [0.42, -0.62],
   [0.1, -0.22],
   [-0.22, 0.18],
@@ -31,8 +28,10 @@ const toLetters: [number, number][] = [
   [-1.42, 1.28]
 ];
 const toBeanbag: [number, number][] = [
-  [2.7, 0.91],
-  [2.45, 0.77]
+  [0.92, -1.02],
+  [1.26, -0.72],
+  [1.42, -0.28],
+  [1.36, 0.16]
 ];
 const toPiano: [number, number][] = [
   [0.36, 1.2],
@@ -47,6 +46,7 @@ type Guest = {
   style: number;
   act?: number;
   route?: () => Hop[];
+  late: number;
   called?: number;
   out?: { trip: Hopping; from: number };
   back?: { from: THREE.Vector3; yaw: number; t: number };
@@ -151,6 +151,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
         who,
         offset: (who.home.x + who.home.z * 0.5) * 0.35,
         style,
+        late: 0,
         cheered: 9,
         joy: 0,
         view: 0,
@@ -158,15 +159,41 @@ export const party = (room: THREE.Object3D, title: Letters) => {
       };
     };
     const beanbag = found('beanbag');
-    if (!beanbag || !found('plush-cat')) return;
+    if (!beanbag || !found('plush-cat') || !found('plush-raven')) return;
     bag = member(beanbag);
-    const walker = named('plush-white-round', { act: 0 });
-    if (walker) walker.route = () => ringLetters(walker.who.home);
-    const jumper = named('Taiko plush', { act: 1 });
+    const walkers = ['peach', 'pink-bear', 'raven'].map((name, i) => {
+      const guest = named(`plush-${name}`, { act: 0, late: i * 2 });
+      if (guest) guest.route = () => ringLetters(guest.who.home);
+      return guest;
+    });
+    const jumper = named('plush-sleepy', { act: 1 });
     if (jumper) jumper.route = () => bounceOn(jumper.who.home);
     const pianist = named('plush-cat', { act: 2 });
     if (pianist) pianist.route = () => playPiano(pianist.who.home);
-    guests = [walker, jumper, pianist, named('plush-striped-dog'), named('lucky-cat')].filter(
+    const audience = [
+      'purple-suit',
+      'ginger',
+      'tealeye',
+      'blonde',
+      'white-round',
+      'striped-dog',
+      'chick'
+    ].map((name) => named(`plush-${name}`));
+    const others = room.children
+      .filter(({ name }) => name === 'Item plush-twintail' || name === 'Item lucky-cat')
+      .map((holder) => {
+        const who = member(holder);
+        return {
+          who,
+          offset: who.home.z,
+          style: 1,
+          late: 0,
+          cheered: 9,
+          joy: 0,
+          view: 0
+        };
+      });
+    guests = [...walkers, jumper, pianist, ...audience, named('Taiko plush'), ...others].filter(
       (guest) => !!guest
     );
     room.traverse((node) => {
@@ -262,7 +289,7 @@ export const party = (room: THREE.Object3D, title: Letters) => {
         const ready = scene.wild && beat >= act.opens && (i > 0 || scene.letters);
         if (!ready || acts.filter(({ on }) => on).length >= together) return;
         act.on = true;
-        cast.forEach((guest) => (guest.called = Math.ceil(beat)));
+        cast.forEach((guest) => (guest.called = Math.ceil(beat) + guest.late));
       });
       for (const guest of guests) {
         const { who, route } = guest;

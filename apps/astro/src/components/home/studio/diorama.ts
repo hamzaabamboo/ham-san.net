@@ -22,6 +22,7 @@ const shelfWall = new Set([
   'Round tin',
   'Reed diffuser',
   'Item lucky-cat',
+  'Item plush-twintail',
   'Itabag',
   'Penlight halos',
   'Note shelf'
