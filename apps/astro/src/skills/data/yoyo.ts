@@ -855,6 +855,7 @@ export const yoyo: Hobby = {
     {
       id: 'shoot-the-moon',
       name: 'Shoot the moon',
+      ja: 'シュートザムーン',
       track: 'loops',
       stage: 3,
       what: 'A loop thrown straight up above your hand, also called Reach for the Moon.',
@@ -875,6 +876,7 @@ export const yoyo: Hobby = {
     {
       id: 'punching-bags',
       name: 'Punching bags',
+      ja: 'パンチングバッグ',
       track: 'loops',
       stage: 3,
       what: 'Hop the fence aimed straight out in front of you.',

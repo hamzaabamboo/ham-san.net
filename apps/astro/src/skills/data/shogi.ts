@@ -754,7 +754,7 @@ export const shogi: Hobby = {
       wrong: [
         [
           'It falls from the side or the edge',
-          'Strong in front only. Count the moves before you open those files.'
+          'Strong in front only. Before you open those files, count the moves your attack needs and the moves theirs needs.'
         ]
       ],
       needs: { boat: 'own' },
@@ -831,7 +831,7 @@ export const shogi: Hobby = {
         ['They attack before the lid is shut', 'Close it before you start a fight.'],
         [
           'A knight mates you',
-          'A king in the corner has nowhere to run. Watch its shoulder and the edge.'
+          'A king in the corner has nowhere to run. Watch the edge and 8g: a knight there gives check. In the other corner it is 2g.'
         ]
       ],
       needs: { mino: 'own', yagura: 'own' },
@@ -1242,8 +1242,9 @@ export const shogi: Hobby = {
       steps: [
         'Send tokins ahead, then the king.',
         'Run forward. Most pieces are weak backwards.',
-        'Both kings in? Rook and bishop count 5, the rest 1, the king 0.',
-        'Professional rules: under 24 loses, 24 to 30 is played again. Many amateur events use 27.'
+        'Both kings in? Count your pieces on the board and in hand: rook and bishop 5, the rest 1, the king 0.',
+        'Professional rules: under 24 loses, and 24 to 30 on both sides is played again.',
+        'Many amateur events use 27: under it loses, and 27 each is a win for the player who moved second.'
       ],
       wrong: [['You run too late', 'Go before the check comes, while the road is open.']],
       needs: { race: 'own' },

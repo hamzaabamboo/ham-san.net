@@ -105,6 +105,7 @@ const Stamp = ({
         lang={skill.called ?? 'en'}
         className={css({
           mt: '6px',
+          textWrap: 'balance',
           fontSize: '13.5px',
           fontWeight: 700,
           lineHeight: '1.12',

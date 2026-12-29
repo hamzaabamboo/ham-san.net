@@ -735,6 +735,7 @@ export const penSpinning: Hobby = {
     {
       id: 'fingerpass-rev',
       name: 'FingerPass Reverse',
+      ja: 'フィンガーパスリバース',
       track: 'pass',
       stage: 2,
       what: 'The FingerPass turning the other way.',
