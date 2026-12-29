@@ -117,8 +117,20 @@
   },
   "juggling": {
     "file": "juggling.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 4,
+    "cells": [
+      "423",
+      "cascade",
+      "exchange",
+      "fake-columns",
+      "flash",
+      "hobby",
+      "one-ball",
+      "tennis",
+      "the-w",
+      "two-in-one",
+      "yo-yo"
+    ]
   },
   "jump-rope": {
     "file": "jump-rope.webp",
@@ -228,8 +240,22 @@
   },
   "photography": {
     "file": "photography.webp",
-    "columns": 1,
-    "cells": ["hobby"]
+    "columns": 4,
+    "cells": [
+      "af-c",
+      "af-s",
+      "aperture-priority",
+      "aperture",
+      "exposure",
+      "focal-length",
+      "hobby",
+      "hold",
+      "iso",
+      "manual-focus",
+      "release",
+      "shutter-priority",
+      "shutter"
+    ]
   },
   "piano": {
     "file": "piano.webp",
