@@ -16,7 +16,10 @@ ARG PUBLIC_OUTLINE_URL
 ARG PUBLIC_SKILLS_ACCOUNT_URL
 ENV PUBLIC_API_URL=$PUBLIC_API_URL PUBLIC_URL=$PUBLIC_URL PUBLIC_OUTLINE_URL=$PUBLIC_OUTLINE_URL PUBLIC_SKILLS_ACCOUNT_URL=$PUBLIC_SKILLS_ACCOUNT_URL
 WORKDIR /usr/src/app/apps/astro
-RUN bun run codegen:prod && bun run codegen:panda && bun run astro build && bun scripts/save-events.ts dist/events.json
+RUN bun run codegen:prod && bun run codegen:panda && bun run astro build
+# Only a release names itself here. A new name also keeps Docker from reusing an older calendar.
+ARG RELEASE
+RUN if [ -n "$RELEASE" ]; then timeout 150 bun scripts/save-events.ts dist/events.json || echo "Release $RELEASE starts without a saved calendar."; fi
 
 FROM base AS build-api
 RUN bun install --frozen-lockfile --ignore-scripts --filter api

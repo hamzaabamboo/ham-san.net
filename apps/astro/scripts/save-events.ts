@@ -7,7 +7,7 @@ const saved = await collectEvents();
 if (saved) {
   await writeFile(path, JSON.stringify(saved));
   console.log(
-    `Saved ${saved.calendar.events.length} events and ${saved.profile.favoriteArtists.length} artists for the first minutes of the server.`
+    `Saved ${saved.calendar.events.length} events and ${saved.profile.favoriteArtists.length} artists, read at ${new Date(saved.savedAt).toISOString()}.`
   );
 } else {
   console.log('No complete calendar. The server starts without a saved one.');
