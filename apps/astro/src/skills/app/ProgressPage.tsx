@@ -1,6 +1,7 @@
 import { css, cx } from 'styled-system/css';
 import type { Hobby } from '../data/types';
 import { coverOf, examsOf, nextGrade, noExams } from '../exams';
+import { said } from '../exams/said';
 import { useLog } from '../log/log';
 import { levelOf, percentOf, standsOf, type Stand } from '../log/level';
 import { LevelBadge } from '../icon/Icon';
@@ -17,7 +18,7 @@ import {
   Title,
   title
 } from './parts';
-import { t } from './place';
+import { gradeOf, t, taskName } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
 import { SkillRow } from './Row';
@@ -99,14 +100,14 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
         return (
           <a key={exam.id} {...link(href(hobby.id, 'exam', exam.id))} className={row}>
             <span>
-              <b lang="en">{exam.name}</b>{' '}
-              <span lang="ja" className={dim}>
-                {exam.ja}
+              <b lang={taskName(exam).lang}>{taskName(exam).name}</b>{' '}
+              <span lang={taskName(exam).alsoLang} className={dim}>
+                {taskName(exam).also}
               </span>
               <br />
               {grade ? (
                 <>
-                  <Words>{t('skills.next-grade', { grade: `${exam.short} ${grade.name}` })}</Words>,{' '}
+                  <Words>{t('skills.next-grade', { grade: gradeOf(exam, grade) })}</Words>,{' '}
                   {t('skills.covers', { done: covered, all })}
                 </>
               ) : (
@@ -119,7 +120,7 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
       })}
       {!exams.length && (
         <p className={cx(dim, css({ mt: '16px' }))}>
-          {without ? t('skills.no-exam', { why: without.why }) : t('skills.exam-soon')}
+          {without ? t('skills.no-exam', { why: said(without.why).text }) : t('skills.exam-soon')}
         </p>
       )}
       {level < stands.length ? (

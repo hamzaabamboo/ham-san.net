@@ -151,6 +151,7 @@ export const juggling: Hobby = {
     {
       id: 'two-in-one',
       name: 'Two in one hand',
+      ja: '2in1ハンド',
       track: 'columns',
       stage: 1,
       what: 'Keep two balls moving in one hand, then practise with the other hand.',
@@ -168,6 +169,7 @@ export const juggling: Hobby = {
     {
       id: 'tennis',
       name: 'Juggler’s Tennis',
+      ja: 'ジャグラーズテニス',
       track: 'cross',
       stage: 1,
       what: 'A cascade in which one ball always flies over the others, like a tennis match.',
@@ -189,6 +191,7 @@ export const juggling: Hobby = {
     {
       id: 'fake-columns',
       name: 'Fake Columns',
+      ja: 'フェイクコラム',
       track: 'columns',
       stage: 1,
       what: 'Two balls in one hand, while the other hand carries its ball up and down beside them.',
@@ -210,6 +213,7 @@ export const juggling: Hobby = {
     {
       id: 'yo-yo',
       name: 'Yo-Yo and Oy-Oy',
+      ja: 'ヨーヨー',
       track: 'columns',
       stage: 1,
       what: 'Carry a ball above the thrown one, as if on a string. Oy-Oy: carry it below.',
@@ -249,6 +253,7 @@ export const juggling: Hobby = {
     {
       id: 'the-w',
       name: 'The W',
+      ja: 'ザ・ダブリュー',
       track: 'numbers',
       stage: 1,
       what: 'A 423 where every ball stays in its own column and your hands move between them.',
@@ -268,6 +273,7 @@ export const juggling: Hobby = {
     {
       id: 'columns',
       name: 'Columns',
+      ja: 'コラム',
       track: 'columns',
       stage: 2,
       what: 'The outer two go up together, then the middle one alone.',
@@ -287,6 +293,7 @@ export const juggling: Hobby = {
     {
       id: 'factory',
       name: 'Factory',
+      ja: 'ファクトリー',
       track: 'columns',
       stage: 2,
       what: 'One arm carries a ball over the pattern like a robot and drops it on the other side.',
@@ -307,6 +314,7 @@ export const juggling: Hobby = {
     {
       id: 'rainbow-cross',
       name: 'Rainbow Cross',
+      ja: 'レインボークロス',
       track: 'columns',
       stage: 2,
       what: 'Columns, but the outer two cross in wide arcs, one just under the other.',
@@ -323,6 +331,7 @@ export const juggling: Hobby = {
     {
       id: 'half-shower',
       name: 'Half-Shower',
+      ja: 'ハーフシャワー',
       track: 'shower',
       stage: 2,
       what: 'One hand always throws over the top, the other always underneath.',
@@ -344,6 +353,7 @@ export const juggling: Hobby = {
     {
       id: 'reverse-cascade',
       name: 'Reverse Cascade',
+      ja: 'リバースカスケード',
       track: 'cross',
       stage: 3,
       what: 'Every throw goes over the top: thrown outside, caught in the middle.',
@@ -384,6 +394,7 @@ export const juggling: Hobby = {
     {
       id: 'chops',
       name: 'Chops',
+      ja: 'チョップ',
       track: 'arms',
       stage: 3,
       what: 'Swing a held ball down across your body and throw under that arm.',
@@ -404,6 +415,7 @@ export const juggling: Hobby = {
     {
       id: 'crossed-arms',
       name: 'Crossed-Arm Cascade',
+      ja: 'クロスアーム',
       track: 'arms',
       stage: 3,
       what: 'A normal cascade with your arms crossed all the time.',
@@ -423,6 +435,7 @@ export const juggling: Hobby = {
     {
       id: 'statue',
       name: 'Statue of Liberty',
+      ja: 'スタチューオブリバティ',
       track: 'shower',
       stage: 3,
       what: 'One hand high above your head drops balls, the other feeds them back up.',
@@ -443,6 +456,7 @@ export const juggling: Hobby = {
     {
       id: 'crossunder',
       name: 'Crossunder',
+      ja: 'クロスアンダー',
       track: 'columns',
       stage: 3,
       what: 'Columns in which the outer two are thrown with crossed arms.',
@@ -464,6 +478,7 @@ export const juggling: Hobby = {
     {
       id: 'takeouts',
       name: 'Takeouts',
+      ja: 'テイクアウツ',
       track: 'arms',
       stage: 3,
       what: 'Your arms make big circles around the middle ball.',
@@ -485,6 +500,7 @@ export const juggling: Hobby = {
     {
       id: 'burkes-barrage',
       name: 'Burke’s Barrage',
+      ja: 'バークスバラージ',
       track: 'arms',
       stage: 3,
       what: 'Like Takeouts, but the hand circles between the two balls, fast and low.',
@@ -506,6 +522,7 @@ export const juggling: Hobby = {
     {
       id: 'weave',
       name: 'Weave',
+      ja: 'ウィーブ',
       track: 'arms',
       stage: 3,
       what: 'A 423 in which the resting hand carries its ball through in an S.',
@@ -580,6 +597,7 @@ export const juggling: Hobby = {
     {
       id: 'snake',
       name: 'Snake',
+      ja: 'スネーク',
       track: 'numbers',
       stage: 4,
       what: 'One hand throws all three in a row, then the other sends them back.',
@@ -597,6 +615,7 @@ export const juggling: Hobby = {
     {
       id: 'mills-mess',
       name: 'Mills Mess',
+      ja: 'ミルズメス',
       track: 'arms',
       stage: 4,
       what: 'Arms cross and uncross while the balls flow from side to side.',
@@ -620,6 +639,7 @@ export const juggling: Hobby = {
     {
       id: 'windmill',
       name: 'Windmill',
+      ja: 'ウィンドミル',
       track: 'arms',
       stage: 4,
       what: 'The balls travel in one circle, thrown on one side and caught on the other.',
@@ -641,6 +661,7 @@ export const juggling: Hobby = {
     {
       id: 'flos-mess',
       name: 'Flo’s Mess',
+      ja: 'フローズメス',
       track: 'arms',
       stage: 4,
       what: 'A Mills Mess with a windmill in it: one ball is carried from the middle to the outside.',
@@ -660,6 +681,7 @@ export const juggling: Hobby = {
     {
       id: 'boston-shuffle',
       name: 'Boston Shuffle',
+      ja: 'ボストンシャッフル',
       track: 'shower',
       stage: 4,
       what: 'Slam throws: push a ball down through the pattern, from left and right in turn.',
@@ -682,6 +704,7 @@ export const juggling: Hobby = {
     {
       id: 'box',
       name: 'Box',
+      ja: 'ボックス',
       track: 'shower',
       stage: 5,
       what: 'One ball up on the left, one up on the right, one passed straight across below.',
@@ -710,6 +733,7 @@ export const juggling: Hobby = {
     {
       id: 'shuffle',
       name: 'Shuffle',
+      ja: 'シャッフル',
       track: 'shower',
       stage: 5,
       what: 'A shower whose pass goes down through the middle instead of underneath.',
@@ -730,6 +754,7 @@ export const juggling: Hobby = {
     {
       id: 'rubensteins-revenge',
       name: 'Rubenstein’s Revenge',
+      ja: 'ルーベンシュタインズリベンジ',
       track: 'arms',
       stage: 5,
       what: 'Mills Mess with a full circle of the arms after every third throw.',
@@ -764,6 +789,7 @@ export const juggling: Hobby = {
     {
       id: 'boston-mess',
       name: 'Boston Mess',
+      ja: 'ボストンメス',
       track: 'arms',
       stage: 5,
       what: 'Mills Mess arms, but every ball stays in its own column.',
@@ -784,6 +810,7 @@ export const juggling: Hobby = {
     {
       id: 'backcrosses',
       name: 'Backcrosses',
+      ja: 'バッククロス',
       track: 'cross',
       stage: 5,
       what: 'A cascade thrown behind your back, over the shoulder, caught in front.',
@@ -838,6 +865,7 @@ export const juggling: Hobby = {
     {
       id: 'sync-fountain',
       name: 'Sync Fountain',
+      ja: 'シンクロファウンテン',
       track: 'more',
       stage: 5,
       what: 'The four-ball fountain with both hands throwing at the same moment.',
@@ -857,6 +885,7 @@ export const juggling: Hobby = {
     {
       id: 'reverse-fountain',
       name: 'Reverse Fountain',
+      ja: 'リバースファウンテン',
       track: 'more',
       stage: 5,
       what: 'Four balls circling the other way, thrown outside and caught in the middle.',

@@ -8,14 +8,14 @@ import { addMock, addResult, addTry, dayOf, dropMock, dropResult } from '../log/
 import { wanted } from './ExamPage';
 import { parseAmount } from '../log/amount';
 import { Back, dim, inked, Page, pair, press, Title, title } from './parts';
-import { t } from './place';
+import { gradeOf, t, taskName } from './place';
 import { href, link } from './route';
-import { Words } from './Words';
+import { Said, Words } from './Words';
 
 const big = css({ minHeight: '112px!', fontSize: '24px!' });
 type Run = { landed: boolean; seconds?: number; late?: { seconds: number; limit: number } };
 /** `result` is what the step wrote into the log, so that taking it back takes that along. */
-type Taken = Step & { result?: { skill: string; id: string } };
+type Taken = Step & { result?: { skill: string; id: string }; takeBack?: () => void };
 
 /** A run against the clock: a number without a break, or a sequence. */
 const Clock = ({
@@ -222,17 +222,12 @@ export const MockPage = (props: { hobby: Hobby; exam: Exam; grade: Grade }) => {
                     className={css({ width: '24px', height: '24px', accentColor: 'var(--ink)' })}
                   />
                   <span>
-                    <b lang="en">{task.name}</b>{' '}
-                    <span lang="ja" className={dim}>
-                      {task.ja}
+                    <b lang={taskName(task).lang}>{taskName(task).name}</b>{' '}
+                    <span lang={taskName(task).alsoLang} className={dim}>
+                      {taskName(task).also}
                     </span>
                     <br />
-                    {wanted(task, true)}{' '}
-                    {task.note && (
-                      <span lang="en">
-                        <Words>{task.note}</Words>
-                      </span>
-                    )}
+                    {wanted(task, true)} {task.note && <Said>{task.note}</Said>}
                   </span>
                 </label>
               </li>
@@ -320,9 +315,10 @@ const Mock = ({
 
   const step = (landed: boolean) => {
     if (!inTime()) return;
-    if (task.kind === 'tries' && task.skill) addTry(hobby.id, task.skill, landed);
+    const takeBack =
+      task.kind === 'tries' && task.skill ? addTry(hobby.id, task.skill, landed) : undefined;
     setLate(undefined);
-    setSteps([...steps, { landed }]);
+    setSteps([...steps, { landed, takeBack }]);
   };
   const write = (value: number, perMinute?: number) => {
     const skill = taskId(exam, grade, task);
@@ -346,10 +342,8 @@ const Mock = ({
     setSteps([...steps, { landed, result }]);
   };
   const undo = () => {
-    const before = stateOf(grade, steps.slice(0, -1));
-    const last = grade.tasks[before.task];
-    const { landed, result } = steps.at(-1)!;
-    if (last.kind === 'tries' && last.skill) addTry(hobby.id, last.skill, landed, -1);
+    const { result, takeBack } = steps.at(-1)!;
+    takeBack?.();
     if (result) dropResult(hobby.id, result.skill, result.id);
     if (saved.current) dropMock(hobby.id, saved.current);
     saved.current = undefined;
@@ -379,10 +373,7 @@ const Mock = ({
               {state.result === 'passed' ? t('skills.mock-passed') : t('skills.mock-failed')}
             </h1>
             <p className={css({ mt: '4px', fontSize: '19px', fontWeight: 800 })}>
-              <span lang="en">
-                <Words>{exam.short}</Words>
-              </span>{' '}
-              <span lang="ja">{grade.name}</span>
+              <Words>{gradeOf(exam, grade)}</Words>
             </p>
           </Title>
         }
@@ -390,7 +381,7 @@ const Mock = ({
         {state.result === 'failed' && (
           <p>
             {over && `${t('skills.time-up')} `}
-            {t('skills.mock-ended', { task: task.name })}
+            {t('skills.mock-ended', { task: taskName(task).name })}
           </p>
         )}
         {slow}
@@ -408,7 +399,7 @@ const Mock = ({
                     py: '8px'
                   })}
                 >
-                  <b lang="en">{entry.name}</b>
+                  <b lang={taskName(entry).lang}>{taskName(entry).name}</b>
                   <span>
                     {entry.kind === 'tries'
                       ? t('skills.needed', { landed: state.per[index], need: entry.need })
@@ -431,14 +422,12 @@ const Mock = ({
             {t('skills.again')}
           </button>
           <a {...link(back)} className={press({ main: true })}>
-            <span lang="ja">
-              {exam.short} {grade.name}
-            </span>
+            <Words>{gradeOf(exam, grade)}</Words>
           </a>
         </div>
         {state.result === 'failed' && task.skill && (
-          <a {...link(href(hobby.id, task.skill))} lang="en" className={inked}>
-            {task.name}
+          <a {...link(href(hobby.id, task.skill))} lang={taskName(task).lang} className={inked}>
+            {taskName(task).name}
           </a>
         )}
       </Page>
@@ -461,10 +450,7 @@ const Mock = ({
             >
               <Back to={back}>{t('skills.stop')}</Back>
               <span className={css({ fontWeight: 800 })}>
-                {t('skills.mock')},{' '}
-                <span lang="ja">
-                  {exam.short} {grade.name}
-                </span>
+                {t('skills.mock')}, <Words>{gradeOf(exam, grade)}</Words>
               </span>
             </div>
           }
@@ -486,11 +472,11 @@ const Mock = ({
               </span>
             )}
           </p>
-          <h1 className={cx(title, css({ fontSize: '38px!' }))} lang="en">
-            {task.name}
+          <h1 className={cx(title, css({ fontSize: '38px!' }))} lang={taskName(task).lang}>
+            {taskName(task).name}
           </h1>
-          <p lang="ja" className={css({ fontSize: '19px' })}>
-            {task.ja}
+          <p lang={taskName(task).alsoLang} className={css({ fontSize: '19px' })}>
+            {taskName(task).also}
           </p>
         </Title>
       }
@@ -500,8 +486,8 @@ const Mock = ({
       </p>
       <p className={css({ mt: '6px', fontSize: '17px' })}>{wanted(task, !!grade.misses)}</p>
       {task.note && (
-        <p lang="en" className={dim}>
-          <Words>{task.note}</Words>
+        <p className={dim}>
+          <Said>{task.note}</Said>
         </p>
       )}
       {task.kind === 'tries' && !grade.misses && (
@@ -566,7 +552,6 @@ const Mock = ({
       )}
       {task.kind === 'clock' && task.run.length > 1 && (
         <ol
-          lang="en"
           className={css({
             my: '12px',
             pl: '1.4em',
@@ -576,7 +561,9 @@ const Mock = ({
           })}
         >
           {task.run.map((entry) => (
-            <li key={entry}>{entry}</li>
+            <li key={entry}>
+              <Said>{entry}</Said>
+            </li>
           ))}
         </ol>
       )}

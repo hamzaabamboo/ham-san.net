@@ -4,7 +4,7 @@ import { textsOf } from '../data/texts';
 import type { Hobby, Skill } from '../data/types';
 import { Icon, stateOf } from '../icon/Icon';
 import { numberOf } from '../icon/number';
-import { t } from './place';
+import { alsoOf, t } from './place';
 import type { Mark } from './progress';
 import { href, link } from './route';
 import { Words } from './Words';
@@ -38,6 +38,7 @@ export const SkillRow = ({
   /** A real page change, from the overview. */ plain?: boolean;
 }) => {
   const to = href(hobby.id, skill.id);
+  const also = alsoOf(skill);
   return (
     <a {...(plain ? { href: to } : link(to))} className={row} data-row={skill.id}>
       <Icon
@@ -56,15 +57,15 @@ export const SkillRow = ({
             lineHeight: '1.25'
           })}
         >
-          <span lang="en">
+          <span lang={skill.called ?? 'en'}>
             <Words>{skill.name}</Words>
           </span>
-          {skill.ja && (
+          {also && (
             <span
-              lang="ja"
+              lang={also.lang}
               className={css({ ml: '8px', color: 'var(--dim)', fontSize: '14px', fontWeight: 500 })}
             >
-              {skill.ja}
+              {also.text}
             </span>
           )}
         </span>

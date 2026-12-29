@@ -80,8 +80,8 @@ const cleanDescription = (value?: string) => {
     .replace(/(?:https?:\/\/|www\.)\S+/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!/[a-z0-9]{3}/i.test(withoutUrls)) return undefined;
-  if (!/[a-z0-9]{3}/i.test(cleaned)) return undefined;
+  if (!/[\p{L}\p{M}\p{N}]{3}/u.test(withoutUrls)) return undefined;
+  if (!/[\p{L}\p{M}\p{N}]{3}/u.test(cleaned)) return undefined;
   if (/^[\w\s/-]+:$/.test(cleaned)) return undefined;
   return cleaned;
 };
@@ -273,6 +273,10 @@ const formatLinkLabel = (href: string, fallback?: string) => {
   }
 };
 
+// Next.js and ASP.NET are names. An address without https:// has a path or a common ending in small letters.
+const bareAddress =
+  /(?:^|\s)((?:[a-z0-9-]+\.)+(?:[a-z]{2,}\/[^\s)]*|(?:com|net|org|jp|io|dev|app|me|th|tv|co)(?![\w-]|\.\w)))/g;
+
 export const extractMarkdownLinks = (content: string) => {
   const links = new Map<string, HobbyLink>();
 
@@ -296,7 +300,7 @@ export const extractMarkdownLinks = (content: string) => {
     if (!links.has(href)) links.set(href, { href, label: formatLinkLabel(href) });
   }
 
-  for (const match of content.matchAll(/(?:^|\s)((?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s)]*)?)/gi)) {
+  for (const match of content.matchAll(bareAddress)) {
     const rawHref = match[1]?.trim().replace(/[.,;:!?]+$/, '');
     if (!rawHref || rawHref.includes('@') || rawHref.startsWith('www.')) continue;
     const href = `https://${rawHref}`;

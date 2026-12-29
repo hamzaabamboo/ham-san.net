@@ -34,10 +34,10 @@ export const kendamaFreestyle: Skill[] = [
     stage: 3,
     what: 'Spin the ken flat on your finger while the ball stays in the big cup.',
     steps: [
-      'Sit the ball in the big cup.',
+      'Ball in the big cup, index finger under the small cup, thumb and middle finger beside that cup.',
       'Bend your knees. The spin happens on the way up.',
       'Open your hand, extend the index finger and flick the ken near the cups with your thumb.',
-      'Keep it flat around that finger, then catch the handle.'
+      'Let it turn once, flat on that finger, then catch the handle and sink.'
     ],
     wrong: [
       ['A finger stops it', 'Open the whole hand.'],
@@ -113,10 +113,7 @@ export const kendamaFreestyle: Skill[] = [
       ['Not enough swing', 'Start with the middle finger under the big cup and the ken hanging.']
     ],
     needs: { spike: 'tutorial', 'swing-spike': 'own' },
-    levels: [
-      ['kwc', 'Level 4, followed by whirlslinger'],
-      ['jka123', '4 of 5 stars, gunslinger rotation']
-    ],
+    levels: [['kwc', 'Level 4, followed by whirlslinger']],
     tutorial: sweets('HwbVOsmPfNU', 'How to Gunslinger', 226, [46, 53])
   },
   {
@@ -127,9 +124,9 @@ export const kendamaFreestyle: Skill[] = [
     stage: 4,
     what: 'Pull up, flip the ken once and spike.',
     steps: [
-      'Hold low: middle and ring fingers between the rings, thumb opposite, pinky at the base cup.',
-      'Angle the ken down; pull straight up and flip upwards.',
-      'Watch the string hole and put the spike right below it.'
+      'Hold low: index above the ring, middle and ring fingers between rings, thumb opposite, pinky on base cup.',
+      'Slant the ken so that the spike end points down, then pull straight up and flip it once.',
+      "Catch the flipped ken, then put the spike beneath the ball's string hole as it falls."
     ],
     wrong: [['The ball drifts', 'Flip straight up, neither towards you nor away.']],
     needs: { kenflip: 'own', spike: 'tutorial' },
@@ -163,12 +160,12 @@ export const kendamaFreestyle: Skill[] = [
     ja: 'デンマーク一周',
     track: 'flip',
     stage: 5,
-    what: 'Big cup, kenflip to small cup, airplane, base cup, downspike.',
+    what: 'Catch big cup, kenflip to small cup, trade to airplane, trade to base cup, then downspike.',
     steps: [
-      'Pull up to the big cup.',
-      'Kenflip over to the small cup, hole facing up.',
+      'Pull up to the big cup, then kenflip to the small cup with the hole facing up.',
       'Toss both in a crescent and catch airplane.',
-      'Let go of the ball, take the base cup in sara grip, then downspike.'
+      'Release the ball, catch the ken in sara grip and cushion the ball, hole up, in its upturned base cup.',
+      'Toss the ball up, turn the ken, and finish with a downspike.'
     ],
     wrong: [['You cannot reach airplane', 'Land the small cup with the hole straight up.']],
     needs: {
@@ -257,7 +254,7 @@ export const kendamaFreestyle: Skill[] = [
     stage: 6,
     what: 'Juggle, but land the ball in bird instead of on the spike.',
     steps: [
-      'Pull the ken out of the ball cleanly, so the ball does not turn.',
+      'Start from a spike. Pull the ken out of the ball cleanly, so the ball does not turn.',
       'Catch the ball in your palm with the hole down.',
       'Push it forward into one full earth turn.',
       'Watch the hole onto the rim and sink deep.'
@@ -284,9 +281,7 @@ export const kendamaFreestyle: Skill[] = [
       'Pull up with the hole up, as for a juggle spike.',
       'Toss the ken without turning it, lift the ball with that palm, re-catch the ken and spike.'
     ],
-    wrong: [
-      ['The ken turns', 'Try the inward-juggle hand motion while keeping the toss straight.']
-    ],
+    wrong: [['The ken turns', 'Toss it as if the base cup should turn slightly towards you.']],
     needs: { 'juggle-spike': 'tutorial', 'multiple-juggles': 'tutorial' },
     levels: [
       ['kco', 'Pro, in a stuntplane fasthand combo'],
@@ -301,15 +296,18 @@ export const kendamaFreestyle: Skill[] = [
     ja: '宇宙遊泳',
     track: 'release',
     stage: 3,
-    what: 'Let everything go, catch the ball behind the ken, and pull in to airplane.',
+    what: 'Release the kendama into a circle, catch the ball with your hand turned inward, and pull into airplane.',
     steps: [
       'Practise over grass: ball in your left hand, ken in a loose sara grip in your right.',
       'Release the ball and swing it out and up, then let go of the ken as the string reaches horizontal.',
-      'As the ball circles round, turn your right hand inward to catch it with the hole ready for airplane.',
+      'When the ball is at its highest, turn your right palm outwards and catch it with the hole on top.',
       'Pull the ken in gently and guide its spike into the hole.'
     ],
     wrong: [
-      ['The ball is out of reach', 'First practise letting go and catching the same part again.']
+      [
+        'The ball is out of reach',
+        'First practise only the swing: let go of the ball and catch it again.'
+      ]
     ],
     needs: { airplane: 'tutorial', 'swing-spike': 'own' },
     levels: [
@@ -326,12 +324,12 @@ export const kendamaFreestyle: Skill[] = [
     stage: 5,
     what: 'A spacewalk with two turns.',
     steps: [
-      'Throw higher and faster than a spacewalk, about 30 cm above your head.',
-      'Let it go round twice.',
+      'Throw higher and faster than a spacewalk, so the ball floats about 30 cm above your head.',
+      'Let ball and ken circle round each other twice.',
       'Grab the ball and slow the ken down.',
       'Pull in the airplane.'
     ],
-    wrong: [['The ken whips past', 'Soften your arm when you catch the ball.']],
+    wrong: [['The ken whips past', 'Bend your knees and slow the ken down as you catch the ball.']],
     needs: { spacewalk: 'tutorial' },
     levels: [
       ['kwc', 'Level 6, followed by 2-turn swap spike'],
@@ -347,9 +345,9 @@ export const kendamaFreestyle: Skill[] = [
     stage: 6,
     what: 'Circle the kendama in front of you, let go, catch the ken and spike.',
     steps: [
-      'Swing the circle in front of your body; release near a relaxed elbow, away from your chest.',
-      'Practise catching the handle in ken grip, with the ball hole facing away from you.',
-      'Bend your knees at the catch, so the string goes slack.',
+      'Hold the ken in your right hand and let the ball hang. Left-handed: swap hands throughout.',
+      'Swing the ball forward and up in front of you. Let go of the ken there, with your elbow relaxed.',
+      'Catch the handle in ken grip, ball hole facing away. Bend your knees so the string goes slack.',
       'Let the ball turn about 270° and go straight to the spike.'
     ],
     wrong: [['The ball jerks away', 'Sink with your knees at the moment you catch.']],

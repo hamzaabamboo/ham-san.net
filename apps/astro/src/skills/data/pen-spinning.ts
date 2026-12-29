@@ -635,6 +635,7 @@ export const penSpinning: Hobby = {
     {
       id: 'thumbaround-release',
       name: 'ThumbAround Release',
+      ja: 'TAリリース',
       track: 'thumb',
       stage: 5,
       what: 'Your first aerial: hit the pen into the air at the end of a ThumbAround and catch it.',
@@ -734,6 +735,7 @@ export const penSpinning: Hobby = {
     {
       id: 'fingerpass-rev',
       name: 'FingerPass Reverse',
+      ja: 'フィンガーパスリバース',
       track: 'pass',
       stage: 2,
       what: 'The FingerPass turning the other way.',
@@ -766,6 +768,7 @@ export const penSpinning: Hobby = {
     {
       id: 'triangle-pass',
       name: 'Triangle Pass',
+      ja: 'トライアングルパス',
       track: 'pass',
       stage: 3,
       what: 'The pen circles on thumb, index and middle finger while they step out of its way.',
@@ -893,6 +896,7 @@ export const penSpinning: Hobby = {
     {
       id: 'palmspin',
       name: 'PalmSpin',
+      ja: 'パームスピン',
       track: 'power',
       stage: 5,
       what: 'A ThumbAround push sends the pen spinning on your open palm.',

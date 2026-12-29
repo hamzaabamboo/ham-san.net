@@ -261,7 +261,7 @@ export const darts: Hobby = {
       stage: 0,
       what: 'Bring the dart up to your eye and line it up with the target.',
       steps: [
-        'Find your strong eye: close one and see whether the dart seems to jump.',
+        'Find your strong eye: point at the target, close one eye. If the aim stays, the open eye is the strong one.',
         'Bring the dart up in front of that eye.',
         'Dart about eye height, arm near a right angle.',
         'Keep both eyes open. Line up eye, dart and target before you draw back.'
@@ -647,7 +647,7 @@ export const darts: Hobby = {
       steps: [
         'Breathe out and put the first dart high in the treble.',
         'Use that dart as a sight and aim the next one along it.',
-        'Go to the side or under when a flight is in the way.',
+        'When a flight is in the way, put the next dart beside it or below it, still in the treble.',
         'Breathe again before the third.'
       ],
       wrong: [['You get excited after two', 'Same breath and pace as for the first dart.']],
@@ -672,7 +672,7 @@ export const darts: Hobby = {
       what: 'Hit the thin outer ring, which counts twice.',
       steps: [
         'Aim where your first dart, even if it misses, leaves room for the next.',
-        'Darts that sit point up: favour the upper part of the bed.',
+        'If your darts hang with the flight down, aim for the upper part of the bed. They cover the space below.',
         'Count your hits from 15 darts at double 16 and at double 20.'
       ],
       wrong: [['The first dart blocks the bed', 'Place it so that the others can pass.']],
@@ -1203,7 +1203,10 @@ export const darts: Hobby = {
         'On an off day, adjust a detail but keep the order.'
       ],
       wrong: [
-        ['The routine is only there when it goes well', 'Run it on every dart, also in practice.']
+        [
+          'The routine is only there when it goes well',
+          'Run it before every visit, also in practice.'
+        ]
       ],
       needs: { 'follow-through': 'own' },
       levels: [],
@@ -1224,7 +1227,7 @@ export const darts: Hobby = {
       what: 'Get a DARTSLIVE rating from 01 and cricket matches and reach Rating 4.',
       steps: [
         'Connect the DARTSLIVE app or a DARTSLIVE card to the machine.',
-        'Play 01 and standard cricket against somebody, at least ten times, so a rating shows.',
+        'Play 01 and standard cricket against somebody, ten matches in all, so that a rating shows.',
         'Friends you play against can be added in the app, so you can compare.'
       ],
       wrong: [

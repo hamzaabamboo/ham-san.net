@@ -84,6 +84,34 @@ export const pianoSources = {
   caug: { title: 'C augmented chord', url: 'https://www.pianochord.org/c-aug.html' },
   c7: { title: 'C dominant seventh chord', url: 'https://www.pianochord.org/c7.html' },
   cmaj7: { title: 'C major seventh chord', url: 'https://www.pianochord.org/cmaj7.html' },
+  bench: {
+    title: 'Yamaha: Correct Posture When Playing the Piano',
+    url: 'https://usa.yamaha.com/products/contents/musical_instrument_guide/piano/play/play002.html'
+  },
+  pedalchange: {
+    title: 'Piano Pedal Markings: when to change the pedal',
+    url: 'https://sheet-music.io/piano-pedal-markings'
+  },
+  arpfingers: {
+    title: 'Piano Arpeggios: Notes, Staff and Fingering',
+    url: 'https://clefdrills.com/arpeggios/'
+  },
+  mixture: {
+    title: 'Open Music Theory: Modal Mixture',
+    url: 'https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/'
+  },
+  openmodulation: {
+    title: 'Open Music Theory: Modulation',
+    url: 'https://openmusictheory.github.io/Modulation.html'
+  },
+  guidetones: {
+    title: 'Jazz Piano Chord Voicings: The Complete Guide',
+    url: 'https://pianowithjonny.com/piano-lessons/jazz-piano-chord-voicings-the-complete-guide/'
+  },
+  crossrhythm: {
+    title: 'Polyrhythms: How to Play 3 Against 2 and 4 Against 3',
+    url: 'https://music-theory-practice.com/guides/polyrhythms-explained'
+  },
   oudou: { title: '王道進行（4536進行）とは？', url: 'https://vrpiano.co.jp/chord/oudou/' }
 };
 

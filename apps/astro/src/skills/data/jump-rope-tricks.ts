@@ -113,6 +113,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'side-open-double',
     name: 'Side swing double under',
+    ja: 'サイドオープン',
     track: 'multi',
     stage: 3,
     what: 'A side swing and an open turn inside one jump.',
@@ -142,7 +143,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'cross-double',
     name: 'Crossed double under',
-    ja: '二重交差とび',
+    ja: '交差二重とび',
     track: 'multi',
     stage: 3,
     what: 'Two turns in one jump with your arms crossed the whole time.',
@@ -441,6 +442,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'eb-tj',
     name: 'EB TJ',
+    ja: 'EBTJ',
     track: 'multi',
     stage: 6,
     what: 'A TJ whose toad also has the other arm behind your back.',
@@ -470,6 +472,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'leg-wrap',
     name: 'Under leg wrap',
+    ja: '足下アームラップ',
     track: 'release',
     stage: 3,
     what: 'Let the rope wind round your arm under a raised leg, then unwind it.',
@@ -585,6 +588,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'crougar-wrap',
     name: 'Crougar wrap',
+    ja: '足ラップ',
     track: 'release',
     stage: 6,
     what: 'Wind two turns round your leg, unwind them and finish in a toad.',
@@ -618,6 +622,7 @@ export const jumpRopeTricks: Skill[] = [
   {
     id: 'rump-jump',
     name: 'Rump jump',
+    ja: 'おしりとび',
     track: 'power',
     stage: 3,
     what: 'Jump the rope from sitting, by bouncing your seat off the floor.',

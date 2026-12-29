@@ -89,13 +89,7 @@ const change = (hobby: string, skill: string, by: (entry: Entry) => Entry) => {
 };
 
 /** Adds one try, or takes one back with `by` -1. */
-export const addTry = (
-  hobby: string,
-  skill: string,
-  landed: boolean,
-  by: 1 | -1 = 1,
-  day = dayOf()
-) =>
+const count = (hobby: string, skill: string, landed: boolean, by: number, day: string) =>
   change(hobby, skill, (entry) => {
     const mine = entry.tries?.[day]?.[device()] ?? [0, 0];
     const next: [number, number] = [
@@ -107,6 +101,17 @@ export const addTry = (
       tries: { ...entry.tries, [day]: { ...entry.tries?.[day], [device()]: next } }
     };
   });
+/** Counts one try and answers with the way to take it back, also after midnight. */
+export const addTry = (
+  hobby: string,
+  skill: string,
+  landed: boolean,
+  by: 1 | -1 = 1,
+  day = dayOf()
+) => {
+  count(hobby, skill, landed, by, day);
+  return () => count(hobby, skill, landed, -by, day);
+};
 
 /** `perMinute` when the speed was measured, because some tests ask for it. */
 export const addResult = (

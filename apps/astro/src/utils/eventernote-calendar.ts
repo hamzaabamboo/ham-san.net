@@ -76,6 +76,7 @@ export async function fetchEventernoteCalendar(
 ): Promise<EventernoteCalendar> {
   const html = await fetchEventernoteHtml(`${EVENTERNOTE_PROFILE_URL}/events?limit=10000`);
   const rows = parseEventernoteEvents(html);
+  if (!rows.length && previous?.events.length) throw new Error('Eventernote calendar is empty');
   const events = unique(rows);
   const months = calendarMonths(html);
   const complete = months ? reconciles(events, months) : events.size === rows.length;

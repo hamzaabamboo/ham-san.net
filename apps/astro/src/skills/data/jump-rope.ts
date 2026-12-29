@@ -265,6 +265,7 @@ export const jumpRope: Hobby = {
     {
       id: 'half-turn',
       name: '180 turn',
+      ja: '180°',
       track: 'basic',
       stage: 2,
       what: 'Turn half way round and go from forward jumping to backward, and back again.',
@@ -292,6 +293,7 @@ export const jumpRope: Hobby = {
     {
       id: 'spin',
       name: '360 turn',
+      ja: '360°',
       track: 'basic',
       stage: 3,
       what: 'A whole turn: round to jump backwards once, then round to the front again.',
@@ -500,7 +502,7 @@ export const jumpRope: Hobby = {
     {
       id: 'one-foot',
       name: 'One foot hop',
-      ja: '片足とび',
+      ja: 'けんけんとび',
       track: 'steps',
       stage: 1,
       what: 'Keep jumping on one leg while the other stays off the floor.',
@@ -576,6 +578,7 @@ export const jumpRope: Hobby = {
     {
       id: 'heel-toe',
       name: 'Heel toe step',
+      ja: 'トーヒールタッチ',
       track: 'steps',
       stage: 2,
       what: 'Tap a heel in front and a toe behind in a repeating pattern.',
@@ -697,7 +700,6 @@ export const jumpRope: Hobby = {
     {
       id: 'side-open',
       name: 'Side swing to jump',
-      ja: 'サイドオープン',
       track: 'cross',
       stage: 1,
       what: 'Two side swings, then open the rope and jump it.',
@@ -1178,6 +1180,7 @@ export const jumpRope: Hobby = {
     {
       id: 'awesome-annie',
       name: 'Awesome Annie',
+      ja: 'オウサムアニー',
       track: 'cross',
       stage: 3,
       what: 'Swing from a crougar straight into a toad and back, legs swapping.',
@@ -1208,6 +1211,7 @@ export const jumpRope: Hobby = {
     {
       id: 'elephant',
       name: 'Elephant',
+      ja: 'エレファントトード',
       track: 'cross',
       stage: 4,
       what: 'A cross with both arms under the same leg.',
@@ -1237,7 +1241,7 @@ export const jumpRope: Hobby = {
     {
       id: 'caboose',
       name: 'Caboose',
-      ja: 'カブース',
+      ja: 'カブースクロス',
       track: 'cross',
       stage: 4,
       what: 'A cross between your legs and behind your knees that turns into backward jumping.',

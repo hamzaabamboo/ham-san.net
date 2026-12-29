@@ -4,6 +4,7 @@ import {
   fetchEventernoteCalendar,
   type EventernoteCalendar
 } from './eventernote-calendar';
+import { readSavedEvents } from './eventernote-saved';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
@@ -47,7 +48,12 @@ const startOfDay = (time: number) => Date.parse(`${toJstDateKey(time)}T00:00:00+
 const tomorrow = (time: number) => startOfDay(time) + 86_400_000;
 const retryDelay = 60_000;
 
-let cachedReport: EventernoteReport | undefined;
+const fromBuild = readSavedEvents();
+let cachedReport: EventernoteReport | undefined = fromBuild && {
+  ...buildEventernoteReport(fromBuild.profile, fromBuild.calendar.events),
+  fetchedAt: new Date(fromBuild.savedAt).toISOString(),
+  calendarRetryDelay: retryDelay
+};
 let initialReport: EventernoteReport | undefined;
 let pendingReport: Promise<EventernoteReport> | undefined;
 let nextReportAttempt = 0;
@@ -98,7 +104,7 @@ export const reportDeadline = (report: EventernoteReport, now = Date.now()) => {
 
 const calendarKey = 'events:calendar';
 let nextCalendarAttempt = 0;
-let savedCalendar: EventernoteCalendar | undefined;
+let savedCalendar: EventernoteCalendar | undefined = fromBuild?.calendar;
 let incompleteCalendarReads = 0;
 const readCalendar = async () => {
   const fetchedAt = Date.now();
@@ -131,12 +137,13 @@ let previous:
   | undefined;
 
 export async function getEventernoteSummary() {
-  const { events } = await withinLastGood(
-    calendarKey,
-    calendar().then(({ value }) => value),
-    13000
-  );
-  return calendarSummary(events);
+  const read = calendar().then(({ value }) => value);
+  const known = !recentEntry(calendarKey, Infinity) && savedCalendar;
+  if (known) {
+    read.catch(() => undefined);
+    return calendarSummary((await within(read, 50).catch(() => known)).events);
+  }
+  return calendarSummary((await withinLastGood(calendarKey, read, 13000)).events);
 }
 
 function calendarSummary(events: EventernoteEvent[]) {
@@ -184,6 +191,9 @@ async function readProfile(saved?: EventernoteProfile) {
   return profile;
 }
 
+/** Artists whose latest answer failed. Their earlier dates stay on the page until the next try. */
+let outdated = new Set<string>();
+
 async function loadEventernoteReport(saved?: EventernoteReport) {
   const history = await calendar();
   if (history.fromCache) throw new Error('Eventernote calendar unavailable');
@@ -191,7 +201,16 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   const profile = await readProfile(
     saved && Date.parse(saved.fetchedAt) === fetchedAt ? saved.profile : undefined
   );
-  const missing = profile.favoriteArtists.filter((artist) => !artist.eventDates);
+  // A profile page that comes without its artists does not empty the table.
+  if (!profile.favoriteArtists.length && saved)
+    profile.favoriteArtists = saved.profile.favoriteArtists.map((artist) => ({
+      ...artist,
+      eventDates: undefined,
+      totalEvents: undefined
+    }));
+  const missing = profile.favoriteArtists.filter(
+    (artist) => !artist.eventDates || outdated.has(artist.name)
+  );
   if (!saved && missing.length) {
     initialReport = buildEventernoteReport(profile, events);
     initialReport.fetchedAt = new Date(fetchedAt).toISOString();
@@ -201,27 +220,35 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
       : calendarRetryDelay(incompleteCalendarReads);
   }
   const favoriteArtistEvents = await fetchFavoriteArtistEvents(missing);
+  const earlier = new Map(saved?.profile.favoriteArtists.map((artist) => [artist.href, artist]));
+  outdated = new Set();
   const hydratedProfile = {
     ...profile,
     favoriteArtists: profile.favoriteArtists.map((artist) => {
       const eventData = favoriteArtistEvents.get(artist.name);
-      return eventData ? { ...artist, ...eventData } : artist;
+      if (eventData) return { ...artist, ...eventData };
+      const { eventDates, totalEvents } = (artist.href && earlier.get(artist.href)) || {};
+      if (!eventDates || !missing.includes(artist)) return artist;
+      outdated.add(artist.name);
+      return { ...artist, eventDates, totalEvents };
     })
   };
   const now = Date.now();
   const report = buildEventernoteReport(hydratedProfile, events, now);
   report.fetchedAt = new Date(fetchedAt).toISOString();
   report.calendarIncomplete = !history.value.complete;
-  report.calendarRetryDelay = history.value.complete
-    ? undefined
-    : calendarRetryDelay(incompleteCalendarReads);
+  if (outdated.size) report.calendarRetryDelay = retryDelay;
+  else if (!history.value.complete)
+    report.calendarRetryDelay = calendarRetryDelay(incompleteCalendarReads);
   const midnight = tomorrow(now);
   nextReportAttempt =
-    report.attendanceIncomplete || report.calendarIncomplete
+    report.attendanceIncomplete || report.calendarIncomplete || outdated.size
       ? Math.min(
           midnight,
           now +
-            (report.attendanceIncomplete ? retryDelay : (report.calendarRetryDelay ?? retryDelay))
+            (report.attendanceIncomplete || outdated.size
+              ? retryDelay
+              : (report.calendarRetryDelay ?? retryDelay))
         )
       : midnight;
   cachedReport = report;

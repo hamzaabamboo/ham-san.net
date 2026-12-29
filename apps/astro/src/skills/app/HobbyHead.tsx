@@ -7,7 +7,8 @@ import { LevelBadge } from '../icon/Icon';
 import { useLog } from '../log/log';
 import { levelOf, percentOf, standsOf } from '../log/level';
 import { BackToAll, band, grain, HobbyName, press, tile } from './parts';
-import { nameIn, place, t } from './place';
+import { gradeOf, nameIn, place, t } from './place';
+import { Words } from './Words';
 import type { Marks } from './progress';
 import { href, link, useRoute } from './route';
 import { setView, ViewSwitch, type View } from './view';
@@ -154,9 +155,7 @@ export const HobbyHead = ({
               <span>
                 {t('skills.exams-short')}
                 <br />
-                <span lang="ja">
-                  {next.exam.short} {next.grade.name}, {next.covered}/{next.all}
-                </span>
+                <Words>{`${gradeOf(next.exam, next.grade)}, ${next.covered}/${next.all}`}</Words>
               </span>
             </a>
           )}

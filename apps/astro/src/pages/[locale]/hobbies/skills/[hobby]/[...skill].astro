@@ -26,10 +26,12 @@ const texts = sheet && textsOf(sheet);
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 
 const t = useTranslations(locale);
-const page = pageName(translated, (rest ?? '').split('/'), {
-  progress: String(t('skills.progress')),
-  mock: String(t('skills.mock'))
-});
+const page = pageName(
+  translated,
+  (rest ?? '').split('/'),
+  { progress: String(t('skills.progress')), mock: String(t('skills.mock')) },
+  locale
+);
 const name = [page, nameIn(locale, hobby)].filter(Boolean).join(', ');
 ---
 
@@ -47,7 +49,7 @@ const name = [page, nameIn(locale, hobby)].filter(Boolean).join(', ');
   />
   <noscript>
     <div class="page skills-head">
-      <h1><ScriptText text={skill?.name ?? nameIn(locale, hobby)} /></h1>
+      <h1><ScriptText text={sheet?.name ?? nameIn(locale, hobby)} /></h1>
       <div lang={texts?.lang}>
         {
           texts && (
