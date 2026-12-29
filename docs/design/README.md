@@ -2,7 +2,7 @@
 
 This is the reference for how every page on ham-san.net looks and behaves. Each page has its own document in [`pages/`](pages/). The order of the change is in [`print-look-plan.md`](print-look-plan.md).
 
-The look is called **Printed matter** (ADR 0009, chosen by the owner on 2026-12-29). [The sheet](printed-matter.webp) shows all of it in one picture. Where this text and the sheet differ, the sheet shows the intent and this text gives the exact value. It replaces the single tangerine field of 2026-12-24.
+The look is called **Printed matter** (ADR 0009, chosen by the owner on 2026-12-29). [The sheet](printed-matter.webp) shows inks, type, tickets, stamps, the learning path and the do's and don'ts in one picture. It holds no photos, no event numbers and no video stills; the pages themselves show those. Where this text and the sheet differ, the sheet shows the intent and this text gives the exact value. It replaces the single tangerine field of 2026-12-24.
 
 The owner replaced the dark Atelier look on 2026-12-24 (ADR 0008). The Atelier comps in `stitch_exports/4878703984446574546/` remain useful for what each page contains, not for its colours or type. The custom properties keep the `--atelier-*` prefix.
 

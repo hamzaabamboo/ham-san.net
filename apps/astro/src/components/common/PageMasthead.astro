@@ -1,5 +1,6 @@
 ---
 import RoomModel from './RoomModel.astro';
+import ScriptText from '~/components/notes/ScriptText.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { getLangFromUrl, useTranslations } from '~/i18n/utils';
 import { roomStops, type RoomModelName } from '~/utils/corners';
@@ -39,7 +40,13 @@ const inRoom = !embedded && sayingTheSame[corner] === heading;
         )
       }
     </h1>
-    {lede && <p class="masthead-lede">{lede}</p>}
+    {
+      lede && (
+        <p class="masthead-lede">
+          <ScriptText text={lede} />
+        </p>
+      )
+    }
     <slot />
     {
       !embedded && (

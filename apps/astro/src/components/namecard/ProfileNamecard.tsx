@@ -1,3 +1,4 @@
+import { spoken } from '~/constants/namecard/text-primitives';
 import type { CSSProperties, ReactNode } from 'react';
 import { Box, HStack, Stack, styled } from 'styled-system/jsx';
 
@@ -91,7 +92,8 @@ const textStrokeStyle = {
   WebkitTextStroke: '0.5mm rgba(255, 255, 255, 0.95)',
   paintOrder: 'stroke fill'
 } as const;
-const resolveRenderable = (value: Renderable) => (typeof value === 'function' ? value() : value);
+const resolveRenderable = (value: Renderable) =>
+  spoken(typeof value === 'function' ? value() : value);
 
 const mergeFace = (front: ProfileFace, back?: ProfileFace) => ({
   ...front,

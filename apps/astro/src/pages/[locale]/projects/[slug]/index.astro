@@ -1,4 +1,6 @@
 ---
+import { longestPart } from '~/utils/title-breaks';
+import ScriptText from '~/components/notes/ScriptText.astro';
 import { formatMonthYear, parseDate } from 'utils/date';
 import { resolveMedia } from 'utils/media';
 import ProjectGallery from '~/components/projects/ProjectGallery.astro';
@@ -170,7 +172,9 @@ if (projectUnavailable) {
             )}
 
             <header class="project-info">
-              <h1 lang={contentLang}>{title}</h1>
+              <h1 lang={contentLang} style={`--longest: ${longestPart(title ?? '')}`}>
+                <ScriptText text={title ?? ''} />
+              </h1>
               <p class="project-when">
                 {dateRange && <span>{dateRange}</span>}
                 {category?.name && <span lang={contentLang}>{category.name}</span>}

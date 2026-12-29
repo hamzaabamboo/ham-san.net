@@ -1,4 +1,5 @@
 ---
+import ScriptText from '~/components/notes/ScriptText.astro';
 import ProjectCover from '~/components/projects/ProjectCover.astro';
 import { Glyph } from '~/components/ui/glyph';
 import { readProjects } from '~/graphql';
@@ -236,7 +237,9 @@ if (projectsUnavailable) {
                         {after && <small>{after}</small>}
                       </span>
                       <span class="project-words">
-                        <h3 lang={langOf(project)}>{project.title}</h3>
+                        <h3 lang={langOf(project)}>
+                          <ScriptText text={project.title ?? ''} />
+                        </h3>
                         <span class="project-text" lang={langOf(project)}>
                           {project.description}
                         </span>

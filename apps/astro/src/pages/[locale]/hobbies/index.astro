@@ -1,4 +1,5 @@
 ---
+import ScriptText from '~/components/notes/ScriptText.astro';
 import { foreignLang } from '~/utils/content-lang';
 import PageMasthead from '~/components/common/PageMasthead.astro';
 import HobbyPicture from '~/components/hobbies/HobbyPicture.astro';
@@ -203,7 +204,9 @@ const moduleOf = (hobby: (typeof hobbies)[number]) =>
           <a class="hobby-tile" href={`/${locale}${photosPath}`} data-span={photoSpan}>
             <HobbyPicture id="photography" object="camera" banner={camera?.banner} eager />
             <h2>{t('photos.title')}</h2>
-            <span class="hobby-tile-text">{t('photos.lede')}</span>
+            <span class="hobby-tile-text">
+              <ScriptText text={t('photos.lede')} />
+            </span>
             {posts.length > 0 && (
               <span class="hobby-tile-facts">
                 <span>{photoFacts}</span>

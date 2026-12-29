@@ -169,3 +169,9 @@ body:has(.printed-head) .shell-nav:not(.scrolled) {
     --dots: none;
   }
 }
+
+:is(.project-info h1, .project-ticket h3, .reader-title):lang(ja),
+:is(.project-info h1, .project-ticket h3, .reader-title) :lang(ja) {
+  word-break: keep-all;
+  line-break: strict;
+}

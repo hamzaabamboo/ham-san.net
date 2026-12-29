@@ -499,3 +499,14 @@
     color: transparent;
   }
 }
+
+@media (max-width: 360px) {
+  .event-years-bars {
+    margin-inline: calc(0.25rem - var(--gutter));
+  }
+
+  .event-years-column strong {
+    font-size: 0.8125rem;
+    letter-spacing: -0.03em;
+  }
+}

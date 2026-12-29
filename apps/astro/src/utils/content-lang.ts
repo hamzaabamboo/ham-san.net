@@ -2,7 +2,7 @@ const thai = /[\u0e00-\u0e7f]/;
 const japanese = /[\u3005\u3040-\u30ff\u4e00-\u9fff\uff66-\uff9f]/;
 
 export const detectContentLang = (text: string) => {
-  const sample = text.replace(/[\s\d\p{P}]/gu, '').slice(0, 2000);
+  const sample = text.replace(/[\s\d\p{P}\p{S}]/gu, '').slice(0, 2000);
   if (!sample) return undefined;
   const share = (pattern: RegExp) =>
     (sample.match(new RegExp(pattern, 'g'))?.length ?? 0) / sample.length;
@@ -24,6 +24,8 @@ const scriptOf = (character: string) =>
       : /[A-Za-z]/.test(character)
         ? 'en'
         : undefined;
+
+export const mixesScripts = (text: string) => thai.test(text) && japanese.test(text);
 
 export const scriptRuns = (text: string) => {
   const runs: { text: string; lang?: string }[] = [];

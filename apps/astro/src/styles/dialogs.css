@@ -221,8 +221,22 @@ html[data-page-leaving] body:has(.home-experience) .shell-footer {
   transition: translate calc(var(--exit-time, 380ms) - 40ms) cubic-bezier(0.6, 0, 0.9, 0.3);
 }
 
+html[data-page-next] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--grain) var(--next-head);
+  animation: sheet-follows 900ms calc(var(--exit-time, 380ms) - 160ms)
+    cubic-bezier(0.2, 0.5, 0.2, 1) both;
+}
+
+html[data-page-arriving='followed'] {
+  --arrive-ease: cubic-bezier(0.2, 0.5, 0.2, 1);
+}
+
 html[data-page-arriving] :is(.shell-main, .shell-footer) {
-  animation: page-arrives 460ms var(--ease) backwards;
+  animation: page-arrives 460ms var(--arrive-ease, var(--ease)) backwards;
 }
 
 html[data-astro-transition] .room-tour[data-room-revealed] .room-stage {
@@ -268,9 +282,15 @@ html[data-astro-transition]::view-transition-old(root) {
   }
 }
 
+@keyframes sheet-follows {
+  from {
+    transform: translateY(100vh);
+  }
+}
+
 @keyframes page-arrives {
   from {
-    transform: translateY(calc(var(--page-side, 1) * 100vh));
+    transform: translateY(calc(var(--page-side, 1) * var(--arrive-from, 100vh)));
   }
 }
 

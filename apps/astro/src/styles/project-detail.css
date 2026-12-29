@@ -35,7 +35,10 @@
 .project-info h1 {
   grid-area: title;
   margin-bottom: 1.25rem;
-  font-size: clamp(2.25rem, 6vw, 5rem);
+  font-size: min(
+    clamp(2.25rem, 6vw, 5rem),
+    max(1.5rem, (100vw - 2 * var(--gutter)) / var(--longest, 1))
+  );
   font-weight: var(--weight-display);
   line-height: 1;
   letter-spacing: -0.05em;

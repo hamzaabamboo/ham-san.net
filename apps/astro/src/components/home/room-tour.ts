@@ -1,4 +1,5 @@
 import { navigate } from 'astro:transitions/client';
+import { daylightAt, headColour } from '~/utils/corners';
 import { scrolledInto } from '~/utils/page-scroll';
 import { wantsCorners } from './room-corner';
 import { roomFeed, type RoomFeed } from './room-feed';
@@ -246,8 +247,13 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   );
 
   const { dataset: pageState, style: pageStyle } = document.documentElement;
+  let sheeted = false;
+  let sheetAt = 0;
   const stay = () => {
     wordsGoneAt = 0;
+    sheeted = false;
+    delete pageState.pageNext;
+    pageStyle.removeProperty('--next-head');
     delete pageState.pageLeaving;
     pageStyle.removeProperty('--exit-time');
     document.querySelector('.room-tour-content')?.removeAttribute('data-leaving');
@@ -255,6 +261,7 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
   const arrive = (samePage = false) => {
     visitLife.abort();
     visitLife = new AbortController();
+    const followed = sheeted;
     stay();
     const content = document.querySelector<HTMLElement>('.room-tour-content');
     const toRoom = location.hash === '#room' && !broken;
@@ -282,8 +289,10 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
     };
     if (held && moving() && !toRoom) onceCalm(visitLife.signal, fly);
     else fly();
-    if (slides && !content) pageState.pageArriving = traversing ? 'back' : 'forward';
+    if (slides && !content)
+      pageState.pageArriving = traversing ? 'back' : followed ? 'followed' : 'forward';
     else delete pageState.pageArriving;
+    if (followed) pageStyle.setProperty('--arrive-from', `${Math.round(sheetAt)}px`);
     slides = false;
     showButtons();
     if (!samePage && visits++ && content) content.dataset.arriving = '';
@@ -322,6 +331,11 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
         if (words && plain) {
           pageStyle.setProperty('--left-at', `${scrolledInto()}px`);
           pageState.pageLeaving = back ? 'back' : 'forward';
+          sheeted = !back && page !== `/${root.dataset.locale}`;
+          if (sheeted) {
+            pageState.pageNext = '';
+            pageStyle.setProperty('--next-head', headColour(to.pathname, daylightAt()));
+          }
         }
         if (words) {
           const duration = Math.max(minExitTime, started + wordsLeave - now);
@@ -333,6 +347,8 @@ export const roomTour = (root: HTMLElement, status: HTMLElement) => {
       return { left, plain };
     },
     depart() {
+      if (sheeted)
+        sheetAt = new DOMMatrix(getComputedStyle(document.body, '::after').transform).m42;
       window.clearTimeout(idle);
       if (waiting) wait(false);
       delete root.dataset.roomRefused;
