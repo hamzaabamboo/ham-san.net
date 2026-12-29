@@ -25,6 +25,9 @@ const STUCK_AFTER = 2000;
 const ENDED = 0;
 const PLAYING = 1;
 const PAUSED = 2;
+/** How long YouTube may say nothing about a restricted moment before the video is closed: while it plays, and while it loads. */
+const SILENT_PLAYING = 4000;
+const SILENT_LOADING = 30000;
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`;
 
@@ -72,18 +75,45 @@ export const Player = ({
     frame.current?.contentWindow?.postMessage(JSON.stringify(message), HOST);
   const command = (func: string, ...args: unknown[]) => tell({ event: 'command', func, args });
 
+  /** What YouTube said last. Unknown after the start and after each repeat. */
+  const state = useRef<number>(undefined);
+  /** Being loaded again. Until the moment starts, YouTube also says that the video has ended. */
+  const repeats = useRef(false);
+  /** A restricted moment is loaded again together with its end, because a jump back forgets the end in the address. */
+  const repeat = () => {
+    if (!tutorial.only) {
+      command('seekTo', from, true);
+      command('playVideo');
+      return;
+    }
+    state.current = undefined;
+    repeats.current = true;
+    command('loadVideoById', { videoId: video, startSeconds: from, endSeconds: to });
+    command('setPlaybackRate', rate.current);
+  };
+
   useEffect(() => {
     if (!playing || !online) return;
+    state.current = undefined;
+    repeats.current = false;
     let heard = false;
     let resting = false;
     let last: number | undefined;
     let movedAt = Date.now();
+    let heardAt = Date.now();
+    let checkedAt = Date.now();
     const watch = setInterval(() => {
-      if (held.current) movedAt = Date.now();
-      const silent = Date.now() - movedAt;
-      setStuck(!resting && silent > STUCK_AFTER);
-      // Nothing outside a restricted moment may run on when YouTube no longer says where it is.
-      if (tutorial.only && last !== undefined && last + (silent / 1000) * rate.current > to! + 0.5)
+      const now = Date.now();
+      setStuck(!resting && now - movedAt > STUCK_AFTER);
+      // A phone that slept has heard nothing in that time.
+      if (now - checkedAt > 1500) heardAt = now;
+      checkedAt = now;
+      const rests = held.current && (state.current === PAUSED || state.current === ENDED);
+      if (
+        tutorial.only &&
+        !rests &&
+        now - heardAt > (state.current === PLAYING ? SILENT_PLAYING : SILENT_LOADING)
+      )
         setPlaying(false);
     }, 250);
     const greet = setInterval(
@@ -94,29 +124,27 @@ export const Player = ({
       if (event.origin !== HOST || event.source !== frame.current?.contentWindow) return;
       if (!heard) command('setPlaybackRate', rate.current);
       heard = true;
+      heardAt = Date.now();
       const { info } = JSON.parse(event.data) as {
         info?: { currentTime?: number; playerState?: number };
       };
       if (!info) return;
       if (info.playerState !== undefined) {
+        state.current = info.playerState;
         const rests =
           info.playerState === PAUSED || (info.playerState === ENDED && to === undefined);
         if (resting && !rests) movedAt = Date.now();
         resting = rests;
-        if (info.playerState === PAUSED) setPaused(true);
+        if (info.playerState === PAUSED && !repeats.current) setPaused(true);
         if (info.playerState === PLAYING) setPaused(false);
       }
       if (info.currentTime !== undefined) {
         if (last !== undefined && last >= from && info.currentTime !== last) movedAt = Date.now();
         last = info.currentTime;
+        if (to !== undefined && last >= from - 1 && last < to - 0.5) repeats.current = false;
       }
-      if (to === undefined || held.current) return;
-      if (info.playerState === ENDED || (info.currentTime ?? 0) >= to - 0.15) {
-        command('seekTo', from, true);
-        command('playVideo');
-        last = from;
-        movedAt = Date.now();
-      }
+      if (to === undefined || held.current || repeats.current) return;
+      if (info.playerState === ENDED || (info.currentTime ?? 0) >= to - 0.15) repeat();
     };
     window.addEventListener('message', hear);
     return () => {
@@ -229,7 +257,8 @@ export const Player = ({
           className={speed}
           onClick={() => {
             setPaused(!paused);
-            command(paused ? 'playVideo' : 'pauseVideo');
+            if (paused && tutorial.only && state.current === ENDED) repeat();
+            else command(paused ? 'playVideo' : 'pauseVideo');
           }}
         >
           {paused ? t('skills.play') : t('skills.pause')}
