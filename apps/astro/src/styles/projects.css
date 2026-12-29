@@ -293,7 +293,7 @@ body:has(.page.projects) {
 
 @container projects (17.25rem <= width < 20rem) {
   .project-tickets .project-ticket {
-    grid-template: auto 1fr / minmax(0, 1fr) var(--cover);
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--cover);
 
     :is(.project-tile-picture, .project-row-picture) {
       grid-area: 1 / 2 / 3 / 3;
@@ -315,7 +315,7 @@ body:has(.page.projects) {
   }
 
   .project-tickets-wide .project-ticket:nth-child(1 of :not([hidden])) {
-    grid-template: auto auto 1fr / minmax(0, 1fr);
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
 
     .project-stub {
       grid-row: 2;
