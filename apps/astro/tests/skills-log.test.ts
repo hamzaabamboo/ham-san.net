@@ -24,7 +24,7 @@ const { keySkills, levelOf, standsOf } = await import('../src/skills/log/level')
 const { coverOf, exams, isClosed, isCovered, nextGrade, taskId } =
   await import('../src/skills/exams');
 const { stateOf, withChosen } = await import('../src/skills/exams/mock');
-const { measured } = await import('../src/skills/log/measures');
+const { measureOf, measured } = await import('../src/skills/log/measures');
 const { hobbies, hobbyById } = await import('../src/skills/data');
 
 /** Two devices: each has its own storage, and both know `base`. */
@@ -352,11 +352,33 @@ test('an exam task that counts has a number field on its sheet', () => {
   for (const exam of exams)
     for (const { tasks } of exam.grades)
       for (const task of tasks)
-        if (task.skill && (task.kind === 'count' || task.kind === 'score'))
+        if (task.skill && (task.kind === 'count' || task.kind === 'score')) {
           expect([task.skill, measured[exam.hobby]?.includes(task.skill)]).toEqual([
             task.skill,
             true
           ]);
+          expect(measureOf(exam.hobby, task.skill)?.unit, task.skill).toBe(task.unit);
+        }
+});
+test('a new sheet keeps counts, times and marks saved under the exam task name', () => {
+  const result = (n: number) => ({ results: { a: [n, '2026-12-29'] as [number, string] } });
+  const jja = exams.find(({ id }) => id === 'jja')!;
+  const eighth = jja.grades.find(({ id }) => id === '8kyu')!;
+  const claw = eighth.tasks.find(({ skill }) => skill === 'claw')!;
+  expect(
+    isCovered(jja, eighth, claw, {}, { 'jja/クローキャッチ': result(10), claw: result(9) })
+  ).toBe(true);
+  expect(
+    isCovered(jja, eighth, claw, { claw: 'learned' }, { 'jja/クローキャッチ': result(9) })
+  ).toBe(false);
+  const pens = exams.find(({ id }) => id === 'penspin')!;
+  const second = pens.grades.find(({ id }) => id === 'basic-2')!;
+  const drummer = second.tasks.find(({ skill }) => skill === 'drummer')!;
+  expect(isCovered(pens, second, drummer, {}, { 'penspin/ドラマー': result(30) })).toBe(true);
+  expect(isCovered(pens, second, drummer, {}, { 'penspin/ドラマー': result(30.1) })).toBe(false);
+  expect(
+    isCovered(pens, second, drummer, {}, { 'penspin/ドラマー': { learned: '2026-12-29' } })
+  ).toBe(true);
 });
 test('blocked storage: everything lasts until the page closes', () => {
   const real = globalThis.localStorage;
