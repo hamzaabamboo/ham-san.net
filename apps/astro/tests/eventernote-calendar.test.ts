@@ -5,7 +5,7 @@ import { buildEventernoteReport, reportDeadline } from '../src/utils/eventernote
 const row = (id: number) =>
   `<li><div class="date"><p>2026-05-01</p></div><div class="event"><h4><a href="/events/${id}">Example ${id}</a></h4><div class="place"><a href="/places/1">Example hall</a></div><div class="actor"><ul><li><a href="/actors/1">Example artist</a></li></ul></div></div></li>`;
 const page = (ids: number[], total = ids.length) =>
-  `<title>参加イベント一覧 (${total})</title><a href="/users/HamP_punipuni/events/?year=2026&amp;month=5">${total}</a><div class="gb_event_list"><ul>${ids.map(row).join('')}</ul></div>`;
+  `<html><head><title>参加イベント一覧 (${total})</title></head><body><a href="/users/HamP_punipuni/events/?year=2026&amp;month=5">${total}</a><div class="gb_event_list"><ul>${ids.map(row).join('')}</ul></div></body></html>`;
 const ids = Array.from({ length: 540 }, (_, index) => index + 1);
 
 describe('incomplete personal calendar', () => {
@@ -116,5 +116,72 @@ describe('incomplete personal calendar', () => {
     } finally {
       fetchSpy.mockRestore();
     }
+  });
+
+  test('removes obsolete kept events even when the current global answer has a duplicate', async () => {
+    const fetchSpy = spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(page(ids)))
+      .mockResolvedValueOnce(new Response(page([...ids.slice(1), 2])))
+      .mockResolvedValueOnce(new Response(page(ids)));
+    try {
+      const previous = await fetchEventernoteCalendar();
+      previous.events.push({ ...previous.events[0], id: 'removed' });
+      const current = await fetchEventernoteCalendar(previous);
+      expect(current.events).toHaveLength(540);
+      expect(current.events.some(({ id }) => id === 'removed')).toBe(false);
+      expect(current.complete).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledTimes(3);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  test('stops reading a permanently incomplete calendar every minute after five attempts', async () => {
+    const module = new URL('../src/utils/eventernote-report.ts', import.meta.url).href;
+    const code = `
+      import assert from 'node:assert/strict';
+      const { getEventernoteReport, getEventernoteSummary, reportDeadline } = await import(${JSON.stringify(module)});
+      let now = Date.parse('2026-05-06T12:00:00+09:00');
+      Date.now = () => now;
+      let reads = 0;
+      const calendar = ${JSON.stringify(page([1, 2, 2]))};
+      globalThis.fetch = async (input) => {
+        const url = new URL(String(input));
+        if (url.searchParams.has('year')) return new Response('unavailable', { status: 503 });
+        if (url.pathname.endsWith('/events')) { reads++; return new Response(calendar); }
+        return new Response('<div class="gb_users_side_profile"><h2 class="name1">Example</h2></div><div class="gb_score_table"><span class="number"><a>0</a></span><span class="number"><a>0</a></span><span class="number"><a>3</a></span></div>');
+      };
+      await getEventernoteReport();
+      for (let attempt = 2; attempt <= 5; attempt++) {
+        now += 60_000;
+        await getEventernoteSummary();
+        await getEventernoteReport();
+        await Bun.sleep(0);
+        assert.equal(reads, attempt);
+      }
+      const report = await getEventernoteReport();
+      assert.equal(report.calendarRetryDelay, 3_600_000);
+      assert.equal(reportDeadline(report, now), now + 3_600_000);
+      now += 60_000;
+      await getEventernoteSummary();
+      await getEventernoteReport();
+      assert.equal(reads, 5);
+      now += 3_600_000;
+      await getEventernoteSummary();
+      assert.equal(reads, 6);
+      console.log('six reads; the sixth waited an hour');
+    `;
+    const child = Bun.spawn([process.execPath, '--eval', code], {
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: { ...process.env, DO_NOT_TRACK: '1', UV_THREADPOOL_SIZE: '2' }
+    });
+    const [exitCode, stdout, stderr] = await Promise.all([
+      child.exited,
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text()
+    ]);
+    expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: '' });
+    expect(stdout).toContain('the sixth waited an hour');
   });
 });

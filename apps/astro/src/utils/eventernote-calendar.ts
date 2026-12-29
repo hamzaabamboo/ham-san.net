@@ -9,6 +9,8 @@ import type { EventernoteEvent } from './eventernote-types';
 export type EventernoteCalendar = { events: EventernoteEvent[]; complete: boolean };
 type Month = { key: string; url: URL; count: number };
 
+export const calendarRetryDelay = (attempts: number) => (attempts >= 5 ? 3_600_000 : 60_000);
+
 const unique = (events: EventernoteEvent[]) => new Map(events.map((event) => [event.id, event]));
 
 function calendarMonths(html: string) {
@@ -81,6 +83,17 @@ export async function fetchEventernoteCalendar(
   if (!previous) return { events: [...events.values()], complete: false };
 
   const found = unique([...previous.events, ...events.values()]);
+  if (months) {
+    const keys = new Set(months.map(({ key }) => key));
+    for (const [id, event] of found) if (!keys.has(event.dateKey.slice(0, 7))) found.delete(id);
+    for (const { key, count } of months) {
+      const kept = [...found.values()].filter((event) => event.dateKey.startsWith(key));
+      if (kept.length <= count) continue;
+      for (const event of kept) found.delete(event.id);
+      const current = [...events.values()].filter((event) => event.dateKey.startsWith(key));
+      if (current.length <= count) for (const event of current) found.set(event.id, event);
+    }
+  }
   if (months && !reconciles(found, months)) {
     const month = months.find(
       ({ key, count }) =>

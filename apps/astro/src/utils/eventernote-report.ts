@@ -1,5 +1,9 @@
 import { recentEntry, withFreshLastGoodState, within, withinLastGood } from './cms-cache';
-import { fetchEventernoteCalendar, type EventernoteCalendar } from './eventernote-calendar';
+import {
+  calendarRetryDelay,
+  fetchEventernoteCalendar,
+  type EventernoteCalendar
+} from './eventernote-calendar';
 import {
   EVENTERNOTE_PROFILE_URL,
   fetchEventernoteHtml,
@@ -54,7 +58,8 @@ const recount = (report: EventernoteReport, now: number) => {
   return {
     ...buildEventernoteReport(profile, events, now),
     fetchedAt,
-    calendarIncomplete: report.calendarIncomplete
+    calendarIncomplete: report.calendarIncomplete,
+    calendarRetryDelay: report.calendarRetryDelay
   };
 };
 
@@ -85,21 +90,27 @@ export const reportDeadline = (report: EventernoteReport, now = Date.now()) => {
   return Math.min(
     report.nextChange,
     now +
-      (stale || report.attendanceIncomplete || report.calendarIncomplete ? retryDelay : 3_600_000)
+      (stale || report.attendanceIncomplete
+        ? retryDelay
+        : (report.calendarRetryDelay ?? (report.calendarIncomplete ? retryDelay : 3_600_000)))
   );
 };
 
 const calendarKey = 'events:calendar';
 let nextCalendarAttempt = 0;
 let savedCalendar: EventernoteCalendar | undefined;
+let incompleteCalendarReads = 0;
 const readCalendar = async () => {
   const fetchedAt = Date.now();
   if (fetchedAt < nextCalendarAttempt) throw new Error('Eventernote calendar unavailable');
   try {
     savedCalendar = await fetchEventernoteCalendar(savedCalendar);
+    incompleteCalendarReads = savedCalendar.complete ? 0 : incompleteCalendarReads + 1;
     return { ...savedCalendar, fetchedAt };
   } catch (error) {
-    nextCalendarAttempt = Date.now() + 5 * 60_000;
+    incompleteCalendarReads += 1;
+    nextCalendarAttempt =
+      Date.now() + Math.max(5 * 60_000, calendarRetryDelay(incompleteCalendarReads));
     throw error;
   }
 };
@@ -109,7 +120,9 @@ const calendar = () => {
   return withFreshLastGoodState(
     calendarKey,
     readCalendar,
-    savedCalendar?.complete === false ? retryDelay : now - startOfDay(now) + 1
+    savedCalendar?.complete === false
+      ? calendarRetryDelay(incompleteCalendarReads)
+      : now - startOfDay(now) + 1
   );
 };
 
@@ -183,6 +196,9 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
     initialReport = buildEventernoteReport(profile, events);
     initialReport.fetchedAt = new Date(fetchedAt).toISOString();
     initialReport.calendarIncomplete = !history.value.complete;
+    initialReport.calendarRetryDelay = history.value.complete
+      ? undefined
+      : calendarRetryDelay(incompleteCalendarReads);
   }
   const favoriteArtistEvents = await fetchFavoriteArtistEvents(missing);
   const hydratedProfile = {
@@ -196,10 +212,17 @@ async function loadEventernoteReport(saved?: EventernoteReport) {
   const report = buildEventernoteReport(hydratedProfile, events, now);
   report.fetchedAt = new Date(fetchedAt).toISOString();
   report.calendarIncomplete = !history.value.complete;
-  const midnight = tomorrow(fetchedAt);
+  report.calendarRetryDelay = history.value.complete
+    ? undefined
+    : calendarRetryDelay(incompleteCalendarReads);
+  const midnight = tomorrow(now);
   nextReportAttempt =
     report.attendanceIncomplete || report.calendarIncomplete
-      ? Math.min(midnight, now + retryDelay)
+      ? Math.min(
+          midnight,
+          now +
+            (report.attendanceIncomplete ? retryDelay : (report.calendarRetryDelay ?? retryDelay))
+        )
       : midnight;
   cachedReport = report;
   return report;
