@@ -1,0 +1,32 @@
+---
+import Finder from '~/components/layout/Finder.astro';
+import Navigation from '~/components/layout/Navigation.astro';
+import SiteMenu from '~/components/layout/SiteMenu.astro';
+import { getLangFromUrl, useTranslations } from '~/i18n/utils';
+import BaseLayout from './BaseLayout.astro';
+import '~/styles/interface.css';
+import '~/styles/phone.css';
+import '~/skills/toys/colours.css';
+import '~/styles/skills.css';
+
+const { title, description } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<BaseLayout title={title} description={description}>
+  <a href="#main" class="skip-link">{t('common.skip-to-content')}</a>
+  <Navigation />
+  <SiteMenu />
+  <Finder />
+  <main id="main" tabindex="-1" class="skills">
+    <slot />
+  </main>
+  <slot name="after" />
+</BaseLayout>
+
+<script>
+  import '~/scripts/interface';
+  import '~/scripts/finder';
+
+  document.dispatchEvent(new Event('astro:page-load'));
+</script>

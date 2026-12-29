@@ -124,6 +124,7 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 data/
+!apps/astro/src/skills/data/
 generated/
 
 .image-cache

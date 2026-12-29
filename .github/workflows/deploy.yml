@@ -102,6 +102,7 @@ jobs:
             PUBLIC_API_URL=${{ secrets.PUBLIC_API_URL }}
             PUBLIC_URL=${{ secrets.PUBLIC_URL }}
             PUBLIC_OUTLINE_URL=${{ secrets.PUBLIC_OUTLINE_URL }}
+            PUBLIC_SKILLS_ACCOUNT_URL=https://ham-san.net/en/hobbies/skills/
           push: true
           tags: registry.ham-san.net/ham-san-net-astro:${{ github.sha }}
           cache-from: type=gha,scope=astro

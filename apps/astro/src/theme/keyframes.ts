@@ -1,6 +1,21 @@
 import { defineKeyframes } from '@pandacss/dev';
 
 export const keyframes = defineKeyframes({
+  fill: {
+    from: { clipPath: 'circle(0% at 50% 50%)' },
+    to: { clipPath: 'circle(75% at 50% 50%)' }
+  },
+  done: {
+    from: { transform: 'scale(0.9)', opacity: '1' },
+    to: { transform: 'scale(1.5)', opacity: '0' }
+  },
+  place: {
+    from: { transform: 'translateY(-14px) scale(1.25)', opacity: '0' },
+    to: { transform: 'none', opacity: '1' }
+  },
+  rise: {
+    from: { transform: 'translateY(40px)', opacity: '0' }
+  },
   'fade-in': {
     from: { opacity: '0' },
     to: { opacity: '1' }

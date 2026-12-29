@@ -26,6 +26,7 @@ import { getOutlineAssetProxyPath, resolveOutlineAssetUrl } from '~/utils/outlin
 import { getOutlineSettings } from '~/utils/outline-settings';
 import { readOutlineList, requireDocument, requireOutlineOk } from '~/utils/outline-response';
 import { photosPath } from '~/utils/site-links';
+import { skillTreeOf } from '~/utils/skill-tree';
 import { Glyph } from '~/components/ui/glyph';
 import '~/styles/hobbies.css';
 import '~/styles/hobby-detail.css';
@@ -194,6 +195,7 @@ const moduleLabel = hasModule ? embedLabel : undefined;
 const object =
   hobbyObject(data?.title, content.embeds[0]?.type) ??
   (childId ? hobbyObject(rootTitle) : undefined);
+const skillTree = skillTreeOf(data?.title) ?? (childId ? skillTreeOf(rootTitle) : undefined);
 const banner = resolveHobbyAssetUrl(content.banner);
 const resolvedImages = content.images
   .map((src, index) => ({ src: resolveHobbyAssetUrl(src), alt: content.imageAlts[index] ?? '' }))
@@ -304,6 +306,13 @@ if (cache.expires) Astro.response.headers.set('Expires', cache.expires);
               )}
             </span>
           </p>
+          {skillTree && (
+            <p class="hobby-tree">
+              <a class="action" href={`/${locale}${skillTree}`}>
+                {t('skills.entry')}
+              </a>
+            </p>
+          )}
           {childDocuments.length > 0 && bodyParts.length > 0 && (
             <nav class="hobby-pages chip-row" aria-label={t('hobbies.learning-resources')}>
               {nestedPages.map((page, index) => (

@@ -26,7 +26,8 @@
   color: var(--atelier-fg-muted);
 }
 
-.hobby-pages {
+.hobby-pages,
+.hobby-tree {
   margin-top: 1.5rem;
 }
 

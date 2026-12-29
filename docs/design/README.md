@@ -35,7 +35,7 @@ The owner replaced the dark Atelier look on 2026-12-24 (ADR 0008). The Atelier c
 
 ## Colour
 
-All colours come from the `--atelier-*` custom properties in `apps/astro/src/index.css`. The Panda tokens in `src/theme/tokens/atelier.ts` point at those properties, so there is one definition. Raw hex values in components are defects; `@pandacss/no-hardcoded-color` warns on them. `BaseLayout` sets `data-light` on `<html>` from the time in Tokyo, and `scripts/interface.ts` keeps it current.
+All colours come from the `--atelier-*` custom properties in `apps/astro/src/index.css`. The Panda tokens in `src/theme/tokens/atelier.ts` point at those properties, so there is one definition. The one exception are the drawn toys and branches of the skill trees, defined in `src/skills/toys/colours.css` ([skill trees](pages/skills.md)). Raw hex values in components are defects; `@pandacss/no-hardcoded-color` warns on them. `BaseLayout` sets `data-light` on `<html>` from the time in Tokyo, and `scripts/interface.ts` keeps it current.
 
 | Token | Day | Night | Role |
 | --- | --- | --- | --- |
@@ -135,4 +135,4 @@ The room is one element that survives the change (`mount-room.ts`, `room-tour.ts
 | Lint | `cd apps/astro && npx eslint <files>` |
 | Visual | run `bun run dev -- --host 127.0.0.1 --port 4321`, then screenshot every route in [`pages/`](pages/) at 1440×900 and 390×844 |
 
-Page documents: [home](pages/home.md) · [about](pages/about.md) · [contact](pages/contact.md) · [events](pages/events.md) · [hobbies](pages/hobbies.md) · [hobby detail](pages/hobby-detail.md) · [namecard](pages/namecard.md) · [notes](pages/notes.md) · [note detail](pages/note-detail.md) · [photography](pages/photos.md) · [projects](pages/projects.md) · [project detail](pages/project-detail.md) · [room](pages/room.md) · [tags](pages/tags.md) · [tag detail](pages/tag-detail.md) · [not found](pages/not-found.md) · [feeds and endpoints](pages/feeds-and-endpoints.md)
+Page documents: [home](pages/home.md) · [about](pages/about.md) · [contact](pages/contact.md) · [events](pages/events.md) · [hobbies](pages/hobbies.md) · [hobby detail](pages/hobby-detail.md) · [namecard](pages/namecard.md) · [notes](pages/notes.md) · [note detail](pages/note-detail.md) · [photography](pages/photos.md) · [projects](pages/projects.md) · [project detail](pages/project-detail.md) · [room](pages/room.md) · [skill trees](pages/skills.md) · [tags](pages/tags.md) · [tag detail](pages/tag-detail.md) · [not found](pages/not-found.md) · [feeds and endpoints](pages/feeds-and-endpoints.md)

@@ -1,0 +1,167 @@
+{
+  "drops": {
+    "sfen": "9/1ks6/1pp3r2/4b4/6p2/9/1PP6/2G6/1K7 b G 1",
+    "crop": [6, 2, 2, 6],
+    "move": "G*4d",
+    "good": ["3c", "5d"]
+  },
+  "promotion": {
+    "sfen": "8k/9/p7p/4P4/5G3/9/9/9/1K7 b - 1",
+    "crop": [7, 1, 3, 5],
+    "move": "5d5c+",
+    "good": [
+      "3a",
+      "3b",
+      "3c",
+      "4a",
+      "4b",
+      "4c",
+      "5a",
+      "5b",
+      "5c",
+      "6a",
+      "6b",
+      "6c",
+      "7a",
+      "7b",
+      "7c"
+    ]
+  },
+  "checkmate": {
+    "sfen": "5s1k1/9/7P1/6N2/9/9/9/9/1K7 b - 1",
+    "crop": [5, 1, 1, 4],
+    "move": "2c2b+"
+  },
+  "mate-in-one": {
+    "sfen": "9/8k/7P1/8P/9/9/9/9/1K7 b G 1",
+    "crop": [4, 1, 1, 4],
+    "move": "G*2b"
+  },
+  "gold-head": {
+    "sfen": "4k4/2s3g2/9/5N3/9/9/9/9/K8 b G 1",
+    "crop": [7, 1, 3, 4],
+    "move": "G*5b"
+  },
+  "mate-in-three": {
+    "sfen": "7nl/7k1/6p1p/7P1/9/9/9/1KG6/9 b GS 1",
+    "crop": [5, 1, 1, 5],
+    "move": "S*2c"
+  },
+  "tsumero": {
+    "sfen": "7kl/9/7+P1/9/9/9/P8/9/LK1G5 b G 1",
+    "crop": [4, 1, 1, 5],
+    "move": "G*2b"
+  },
+  "fork": {
+    "sfen": "4k4/2g3g2/1p5p1/2p3p2/9/9/1PP6/2G6/1K7 b B 1",
+    "crop": [7, 1, 3, 5],
+    "move": "B*5d",
+    "good": ["3b", "7b"]
+  },
+  "striking-pawn": {
+    "sfen": "8l/6s1k/6gpp/9/9/2B6/PPPPPP1PP/2G6/1K7 b P 1",
+    "crop": [7, 1, 2, 6],
+    "move": "P*3d"
+  },
+  "dangling-pawn": {
+    "sfen": "3gk1s2/9/3pp1p2/9/9/9/PPPPP1PPP/2G6/1K7 b GP 1",
+    "crop": [6, 1, 2, 5],
+    "move": "P*4d",
+    "good": ["4c"]
+  },
+  "splitting-silver": {
+    "sfen": "9/3rsg1k1/3pp1pp1/9/9/9/1PPP5/2G6/1K7 b S 1",
+    "crop": [7, 1, 3, 4],
+    "move": "S*5a",
+    "good": ["4b", "6b"]
+  },
+  "knight-fork": {
+    "sfen": "9/3rsg1k1/2pp2pp1/9/9/9/1PP6/2G6/1K7 b N 1",
+    "crop": [7, 1, 3, 5],
+    "move": "N*5d",
+    "good": ["4b", "6b"]
+  },
+  "skewer": {
+    "sfen": "9/2k2r3/4p1p2/5b3/9/5P3/1PP6/2G6/1K7 b L 1",
+    "crop": [6, 1, 2, 6],
+    "move": "L*4e",
+    "good": ["4d", "4b"]
+  },
+  "bottom-pawn": {
+    "sfen": "9/1kgs5/9/9/9/9/PPPPP1PPP/5GSK1/2+r4NL b Pgs 1",
+    "crop": [7, 6, 2, 9],
+    "move": "P*4i"
+  },
+  "cross-rook": {
+    "sfen": "9/2k4b1/2pp2p2/4s2p1/9/7R1/1PP6/2G6/1K7 b - 1",
+    "crop": [6, 1, 1, 6],
+    "move": "2f2d",
+    "good": ["2b", "5d"]
+  },
+  "pin": {
+    "sfen": "9/6k2/5gpp1/9/3B5/9/1PP6/9/1K7 b P 1",
+    "crop": [7, 1, 2, 6],
+    "move": "P*4d",
+    "good": ["4c"]
+  },
+  "dragon-gap": {
+    "sfen": "8k/9/7pP/6+R2/9/9/9/9/K8 b - 1",
+    "crop": [4, 1, 1, 4],
+    "move": "3d3a"
+  },
+  "boat": {
+    "sfen": "ln1g1gsnl/1ks2r1b1/1pppp2pp/p4pp2/9/P1P1P2P1/1P1P1PP1P/1BK1GS1R1/LNSG3NL b - 1",
+    "crop": [9, 5, 4, 9],
+    "good": ["7h", "6i", "7i", "5h"]
+  },
+  "mino": {
+    "sfen": "ln3gsnl/1r1sg1kb1/p2p1p1p1/2p1p1p1p/1p7/2PP4P/PPB1PPPP1/3RG1SK1/LNS2G1NL b - 1",
+    "crop": [6, 5, 1, 9],
+    "good": ["2h", "3h", "4i", "5h"]
+  },
+  "yagura": {
+    "sfen": "ln4knl/1r1s1bg2/p2p1gspp/1pp1ppp2/9/2PPP1P2/PPSG1P1PP/1KGB1S1R1/LN5NL b - 1",
+    "crop": [9, 5, 5, 9],
+    "good": ["8h", "7h", "6g", "7g"]
+  },
+  "left-mino": {
+    "sfen": "ln1g1g1nl/1ks2r1b1/ppppps1pp/5pp2/9/2P4P1/PPBPPPP1P/1KS1GS1R1/LN1G3NL b - 1",
+    "crop": [9, 5, 5, 9],
+    "good": ["8h", "7h", "6i", "5h"]
+  },
+  "silver-crown": {
+    "sfen": "ln3gsnl/1r1s2kb1/p2g1p1p1/2ppp1p1p/1p7/2PP1P2P/PPB1PGPP1/3R2SK1/LNS2G1NL b - 1",
+    "crop": [6, 5, 1, 9],
+    "good": ["2h", "3h", "4i", "4g"]
+  },
+  "anaguma": {
+    "sfen": "ln1g3nl/1ks1gr3/1p2psbp1/p1pp1pp1p/9/2P1P2P1/PPBP1PP1P/LSG2S1R1/KNG4NL b - 1",
+    "crop": [9, 5, 5, 9],
+    "good": ["9i", "8h", "7h", "7i", "9h"]
+  },
+  "break-mino": {
+    "sfen": "ln1g5/1ks1g4/ppp6/9/4B4/9/9/7K1/9 b GN 1",
+    "crop": [9, 1, 5, 5],
+    "move": "N*7d"
+  },
+  "break-anaguma": {
+    "sfen": "ln3gs1l/1r1sg1kb1/p1pp1p1p1/1p2p1p2/7np/2PP5/PP2PPPPP/1B1R1G1SL/LNS3GNK w - 1",
+    "crop": [5, 4, 1, 9]
+  },
+  "edge-attack": {
+    "sfen": "1n2+R4/1ks6/Ppp6/9/9/9/9/7K1/9 b G 1",
+    "crop": [9, 1, 5, 4],
+    "move": "G*9b"
+  },
+  "first-moves": {
+    "sfen": "lnsg1gsnl/1k3r1b1/ppppp2pp/5pp2/9/2P4P1/PP1PPPP1P/1BK1GS1R1/LNSG3NL b - 1",
+    "crop": [8, 5, 3, 9],
+    "good": ["7h", "6i", "7i", "5h"]
+  },
+  "count": {
+    "sfen": "9/3kg4/3ppp3/6n2/9/4S4/4PPPP1/3KG4/9 b - 1",
+    "crop": [6, 3, 2, 7],
+    "move": "5f4e",
+    "good": ["3d"]
+  }
+}
