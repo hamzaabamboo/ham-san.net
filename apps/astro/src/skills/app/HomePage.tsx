@@ -9,7 +9,18 @@ import { dayOf, setSeen, useAllLogs, type Log } from '../log/log';
 import { lastDone, mayHaveFaded } from '../log/read';
 import { LevelBadge, Picture } from '../icon/Icon';
 import { lately } from './LogPanel';
-import { Back, band, dim, grain, heading, HobbyName, inked, press, SearchField } from './parts';
+import {
+  Back,
+  band,
+  dim,
+  grain,
+  heading,
+  HobbyName,
+  inked,
+  LevelName,
+  press,
+  SearchField
+} from './parts';
 import { nameIn, place, t } from './place';
 import { nextSkills, setMarks, useAllMarks, type Marks } from './progress';
 import { href } from './route';
@@ -85,11 +96,11 @@ const HobbyRow = ({ hobby, marks, log }: { hobby: Hobby; marks: Marks; log: Log 
                 lineHeight: '1.35'
               })}
             >
-              <span lang="en">
-                {level
-                  ? t('skills.level', { n: level, name: stands[level - 1].name })
-                  : t('skills.level-none')}
-              </span>
+              {level ? (
+                <LevelName n={level} name={stands[level - 1].name} />
+              ) : (
+                t('skills.level-none')
+              )}
               {cover && grade && (
                 <>
                   <br />

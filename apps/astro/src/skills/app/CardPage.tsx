@@ -110,7 +110,7 @@ const Stamp = ({
           lineHeight: '1.12',
           textAlign: 'center',
           '[data-lines] &': { bg: 'var(--ground)' },
-          '&[data-back]': { color: 'color-mix(in srgb, var(--ink) 50%, var(--ground))' }
+          '&[data-back]': { color: 'color-mix(in srgb, var(--ink) 66%, var(--ground))' }
         })}
         data-back={quiet || undefined}
       >

@@ -4,7 +4,19 @@ import { coverOf, examsOf, nextGrade, noExams } from '../exams';
 import { useLog } from '../log/log';
 import { levelOf, percentOf, standsOf, type Stand } from '../log/level';
 import { LevelBadge } from '../icon/Icon';
-import { Back, Bar, dim, heading, HobbyName, inked, Page, Percent, Title, title } from './parts';
+import {
+  Back,
+  Bar,
+  dim,
+  heading,
+  HobbyName,
+  inked,
+  LevelName,
+  Page,
+  Percent,
+  Title,
+  title
+} from './parts';
 import { t } from './place';
 import { useMarks } from './progress';
 import { href, link } from './route';
@@ -24,7 +36,9 @@ const row = css({
 /** What is missing for the next level, in words and as links. */
 export const ToNext = ({ hobby, stand }: { hobby: Hobby; stand: Stand }) => (
   <section>
-    <h2 className={heading}>{t('skills.to-next', { n: stand.stage + 1, name: stand.name })}</h2>
+    <h2 className={heading}>
+      <LevelName words="skills.to-next" n={stand.stage + 1} name={stand.name} />
+    </h2>
     {stand.keysLeft.length > 0 && <p className={css({ mb: '4px' })}>{t('skills.keys-left')}</p>}
     {stand.keysLeft.map((skill) => (
       <SkillRow key={skill.id} hobby={hobby} skill={skill} what={false} />
@@ -57,10 +71,8 @@ export const ProgressPage = ({ hobby }: { hobby: Hobby }) => {
           }
           badge={<LevelBadge hobby={hobby.id} level={level} of={hobby.stages.length} size={92} />}
         >
-          <h1 className={title} lang="en">
-            {level
-              ? t('skills.level', { n: level, name: stands[level - 1].name })
-              : t('skills.level-none')}
+          <h1 className={title}>
+            {level ? <LevelName n={level} name={stands[level - 1].name} /> : t('skills.level-none')}
           </h1>
           <p>
             {t('skills.count', {

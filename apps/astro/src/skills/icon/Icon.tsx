@@ -39,7 +39,7 @@ export const IconArt = ({ hobby, skill, state, size, number, fresh, back }: Art)
       )}
       <g
         style={{
-          opacity: back ? 0.22 : state === 'locked' && drawn ? 0.4 : 1,
+          opacity: !drawn ? 1 : back ? 0.22 : state === 'locked' ? 0.4 : 1,
           transition: 'opacity .16s'
         }}
       >

@@ -23,6 +23,12 @@ const page = css({
   fontFamily: 'var(--text)',
   bg: 'var(--field)',
   overflow: 'hidden',
+  _short: {
+    '--head': '56px',
+    '--top': '98px',
+    '--foot': '56px',
+    '&[data-open]': { '--head': '112px', '--top': '154px' }
+  },
   '--side': '0px',
   '--right': '0px',
   '--head': '180px',
@@ -237,6 +243,7 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
       ref={root}
       style={grainOf()}
       className={cx(theme, page, grain)}
+      data-tree
       data-open={skill ? '' : undefined}
       data-whole={whole ? '' : undefined}
     >
@@ -443,7 +450,8 @@ export const TreePage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
             px: '16px',
             pt: '10px',
             bg: 'var(--band)',
-            borderImage: 'var(--dots) 8 16 round'
+            borderImage: 'var(--dots) 8 16 round',
+            _short: { pt: '4px', '& > *': { height: '44px!', minHeight: '44px!' } }
           })}
         >
           <a

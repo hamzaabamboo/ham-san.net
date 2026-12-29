@@ -39,9 +39,35 @@ export const HobbyHead = ({
     return grade ? [{ exam, grade, ...coverOf(exam, grade, marks, log) }] : [];
   })[0];
   return (
-    <header>
-      <div className={cx(band, grain, css({ borderBottom: 'none!' }))}>
-        <div className={css({ height: '34px', '& > a': { mt: '-2px' } })}>
+    <header
+      className={css({
+        _short: { display: 'flex', '[data-beside] &, [data-open] &': { display: 'block' } }
+      })}
+    >
+      <div
+        className={cx(
+          band,
+          grain,
+          css({
+            borderBottom: 'none!',
+            _short: {
+              display: 'flex',
+              flex: '1',
+              alignItems: 'center',
+              minWidth: 0,
+              height: '56px',
+              '& > *': { right: '0!', mx: '0!' }
+            }
+          })
+        )}
+      >
+        <div
+          className={css({
+            height: '34px',
+            _short: { flexShrink: 0, height: '44px', pr: '0!', '& > a': { mt: 0 } },
+            '& > a': { mt: '-2px' }
+          })}
+        >
           <BackToAll />
         </div>
         <div
@@ -50,7 +76,8 @@ export const HobbyHead = ({
             gap: '12px',
             alignItems: 'center',
             height: '86px',
-            pb: '4px'
+            pb: '4px',
+            _short: { flex: '1', minWidth: 0, height: '56px', pl: '14px!', pr: '10px!', pb: 0 }
           })}
         >
           <a
@@ -60,7 +87,8 @@ export const HobbyHead = ({
               flex: '1 0 auto',
               gap: '12px',
               alignItems: 'center',
-              width: 'min-content'
+              width: 'min-content',
+              _short: { width: 'auto', '& > svg': { width: '44px', height: '44px' } }
             })}
           >
             <LevelBadge hobby={hobby.id} level={level} of={hobby.stages.length} size={74} />
@@ -73,6 +101,7 @@ export const HobbyHead = ({
                   letterSpacing: '-.05em',
                   lineHeight: '1.02',
                   overflowWrap: 'normal',
+                  _short: { fontSize: '20px!', '&[data-long]': { fontSize: '17px!' } },
                   '&[data-long]': { fontSize: '24px' },
                   '&:lang(ja), &:lang(th)': {
                     fontSize: '20px',
@@ -90,7 +119,8 @@ export const HobbyHead = ({
                   mt: '4px',
                   fontSize: '15.5px',
                   fontWeight: 700,
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  _short: { mt: 0, fontSize: '14px' }
                 })}
               >
                 {level > 0 && `${t('skills.level-n', { n: level })}, `}
@@ -112,7 +142,12 @@ export const HobbyHead = ({
                   fontSize: '15px!',
                   fontWeight: '700!',
                   lineHeight: '1.15!',
-                  textAlign: 'left!'
+                  textAlign: 'left!',
+                  _short: {
+                    minHeight: '44px!',
+                    '[data-beside] &, [data-open] &': { display: 'none' },
+                    '@media (max-width: 799px)': { display: 'none' }
+                  }
                 })
               )}
             >
@@ -148,7 +183,8 @@ export const HobbyHead = ({
             mx: 'auto',
             py: '6px',
             pl: '6px',
-            pr: '14px'
+            pr: '14px',
+            _short: { height: '52px', py: 0 }
           })}
         >
           <ViewSwitch view={view} />

@@ -42,7 +42,9 @@ export const HobbyPage = ({ hobby }: { hobby: Hobby }) => {
     if (before.current === at) return;
     before.current = at;
     scrollTo({ top: cameBy() === 'back' ? leftAt() : 0, behavior: 'instant' });
-    const heading = open ? undefined : document.querySelector<HTMLElement>('[data-field] h1');
+    const heading = open
+      ? undefined
+      : document.querySelector<HTMLElement>('[data-field] h1, [data-tree] h1');
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });

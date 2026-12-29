@@ -9,7 +9,7 @@ export const Tree = ({ hobby }: { hobby: Hobby }) => {
   const { page, skill, rest } = useRoute();
   const at = [page ?? skill ?? '', ...rest].join('/');
   useEffect(() => {
-    document.title = `${[pageName(hobby, at.split('/'), t('skills.progress')), nameIn(place.lang, hobby)].filter(Boolean).join(', ')} | Ham`;
+    document.title = `${[pageName(hobby, at.split('/'), { progress: t('skills.progress'), mock: t('skills.mock') }), nameIn(place.lang, hobby)].filter(Boolean).join(', ')} | Ham`;
     // The bar comes from the server and does not know what was opened since.
     document.querySelectorAll<HTMLAnchorElement>('a[hreflang]').forEach((other) => {
       other.pathname = location.pathname.replace(/^\/[^/]+/, `/${other.hreflang}`);

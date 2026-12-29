@@ -21,7 +21,10 @@ if (!hobby || (rest && !skill && !isPage)) return Astro.redirect(`/${locale}/404
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=300, must-revalidate');
 
 const t = useTranslations(locale);
-const page = pageName(hobby, (rest ?? '').split('/'), String(t('skills.progress')));
+const page = pageName(hobby, (rest ?? '').split('/'), {
+  progress: String(t('skills.progress')),
+  mock: String(t('skills.mock'))
+});
 const name = [page, nameIn(locale, hobby)].filter(Boolean).join(', ');
 ---
 
