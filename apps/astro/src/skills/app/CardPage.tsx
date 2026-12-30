@@ -169,14 +169,14 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
     setWanted(to);
   };
   const touch = (entry: Skill) => {
-    if (touched !== entry.id) return setTouched(entry.id);
+    if (!open && touched !== entry.id) return setTouched(entry.id);
     go(href(hobby.id, entry.id));
   };
   useEffect(() => {
     if (open) setTouched(undefined);
   }, [open]);
   useEffect(() => {
-    if (!touched) return;
+    if (!touched || open) return;
     const covered =
       document.querySelector(`[data-stamp="${touched}"]`)!.getBoundingClientRect().bottom +
       120 -
@@ -200,7 +200,7 @@ export const CardPage = ({ hobby, open }: { hobby: Hobby; open?: string }) => {
       removeEventListener('keydown', leave);
       removeEventListener('click', leave);
     };
-  }, [touched]);
+  }, [touched, open]);
   useEffect(() => {
     if (!open && last.current)
       document
