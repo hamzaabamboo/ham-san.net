@@ -13,6 +13,7 @@ import { effort, entrance, shot, mixShot, type Shot } from './shots';
 import type { Spot } from './ways';
 import type { World } from './world';
 import type { Switches } from './switches';
+import { ownSwipes } from '~/utils/own-swipes';
 
 const dogComes = 2600;
 const flight = 1500;
@@ -51,6 +52,7 @@ export const explore = (
   } = ui;
   const canvas = renderer.domElement;
   let entered = false;
+  let visit = new AbortController();
   let reading = false;
   let active: Shot = entrance();
   let fixed: Shot | undefined;
@@ -347,6 +349,8 @@ export const explore = (
     root.dispatchEvent(new CustomEvent('room-entering', { detail: from }));
     wakeSound();
     entered = true;
+    visit = new AbortController();
+    ownSwipes(canvas, visit.signal);
     source = from;
     walk.reset();
     content.preload();
@@ -370,6 +374,7 @@ export const explore = (
   const exit = () => {
     if (!entered) return;
     entered = false;
+    visit.abort();
     dog.leave();
     if (switches.balcony) switches.toggleBalcony();
     walk.release();
