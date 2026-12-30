@@ -1,4 +1,5 @@
 import { fold } from '~/utils/fold';
+import { pressed } from '~/utils/pressed';
 import { coverSizes } from '~/utils/project-cover';
 
 type Entry = { element: HTMLElement; words: string; facets: Map<string, string[]> };
@@ -196,6 +197,7 @@ export const connect = (root: HTMLElement) => {
         element.style.viewTransitionName = '';
       });
     });
+    return transition.updateCallbackDone;
   };
 
   options.forEach((option) =>
@@ -206,7 +208,7 @@ export const connect = (root: HTMLElement) => {
       const { facet, value = '' } = option.dataset;
       if (!value || chosen.get(facet!) === value) chosen.delete(facet!);
       else chosen.set(facet!, value);
-      move(option);
+      pressed(option, () => move(option));
     })
   );
   clears.forEach((clear) =>

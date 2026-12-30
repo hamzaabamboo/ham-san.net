@@ -50,6 +50,12 @@
   color: var(--atelier-accent);
 }
 
+.site-footer a[data-pending] {
+  color: var(--atelier-ink);
+  background-color: var(--atelier-bg);
+  transition: none;
+}
+
 .site-footer-copy {
   color: var(--atelier-fg-muted);
 }

@@ -199,7 +199,8 @@
   .shell-nav-link,
   .site-menu-links a,
   .site-menu-langs a,
-  .skills a[data-hobby]
+  .site-footer a,
+  .skills a
 )[data-pending] {
   animation: waiting 900ms ease-in-out 200ms infinite alternate;
 }

@@ -91,7 +91,11 @@
   line-height: 1.6;
 }
 
-.skills a[data-hobby][data-pending] {
+.skills a[data-pending] {
+  background-color: var(--atelier-bg);
+}
+
+.skills :is(a[data-hobby], .skills-list a)[data-pending] {
   background-color: var(--atelier-tangerine);
 }
 

@@ -193,6 +193,12 @@ body:has(.masthead:not(.masthead-plain)) .shell-nav:not(.scrolled) {
   color: var(--atelier-accent);
 }
 
+.shell-nav-lang[data-pending] {
+  color: var(--atelier-on-accent);
+  background: var(--atelier-fg);
+  transition: none;
+}
+
 @media (min-width: 640px) {
   .shell-nav-lang-group {
     display: flex;
