@@ -67,8 +67,8 @@ const connectMenus = (root: HTMLElement, signal: AbortSignal) => {
       const menu = opened();
       if (!menu || !(event.target instanceof Element)) return;
       if (event.target.closest('[data-facet]') && menu.contains(event.target)) {
-        menu.open = false;
         menu.querySelector('summary')?.focus({ preventScroll: true });
+        menu.open = false;
       } else if (!menu.contains(event.target)) menu.open = false;
     },
     { capture: true, signal }
