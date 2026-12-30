@@ -183,9 +183,11 @@ const show = (ui: NonNullable<ReturnType<typeof parts>>, indexData: Index, keep 
 
 const open = async () => {
   const ui = parts();
-  if (!ui || ui.dialog.open) return;
+  if (!ui || ui.dialog.dataset.served !== undefined) return;
+  ui.dialog.dataset.served = '';
+  ui.dialog.addEventListener('close', () => delete ui.dialog.dataset.served, { once: true });
   document.querySelector<HTMLDialogElement>('dialog[data-site-menu][open]')?.close();
-  ui.dialog.showModal();
+  if (!ui.dialog.open) ui.dialog.showModal();
   ui.input.select();
   let index: Index = { hits: JSON.parse(ui.dialog.dataset.pages!), state: 'loading' };
   let press: AbortController | undefined;
@@ -330,3 +332,4 @@ const warm = () => {
 if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 6000 });
 else setTimeout(warm, 3000);
 nameKey();
+if (parts()?.dialog.open) void open();

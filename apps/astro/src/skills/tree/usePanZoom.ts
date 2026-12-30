@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { ownSwipes } from '~/utils/own-swipes';
 
 export type View = { x: number; y: number; k: number };
 type Options = {
@@ -261,6 +262,8 @@ export const usePanZoom = (
       apply(view.current);
     });
 
+    const life = new AbortController();
+    ownSwipes(element, life.signal);
     element.addEventListener('pointerdown', down);
     element.addEventListener('pointermove', move);
     element.addEventListener('pointerup', up);
@@ -271,6 +274,7 @@ export const usePanZoom = (
     resize.observe(element);
     return () => {
       stop();
+      life.abort();
       resize.disconnect();
       element.removeEventListener('pointerdown', down);
       element.removeEventListener('pointermove', move);

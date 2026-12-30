@@ -215,6 +215,11 @@ export const fitOut = ({ scene, room, opener, renderer, mobile, surfaces }: Site
     get arriving() {
       return arrivals.length + rising.length > 0;
     },
+    get settling() {
+      return light?.settling ?? false;
+    },
+    settle: () => light?.settle(),
+    rehearse: () => light?.rehearse(),
     tick(delta: number, seconds: number, reduced: boolean, closetOpen: boolean, fan: boolean) {
       settleArrivals(delta, reduced);
       if (!light) return;

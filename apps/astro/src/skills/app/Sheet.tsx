@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { css, cx } from 'styled-system/css';
+import { ownSwipes } from '~/utils/own-swipes';
 import { textsOf } from '../data/texts';
 import type { Hobby, Skill, Source } from '../data/types';
 import { figureOf, isWide } from '../figures';
@@ -132,8 +133,14 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
   const body = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const drag = useRef<number | null>(null);
+  const grip = useRef<HTMLElement>(null);
   const root = useRef<HTMLElement>(null);
   useCover(root);
+  useEffect(() => {
+    const life = new AbortController();
+    ownSwipes(grip.current!, life.signal);
+    return () => life.abort();
+  }, []);
   const [asked, setAsked] = useState<string>();
   const [logging, setLogging] = useState(false);
   const [moment, setMoment] = useState<[number, number]>();
@@ -192,6 +199,7 @@ export const Sheet = ({ hobby, skill, marks }: { hobby: Hobby; skill: Skill; mar
   return (
     <section ref={root} className={cx(panel, grain)} aria-label={skill.name}>
       <header
+        ref={grip}
         className={css({
           display: 'flex',
           gap: '12px',

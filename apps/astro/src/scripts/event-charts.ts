@@ -1,3 +1,5 @@
+import { ownSwipes, sideways } from '~/utils/own-swipes';
+
 const markOf = (target: EventTarget | null) =>
   target instanceof Element ? target.closest<HTMLElement>('[data-mark]') : null;
 
@@ -87,7 +89,15 @@ const lineAt = (area: HTMLElement, clientX: number) => {
   return Math.round(((clientX - left) / width) * last);
 };
 
+export const keepChartSwipes = (root: HTMLElement) =>
+  root
+    .querySelectorAll<HTMLElement>(
+      '[data-chart]:not([data-chart-grid]) [data-chart-plot], [data-lines-area]'
+    )
+    .forEach((area) => ownSwipes(area, undefined, sideways));
+
 export const connectCharts = (root: HTMLElement) => {
+  keepChartSwipes(root);
   const follow = (event: PointerEvent) => {
     if (!(event.target instanceof Element)) return;
     const plot = event.target.closest<HTMLElement>('[data-chart-plot]');

@@ -3,7 +3,9 @@ import { roomBlob } from './files';
 import { createDust, createWindowBeam } from '../room-atmosphere';
 
 export const probe = new THREE.Vector3(0.75, 1.25, 0.1);
-const glow = { width: 336, height: 128 };
+/** The stored light and the light of a switch share one size: another one would give every material a new program. */
+const fineness = 32;
+const glow = { width: 3 * Math.max(fineness, 16 * 7), height: 4 * fineness };
 const readGlow = async (light: string) => {
   const lightMap = await roomBlob(`light-${light}.bin`);
   const open = lightMap.stream().pipeThrough(new DecompressionStream('gzip'));
@@ -75,6 +77,8 @@ export const illuminate = (
   const levels = { environment: 0, ambient: 0, key: 0, sky: 0, lamps: [0, 0], beam: 0, dust: 0 };
   let disposed = false;
   let restored = false;
+  let bounces = 0;
+  let shown = true;
   const apply = () => {
     scene.environmentIntensity = levels.environment;
     ambient.intensity = levels.ambient;
@@ -87,16 +91,16 @@ export const illuminate = (
     beam.material.uniforms.strength.value = levels.beam;
     dust.material.uniforms.strength.value = levels.dust;
   };
-  const capture = (bounces: number) => {
-    apply();
-    dust.points.visible = beam.mesh.visible = false;
+  const look = (from: THREE.Scene) => {
     filter ??= new THREE.PMREMGenerator(renderer);
-    for (let i = 0; i < bounces; i++) {
-      const next = filter.fromScene(scene, 0.035, 0.05, 12, { size: 128, position: probe });
-      scene.environment = next.texture;
-      bounce?.dispose();
-      bounce = next;
-    }
+    return filter.fromScene(from, 0.035, 0.05, 12, { size: fineness, position: probe });
+  };
+  const capture = () => {
+    dust.points.visible = beam.mesh.visible = false;
+    const next = look(scene);
+    scene.environment = next.texture;
+    bounce?.dispose();
+    bounce = next;
     dust.points.visible = beam.mesh.visible = true;
   };
 
@@ -104,6 +108,10 @@ export const illuminate = (
     get restored() {
       return restored;
     },
+    get settling() {
+      return bounces > 0;
+    },
+    rehearse: () => look(new THREE.Scene()).dispose(),
     async restore(night: boolean) {
       const bytes = await readGlow(night ? 'night' : 'day').catch(() => undefined);
       const { data } = stored.image;
@@ -129,10 +137,20 @@ export const illuminate = (
       levels.beam = night || !open ? 0 : 0.3;
       levels.dust = night ? 0.12 : 0.4;
       screen.intensity = night ? 0.32 : 0.12;
-      if (!bake) return apply();
+      apply();
+      if (!bake) return;
       renderer.shadowMap.needsUpdate = true;
-      capture(restored ? 2 : 3);
-      renderer.shadowMap.needsUpdate = true;
+      bounces = restored ? 2 : 3;
+      shown = false;
+    },
+    /** One bounce of the light for each picture, after the switch itself has been seen. */
+    settle() {
+      if (shown) {
+        capture();
+        bounces--;
+        renderer.shadowMap.needsUpdate = true;
+      }
+      shown = true;
     },
     tick(seconds: number) {
       dust.material.uniforms.time.value = seconds;

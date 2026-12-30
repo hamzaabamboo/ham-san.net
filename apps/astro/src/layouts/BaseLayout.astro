@@ -79,6 +79,24 @@ const flowScript = import.meta.env.PUBLIC_ROOM_FREE_VIEW
     <slot name="head" />
     <script is:inline set:html={flowScript} />
     <script is:inline>
+      // Here and not in a module, so that both buttons work as soon as they can be seen.
+      document.addEventListener('click', ({ target }) => {
+        if (!(target instanceof Element)) return;
+        const opener = target.closest('[data-open-menu], [data-open-finder]');
+        const name = opener?.matches('[data-open-menu]') ? 'site-menu' : 'finder';
+        const dialog = opener && document.querySelector(`dialog[data-${name}]`);
+        if (opener && !dialog && document.readyState === 'loading')
+          document.addEventListener('DOMContentLoaded', () => opener.click(), { once: true });
+        if (dialog && !dialog.open) {
+          document.querySelector('dialog[data-site-menu][open]')?.close();
+          dialog.showModal();
+        }
+        const closer = target.closest('[data-close-dialog]');
+        if (closer) closer.closest('dialog')?.close();
+        else if (target.matches('dialog[data-light-dismiss]')) target.close();
+      });
+    </script>
+    <script is:inline>
       document.addEventListener(
         'DOMContentLoaded',
         () => {

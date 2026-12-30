@@ -189,7 +189,18 @@
   cursor: progress;
 }
 
-:is(.action, .chip, .shell-nav-link, .site-menu-links a)[data-pending] {
+:where(a, button)[data-pending] {
+  translate: 0 2px;
+}
+
+:is(
+  .action,
+  .chip,
+  .shell-nav-link,
+  .site-menu-links a,
+  .site-menu-langs a,
+  .skills a[data-hobby]
+)[data-pending] {
   animation: waiting 900ms ease-in-out 200ms infinite alternate;
 }
 

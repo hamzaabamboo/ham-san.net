@@ -48,10 +48,11 @@ The sidebar, amber label chips above headings, uppercase tracked labels, monospa
 
 1. Filtering, sorting, searching and paging happen in place, keep the address shareable, and announce the new count. Without JavaScript the same links still work.
 2. Every control answers hover (fine pointers only), keyboard focus and press (2 px down, replaces the global `scale: 0.96`). Images and titles inside a link answer together.
-3. Anything that waits shows it on the control itself: internal links get `data-pending` automatically.
-4. Motion explains a change. Typing never animates. No entrance animation on scroll. Name the properties in a transition, never `all`.
-5. Reduced motion keeps the change and drops the movement.
-6. Space is reserved for images and late data, so nothing jumps.
+3. Anything that waits shows it on the control itself, in the next picture: internal links get `data-pending` automatically, and `utils/pressed.ts` marks a control before work that keeps the picture still (photos). Menu and search open from a small script in the page head, so both work as soon as they can be seen.
+4. A place where swipes belong to the page takes them with `utils/own-swipes.ts`. Without it Chrome on Android swallows every tap for about a second after a quick swipe.
+5. Motion explains a change. Typing never animates. No entrance animation on scroll. Name the properties in a transition, never `all`.
+6. Reduced motion keeps the change and drops the movement.
+7. Space is reserved for images and late data, so nothing jumps.
 
 ## Phones (`styles/phone.css`, up to 720px)
 

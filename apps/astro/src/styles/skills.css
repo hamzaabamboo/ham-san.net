@@ -91,6 +91,10 @@
   line-height: 1.6;
 }
 
+.skills a[data-hobby][data-pending] {
+  background-color: var(--atelier-tangerine);
+}
+
 /* The bar continues the printed head, also while the card scrolls below it. */
 body:has(.skills) .shell-nav {
   background-color: var(--atelier-tangerine);

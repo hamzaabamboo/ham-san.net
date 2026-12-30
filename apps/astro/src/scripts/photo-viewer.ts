@@ -1,4 +1,6 @@
 import { slowLink } from '~/components/home/room-settings';
+import { ownSwipes, sideways as across } from '~/utils/own-swipes';
+import { pressed } from '~/utils/pressed';
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 const swipeDistance = 48;
@@ -129,7 +131,7 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
 
   const open = (index: number) => {
     const small = pictureOf(index);
-    void morph(
+    return morph(
       loaded(small) ? small : null,
       () => image,
       () => {
@@ -174,7 +176,7 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
     anchor?.addEventListener('click', (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      open(index);
+      pressed(anchor, () => open(index));
     });
   });
   viewer
@@ -182,7 +184,7 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
     .forEach((button) =>
       button.addEventListener('click', () => step(Number(button.dataset.viewerStep)))
     );
-  part('close').addEventListener('click', () => void close());
+  part('close').addEventListener('click', () => pressed(part('close'), close));
   viewer.addEventListener('cancel', (event) => {
     event.preventDefault();
     void close();
@@ -197,6 +199,8 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
 
   let start: { x: number; y: number; id: number } | null = null;
   let swiped = false;
+  const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
+  ownSwipes(stage, undefined, (...move) => !zoomed() && across(...move));
   const settleBack = () => {
     const shift = image.style.translate;
     image.style.translate = '';
@@ -212,7 +216,7 @@ export const connectViewer = (root: HTMLElement, tiles: HTMLElement[]) => {
   });
   stage.addEventListener('pointerdown', (event) => {
     swiped = false;
-    if (event.pointerType === 'mouse' || (window.visualViewport?.scale ?? 1) > 1.01) return;
+    if (event.pointerType === 'mouse' || zoomed()) return;
     if (start) {
       start = null;
       settleBack();

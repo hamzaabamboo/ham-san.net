@@ -71,8 +71,12 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
     get night() {
       return ambience.night;
     },
+    prepareSwitches: () => indoors?.rehearse(),
     get arriving() {
       return indoors?.arriving ?? false;
+    },
+    get settling() {
+      return indoors?.settling ?? false;
     },
     tick(
       delta: number,
@@ -84,6 +88,7 @@ export const createWorld = (renderer: THREE.WebGLRenderer, mobile: boolean) => {
     ) {
       keyboard.update(seconds, delta, ambience.night, pressed);
       indoors?.tick(delta, seconds, reduced, closetOpen, fan);
+      if (indoors?.settling) whole(() => indoors?.settle());
     },
     dispose() {
       indoors?.dispose();

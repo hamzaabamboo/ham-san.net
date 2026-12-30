@@ -168,6 +168,12 @@ html:has(.photo-viewer[open]) {
   font-size: min(1.75rem, 36px);
 }
 
+.photo-viewer button[data-pending] {
+  color: var(--atelier-on-signal);
+  background: var(--atelier-signal);
+  transition: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .photo-viewer button:hover {
     color: var(--atelier-accent);

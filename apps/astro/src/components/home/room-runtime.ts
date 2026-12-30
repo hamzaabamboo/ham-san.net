@@ -33,7 +33,7 @@ indoors.catch(() => {});
 const easyAfter = 400;
 const idleAfter = 25000;
 const sharpenAfter = 2600;
-const quiet = { unseen: 900, rehearsal: 350, sharper: 1200 };
+const quiet = { unseen: 900, rehearsal: 350, switches: 500, sharper: 1200 };
 const angles = [40, 100, 164, 230, 308];
 
 type FreeView = { eye: Point; aim: Point; fov?: number };
@@ -166,6 +166,7 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
     !room?.entered &&
     !room?.moving &&
     !world.arriving &&
+    !world.settling &&
     now - touchedAt > (mobile ? easyAfter : idleAfter);
   const draw = (now: number) => {
     if (signal.aborted || stage.hidden || document.hidden) return;
@@ -187,7 +188,12 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
     let base = entrance();
     if (turning && target) {
       const busy =
-        room?.entered || room?.moving || room?.settling || turning.table.leaping || world.arriving;
+        room?.entered ||
+        room?.moving ||
+        room?.settling ||
+        turning.table.leaping ||
+        world.arriving ||
+        world.settling;
       if (revealed && !busy && outOfView(target)) return;
       turning.update(dt, target, reduced || !revealed, !room?.entered, Boolean(room?.playing));
       base = turning.table.pose(target, dt, reduced, pointer, viewportWidth, viewportHeight);
@@ -202,7 +208,8 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
     const pose =
       ((import.meta.env.DEV || import.meta.env.PUBLIC_ROOM_FREE_VIEW) && freeView()) ||
       (room?.pose(now, dt, base, reduced) ?? base);
-    if (reduced && !dirty && !room?.moving && !room?.settling && !world.arriving) return;
+    const changing = room?.moving || room?.settling || world.arriving || world.settling;
+    if (reduced && !dirty && !changing) return;
     if (reduced && !room?.entered) renderer.shadowMap.needsUpdate = true;
     dirty = false;
     const inside =
@@ -396,7 +403,10 @@ export const initRoom = (root: HTMLElement, context: WebGL2RenderingContext, tou
     if (signal.aborted) return;
     let finishing: Promise<void> | undefined;
     completeRoom = () => {
-      finishing ??= world.finish(stages).then(() => rehearse());
+      finishing ??= world.finish(stages).then(() => {
+        rehearse();
+        calm.after(quiet.switches, () => world.prepareSwitches());
+      });
     };
     void spinning.build(tour.feed, lens.compile).then(() => {
       calm.after(quiet.unseen, completeRoom);

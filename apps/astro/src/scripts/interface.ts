@@ -87,8 +87,9 @@ const light = () => {
 window.setInterval(light, 60_000);
 
 let leftAt = 0;
-document.addEventListener('astro:before-preparation', () => {
+document.addEventListener('astro:before-preparation', ({ sourceElement }) => {
   delete document.documentElement.dataset.pageArrived;
+  if (sourceElement instanceof HTMLAnchorElement) sourceElement.dataset.pending = '';
 });
 document.addEventListener('astro:before-swap', () => {
   clips?.disconnect();
@@ -116,28 +117,18 @@ document.addEventListener(
   { capture: true }
 );
 
-const dialog = (name: string) => document.querySelector<HTMLDialogElement>(`dialog[data-${name}]`);
+const showPictures = () => {
+  const pictures = document.querySelector<HTMLTemplateElement>(
+    'dialog[data-site-menu][open] [data-menu-pictures]'
+  );
+  if (!pictures) return;
+  lightPictures(pictures.content, daylightAt());
+  pictures.replaceWith(pictures.content);
+};
 
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
-  const opener = event.target.closest<HTMLElement>('[data-open-menu]');
-  const menu = dialog('site-menu');
-  if (opener && menu) {
-    const pictures = menu.querySelector<HTMLTemplateElement>('[data-menu-pictures]');
-    if (pictures) {
-      lightPictures(pictures.content, daylightAt());
-      pictures.replaceWith(pictures.content);
-    }
-    menu.showModal();
-    return;
-  }
-  const closer = event.target.closest('[data-close-dialog]');
-  if (closer) closer.closest('dialog')?.close();
-  else if (
-    event.target instanceof HTMLDialogElement &&
-    event.target.hasAttribute('data-light-dismiss')
-  )
-    event.target.close();
+  if (event.target.closest('[data-open-menu]')) return showPictures();
 
   const link = event.target.closest<HTMLAnchorElement>('a[href]');
   if (
@@ -175,6 +166,7 @@ document.addEventListener('astro:page-load', () => {
   prepareClips();
   updateBar();
   light();
+  showPictures();
 });
 updateBar();
 light();

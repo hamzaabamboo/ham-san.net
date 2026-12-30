@@ -254,6 +254,11 @@
   transition: border-color var(--quick) ease-out;
 }
 
+.photo a[data-pending] .photo-picture::after {
+  border: 4px solid var(--atelier-tangerine);
+  transition: none;
+}
+
 .photo-words {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

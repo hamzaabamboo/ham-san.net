@@ -1,6 +1,6 @@
 import { slowLink } from '~/components/home/room-settings';
 import { fillReport, finishAttendance, loadReport, showSection } from '~/scripts/event-loader';
-import { connectCharts } from '~/scripts/event-charts';
+import { connectCharts, keepChartSwipes } from '~/scripts/event-charts';
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 let leaving = new AbortController();
@@ -149,6 +149,7 @@ const connectYears = (root: HTMLElement, locate: () => void, signal: AbortSignal
     root.querySelector<HTMLElement>('[data-section-nav]')!.hidden =
       !!next.querySelector('[data-report-empty]');
     newestFirst(next);
+    keepChartSwipes(next);
     const after = before && document.getElementById(before.id)?.closest('[data-report-section]');
     if (before && after)
       window.scrollBy({ top: after.getBoundingClientRect().top - before.top, behavior: 'instant' });
