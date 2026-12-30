@@ -1,4 +1,5 @@
 import { cardTurn } from '~/utils/card-turn';
+import { ownSwipes, sideways } from '~/utils/own-swipes';
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const turned = 2.4;
@@ -61,6 +62,7 @@ const bindCard = (stage: HTMLElement, signal: AbortSignal) => {
     },
     { signal }
   );
+  ownSwipes(touch, signal, sideways);
   touch.addEventListener(
     'pointerdown',
     (event) => {
