@@ -130,9 +130,14 @@ const readChildren = (parentDocumentId: string) =>
     });
 
 const directoryRequest =
-  note && (linksToShares || !isChildDocument) ? reads.optional(fetchNoteList()) : null;
-const readShare = async () =>
-  (await directoryRequest)?.notes.find(({ id, urlId }) => id === shareId || urlId === shareId);
+  note && (linksToShares || !isChildDocument)
+    ? reads.optional(fetchNoteList({ waitWhenOld: 2200 }))
+    : null;
+const readShare = async () => {
+  const list = await directoryRequest;
+  if (list?.stale && (list.refreshingUntil ?? 0) <= Date.now()) return;
+  return list?.notes.find(({ id, urlId }) => id === shareId || urlId === shareId);
+};
 const readRelated = async () => {
   if (!siblingsParentId) return [];
   if (!isChildDocument && !(await readShare())?.includeChildDocuments) return [];
@@ -202,7 +207,7 @@ const cache = reads.cache(
     !siblingsUnavailable &&
     !incompleteTree &&
     (isChildDocument || !!share),
-  directory?.stale
+  directory
 );
 Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
 Astro.response.headers.set('Cache-Control', cache.page);

@@ -129,7 +129,7 @@ test('one saved page keeps home, search and the full list readable through a slo
     ).toEqual([
       { rows, stale: true },
       { rows, stale: true },
-      { notes: rows, stale: true }
+      { notes: rows, stale: true, refreshingUntil: 301_000 }
     ]);
     const newer = [{ id: 'newer' }];
     refresh.resolve({ data: newer });
@@ -154,11 +154,19 @@ test('a saved complete first page survives a failed read without becoming fresh 
   try {
     await reader.recentShares();
     clock.mockReturnValue(62000);
-    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: rows,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     expect(await reader.recentShares()).toEqual({ rows, stale: true });
     expect(calls).toBe(2);
     clock.mockReturnValue(65100);
-    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: rows,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     expect(calls).toBe(3);
   } finally {
     clock.mockRestore();
@@ -178,10 +186,18 @@ test('only a complete list can replace a saved single page on the shelf', async 
     await reader.recentShares();
     expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: false });
     clock.mockReturnValue(62_000);
-    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: rows,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     await new Promise<void>((resolve) => setImmediate(resolve));
     expect(await reader.recentShares()).toEqual({ rows: recent, stale: false });
-    expect(await reader.fetchNoteList()).toEqual({ notes: rows, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: rows,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     expect(calls).toBe(3);
   } finally {
     clock.mockRestore();
@@ -203,7 +219,11 @@ test('a directory opened late uses the original first page expiry', async () => 
     expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: false });
     expect(calls).toBe(1);
     clock.mockReturnValue(62_000);
-    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: saved,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     expect(calls).toBe(2);
     refresh.resolve({ data: latest });
     await new Promise<void>((resolve) => setImmediate(resolve));
@@ -232,7 +252,11 @@ test('the shelf refreshes when a newer preview is too long for one page', async 
     expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: false });
     clock.mockReturnValue(62_000);
     expect((await reader.recentShares()).rows).toEqual(latest.slice(0, 1));
-    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: saved,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     await new Promise<void>((resolve) => setImmediate(resolve));
     expect(await reader.fetchNoteList()).toEqual({ notes: latest, stale: false });
     expect(offsets).toEqual([0, 0, 0, 1, 2]);
@@ -256,9 +280,17 @@ test('an offline directory keeps the newest complete feed, even after it expires
     clock.mockReturnValue(62_000);
     expect(await reader.recentShares({ freshOnly: true })).toEqual({ rows: newer, stale: false });
     clock.mockReturnValue(123_000);
-    expect(await reader.fetchNoteList()).toEqual({ notes: newer, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: newer,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     await new Promise<void>((resolve) => setImmediate(resolve));
-    expect(await reader.fetchNoteList()).toEqual({ notes: newer, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: newer,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     expect(calls).toBe(3);
   } finally {
     clock.mockRestore();
@@ -280,7 +312,11 @@ test('a complete Home preview survives an incomplete update before the first dir
     await reader.recentShares();
     clock.mockReturnValue(62_000);
     expect(await reader.recentShares()).toEqual({ rows: preview, stale: false });
-    expect(await reader.fetchNoteList()).toEqual({ notes: saved, stale: true });
+    expect(await reader.fetchNoteList()).toEqual({
+      notes: saved,
+      stale: true,
+      refreshingUntil: expect.any(Number)
+    });
     expect(await reader.recentShares()).toEqual({ rows: preview, stale: false });
     expect(offsets).toEqual([0, 0, 0, 1]);
   } finally {
@@ -327,4 +363,60 @@ test('home and directory order undated notes without passing an invalid date to 
   ];
   expect(newestNotes(notes).map((n) => n.id)).toEqual(['fallback', 'valid', 'invalid']);
   expect(notes.map(noteDateOf)).toEqual([undefined, '2026-01-01', '2026-03-01']);
+});
+
+test('a list that cannot be refreshed keeps the deadline of its last good read', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  let offline = false;
+  const rows = [{ id: 'a', includeChildDocuments: true }];
+  const reader = createNoteReader('test:notes:deadline', async () => {
+    if (offline) throw new Error('offline');
+    return { data: rows };
+  });
+  try {
+    expect((await reader.fetchNoteList()).refreshingUntil).toBeUndefined();
+    offline = true;
+    for (const now of [62_000, 200_000, 361_000]) {
+      clock.mockReturnValue(now);
+      await reader.fetchNoteList();
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      const list = await reader.fetchNoteList();
+      expect([list.stale, list.refreshingUntil]).toEqual([true, 301_000]);
+    }
+    offline = false;
+    clock.mockReturnValue(400_000);
+    await reader.fetchNoteList();
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    expect((await reader.fetchNoteList()).stale).toBe(false);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+test('a list older than five minutes is read again before a note relies on it', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  let rows = [{ id: 'a', includeChildDocuments: true }];
+  let offline = false;
+  let reads = 0;
+  const reader = createNoteReader('test:notes:quiet', async () => {
+    reads++;
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    if (offline) throw new Error('offline');
+    return { data: rows };
+  });
+  const open = () => reader.fetchNoteList({ waitWhenOld: 1000 });
+  try {
+    await open();
+    rows = [{ id: 'a', includeChildDocuments: false }];
+    clock.mockReturnValue(302_000);
+    const visitors = await Promise.all(Array.from({ length: 10 }, open));
+    for (const list of visitors) expect(list).toEqual({ notes: rows, stale: false });
+    expect(reads).toBe(2);
+    offline = true;
+    clock.mockReturnValue(700_000);
+    const list = await open();
+    expect(list).toEqual({ notes: rows, stale: true, refreshingUntil: 602_000 });
+  } finally {
+    clock.mockRestore();
+  }
 });

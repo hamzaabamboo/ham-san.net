@@ -136,8 +136,12 @@ test('a saved page has an absolute deadline even if no one visits it to trigger 
 test('a page built during a refresh is kept for a minute and never past five', async () => {
   const clock = spyOn(Date, 'now').mockReturnValue(1000);
   const waiting = Promise.withResolvers<string>();
-  const seconds = (reader: ReturnType<typeof createDetailReader>, listStale?: boolean) =>
-    Number(/max-age=(\d+)/.exec(reader.cache(true, listStale).cdn)?.[1] ?? 0);
+  const seconds = (reader: ReturnType<typeof createDetailReader>, listUntil?: number) =>
+    Number(
+      /max-age=(\d+)/.exec(
+        reader.cache(true, { stale: listUntil !== undefined, refreshingUntil: listUntil }).cdn
+      )?.[1] ?? 0
+    );
   const opened = async (key: string, read: () => Promise<string>) => {
     const reader = createDetailReader();
     expect(await reader.load(key, read)).toBe('note');
@@ -146,7 +150,9 @@ test('a page built during a refresh is kept for a minute and never past five', a
   try {
     for (const key of ['test:kept:slow', 'test:kept:down'])
       expect(seconds(await opened(key, async () => 'note'))).toBe(240);
-    expect(seconds(createDetailReader(), true)).toBe(60);
+    expect(seconds(createDetailReader(), 301_000)).toBe(60);
+    expect(seconds(createDetailReader(), 21_000)).toBe(20);
+    expect(seconds(createDetailReader(), 1000)).toBe(0);
     clock.mockReturnValue(241_000);
     expect(seconds(await opened('test:kept:slow', () => waiting.promise))).toBe(60);
     const offline = async () => {

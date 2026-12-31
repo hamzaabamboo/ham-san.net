@@ -1,5 +1,5 @@
 import { withFailureDelay, withRecentLastGoodState, within } from './cms-cache';
-import { directoryCache, directoryExpiry } from './directory-cache';
+import { directoryCache, directoryExpiry, type DirectoryRead } from './directory-cache';
 
 export const createDetailReader = () => {
   const started = Date.now();
@@ -30,22 +30,22 @@ export const createDetailReader = () => {
     }
   };
 
-  const refreshing = () => refreshingUntil < Infinity;
-
-  const cache = (complete: boolean, listStale = false) =>
-    directoryCache(
+  const cache = (complete: boolean, list?: DirectoryRead | null) => {
+    const until = Math.min(refreshingUntil, list?.stale ? (list.refreshingUntil ?? 0) : Infinity);
+    return directoryCache(
       directoryExpiry(
         started,
-        complete && !partial ? { stale: listStale || refreshing(), refreshingUntil } : null
+        complete && !partial ? { stale: until < Infinity, refreshingUntil: until } : null
       )
     );
+  };
 
   return {
     load,
     cache,
     optional,
     get partial() {
-      return partial || refreshing();
+      return partial || refreshingUntil < Infinity;
     }
   };
 };

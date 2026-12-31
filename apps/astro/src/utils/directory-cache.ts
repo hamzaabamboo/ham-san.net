@@ -1,4 +1,4 @@
-type DirectoryRead = { stale: boolean; refreshingUntil?: number };
+export type DirectoryRead = { stale: boolean; refreshingUntil?: number };
 
 export const directoryExpiry = (started: number, result: DirectoryRead | null) => {
   if (!result) return 0;
