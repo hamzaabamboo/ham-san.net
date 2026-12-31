@@ -10,7 +10,7 @@ import { Stack, styled } from 'styled-system/jsx';
 import { Code } from '../ui/code';
 import { Heading } from '../ui/heading';
 import { Link } from '../ui/link';
-import { Table } from '../ui/table';
+import { markdownTableComponents } from './MarkdownTable';
 import { Text } from '../ui/text';
 import { MarkdownCode } from './MarkdownCode';
 import { MarkdownImage } from './MarkdownImage';
@@ -25,8 +25,7 @@ import {
   headingSlugBase,
   isStructuralLine,
   unescapeOutline,
-  URL_TEXT,
-  withBreaks
+  URL_TEXT
 } from './markdown-text';
 import {
   defaultKnownLinkLabels,
@@ -413,82 +412,12 @@ export const Markdown = ({
           code: ({ ref: _, node: __, className: ___, children, ...props }) => (
             <Code {...props}>{children}</Code>
           ),
-          table: ({ ref: _, node: __, ...props }) => (
-            <styled.div
-              tabIndex={0}
-              role="region"
-              aria-label={tableLabel}
-              w="full"
-              overflowX="auto"
-              _focusVisible={{ outline: '2px solid var(--atelier-accent)', outlineOffset: '2px' }}
-              css={{
-                '& table': { minW: '100%' },
-                '& :is(td, th) div': { minH: 'auto', containIntrinsicSize: 'none' },
-                '& :is(td, th) img': { maxW: '10rem', maxH: '8rem !important' },
-                backgroundPosition: 'left center, right center, left center, right center',
-                backgroundAttachment: 'local, local, scroll, scroll',
-                backgroundImage:
-                  'linear-gradient(to right, var(--atelier-bg), var(--atelier-bg)), linear-gradient(to left, var(--atelier-bg), var(--atelier-bg)), linear-gradient(to right, var(--atelier-line), transparent), linear-gradient(to left, var(--atelier-line), transparent)',
-                backgroundRepeat: 'no-repeat',
-                backgroundSize: '2rem 100%, 2rem 100%, 0.75rem 100%, 0.75rem 100%'
-              }}
-            >
-              <Table.Root {...props} />
-            </styled.div>
-          ),
-          thead: ({ ref: _, node: __, ...props }) =>
-            childrenToText(props.children).trim() ? <Table.Head {...props} /> : null,
-          th: ({ ref: _, node: __, ...props }) => (
-            <Table.Header
-              py="2"
-              px="3"
-              color="var(--atelier-fg)"
-              fontFamily="var(--font-body)"
-              fontSize="0.9375rem"
-              fontWeight="700"
-              letterSpacing="0"
-              textTransform="none"
-              verticalAlign="bottom"
-              {...props}
-            >
-              {withBreaks(props.children)}
-            </Table.Header>
-          ),
-          tbody: ({ ref: _, node: __, ...props }) => (
-            <Table.Body
-              css={{
-                '& tr:hover': {
-                  bg: 'color-mix(in srgb, var(--atelier-surface-highest) 30%, transparent)'
-                }
-              }}
-              {...props}
-            />
-          ),
-          tr: ({ ref: _, node: __, ...props }) => <Table.Row {...props} />,
-          td: ({ ref: _, node: __, ...props }) => (
-            <Table.Cell
-              py="2"
-              px="3"
-              color="var(--atelier-fg-muted)"
-              fontSize="0.9375rem"
-              lineHeight="1.6"
-              css={{
-                '& > a:only-child': {
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  minHeight: '44px',
-                  minWidth: '44px'
-                }
-              }}
-              {...props}
-            >
-              {withBreaks(props.children)}
-            </Table.Cell>
-          ),
+          ...markdownTableComponents(tableLabel),
           img: ({ ref: _, node: __, ...props }) => (
             <MarkdownImage
               src={resolveImageUrl(props.src)}
               alt={props.alt?.trim() ?? ''}
+              title={props.title}
               linkLabels={knownLabels}
             />
           )
