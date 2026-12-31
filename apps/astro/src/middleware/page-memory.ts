@@ -110,7 +110,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
   const rendering = new Map<string, { since: number; page: Promise<Shared> }>();
   const queue = renderQueue();
   const feeds = renderQueue(6);
-  const attachments = renderQueue();
+  const attachments = renderQueue(6, 240, 25_000);
   let waiting = 0;
   let size = 0;
 

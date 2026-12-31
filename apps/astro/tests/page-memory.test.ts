@@ -275,7 +275,7 @@ describe('pageMemory', () => {
     const answer = pageMemory();
     const release = Promise.withResolvers<void>();
     const opened: number[] = [];
-    const images = Array.from({ length: 5 }, (_, i) =>
+    const images = Array.from({ length: 8 }, (_, i) =>
       answer(ask('/ja/api/outline-asset?id=' + i), async () => {
         opened.push(i);
         await release.promise;
@@ -293,10 +293,28 @@ describe('pageMemory', () => {
     const initial = { opened: [...opened], started };
     release.resolve();
     const loaded = await Promise.all(images);
-    expect(initial).toEqual({ opened: [0, 1, 2], started: true });
+    expect(initial).toEqual({ opened: [0, 1, 2, 3, 4, 5], started: true });
     expect(await projects.json()).toEqual(['hello']);
     expect(await read(await article)).toBe('notes');
     expect(loaded.every((response) => response.ok)).toBeTrue();
+  });
+
+  it('answers every picture of a long note that two visitors open at once', async () => {
+    const answer = pageMemory();
+    let open = 0;
+    let most = 0;
+    const pictures = await Promise.all(
+      Array.from({ length: 140 }, (_, i) =>
+        answer(ask('/en/api/outline-asset?id=' + i), async () => {
+          most = Math.max(most, ++open);
+          await Bun.sleep(1);
+          open--;
+          return new Response('image', { headers: { 'content-type': 'image/webp' } });
+        })
+      )
+    );
+    expect(pictures.filter((response) => !response.ok)).toHaveLength(0);
+    expect(most).toBe(6);
   });
 
   it('pauses repeated failed refreshes and stops downstream caching of stale pages', async () => {
