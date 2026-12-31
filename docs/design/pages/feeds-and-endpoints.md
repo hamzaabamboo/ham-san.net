@@ -32,7 +32,7 @@ These routes have no visual design, but they are part of the site's public surfa
 
 - **Source:** `apps/astro/src/pages/api/outline-asset.ts`
 - **Behaviour:** proxies `attachments.redirect` with the server-side Outline token and an 8 s timeout. Every kind of file uses the `.webp` ending, because Cloudflare keeps a file only when its address has a file ending; the address without it still works. Six requests are open at a time and 240 wait up to 25 s. A note loads a failed picture again after 3 s and 9 s.
-- **Caching:** success returns `CDN-Cache-Control: public, max-age=604800, immutable`. A missing id returns 400; upstream failure returns 504.
+- **Caching:** success returns `CDN-Cache-Control: public, max-age=86400, immutable`, so a deleted picture is gone from Cloudflare after a day at most. A missing id returns 400; upstream failure returns 504. Every error is `no-store`.
 
 ## Root redirect: `/`
 

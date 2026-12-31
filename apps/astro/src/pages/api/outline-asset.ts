@@ -4,16 +4,15 @@ import { isOutlineAssetVersion } from '~/utils/outline-assets';
 
 export const prerender = false;
 
+const unstored = { 'CDN-Cache-Control': 'no-store', 'Cache-Control': 'no-store' };
+
 export const GET: APIRoute = async ({ url, request }) => {
   const id = url.searchParams.get('id');
   if (!id) {
-    return new Response('Missing asset id', { status: 400 });
+    return new Response('Missing asset id', { status: 400, headers: unstored });
   }
   if (!isOutlineAssetVersion(id, url.searchParams.get('v'))) {
-    return new Response('Asset not found', {
-      status: 404,
-      headers: { 'CDN-Cache-Control': 'no-store', 'Cache-Control': 'no-store' }
-    });
+    return new Response('Asset not found', { status: 404, headers: unstored });
   }
 
   const outlineBaseUrl = outlineServerUrl.replace(/\/api$/, '');
@@ -32,7 +31,7 @@ export const GET: APIRoute = async ({ url, request }) => {
       signal: waiting.signal
     });
   } catch {
-    return new Response('Asset upstream unavailable', { status: 504 });
+    return new Response('Asset upstream unavailable', { status: 504, headers: unstored });
   } finally {
     clearTimeout(timeout);
   }
@@ -56,10 +55,12 @@ export const GET: APIRoute = async ({ url, request }) => {
   // This proxy serves every Outline image on the site. Without an explicit CDN header it
   // is a guaranteed miss, so each byte re-streams through the origin on every request.
   if (upstreamResponse.ok) {
-    headers.set('CDN-Cache-Control', 'public, max-age=604800, immutable');
+    headers.set('CDN-Cache-Control', 'public, max-age=86400, immutable');
     if (!headers.has('cache-control')) {
       headers.set('Cache-Control', 'public, max-age=86400');
     }
+  } else {
+    for (const [key, value] of Object.entries(unstored)) headers.set(key, value);
   }
 
   return new Response(upstreamResponse.body, {

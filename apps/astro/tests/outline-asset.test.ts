@@ -86,3 +86,31 @@ test('an address answers only for the picture it was written for', async () => {
   expect(asked).toEqual([`?id=${picture}`]);
   expect(written(picture.toUpperCase()).searchParams.get('v')).toBe(version);
 });
+
+test('shared caches keep a file for a day at most and never an error', async () => {
+  let status = 200;
+  spies.push(
+    spyOn(globalThis, 'fetch').mockImplementation(
+      (async () =>
+        new Response('answer', {
+          status,
+          headers: { 'cache-control': 'public, max-age=31557600' }
+        })) as unknown as typeof fetch
+    )
+  );
+  const url = written(picture);
+  const rule = async () => {
+    const response = (await GET({ url, request: new Request(url) } as never)) as Response;
+    return [response.headers.get('cdn-cache-control'), response.headers.get('cache-control')];
+  };
+  for (const kept of [200, 206]) {
+    status = kept;
+    const seconds = Number(/max-age=(\d+)/.exec((await rule())[0] ?? '')?.[1]);
+    expect(seconds).toBeGreaterThan(0);
+    expect(seconds).toBeLessThanOrEqual(86400);
+  }
+  for (const failed of [401, 403, 404, 416, 429, 500, 503]) {
+    status = failed;
+    expect(await rule()).toEqual(['no-store', 'no-store']);
+  }
+});
