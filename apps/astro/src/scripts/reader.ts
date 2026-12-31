@@ -1,3 +1,5 @@
+import { retryPictures } from './picture-retry';
+
 let leave: AbortController | undefined;
 
 const icons = {
@@ -13,6 +15,7 @@ const connect = (reader: HTMLElement) => {
   const signal = leave!.signal;
   const words = reader.dataset;
   const status = reader.querySelector<HTMLElement>('[data-reader-status]');
+  retryPictures(reader, signal);
 
   const copy = async (control: HTMLElement, text: string) => {
     let message = words.copied!;
@@ -158,4 +161,3 @@ const start = () => {
 document.addEventListener('astro:page-load', start);
 document.addEventListener('astro:before-swap', () => leave?.abort());
 start();
-export {};

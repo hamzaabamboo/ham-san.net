@@ -11,7 +11,7 @@ const unpack = promisify(gunzip);
 const longest = 300;
 const patience = 15_000;
 const grace = 600_000;
-const attachment = /^\/(?:(?:en|th|ja)\/)?api\/outline-asset\/?$/;
+const attachment = /^\/(?:(?:en|th|ja)\/)?api\/outline-asset(?:\.webp)?\/?$/;
 const tracking = /^(?:utm_\w+|fbclid|gclid|igsh(?:id)?|mc_[ce]id|msclkid|yclid)$/;
 const embedded = '?roomEmbed=1';
 const feed = /^\/(en|th|ja)\/(finder\.json|room-things\/[^/]+\.json|(rss|sitemap)\.xml)$/;

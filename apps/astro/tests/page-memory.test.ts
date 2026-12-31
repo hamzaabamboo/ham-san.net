@@ -276,7 +276,7 @@ describe('pageMemory', () => {
     const release = Promise.withResolvers<void>();
     const opened: number[] = [];
     const images = Array.from({ length: 8 }, (_, i) =>
-      answer(ask('/ja/api/outline-asset?id=' + i), async () => {
+      answer(ask('/ja/api/outline-asset.webp?id=' + i), async () => {
         opened.push(i);
         await release.promise;
         return new Response('image', { headers: { 'content-type': 'image/webp' } });

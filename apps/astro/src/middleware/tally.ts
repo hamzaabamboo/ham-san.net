@@ -27,7 +27,7 @@ const sectionOf = (path: string) => {
   const [, lang, section, detail] = path.split('/', 4);
   if (!['en', 'ja', 'th'].includes(lang)) return 'other';
   if (!section) return 'home';
-  if (section === 'api' && detail === 'outline-asset') return 'asset';
+  if (section === 'api' && /^outline-asset(?:\.webp)?$/.test(detail)) return 'asset';
   if (section === 'hobbies' && detail === 'photography') return 'photos';
   return sections.has(section) ? section : 'other';
 };

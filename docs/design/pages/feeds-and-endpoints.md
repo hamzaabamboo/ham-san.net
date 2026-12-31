@@ -28,10 +28,10 @@ These routes have no visual design, but they are part of the site's public surfa
 - **Content:** what the running room prints on its objects. `projects`, `photos`, `events` (attended events, venues, upcoming, most seen artist), `shelf` (notes and jobs), and `now` (live numbers and music, `src/utils/live-stats.ts`).
 - **Caching:** The CDN keeps projects, photos and events for 300 s and can serve them for a day during refresh. The shelf lasts up to 240 s with revalidation, at most 60 s during a slow refresh, and never past the five-minute limit on jobs. Keep notes when jobs fail and never cache partial shelves or failed refreshes. Keep complete `now` answers for 20 s unless music is playing. Missing feeds return 503 with `no-store` so the room can retry.
 
-## Outline asset proxy: `/api/outline-asset?id=…` (also `/{locale}/api/outline-asset`)
+## Outline asset proxy: `/api/outline-asset.webp?id=…` (also `/{locale}/api/outline-asset.webp`)
 
 - **Source:** `apps/astro/src/pages/api/outline-asset.ts`
-- **Behaviour:** proxies `attachments.redirect` with the server-side Outline token and an 8 s timeout.
+- **Behaviour:** proxies `attachments.redirect` with the server-side Outline token and an 8 s timeout. Every kind of file uses the `.webp` ending, because Cloudflare keeps a file only when its address has a file ending; the address without it still works. Six requests are open at a time and 240 wait up to 25 s. A note loads a failed picture again after 3 s and 9 s.
 - **Caching:** success returns `CDN-Cache-Control: public, max-age=604800, immutable`. A missing id returns 400; upstream failure returns 504.
 
 ## Root redirect: `/`

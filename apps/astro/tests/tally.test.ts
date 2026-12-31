@@ -15,6 +15,7 @@ describe('tally', () => {
     expect(kind('/ja/hobbies/photography?who=private')).toBe('rendered with a query photos');
     expect(kind('/en/projects/unnamed', 200, 2500)).toBe('rendered projects slow');
     expect(kind('/en/api/outline-asset?id=private', 504)).toBe('504 with a query asset');
+    expect(kind('/en/api/outline-asset.webp?id=private', 504)).toBe('504 with a query asset');
     expect(kind('/th/arbitrary/path', 404)).toBe('404 other');
     expect(kind('/fr/notes/anything', 404)).toBe('404 other');
     expect(kind('/ja/notes/anything')).toBe('rendered');

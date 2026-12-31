@@ -10,14 +10,15 @@ export const isOutlineAssetVersion = (id: string, version: string | null) => {
   return given.length === expected.length && timingSafeEqual(given, expected);
 };
 
+// Cloudflare keeps a file only when its address has a file ending, whatever its headers say.
 export const getOutlineAssetProxyPath = (locale?: string) =>
-  locale ? `/${locale}/api/outline-asset` : '/api/outline-asset';
+  `${locale ? `/${locale}` : ''}/api/outline-asset.webp`;
 
 export const resolveOutlineAssetUrl = (
   rawUrl?: string,
   {
     assetsPrefix,
-    assetProxyBasePath = '/api/outline-asset'
+    assetProxyBasePath = getOutlineAssetProxyPath()
   }: { assetsPrefix?: string; assetProxyBasePath?: string } = {}
 ) => {
   const value = rawUrl
