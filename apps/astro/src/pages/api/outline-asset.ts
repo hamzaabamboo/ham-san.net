@@ -4,7 +4,7 @@ import { isOutlineAssetVersion } from '~/utils/outline-assets';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, request }) => {
   const id = url.searchParams.get('id');
   if (!id) {
     return new Response('Missing asset id', { status: 400 });
@@ -22,10 +22,13 @@ export const GET: APIRoute = async ({ url }) => {
   const timeout = setTimeout(() => waiting.abort(), 8000);
   let upstreamResponse: Response;
   try {
+    const upstreamHeaders = new Headers({ Authorization: `Bearer ${outlineApiToken}` });
+    for (const key of ['range', 'if-range']) {
+      const value = request.headers.get(key);
+      if (value) upstreamHeaders.set(key, value);
+    }
     upstreamResponse = await fetch(upstreamUrl, {
-      headers: {
-        Authorization: `Bearer ${outlineApiToken}`
-      },
+      headers: upstreamHeaders,
       signal: waiting.signal
     });
   } catch {
@@ -35,7 +38,15 @@ export const GET: APIRoute = async ({ url }) => {
   }
 
   const headers = new Headers();
-  for (const key of ['content-type', 'content-length', 'cache-control', 'etag', 'last-modified']) {
+  for (const key of [
+    'content-type',
+    'content-length',
+    'cache-control',
+    'etag',
+    'last-modified',
+    'accept-ranges',
+    'content-range'
+  ]) {
     const value = upstreamResponse.headers.get(key);
     if (value) {
       headers.set(key, value);

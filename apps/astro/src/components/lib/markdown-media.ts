@@ -44,3 +44,15 @@ export const hasHeaderContent = (node?: Element): boolean =>
     if (child.type !== 'element') return false;
     return ['tr', 'th'].includes(child.tagName) ? hasHeaderContent(child) : true;
   });
+
+export const outlineVideo = (node?: Element) => {
+  const children = node?.children.filter((child) => !whitespace(child));
+  const link = children?.length === 1 ? children[0] : undefined;
+  if (link?.type !== 'element' || link.tagName !== 'a') return null;
+  const href = link.properties.href;
+  if (typeof href !== 'string' || !href.includes('attachments.redirect')) return null;
+  const label = link.children.map((child) => (child.type === 'text' ? child.value : '')).join('');
+  const match = label.match(/^(.+\.(?:mp4|webm|mov))\s+(\d+x\d+)\s*$/i);
+  const size = match && outlineDimensions(match[2]);
+  return match && size ? { href, name: match[1], ...size } : null;
+};

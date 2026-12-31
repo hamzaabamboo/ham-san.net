@@ -39,7 +39,10 @@ const relay = async (headersAfter: number, partsAfter: number[]) => {
       realFetch(upstream.url, init)) as typeof fetch)
   );
   try {
-    const response = await GET({ url: written(picture) } as never);
+    const response = await GET({
+      url: written(picture),
+      request: new Request(written(picture))
+    } as never);
     return { status: response.status, text: await response.text() };
   } finally {
     upstream.stop(true);
@@ -62,7 +65,8 @@ test('an address answers only for the picture it was written for', async () => {
       return new Response('picture');
     }) as unknown as typeof fetch)
   );
-  const answer = (url: URL) => GET({ url } as never) as Promise<Response>;
+  const answer = (url: URL) =>
+    GET({ url, request: new Request(url) } as never) as Promise<Response>;
   const version = written(picture).searchParams.get('v')!;
   const addresses = [`id=${picture}`, `id=${picture}&v=`, `id=${other}&v=${version}`];
   addresses.push(

@@ -11,6 +11,7 @@ import { Code } from '../ui/code';
 import { Heading } from '../ui/heading';
 import { Link } from '../ui/link';
 import { markdownTableComponents } from './MarkdownTable';
+import { outlineVideo } from './markdown-media';
 import { Text } from '../ui/text';
 import { MarkdownCode } from './MarkdownCode';
 import { MarkdownImage } from './MarkdownImage';
@@ -251,6 +252,20 @@ export const Markdown = ({
           h5: heading(5),
           h6: heading(6),
           p: ({ ref: _ref, node, ...props }) => {
+            const video = outlineVideo(node);
+            if (video)
+              return (
+                <video
+                  src={resolveImageUrl(video.href)}
+                  width={video.width}
+                  height={video.height}
+                  aria-label={video.name}
+                  controls
+                  preload="metadata"
+                  playsInline
+                  style={{ display: 'block', width: '100%', maxWidth: video.width, height: 'auto' }}
+                />
+              );
             const text = childrenToText(props.children);
             // A trailing `\` is markdown's hard-break escape. When it ends up alone in its
             // own block it reaches the DOM as a visible backslash under the article.

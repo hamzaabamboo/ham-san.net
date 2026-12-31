@@ -26,3 +26,21 @@ test('picture tables support linked captions and authored width limits', () => {
     )
   ).toBeNull();
 });
+
+test('dimension-labelled video attachments render native video only in standalone paragraphs', () => {
+  for (const extension of ['mp4', 'webm', 'mov']) {
+    const link = `[clip.${extension} 304x540](/api/attachments.redirect?id=00000000-0000-4000-8000-000000000000)`;
+    const video = render(link).querySelector('video');
+    const source = new URL(video?.getAttribute('src') ?? '', 'https://example.com');
+    expect(source.pathname).toBe('/api/outline-asset');
+    expect(source.searchParams.get('id')).toBe('00000000-0000-4000-8000-000000000000');
+    expect(video?.hasAttribute('controls')).toBe(true);
+    expect(video?.getAttributeNames().some((name) => name.toLowerCase() === 'playsinline')).toBe(
+      true
+    );
+    expect(video?.getAttribute('preload')).toBe('metadata');
+    expect(video?.getAttribute('width')).toBe('304');
+    expect(video?.getAttribute('height')).toBe('540');
+    expect(render(`See ${link} here.`).querySelector('video')).toBeNull();
+  }
+});
