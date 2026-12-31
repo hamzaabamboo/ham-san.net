@@ -254,7 +254,7 @@ describe('pageMemory', () => {
     const answer = pageMemory();
     await answer(ask('/en'), async () => page('ready'));
     const block = Promise.withResolvers<void>();
-    const jobs = Array.from({ length: 40 }, (_, i) =>
+    const jobs = Array.from({ length: 300 }, (_, i) =>
       answer(ask('/en/' + i), async () => {
         await block.promise;
         return page('done');
@@ -264,11 +264,11 @@ describe('pageMemory', () => {
     block.resolve();
     const results = await Promise.all(jobs);
     const busy = results.filter((res) => res.status === 503);
-    expect(busy.length).toBeGreaterThan(0);
+    expect(busy).toHaveLength(57);
     expect(busy[0].headers.get('retry-after')).toBeTruthy();
     expect(busy[0].headers.get('cache-control')).toBe('no-store');
     expect(hot).toBe('ready');
-    expect(await read(await answer(ask('/en/39'), async () => page('back')))).toBe('back');
+    expect(await read(await answer(ask('/en/299'), async () => page('back')))).toBe('back');
   });
 
   it('keeps cold pages and room feeds available while waiting for Outline images', async () => {

@@ -4,18 +4,19 @@ import { directoryCache, directoryExpiry } from './directory-cache';
 export const createDetailReader = () => {
   const started = Date.now();
   let partial = false;
+  let refreshingUntil = Infinity;
 
   const load = async <T>(
     key: string,
     read: () => Promise<T>,
     shouldStore?: (value: T) => boolean
   ) => {
-    const { value, stale } = await withRecentLastGoodState(key, () => withFailureDelay(key, read), {
+    const saved = await withRecentLastGoodState(key, () => withFailureDelay(key, read), {
       shouldStore,
       refreshWait: 50
     });
-    if (stale) partial = true;
-    return value;
+    if (saved.stale) refreshingUntil = Math.min(refreshingUntil, saved.refreshingUntil ?? 0);
+    return saved.value;
   };
 
   const optional = async <T>(request: Promise<T>) => {
@@ -29,15 +30,22 @@ export const createDetailReader = () => {
     }
   };
 
-  const cache = (complete: boolean) =>
-    directoryCache(complete ? directoryExpiry(started, { stale: partial }) : 0);
+  const refreshing = () => refreshingUntil < Infinity;
+
+  const cache = (complete: boolean, listStale = false) =>
+    directoryCache(
+      directoryExpiry(
+        started,
+        complete && !partial ? { stale: listStale || refreshing(), refreshingUntil } : null
+      )
+    );
 
   return {
     load,
     cache,
     optional,
     get partial() {
-      return partial;
+      return partial || refreshing();
     }
   };
 };

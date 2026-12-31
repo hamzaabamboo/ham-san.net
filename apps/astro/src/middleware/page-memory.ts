@@ -10,6 +10,7 @@ const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 const longest = 300;
 const patience = 15_000;
+const places = 240;
 const grace = 600_000;
 const attachment = /^\/(?:(?:en|th|ja)\/)?api\/outline-asset(?:\.webp)?\/?$/;
 const tracking = /^(?:utm_\w+|fbclid|gclid|igsh(?:id)?|mc_[ce]id|msclkid|yclid)$/;
@@ -108,9 +109,9 @@ const soon = async <T>(promise: Promise<T>, time: number, signal: AbortSignal) =
 export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
   const pages = new Map<string, Kept>();
   const rendering = new Map<string, { since: number; page: Promise<Shared> }>();
-  const queue = renderQueue();
+  const queue = renderQueue(3, places, patience);
   const feeds = renderQueue(6);
-  const attachments = renderQueue(6, 240, 25_000);
+  const attachments = renderQueue(6, places, 25_000);
   let waiting = 0;
   let size = 0;
 
@@ -217,7 +218,7 @@ export const pageMemory = (limit = 8 * 2 ** 20, now = Date.now) => {
     }
 
     if (pending && left > 0) {
-      if (waiting >= 32) return busy(request);
+      if (waiting >= places) return busy(request);
       waiting++;
       const page = await soon(pending.page, left, request.signal).finally(() => waiting--);
       if (page === 'separate') return separate(request, render);

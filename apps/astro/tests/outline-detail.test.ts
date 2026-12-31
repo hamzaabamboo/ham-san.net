@@ -34,7 +34,7 @@ test('concurrent readers share one failure and back off before trying again', as
   }
 });
 
-test('a refresh keeps a cached article readable but uncacheable until recovery', async () => {
+test('a refresh keeps a cached article readable for everyone and marks it as older', async () => {
   const clock = spyOn(Date, 'now').mockReturnValue(1000);
   const key = 'test:article:refresh';
   const fresh = Promise.withResolvers<string>();
@@ -129,6 +129,34 @@ test('a saved page has an absolute deadline even if no one visits it to trigger 
     await reader.optional(Promise.resolve(null));
     assertUncached(true);
   } finally {
+    clock.mockRestore();
+  }
+});
+
+test('a page built during a refresh is kept for a minute and never past five', async () => {
+  const clock = spyOn(Date, 'now').mockReturnValue(1000);
+  const waiting = Promise.withResolvers<string>();
+  const seconds = (reader: ReturnType<typeof createDetailReader>, listStale?: boolean) =>
+    Number(/max-age=(\d+)/.exec(reader.cache(true, listStale).cdn)?.[1] ?? 0);
+  const opened = async (key: string, read: () => Promise<string>) => {
+    const reader = createDetailReader();
+    expect(await reader.load(key, read)).toBe('note');
+    return reader;
+  };
+  try {
+    for (const key of ['test:kept:slow', 'test:kept:down'])
+      expect(seconds(await opened(key, async () => 'note'))).toBe(240);
+    expect(seconds(createDetailReader(), true)).toBe(60);
+    clock.mockReturnValue(241_000);
+    expect(seconds(await opened('test:kept:slow', () => waiting.promise))).toBe(60);
+    const offline = async () => {
+      throw new Error('offline');
+    };
+    expect(seconds(await opened('test:kept:down', offline))).toBe(0);
+    clock.mockReturnValue(290_000);
+    expect(seconds(await opened('test:kept:slow', () => waiting.promise))).toBe(11);
+  } finally {
+    waiting.resolve('note');
     clock.mockRestore();
   }
 });

@@ -201,8 +201,8 @@ const cache = reads.cache(
     !noteUnavailable &&
     !siblingsUnavailable &&
     !incompleteTree &&
-    !directory?.stale &&
-    (isChildDocument || !!share)
+    (isChildDocument || !!share),
+  directory?.stale
 );
 Astro.response.headers.set('CDN-Cache-Control', cache.cdn);
 Astro.response.headers.set('Cache-Control', cache.page);
